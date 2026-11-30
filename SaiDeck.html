@@ -23503,7 +23503,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 250;                 // ← goes up by one with every published version
+  const SD_BUILD = 251;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -24027,13 +24027,50 @@
   // with its own 6 connections — and normal requests keep all 6 of the plain address to themselves.
   // (If ever more than 6 streams were open at once, a game past that reads by plain requests instead of waiting.)
   const CHAT_DB_ES = CHAT_DB + '.', ES_MAX = 6, ES_OPEN = new Set();
+  // Fewer database connections (build 251): the free Firebase plan allows only 100 open connections at once for EVERYONE,
+  // and each tab used to hold ~8 live streams forever (even tabs left in the background). Now every database stream is a
+  // "virtual" one: it closes its real connection while the tab has been hidden for 30 s and reopens it when you come back
+  // (the database then re-sends the whole thing, which the code already handles), and small, rarely-changing things
+  // (pokes, the jukebox, the lights) are read with a quick request every few seconds instead of holding a line open.
+  const ES_V = new Set();
+  const ES_POLL = [[/\/typing\/[^/]+\.json/, 3000], [/\/pokes\/[^/]+\.json/, 6000], [/\/loungejb\.json/, 5000], [/\/loungelt\.json/, 4000]];
   { const RealES = window.EventSource;
-    if(RealES){ const W = function(url, o){ let u = String(url); if(u.startsWith(CHAT_DB + '/')) u = CHAT_DB_ES + u.slice(CHAT_DB.length);
-        const es = new RealES(u, o);
-        if(u.startsWith(CHAT_DB_ES + '/')){ ES_OPEN.add(es); const c0 = es.close.bind(es); es.close = () => { ES_OPEN.delete(es); c0(); };
-          es.addEventListener('error', () => { if(es.readyState === 2) ES_OPEN.delete(es); }); }
-        return es; };
+    if(RealES){
+      const EV = ['open', 'put', 'patch', 'keep-alive', 'cancel', 'auth_revoked', 'error', 'message'];
+      function VES(u, o){ this.url = u; this.o = o; this.ls = {}; this.closed = false; this.slept = false; this.real = null; this.pollMs = 0;
+        for(const [re, ms] of ES_POLL) if(re.test(u)) this.pollMs = ms;
+        ES_V.add(this); if(document.visibilityState === 'hidden' && ES_SLEEPING) this.slept = true; else this._open(); }
+      VES.prototype._emit = function(t, e){ for(const f of (this.ls[t] || []).slice()){ try{ f.call(this, e); }catch(err){ console.error(err); } } const h = this['on' + t]; if(typeof h === 'function'){ try{ h.call(this, e); }catch(err){ console.error(err); } } };
+      VES.prototype._open = function(){
+        if(this.pollMs){                                                   // (a quick read every few seconds; tells the code only when something changed)
+          const plain = this.url.replace(CHAT_DB_ES + '/', CHAT_DB + '/'), me = this;
+          const tick = async () => { if(me.closed || me.slept || me.pt !== tick) return;
+            try{ const r = await fetch(plain, { cache: 'no-store' }); if(me.closed || me.slept || me.pt !== tick) return;
+              if(r.status === 401 || r.status === 403){ me.pdead = true; me._emit('auth_revoked', { data: 'null' }); me._emit('error', {}); return; }
+              if(r.ok){ const txt = await r.text(); if(txt !== me.plast){ const first = me.plast == null; me.plast = txt; if(first) me._emit('open', {}); me._emit('put', { data: '{"path":"/","data":' + txt + '}' }); } } }catch(e){}
+            if(!me.closed && !me.slept && me.pt === tick) me.ptT = setTimeout(tick, me.pollMs); };
+          this.pt = tick; this.plast = null; tick(); return; }
+        const r = new RealES(this.url, this.o); this.real = r; ES_OPEN.add(r);
+        for(const t of EV) r.addEventListener(t, (e) => { if(this.real !== r) return; if(t === 'error' && r.readyState === 2){ ES_OPEN.delete(r); this.real = null; } this._emit(t, e); });
+      };
+      VES.prototype._shut = function(){ this.pt = null; clearTimeout(this.ptT); if(this.real){ ES_OPEN.delete(this.real); try{ this.real.close(); }catch(e){} this.real = null; } };
+      VES.prototype.addEventListener = function(t, f){ (this.ls[t] = this.ls[t] || []).push(f); };
+      VES.prototype.removeEventListener = function(t, f){ const a = this.ls[t]; if(a){ const i = a.indexOf(f); if(i >= 0) a.splice(i, 1); } };
+      Object.defineProperty(VES.prototype, 'readyState', { get(){ if(this.closed || this.pdead) return 2; if(this.slept || this.pollMs) return 1; return this.real ? this.real.readyState : 2; } });
+      VES.prototype.close = function(){ this.closed = true; ES_V.delete(this); this._shut(); };
+      VES.prototype.sleep = function(){ if(this.closed || this.slept) return; this.slept = true; this._shut(); };
+      VES.prototype.wake = function(){ if(this.closed || !this.slept) return; this.slept = false; this._open(); };
+      const W = function(url, o){ let u = String(url); if(u.startsWith(CHAT_DB + '/')) u = CHAT_DB_ES + u.slice(CHAT_DB.length);
+        if(u.startsWith(CHAT_DB_ES + '/')) return new VES(u, o);
+        return new RealES(u, o); };
       W.prototype = RealES.prototype; W.CONNECTING = 0; W.OPEN = 1; W.CLOSED = 2; window.EventSource = W; } }
+  // a tab that's been hidden for 30 s lets go of its database connections; they come back the moment you return
+  let ES_SLEEPING = false, ES_SLEEPT = 0;
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(ES_SLEEPT);
+    if(document.visibilityState === 'hidden') ES_SLEEPT = setTimeout(() => { if(document.visibilityState !== 'hidden') return; ES_SLEEPING = true; for(const v of ES_V) v.sleep(); }, 30000);
+    else if(ES_SLEEPING){ ES_SLEEPING = false; for(const v of [...ES_V]) v.wake(); }
+  });
   const esCount = () => { for(const e of ES_OPEN) if(e.readyState === 2) ES_OPEN.delete(e); return ES_OPEN.size; };
   const CHAT_KEY = 'AIzaSyB70Dgbvg4LNOIIj1Cxszb_qUZLZLJ_XkA';     // (the project's public web key: only identifies the project)
   const CHAT_ROOM = 'saideck-lobby', CHAT_MAX = 50, CHAT_NAME_MAX = 20;
@@ -34030,7 +34067,10 @@
     splash: null, ghosts: new Map(), ghostAt: 0, hud: null, mg: null, meetSeen: 0, resSeen: 0, cctv: false, fAt: 0, voted: '' };
   const sbG = () => { if(SB.local) return SB.local; try{ const L = LIVE.get('sabo/game'); return (L && (L.ready ? L.data : L.pd)) || null; }catch(e){ return null; } };
   // (if the live line isn't delivering, read it every 1.5 s instead)
-  function sbPoll(){ const L = LIVE.get('sabo/game'); if(L && L.ready) return; if(Date.now() - (SB.pollAt || 0) < 1500 || SB.polling) return; SB.polling = true; SB.pollAt = Date.now(); sbGet('sabo/game').then(d => { const L2 = LIVE.get('sabo/game'); if(L2 && d !== undefined) L2.pd = d; }).finally(() => { SB.polling = false; }); }
+  function sbPoll(every = 1500){ let L = LIVE.get('sabo/game'); if(L && L.ready) return; if(Date.now() - (SB.pollAt || 0) < every || SB.polling) return; SB.polling = true; SB.pollAt = Date.now(); sbGet('sabo/game').then(d => { let L2 = LIVE.get('sabo/game'); if(!L2){ L2 = { data: null, ready: false, waiters: [], want: false }; LIVE.set('sabo/game', L2); } if(d !== undefined) L2.pd = d; }).finally(() => { SB.polling = false; }); }
+  // (the game's live line is only kept open when it matters to you: you're in it / its lobby, the menu's open, you're in
+  //  the Great Hall, or a game is running in the lounge — otherwise a quick look every 15 s is enough for the button)
+  function sbUnstream(){ const L = LIVE.get('sabo/game'); if(!L || !L.es) return; L.want = false; try{ L.es.close(); }catch(e){} L.es = null; if(L.ready) L.pd = L.data; L.ready = false; }
   const sbMe = () => lgUid();
   const sbPlaying = (g = sbG()) => !!(g && g.id && (g.st === 'play' || g.st === 'meet'));
   const sbIn = (g = sbG()) => sbPlaying(g) && !!(g.pl && g.pl[sbMe()]);
@@ -35744,7 +35784,9 @@
     try{
       if(!lgIsUser()){ sbHud(false); return; }
       if(SB.local) sbBotTick(); else sbRBotTick();
-      liveOpen('sabo/game').catch(() => {}); sbPoll();
+      { const G0 = sbG(), need = !!(SB.panelOpen || LG.room === 'vhall' || sbPlaying(G0) || (G0 && G0.pl && G0.pl[sbMe()]));
+        if(need) liveOpen('sabo/game').catch(() => {}); else sbUnstream();
+        sbPoll(need ? 1500 : 15000); }
       sbWatch(); sbBlockUpdate(); sbOccUpdate(); if(SB.smap) sbSabMapDraw();
       { const cc = sbPlaying(); if(cc !== !!SB.cctvLbl){ SB.cctvLbl = cc; LG.chunks = new Map(); } }
       const G = sbG();
