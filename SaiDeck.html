@@ -3961,79 +3961,93 @@
   .rec-tab.on{background:var(--bg-panel);color:#fff;border-color:var(--border);}
   .rec-tab.on::after{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:var(--accent);}
   .rec-page[hidden]{display:none;}
-  /* ===== Guided render (build 253) ===== */
-  .rec-mode{display:flex;align-items:center;gap:12px;flex:none;min-width:0;}
-  .rec-mode-seg{display:flex;padding:3px;border-radius:10px;background:#0d0d13;border:1px solid var(--border);position:relative;}
+  /* ===== Guided render (build 255): rail · inspector · preview · summary ===== */
+  .rec-mode{display:flex;align-items:center;gap:14px;flex:none;min-width:0;}
+  .rec-mode-seg{display:flex;padding:3px;border-radius:10px;background:#0d0d13;border:1px solid var(--border);}
   .rec-mode-seg button{all:unset;cursor:pointer;padding:5px 11px;border-radius:7px;font:600 12px 'Inter',sans-serif;color:var(--text-dim);transition:background .2s, color .2s, box-shadow .2s;white-space:nowrap;}
   .rec-mode-seg button:hover{color:#fff;}
   .rec-mode-seg button.on{background:linear-gradient(135deg, #8b6bff, #ff5fa2);color:#fff;box-shadow:0 2px 12px rgba(139,107,255,.45);}
   .rec-mode-seg button[data-m="classic"].on{background:#2a2b36;box-shadow:none;}
   .rec-mode-seg button:focus-visible{outline:2px solid var(--accent);}
-  .rec-phases{display:flex;align-items:center;gap:6px;}
-  .rec-phases[hidden]{display:none;}
-  .rec-phases button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:20px;font:600 12px 'Inter',sans-serif;color:var(--text-faint);border:1px solid transparent;transition:all .25s;}
-  .rec-phases button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#22232d;color:var(--text-dim);transition:all .25s;}
-  .rec-phases button:hover{color:#fff;}
-  .rec-phases button.on{color:#fff;border-color:rgba(139,107,255,.55);background:rgba(139,107,255,.14);}
-  .rec-phases button.on i{background:#8b6bff;color:#fff;box-shadow:0 0 10px #8b6bff;}
-  .rec-phases button.done i{background:#35d0b8;color:#06231e;font-size:0;} .rec-phases button.done i::after{content:'✓';font-size:12px;}
-  .rec-ph-line{width:34px;height:2px;border-radius:2px;background:#2a2b36;overflow:hidden;}
-  .rec-ph-line b{display:block;height:100%;width:0;background:linear-gradient(90deg, #35d0b8, #8b6bff);transition:width .5s cubic-bezier(.3,.8,.2,1);}
-  .rec-panel[data-ph="2"] .rec-ph-line b{width:100%;}
-  @media (max-width:1250px){ .rec-phases button span{display:none;} .rec-phases button{padding:4px;} }
-  /* the layout: one side panel at a time */
-  .rec-gnav{display:none;}
-  /* the preview stays in the middle at the usual size; the panel for the other step just shows where it leads */
-  .rg-lock{display:none;}
-  .rec-panel.rec-guide[data-ph="1"] .rec-dock-r > :not(.rg-lock), .rec-panel.rec-guide[data-ph="2"] .rec-dock-l > :not(.rg-lock){display:none;}
-  .rec-panel.rec-guide[data-ph="1"] .rec-dock-r > .rg-lock, .rec-panel.rec-guide[data-ph="2"] .rec-dock-l > .rg-lock{display:flex;}
-  .rg-lock{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--text-faint);
-    background:repeating-linear-gradient(135deg, transparent 0 14px, rgba(255,255,255,.018) 14px 28px);animation:rgLock .5s ease;}
-  @keyframes rgLock{from{opacity:0}to{opacity:1}}
-  .rg-lock .rg-lk-n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px 'Inter',sans-serif;background:#1e1f29;color:var(--text-dim);border:1px solid var(--border);}
-  .rg-lock.done .rg-lk-n{background:#35d0b8;color:#06231e;border-color:transparent;}
-  .rg-lock b{font:700 15px 'Inter',sans-serif;color:var(--text);}
-  .rg-lock span{font-size:12px;max-width:240px;line-height:1.5;}
-  .rg-lock button{all:unset;cursor:pointer;margin-top:4px;padding:8px 14px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;color:#fff;border:1px solid var(--border);background:rgba(255,255,255,.04);transition:background .2s, border-color .2s;}
-  .rg-lock button:hover{background:rgba(139,107,255,.18);border-color:#8b6bff;}
-  @media (max-width:820px){ .rec-panel.rec-guide[data-ph="1"] .rec-dock-r, .rec-panel.rec-guide[data-ph="2"] .rec-dock-l{display:none;} .rec-panel.rec-guide .rec-dock{grid-column:1 / 3;} }
-  .rec-guide .rec-gnav{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px;border-top:1px solid var(--border);background:#121219;}
-  .rec-gnav button{all:unset;cursor:pointer;box-sizing:border-box;height:36px;padding:0 14px;border-radius:9px;display:inline-flex;align-items:center;font:600 13px 'Inter',sans-serif;white-space:nowrap;transition:transform .15s, background .2s, box-shadow .2s;}
+  .rg-steps{display:flex;align-items:center;gap:4px;}
+  .rg-steps[hidden]{display:none;}
+  .rg-steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:20px;font:600 12px 'Inter',sans-serif;color:var(--text-faint);border:1px solid transparent;transition:all .25s;}
+  .rg-steps button i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:11px;background:#22232d;color:var(--text-dim);transition:all .25s;}
+  .rg-steps button:hover{color:#fff;}
+  .rg-steps button.on{color:#fff;border-color:rgba(139,107,255,.55);background:rgba(139,107,255,.14);}
+  .rg-steps button.on i{background:linear-gradient(135deg, #8b6bff, #ff5fa2);color:#fff;box-shadow:0 0 10px rgba(139,107,255,.8);}
+  .rg-steps button.done{color:var(--text-dim);} .rg-steps button.done i{background:#35d0b8;color:#06231e;font-size:0;} .rg-steps button.done i::after{content:'✓';font-size:12px;}
+  .rg-steps > b{width:22px;height:2px;border-radius:2px;background:#2a2b36;position:relative;overflow:hidden;}
+  .rg-steps > b::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg, #35d0b8, #8b6bff);transform:scaleX(0);transform-origin:left;transition:transform .5s cubic-bezier(.3,.8,.2,1);}
+  .rg-steps[data-st="2"] > b:first-of-type::after, .rg-steps[data-st="3"] > b::after{transform:none;}
+  .rg-rail, .rg-sum, .rg-head, .rec-gnav{display:none;}
+  /* the layout */
+  .rec-panel.rec-guide{grid-template-columns:76px var(--gi, 344px) minmax(0, 1fr) var(--gs, 318px);}
+  .rec-panel.rec-guide .rec-top{grid-column:1 / 5;}
+  .rec-panel.rec-guide .rec-bottom{grid-column:1 / 5;}
+  .rec-panel.rec-guide .rec-stage{grid-column:3;grid-row:2;}
+  .rec-panel.rec-guide .rec-dock{grid-column:2;grid-row:2;border-left:none;border-right:1px solid var(--border);}
+  .rec-panel.rec-guide[data-dock="l"] .rec-dock-r, .rec-panel.rec-guide[data-dock="r"] .rec-dock-l{display:none;}
+  .rec-panel.rec-guide .rec-tabs{display:none;}
+  .rec-panel.rec-guide .rec-top-render, .rec-panel.rec-guide .rec-panel-sub{display:none;}
+  .rec-panel.rec-guide .rec-top-grow{flex:1;}
+  /* rail */
+  .rec-guide .rg-rail{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:10px 7px;position:relative;background:#0b0b10;border-right:1px solid var(--border);overflow-y:auto;scrollbar-width:none;min-height:0;}
+  .rg-grp{font:700 9px 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);text-align:center;margin:8px 0 4px;}
+  .rg-grp:first-of-type{margin-top:2px;}
+  .rg-grp + .rg-item{margin-top:0;}
+  .rg-rail .rg-grp:nth-of-type(2){margin-top:14px;padding-top:12px;border-top:1px solid var(--border);}
+  .rg-item{all:unset;box-sizing:border-box;position:relative;z-index:1;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 8px;border-radius:12px;color:var(--text-faint);transition:color .2s;}
+  .rg-item svg{width:21px;height:21px;fill:currentColor;transition:transform .25s cubic-bezier(.3,.8,.2,1), filter .25s;}
+  .rg-item span{font:600 10.5px 'Inter',sans-serif;white-space:nowrap;}
+  .rg-item:hover{color:var(--text);} .rg-item:hover svg{transform:translateY(-1px) scale(1.08);}
+  .rg-item.on{color:#fff;} .rg-item.on svg{fill:var(--c);filter:drop-shadow(0 0 6px var(--c));}
+  .rg-item:focus-visible{outline:2px solid var(--c);outline-offset:-2px;}
+  .rg-item em{position:absolute;top:6px;right:9px;width:13px;height:13px;border-radius:50%;background:#35d0b8;color:#06231e;font:800 8.5px/13px 'Inter',sans-serif;font-style:normal;text-align:center;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.6,.5,1);}
+  .rg-item em::after{content:'✓';}
+  .rg-item.seen em{transform:scale(1);}
+  .rg-ind{position:absolute;left:0;top:0;z-index:0;border-radius:12px;pointer-events:none;
+    background:linear-gradient(160deg, color-mix(in srgb, var(--c, #8b6bff) 26%, #1a1a24), #15151d);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c, #8b6bff) 45%, transparent), 0 4px 18px color-mix(in srgb, var(--c, #8b6bff) 22%, transparent);
+    transition:transform .38s cubic-bezier(.3,.8,.2,1), height .38s, width .38s, background .38s, box-shadow .38s;}
+  .rg-ind::before{content:'';position:absolute;left:-7px;top:22%;bottom:22%;width:3px;border-radius:0 3px 3px 0;background:var(--c, #8b6bff);box-shadow:0 0 8px var(--c, #8b6bff);}
+  /* inspector header + footer */
+  .rec-guide .rg-head{display:flex;align-items:center;gap:11px;flex:none;padding:14px 14px 12px;border-bottom:1px solid var(--border);background:linear-gradient(180deg, color-mix(in srgb, var(--c) 10%, #14141b), #121218);}
+  .rg-head-ic{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb, var(--c) 18%, #16161e);box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);}
+  .rg-head-ic svg{width:19px;height:19px;fill:var(--c);}
+  .rg-head-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  .rg-head-t b{font:700 16px 'Inter',sans-serif;color:#fff;letter-spacing:-.01em;}
+  .rg-head-t span{font-size:11.5px;color:var(--text-dim);line-height:1.35;}
+  .rg-head-n{flex:none;align-self:flex-start;font:700 13px 'JetBrains Mono',monospace;color:var(--c);} .rg-head-n i{font-style:normal;color:var(--text-faint);font-size:11px;}
+  .rg-head.pop .rg-head-ic{animation:rgPop .45s cubic-bezier(.3,1.5,.5,1);} .rg-head.pop .rg-head-t{animation:rgSlideT .35s cubic-bezier(.2,.8,.3,1);}
+  @keyframes rgPop{from{transform:scale(.6) rotate(-12deg);opacity:.2}to{transform:none;opacity:1}}
+  @keyframes rgSlideT{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
+  .rec-guide .rec-gnav{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px;border-top:1px solid var(--border);background:#111117;}
+  .rec-gnav button{all:unset;cursor:pointer;box-sizing:border-box;height:34px;padding:0 13px;border-radius:9px;display:inline-flex;align-items:center;font:600 12.5px 'Inter',sans-serif;white-space:nowrap;transition:transform .15s, background .2s, box-shadow .2s, border-color .2s;}
   .rec-gnav button[hidden]{display:none;}
   .rec-gnav .rg-back{color:var(--text-dim);border:1px solid var(--border);}
   .rec-gnav .rg-back:hover{color:#fff;background:rgba(255,255,255,.05);}
-  .rec-gnav .rg-next{margin-left:auto;color:#fff;background:color-mix(in srgb, var(--accent) 80%, #000);border:1px solid var(--accent);}
-  .rec-gnav .rg-next:hover{transform:translateY(-1px);box-shadow:0 4px 16px color-mix(in srgb, var(--accent) 45%, transparent);}
-  .rec-gnav .rg-next.go{background:linear-gradient(135deg, #8b6bff, #ff5fa2);border-color:transparent;animation:rgPulse 2s ease-in-out infinite;}
+  .rec-gnav .rg-next{margin-left:auto;color:#fff;background:#24243a;border:1px solid rgba(139,107,255,.55);}
+  .rec-gnav .rg-next:hover{transform:translateY(-1px);background:#2d2b4a;box-shadow:0 4px 16px rgba(139,107,255,.3);}
+  .rec-gnav .rg-next.step, .rec-gnav .rg-next.go{background:linear-gradient(135deg, #8b6bff, #ff5fa2);border-color:transparent;}
+  .rec-gnav .rg-next.go{animation:rgPulse 2.2s ease-in-out infinite;}
   @keyframes rgPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,95,162,.45)}50%{box-shadow:0 0 0 6px rgba(255,95,162,0)}}
   .rec-gnav button:active{transform:scale(.97);}
-  .rg-dots{display:flex;gap:5px;margin:0 auto;}
+  .rg-dots{display:flex;gap:4px;margin:0 auto;}
   .rg-back[hidden] + .rg-dots{margin-left:0;}
-  .rg-dots i{width:7px;height:7px;border-radius:50%;background:#2c2d38;transition:all .3s;}
+  .rg-dots i{width:6px;height:6px;border-radius:50%;background:#2c2d38;transition:all .3s;}
+  .rg-dots i.gap{margin-right:5px;}
   .rg-dots i.done{background:#35d0b8;}
-  .rg-dots i.on{width:20px;border-radius:4px;background:var(--accent);}
-  /* numbered tabs, ticked once you're past them */
-  .rec-guide .rec-tab{padding-left:6px;padding-right:7px;font-size:11.5px;}
-  .rec-guide .rec-tabs{gap:0;padding-left:5px;padding-right:5px;}
-  .rec-guide .rec-tab[data-n]::before{content:attr(data-n);display:inline-grid;place-items:center;width:15px;height:15px;margin-right:4px;border-radius:50%;font-size:10px;background:#262733;color:var(--text-dim);vertical-align:1px;transition:background .25s;}
-  .rec-guide .rec-tab.on[data-n]::before{background:var(--sec, var(--accent));color:#fff;}
-  .rec-guide .rec-tab.rg-done[data-n]::before{content:'✓';background:#35d0b8;color:#06231e;}
-  .rec-guide .rec-tab[data-n] > span:first-child::before, .rec-guide .rec-tab::marker{display:none;}
-  /* phase change: the new panel slides in */
-  .rec-dock.rg-in-l{animation:rgInL .5s cubic-bezier(.2,.8,.3,1);}
-  .rec-dock.rg-in-r{animation:rgInR .5s cubic-bezier(.2,.8,.3,1);}
-  @keyframes rgInL{from{opacity:0;transform:translateX(-60px)}to{opacity:1;transform:none}}
-  @keyframes rgInR{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
-  .rec-guide .rec-page:not([hidden]){animation:rgPage .35s cubic-bezier(.2,.8,.3,1);}
-  @keyframes rgPage{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
-  .rec-stage{position:relative;}
-  .rec-ph-banner{position:absolute;left:50%;top:40%;z-index:5;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:14px 24px;border-radius:14px;
-    background:rgba(16,14,26,.86);border:1px solid rgba(139,107,255,.5);box-shadow:0 12px 40px rgba(0,0,0,.6), 0 0 30px rgba(139,107,255,.3);backdrop-filter:blur(6px);transform:translate(-50%, -50%);text-align:center;white-space:nowrap;}
-  .rec-ph-banner[hidden]{display:none;}
-  .rec-ph-banner b{font:800 18px 'Inter',sans-serif;background:linear-gradient(90deg, #b9a4ff, #ff8cc0);-webkit-background-clip:text;background-clip:text;color:transparent;}
-  .rec-ph-banner span{font-size:12px;color:var(--text-dim);}
-  .rec-ph-banner.show{animation:rgBan 1.7s cubic-bezier(.2,.8,.3,1) forwards;}
-  @keyframes rgBan{0%{opacity:0;transform:translate(-50%, -30%) scale(.9)}15%{opacity:1;transform:translate(-50%, -50%) scale(1)}75%{opacity:1;transform:translate(-50%, -50%)}100%{opacity:0;transform:translate(-50%, -70%)}}
+  .rg-dots i.on{width:16px;border-radius:4px;background:linear-gradient(90deg, #8b6bff, #ff5fa2);}
+  /* section change: the page slides in from the direction you went */
+  .rec-guide .rec-page:not([hidden]){animation:rgPageD .38s cubic-bezier(.2,.8,.3,1);}
+  .rec-guide[data-dir="up"] .rec-page:not([hidden]){animation-name:rgPageU;}
+  @keyframes rgPageD{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes rgPageU{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:none}}
+  .rec-dock.rg-in{animation:rgDockIn .45s cubic-bezier(.2,.8,.3,1);}
+  @keyframes rgDockIn{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+  /* the preview stage */
+  .rec-panel.rec-guide .rec-stage{background:radial-gradient(60% 55% at 50% 45%, rgba(139,107,255,.09), transparent 70%), radial-gradient(circle at 1px 1px, rgba(255,255,255,.045) 1px, transparent 0) 0 0 / 22px 22px, #060609;}
+  .rec-panel.rec-guide .rec-preview-wrap{border-color:rgba(255,255,255,.1);box-shadow:0 24px 60px rgba(0,0,0,.65), 0 0 0 1px rgba(139,107,255,.12), 0 0 80px rgba(139,107,255,.08);border-radius:10px;}
   .rec-orient-tag{position:absolute;left:50%;bottom:22px;z-index:5;pointer-events:none;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:20px;transform:translateX(-50%);
     background:rgba(16,14,26,.9);border:1px solid var(--border);font:600 12px 'Inter',sans-serif;color:#fff;white-space:nowrap;}
   .rec-orient-tag[hidden]{display:none;}
@@ -4043,7 +4057,55 @@
   .rec-orient-tag.show{animation:rgTag 1.5s ease forwards;} .rec-orient-tag.show i{animation:rgTwist .6s cubic-bezier(.3,.7,.2,1);}
   @keyframes rgTag{0%{opacity:0;transform:translate(-50%, 10px)}15%{opacity:1;transform:translate(-50%, 0)}80%{opacity:1}100%{opacity:0}}
   @keyframes rgTwist{from{transform:rotate(-90deg)}to{transform:none}}
-  @media (prefers-reduced-motion:reduce){ .rec-dock.rg-in-l, .rec-dock.rg-in-r, .rec-guide .rec-page:not([hidden]), .rg-next.go{animation:none;} }
+  /* summary */
+  .rec-guide .rg-sum{grid-column:4;grid-row:2;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg-panel);border-left:1px solid var(--border);animation:dockR .32s cubic-bezier(.2,.8,.3,1);}
+  .rg-sum-scroll{flex:1;min-height:0;overflow-y:auto;padding:14px 14px 8px;display:flex;flex-direction:column;gap:10px;scrollbar-width:thin;}
+  .rg-sum-k{font:700 9.5px 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);}
+  .rg-shape{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg, rgba(139,107,255,.16), rgba(255,95,162,.08));border:1px solid rgba(139,107,255,.3);}
+  .rg-frame{flex:none;display:grid;place-items:center;border:2px solid #b9a4ff;border-radius:5px;background:rgba(139,107,255,.12);box-shadow:0 0 16px rgba(139,107,255,.35);transition:width .5s cubic-bezier(.3,.8,.2,1), height .5s cubic-bezier(.3,.8,.2,1);}
+  .rg-frame i{width:8px;height:8px;border-left:7px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;box-sizing:border-box;width:0;height:0;margin-left:2px;opacity:.85;}
+  .rg-shape > div:last-child{display:flex;flex-direction:column;gap:3px;min-width:0;}
+  .rg-res{font:800 19px 'Inter',sans-serif;color:#fff;letter-spacing:-.01em;}
+  .rg-shape-t{font-size:12px;color:#c9bcff;}
+  .rg-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .rg-stats > div{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:#16161e;border:1px solid var(--border);}
+  .rg-stats span{font-size:10.5px;color:var(--text-faint);} .rg-stats b{font:700 13px 'Inter',sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rg-list{display:flex;flex-direction:column;gap:3px;}
+  .rg-list-k{font:600 10px 'Inter',sans-serif;color:var(--text-faint);margin:6px 2px 2px;}
+  .rg-list-k:first-child{margin-top:0;}
+  .rg-row{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:7px 9px;border-radius:10px;border:1px solid transparent;transition:background .2s, border-color .2s;}
+  .rg-row svg{flex:none;width:16px;height:16px;fill:var(--c);opacity:.9;}
+  .rg-row > span{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .rg-row b{font:600 12px 'Inter',sans-serif;color:var(--text);}
+  .rg-row small{font-size:11px;color:var(--text-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rg-row.off small{opacity:.6;}
+  .rg-row i{flex:none;font-style:normal;font-size:11px;color:#35d0b8;font-weight:800;}
+  .rg-row:hover{background:rgba(255,255,255,.04);}
+  .rg-row.on{background:color-mix(in srgb, var(--c) 12%, transparent);border-color:color-mix(in srgb, var(--c) 40%, transparent);}
+  .rg-sum-foot{flex:none;padding:12px 14px 14px;border-top:1px solid var(--border);background:#111117;}
+  .rg-render{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;color:#fff;
+    background:linear-gradient(135deg, #ff4d6d, #ff5fa2 45%, #8b6bff);background-size:160% 160%;box-shadow:0 8px 26px rgba(255,77,109,.35);transition:transform .15s, box-shadow .2s, background-position .5s;}
+  .rg-render:hover{transform:translateY(-1px);background-position:100% 0;box-shadow:0 10px 32px rgba(255,77,109,.5);}
+  .rg-render:active{transform:scale(.98);}
+  .rg-render:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+  .rg-render svg{flex:none;width:22px;height:22px;fill:#fff;}
+  .rg-render span{display:flex;flex-direction:column;gap:1px;} .rg-render b{font:800 15px 'Inter',sans-serif;} .rg-render small{font-size:11px;opacity:.85;}
+  .rg-sum.flash .rg-shape, .rg-sum.flash .rg-stats > div, .rg-sum.flash .rg-row{animation:rgFlash .9s ease;}
+  .rg-sum.flash .rg-render{animation:rgPulse 1s ease-in-out 3;}
+  @keyframes rgFlash{0%{box-shadow:0 0 0 0 rgba(53,208,184,0)}30%{box-shadow:0 0 0 2px rgba(53,208,184,.6)}100%{box-shadow:0 0 0 0 rgba(53,208,184,0)}}
+  /* smaller screens */
+  @media (max-width:1250px){ .rec-panel.rec-guide{--gi:310px;--gs:270px;grid-template-columns:68px var(--gi) minmax(0, 1fr) var(--gs);} .rg-steps button span{display:none;} .rg-steps button{padding:3px;} .rec-guide .rg-dots{display:none;} .rec-gnav button{padding:0 11px;} }
+  @media (max-width:1050px){ .rec-panel.rec-guide{grid-template-columns:68px var(--gi) minmax(0, 1fr);} .rec-guide .rg-sum{display:none;} .rec-panel.rec-guide .rec-top-render{display:flex;} }
+  @media (max-width:820px){
+    .rec-panel.rec-guide{grid-template-columns:minmax(0, 1fr);grid-template-rows:auto 38vh auto auto minmax(0, 1fr);}
+    .rec-panel.rec-guide .rec-top, .rec-panel.rec-guide .rec-bottom{grid-column:1;}
+    .rec-panel.rec-guide .rec-stage{grid-column:1;grid-row:2;}
+    .rec-panel.rec-guide .rec-bottom{grid-row:3;}
+    .rec-guide .rg-rail{grid-column:1;grid-row:4;flex-direction:row;overflow-x:auto;padding:6px;border-right:none;border-bottom:1px solid var(--border);}
+    .rec-guide .rg-rail .rg-grp{display:none;} .rec-guide .rg-item{flex:0 0 66px;}
+    .rec-panel.rec-guide .rec-dock{grid-column:1;grid-row:5;border-right:none;}
+  }
+  @media (prefers-reduced-motion:reduce){ .rec-guide .rec-page:not([hidden]), .rec-dock.rg-in, .rec-gnav .rg-next.go, .rg-head.pop *{animation:none !important;} .rg-ind{transition:none;} }
   /* nothing spills out of a panel: a row whose buttons don't fit next to its label moves them onto their own line */
   .rec-card .rec-row{flex-wrap:wrap;row-gap:5px;}
   .rec-card .rec-row > .seg{max-width:100%;flex-wrap:wrap;margin-left:auto;}
@@ -23374,90 +23436,166 @@
     };
   }
 
-  // ===================== Guided render (build 253) =====================
-  // Two phases so beginners aren't hit with every option at once. Phase 1 "Setup": Format → Timeline → Tracks → Colours,
-  // one tab at a time with Next buttons (the tabs still work). Phase 2 "Effects": Freedit, Images, Video, Texts, then Render.
-  // A switch at the top goes back to the classic layout (both side panels at once). Remembered in saideck.recMode.
-  const RG = { mode: 'guided', ph: 1, opened: false };
+  // ===================== Guided render (build 255): rail · inspector · preview · summary =====================
+  // The "new" render window (the switch at the top goes back to Classic, the two side panels):
+  //  · a rail of 8 sections on the far left, in two steps (Setup: Format, Timeline, Tracks, Colours · Style: Freedit,
+  //    Images, Video, Texts), with a sliding highlight and ticks for the ones you've visited;
+  //  · one inspector panel showing just that section, with a clear title, a one-line explanation and Back / Next;
+  //  · the preview in the middle;
+  //  · a summary on the right: the video's shape and size, the key numbers, every section's current setting (click to
+  //    jump there) and the big Render button — so you always see what you'll get before you render.
+  const RG = { mode: 'guided', sec: 'format', seen: new Set(['format']), opened: false };
   try{ if(localStorage.getItem('saideck.recMode') === 'classic') RG.mode = 'classic'; }catch(e){}
-  const RG_STEPS = { l: ['format', 'timeline', 'tracks', 'colours'], r: ['freedit', 'images', 'video', 'lyrics'] };
-  const RG_NAMES = { format: 'Format', timeline: 'Timeline', tracks: 'Tracks', colours: 'Colours', freedit: 'Freedit', images: 'Images', video: 'Video', lyrics: 'Texts' };
+  const RG_IC = {
+    format: 'M19 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 12H5V7h14v10z',
+    timeline: 'M3 4h2v16H3zm4 2h14v4H7zm0 8h9v4H7z',
+    tracks: 'M12 2 2 7l10 5 10-5-10-5zm-8.5 8.6L2 11.5l10 5 10-5-1.5-.9-8.5 4.3zm0 4.5L2 16l10 5 10-5-1.5-.9L12 19.4z',
+    colours: 'M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
+    freedit: 'M7.5 5.6 10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5zm-7.6 5.3a1 1 0 0 0-1.4 0L1.3 19a1 1 0 0 0 0 1.4l2.3 2.3a1 1 0 0 0 1.4 0L16.7 11a1 1 0 0 0 0-1.4zm-1.1 4.9-1.5-1.5L14 8.5l1.5 1.5z',
+    images: 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z',
+    video: 'M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z',
+    lyrics: 'M5 4v3h5.5v12h3V7H19V4z',
+  };
+  const RG_SECS = [
+    { id: 'format', dock: 'l', step: 1, name: 'Format', d: 'Shape, size, frame rate and quality of the video', c: '#5aa9ff', sum: 'format' },
+    { id: 'timeline', dock: 'l', step: 1, name: 'Timeline', d: 'The ruler, clips and playhead on screen', c: '#35d0b8', sum: 'timeline' },
+    { id: 'tracks', dock: 'l', step: 1, name: 'Tracks', d: 'How the tracks are laid out in the frame', c: '#ffb547', sum: 'layout' },
+    { id: 'colours', dock: 'l', step: 1, name: 'Colours', d: 'A colour for every track', c: '#ff7ab6', sum: 'trkcolors' },
+    { id: 'freedit', dock: 'r', step: 2, name: 'Freedit', d: 'Camera moves and edits that hit the beat', c: '#b48cff', sum: 'beat' },
+    { id: 'images', dock: 'r', step: 2, name: 'Images', d: 'Pictures that sit around the tracks', c: '#7bd96b', sum: 'orbit' },
+    { id: 'video', dock: 'r', step: 2, name: 'Video', d: 'Put a video clip into the frame', c: '#ff8a4c', sum: 'video' },
+    { id: 'lyrics', dock: 'r', step: 2, name: 'Texts', d: 'Opening title and lyrics on screen', c: '#f5d04a', sum: 'opening' },
+  ];
   const rgDock = (s) => recPanel.querySelector('.rec-dock-' + s);
-  const rgCur = (s) => { const b = rgDock(s).querySelector('.rec-tab.on'); return b ? b.dataset.page : RG_STEPS[s][0]; };
+  const rgSec = (id) => RG_SECS.find(x => x.id === id) || RG_SECS[0];
+  const rgCur = (s) => { const b = rgDock(s).querySelector('.rec-tab.on'); return b ? b.dataset.page : (s === 'l' ? 'format' : 'freedit'); };
+  const rgSvg = (id) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RG_IC[id]}"/></svg>`;
   {
+    // top bar: the New / Classic switch and the 1 Setup → 2 Style → 3 Render stepper
     const bar = document.createElement('div'); bar.className = 'rec-mode';
     bar.innerHTML = `<div class="rec-mode-seg" role="radiogroup" aria-label="Render window layout">
-        <button type="button" data-m="guided" title="Step by step: set up the video first, then add effects">✨ Guided</button>
-        <button type="button" data-m="classic" title="Every option at once, in two side panels">Classic</button></div>
-      <div class="rec-phases"><button type="button" data-ph="1"><i>1</i><span>Setup</span></button><span class="rec-ph-line"><b></b></span><button type="button" data-ph="2"><i>2</i><span>Effects</span></button></div>`;
-    const top = recPanel.querySelector('.rec-top'), titles = top.querySelector('.rec-panel-titles');
-    titles.after(bar);
+        <button type="button" data-m="guided" role="radio" title="The new render window: one section at a time, with a summary of your video">✨ New</button>
+        <button type="button" data-m="classic" role="radio" title="Every option at once, in two side panels">Classic</button></div>
+      <div class="rg-steps"><button type="button" data-st="1"><i>1</i><span>Setup</span></button><b></b><button type="button" data-st="2"><i>2</i><span>Style</span></button><b></b><button type="button" data-st="3"><i>3</i><span>Render</span></button></div>`;
+    recPanel.querySelector('.rec-top .rec-panel-titles').after(bar);
     bar.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { if(RG.mode === b.dataset.m) return; RG.mode = b.dataset.m; try{ localStorage.setItem('saideck.recMode', RG.mode); }catch(e){} rgApply(true); }));
-    bar.querySelectorAll('[data-ph]').forEach(b => b.addEventListener('click', () => rgPhase(+b.dataset.ph)));
+    bar.querySelectorAll('[data-st]').forEach(b => b.addEventListener('click', () => { const st = +b.dataset.st; if(st === 3) rgReview(); else rgGo(RG_SECS.find(x => x.step === st).id); }));
+    // the rail
+    const rail = document.createElement('nav'); rail.className = 'rg-rail'; rail.setAttribute('aria-label', 'Render settings sections');
+    rail.innerHTML = '<span class="rg-ind" aria-hidden="true"></span>' + [1, 2].map(st => `<div class="rg-grp">${st === 1 ? 'Setup' : 'Style'}</div>` +
+      RG_SECS.filter(x => x.step === st).map(x => `<button type="button" class="rg-item" data-sec="${x.id}" style="--c:${x.c}" title="${x.name} — ${x.d}">${rgSvg(x.id)}<span>${x.name}</span><em aria-hidden="true"></em></button>`).join('')).join('');
+    recPanel.appendChild(rail);
+    rail.querySelectorAll('.rg-item').forEach(b => b.addEventListener('click', () => rgGo(b.dataset.sec)));
+    rail.addEventListener('keydown', (e) => { if(e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; e.preventDefault(); const i = RG_SECS.findIndex(x => x.id === RG.sec); const j = Math.max(0, Math.min(RG_SECS.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1))); rgGo(RG_SECS[j].id); rail.querySelector(`[data-sec="${RG_SECS[j].id}"]`).focus(); });
+    // in each side panel: a header (icon, title, what it's for, n / 8) and Back / Next at the bottom
     ['l', 'r'].forEach(s => {
       const dock = rgDock(s);
-      dock.querySelectorAll('.rec-tab').forEach(t => { const i = RG_STEPS[s].indexOf(t.dataset.page); if(i >= 0) t.dataset.n = String(i + 1); });
+      const head = document.createElement('div'); head.className = 'rg-head'; dock.insertBefore(head, dock.firstChild);
       const nav = document.createElement('div'); nav.className = 'rec-gnav';
       nav.innerHTML = `<button type="button" class="rg-back"></button><span class="rg-dots"></span><button type="button" class="rg-next"></button>`;
       dock.appendChild(nav);
-      const lk = document.createElement('div'); lk.className = 'rg-lock' + (s === 'l' ? ' done' : '');
-      lk.innerHTML = s === 'r' ? '<div class="rg-lk-n">2</div><b>Step 2 · Effects</b><span>Freedit, images, video and texts come next, once the setup is done.</span><button type="button">Skip to effects →</button>'
-        : '<div class="rg-lk-n">✓</div><b>Step 1 · Setup</b><span>Format, timeline, tracks and colours.</span><button type="button">← Back to setup</button>';
-      lk.querySelector('button').addEventListener('click', () => rgPhase(s === 'r' ? 2 : 1));
-      dock.appendChild(lk);
-      nav.querySelector('.rg-back').addEventListener('click', () => rgStep(s, -1));
-      nav.querySelector('.rg-next').addEventListener('click', () => rgStep(s, 1));
-      dock.querySelector('.rec-tabs').addEventListener('click', () => setTimeout(rgNav, 0));
+      nav.querySelector('.rg-back').addEventListener('click', () => rgStep(-1));
+      nav.querySelector('.rg-next').addEventListener('click', () => rgStep(1));
     });
-    const ban = document.createElement('div'); ban.className = 'rec-ph-banner'; ban.hidden = true; $('recStage').appendChild(ban);
+    // the summary
+    const sum = document.createElement('aside'); sum.className = 'rg-sum'; sum.setAttribute('aria-label', 'Your video');
+    sum.innerHTML = `<div class="rg-sum-scroll">
+        <div class="rg-sum-k">Your video</div>
+        <div class="rg-shape"><div class="rg-frame"><i></i></div><div><b class="rg-res"></b><span class="rg-shape-t"></span></div></div>
+        <div class="rg-stats"></div>
+        <div class="rg-sum-k">Settings</div>
+        <div class="rg-list"></div>
+      </div>
+      <div class="rg-sum-foot"><button type="button" class="rg-render"><svg viewBox="0 0 24 24"><path d="${RG_IC.video}"/></svg><span><b>Render video</b><small class="rg-render-sub"></small></span></button></div>`;
+    recPanel.appendChild(sum);
+    sum.querySelector('.rg-render').addEventListener('click', () => { try{ $('recRenderBtn').click(); }catch(e){} });
+    sum.querySelector('.rg-list').addEventListener('click', (e) => { const r = e.target.closest('[data-go]'); if(r) rgGo(r.dataset.go); });
+    // banners on the stage
     const tag = document.createElement('div'); tag.className = 'rec-orient-tag'; tag.hidden = true; $('recStage').appendChild(tag);
+    // keep the summary fresh while you change things
+    const kick = () => { clearTimeout(RG.sumT); RG.sumT = setTimeout(rgSum, 90); };
+    ['input', 'change', 'click'].forEach(ev => recPanel.addEventListener(ev, kick, true));
+    window.addEventListener('resize', () => { if(recPanel.classList.contains('rec-guide')) rgInd(); });
   }
-  function rgStep(s, d){
-    const steps = RG_STEPS[s], i = Math.max(0, steps.indexOf(rgCur(s))), j = i + d;
-    if(j < 0){ if(s === 'r') rgPhase(1); return; }
-    if(j >= steps.length){ if(s === 'l') rgPhase(2); else { try{ $('recRenderBtn').click(); }catch(e){} } return; }
-    recTabShow(rgDock(s), steps[j]); rgNav();
+  function rgGo(id){
+    const sec = rgSec(id), from = RG_SECS.findIndex(x => x.id === RG.sec), to = RG_SECS.findIndex(x => x.id === sec.id);
+    RG.sec = sec.id; RG.seen.add(sec.id); RG.review = false;
+    recPanel.dataset.dir = to < from ? 'up' : 'down';
+    if(typeof recTabShow === 'function') recTabShow(rgDock(sec.dock), sec.id);
+    rgApply(false);
+    const head = rgDock(sec.dock).querySelector('.rg-head'); head.classList.remove('pop'); void head.offsetWidth; head.classList.add('pop');
   }
-  function rgNav(){
-    ['l', 'r'].forEach(s => {
-      const dock = rgDock(s), steps = RG_STEPS[s], i = Math.max(0, steps.indexOf(rgCur(s))), nav = dock.querySelector('.rec-gnav');
-      const back = nav.querySelector('.rg-back'), next = nav.querySelector('.rg-next');
-      back.hidden = s === 'l' && i === 0;
-      back.textContent = i === 0 ? '← Back to setup' : '← ' + RG_NAMES[steps[i - 1]];
-      const last = i === steps.length - 1;
-      next.textContent = !last ? 'Next: ' + RG_NAMES[steps[i + 1]] + ' →' : s === 'l' ? 'Continue to effects →' : '🎬 Render video';
-      next.classList.toggle('go', last);
-      nav.querySelector('.rg-dots').innerHTML = steps.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'on' : ''}"></i>`).join('');
-      dock.querySelectorAll('.rec-tab').forEach(t => { const k = steps.indexOf(t.dataset.page); t.classList.toggle('rg-done', k >= 0 && k < i); });
-    });
+  function rgStep(d){
+    const i = RG_SECS.findIndex(x => x.id === RG.sec), j = i + d;
+    if(j < 0) return;
+    if(j >= RG_SECS.length){ rgReview(); return; }
+    rgGo(RG_SECS[j].id);
+  }
+  // step 3: everything's set — the summary lights up and the Render button pulses
+  function rgReview(){
+    const sum = recPanel.querySelector('.rg-sum'); RG.review = true; rgApply(false);
+    if(!sum || getComputedStyle(sum).display === 'none'){ try{ $('recRenderBtn').focus(); }catch(e){} return; }
+    sum.classList.remove('flash'); void sum.offsetWidth; sum.classList.add('flash');
+    sum.querySelector('.rg-render').focus({ preventScroll: true });
+  }
+  function rgInd(){
+    const rail = recPanel.querySelector('.rg-rail'), b = rail && rail.querySelector('.rg-item.on'), ind = rail && rail.querySelector('.rg-ind');
+    if(!b || !ind) return;
+    ind.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`; ind.style.width = b.offsetWidth + 'px'; ind.style.height = b.offsetHeight + 'px';
+    ind.style.setProperty('--c', rgSec(RG.sec).c);
   }
   function rgApply(anim){
-    const g = RG.mode === 'guided';
-    recPanel.classList.toggle('rec-guide', g); recPanel.dataset.ph = String(RG.ph);
+    const g = RG.mode === 'guided', sec = rgSec(RG.sec), i = RG_SECS.indexOf(sec);
+    if(g && typeof recTabShow === 'function' && rgCur(sec.dock) !== sec.id) recTabShow(rgDock(sec.dock), sec.id);
+    recPanel.classList.toggle('rec-guide', g); recPanel.dataset.dock = sec.dock; recPanel.dataset.ph = String(sec.step);
     recPanel.querySelectorAll('.rec-mode [data-m]').forEach(b => { const on = b.dataset.m === RG.mode; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
-    recPanel.querySelectorAll('.rec-phases [data-ph]').forEach(b => { b.classList.toggle('on', +b.dataset.ph === RG.ph); b.classList.toggle('done', +b.dataset.ph < RG.ph); });
-    recPanel.querySelector('.rec-phases').hidden = !g;
-    if(anim){ recPanel.querySelectorAll('.rec-dock').forEach(d => { d.classList.remove('rg-in-l', 'rg-in-r'); void d.offsetWidth; d.classList.add(d.classList.contains('rec-dock-l') ? 'rg-in-l' : 'rg-in-r'); }); }
-    rgNav();
+    const st = RG.review ? 3 : sec.step, steps = recPanel.querySelector('.rg-steps');
+    steps.hidden = !g; steps.dataset.st = String(st);
+    steps.querySelectorAll('[data-st]').forEach(b => { b.classList.toggle('on', +b.dataset.st === st); b.classList.toggle('done', +b.dataset.st < st); });
+    recPanel.querySelectorAll('.rg-item').forEach(b => { b.classList.toggle('on', b.dataset.sec === sec.id); b.classList.toggle('seen', RG.seen.has(b.dataset.sec) && b.dataset.sec !== sec.id); b.setAttribute('aria-current', b.dataset.sec === sec.id ? 'page' : 'false'); });
+    const head = rgDock(sec.dock).querySelector('.rg-head');
+    head.style.setProperty('--c', sec.c);
+    head.innerHTML = `<span class="rg-head-ic">${rgSvg(sec.id)}</span><span class="rg-head-t"><b>${sec.name}</b><span>${sec.d}</span></span><span class="rg-head-n">${i + 1}<i>/${RG_SECS.length}</i></span>`;
+    const nav = rgDock(sec.dock).querySelector('.rec-gnav'), back = nav.querySelector('.rg-back'), next = nav.querySelector('.rg-next');
+    back.hidden = i === 0; back.textContent = i > 0 ? '← ' + RG_SECS[i - 1].name : '';
+    const last = i === RG_SECS.length - 1;
+    next.textContent = last ? 'Review & render ✓' : 'Next: ' + RG_SECS[i + 1].name + ' →';
+    next.classList.toggle('go', last); next.classList.toggle('step', !last && RG_SECS[i + 1].step !== sec.step);
+    nav.querySelector('.rg-dots').innerHTML = RG_SECS.map((x, k) => `<i class="${k === i ? 'on' : RG.seen.has(x.id) ? 'done' : ''}${k === 3 ? ' gap' : ''}"></i>`).join('');
+    if(anim){ const d = rgDock(sec.dock); d.classList.remove('rg-in'); void d.offsetWidth; d.classList.add('rg-in'); }
+    if(g){ requestAnimationFrame(rgInd); rgSum(); }
     try{ sizeRecPreview(); }catch(e){}
   }
-  // move between the phases: the panel slides away, the next one slides in, and the preview glides across to its new spot
-  function rgPhase(n){
-    if(RG.mode !== 'guided' || n === RG.ph) return;
-    const wrap = recPreviewWrap;
-    RG.ph = n; rgApply(false);
-    if(n === 2 && !RG.seen2){ RG.seen2 = true; recTabShow(rgDock('r'), RG_STEPS.r[0]); rgNav(); }
-    const d = rgDock(n === 1 ? 'l' : 'r'); d.classList.remove('rg-in-l', 'rg-in-r'); void d.offsetWidth; d.classList.add(n === 1 ? 'rg-in-l' : 'rg-in-r');
-    try{ wrap.animate([{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' }); }catch(e){}
-    const ban = recPanel.querySelector('.rec-ph-banner');
-    ban.innerHTML = n === 2 ? '<b>Step 2 · Effects</b><span>Freedit, images, video and texts</span>' : '<b>Step 1 · Setup</b><span>Format, timeline, tracks and colours</span>';
-    ban.hidden = false; ban.classList.remove('show'); void ban.offsetWidth; ban.classList.add('show');
-    clearTimeout(RG.banT); RG.banT = setTimeout(() => { ban.hidden = true; ban.classList.remove('show'); }, 1700);
+  // the summary panel: shape + numbers + each section's setting
+  function rgSum(){
+    const sum = recPanel.querySelector('.rg-sum'); if(!sum || !recPanel.classList.contains('rec-guide')) return;
+    let p; try{ p = currentRenderPreset(); }catch(e){ return; }
+    const r = p.w / p.h, shape = r > 1.05 ? 'Landscape' : r < .95 ? 'Portrait' : 'Square';
+    const gcd = (a, b) => b ? gcd(b, a % b) : a, k = gcd(p.w, p.h), ratio = (p.w / k > 40) ? (r > 1 ? (r).toFixed(2) + ':1' : '1:' + (1 / r).toFixed(2)) : `${p.w / k}:${p.h / k}`;
+    const fr = sum.querySelector('.rg-frame'), big = 54;
+    fr.style.width = Math.round(r >= 1 ? big : big * r) + 'px'; fr.style.height = Math.round(r >= 1 ? big / r : big) + 'px';
+    sum.querySelector('.rg-res').textContent = `${p.w} × ${p.h}`;
+    sum.querySelector('.rg-shape-t').textContent = `${shape} · ${ratio}`;
+    let len = '—'; try{ const x = exportRange(); len = fmtTime(Math.max(0, x.b - x.a)) + (x.custom ? ' (part)' : ''); }catch(e){}
+    const q = { standard: 'Standard', high: 'High', max: 'Max' }[recSettings.quality] || recSettings.quality || '—';
+    const stats = [['Length', len], ['Frame rate', (recSettings.fps || 30) + ' fps'], ['Quality', q], ['Sound', (recSettings.audioKbps || 192) + ' kbps']];
+    const sh = stats.map(([a, b]) => `<div><span>${a}</span><b>${escapeHtml(String(b))}</b></div>`).join('');
+    const st = sum.querySelector('.rg-stats'); if(st.innerHTML !== sh) st.innerHTML = sh;
+    const lh = [1, 2].map(n => `<div class="rg-list-k">${n === 1 ? 'Setup' : 'Style'}</div>` + RG_SECS.filter(x => x.step === n).map(x => {
+      const el = recPanel.querySelector(`.rec-card[data-sec="${x.sum}"] .rec-card-sum`); const t = el ? el.textContent.trim() : '';
+      const off = /^(off|none|no\b)/i.test(t);
+      return `<button type="button" class="rg-row${x.id === RG.sec ? ' on' : ''}${off ? ' off' : ''}" data-go="${x.id}" style="--c:${x.c}">${rgSvg(x.id)}<span><b>${x.name}</b><small>${escapeHtml(t || '—')}</small></span><i>${RG.seen.has(x.id) ? '✓' : ''}</i></button>`;
+    }).join('')).join('');
+    const ls = sum.querySelector('.rg-list'); if(ls.innerHTML !== lh) ls.innerHTML = lh;
+    sum.querySelector('.rg-render-sub').textContent = `MP4 · ${p.w}×${p.h} · ${recSettings.fps || 30} fps`;
   }
-  // each time the render window opens in Guided mode it starts at Setup › Format, unless you were already in it this session
+  // (older callers)
+  function rgPhase(n){ rgGo(n === 2 ? 'freedit' : 'format'); }
+  function rgNav(){ rgApply(false); }
+  // each time the render window opens (first time this session) it starts at Format
   function rgOnOpen(){
-    if(RG.mode === 'guided' && !RG.opened){ RG.ph = 1; recTabShow(rgDock('l'), 'format'); }
-    RG.opened = true; rgApply(false);
+    if(!RG.opened){ RG.opened = true; if(RG.mode === 'guided'){ RG.sec = 'format'; RG.review = false; } }
+    rgApply(false);
   }
   // the video's shape changed (e.g. landscape → portrait): the preview morphs into the new shape with a little twist
   function rgMorph(ow, oh, nw, nh, p){
@@ -23469,6 +23607,7 @@
     tag.innerHTML = `<i class="${shape.toLowerCase()}"></i><b>${shape}</b><span>${p.w}×${p.h}</span>`;
     tag.hidden = false; tag.classList.remove('show'); void tag.offsetWidth; tag.classList.add('show');
     clearTimeout(RG.tagT); RG.tagT = setTimeout(() => { tag.hidden = true; }, 1500);
+    try{ rgSum(); }catch(e){}
   }
   rgApply(false);
 
@@ -23761,7 +23900,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 254;                 // ← goes up by one with every published version
+  const SD_BUILD = 255;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
