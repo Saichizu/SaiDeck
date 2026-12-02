@@ -3983,11 +3983,20 @@
   @media (max-width:1250px){ .rec-phases button span{display:none;} .rec-phases button{padding:4px;} }
   /* the layout: one side panel at a time */
   .rec-gnav{display:none;}
-  .rec-panel.rec-guide[data-ph="1"]{grid-template-columns:var(--gd, 440px) minmax(0, 1fr) 0px;}
-  .rec-panel.rec-guide[data-ph="2"]{grid-template-columns:0px minmax(0, 1fr) var(--gd, 440px);}
-  .rec-panel.rec-guide[data-ph="1"] .rec-dock-r, .rec-panel.rec-guide[data-ph="2"] .rec-dock-l{display:none;}
-  @media (max-width:1250px){ .rec-panel.rec-guide{--gd-d:380px;} .rec-panel.rec-guide[data-ph="1"]{grid-template-columns:var(--gd, 380px) minmax(0, 1fr) 0px;} .rec-panel.rec-guide[data-ph="2"]{grid-template-columns:0px minmax(0, 1fr) var(--gd, 380px);} }
-  @media (max-width:820px){ .rec-panel.rec-guide[data-ph]{grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);} .rec-panel.rec-guide .rec-dock{grid-column:1 / 3;} }
+  /* the preview stays in the middle at the usual size; the panel for the other step just shows where it leads */
+  .rg-lock{display:none;}
+  .rec-panel.rec-guide[data-ph="1"] .rec-dock-r > :not(.rg-lock), .rec-panel.rec-guide[data-ph="2"] .rec-dock-l > :not(.rg-lock){display:none;}
+  .rec-panel.rec-guide[data-ph="1"] .rec-dock-r > .rg-lock, .rec-panel.rec-guide[data-ph="2"] .rec-dock-l > .rg-lock{display:flex;}
+  .rg-lock{flex:1;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;color:var(--text-faint);
+    background:repeating-linear-gradient(135deg, transparent 0 14px, rgba(255,255,255,.018) 14px 28px);animation:rgLock .5s ease;}
+  @keyframes rgLock{from{opacity:0}to{opacity:1}}
+  .rg-lock .rg-lk-n{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:800 18px 'Inter',sans-serif;background:#1e1f29;color:var(--text-dim);border:1px solid var(--border);}
+  .rg-lock.done .rg-lk-n{background:#35d0b8;color:#06231e;border-color:transparent;}
+  .rg-lock b{font:700 15px 'Inter',sans-serif;color:var(--text);}
+  .rg-lock span{font-size:12px;max-width:240px;line-height:1.5;}
+  .rg-lock button{all:unset;cursor:pointer;margin-top:4px;padding:8px 14px;border-radius:9px;font:600 12.5px 'Inter',sans-serif;color:#fff;border:1px solid var(--border);background:rgba(255,255,255,.04);transition:background .2s, border-color .2s;}
+  .rg-lock button:hover{background:rgba(139,107,255,.18);border-color:#8b6bff;}
+  @media (max-width:820px){ .rec-panel.rec-guide[data-ph="1"] .rec-dock-r, .rec-panel.rec-guide[data-ph="2"] .rec-dock-l{display:none;} .rec-panel.rec-guide .rec-dock{grid-column:1 / 3;} }
   .rec-guide .rec-gnav{display:flex;align-items:center;gap:8px;flex:none;padding:10px 12px;border-top:1px solid var(--border);background:#121219;}
   .rec-gnav button{all:unset;cursor:pointer;box-sizing:border-box;height:36px;padding:0 14px;border-radius:9px;display:inline-flex;align-items:center;font:600 13px 'Inter',sans-serif;white-space:nowrap;transition:transform .15s, background .2s, box-shadow .2s;}
   .rec-gnav button[hidden]{display:none;}
@@ -4004,7 +4013,9 @@
   .rg-dots i.done{background:#35d0b8;}
   .rg-dots i.on{width:20px;border-radius:4px;background:var(--accent);}
   /* numbered tabs, ticked once you're past them */
-  .rec-guide .rec-tab[data-n]::before{content:attr(data-n);display:inline-grid;place-items:center;width:16px;height:16px;margin-right:6px;border-radius:50%;font-size:10px;background:#262733;color:var(--text-dim);vertical-align:1px;transition:background .25s;}
+  .rec-guide .rec-tab{padding-left:6px;padding-right:7px;font-size:11.5px;}
+  .rec-guide .rec-tabs{gap:0;padding-left:5px;padding-right:5px;}
+  .rec-guide .rec-tab[data-n]::before{content:attr(data-n);display:inline-grid;place-items:center;width:15px;height:15px;margin-right:4px;border-radius:50%;font-size:10px;background:#262733;color:var(--text-dim);vertical-align:1px;transition:background .25s;}
   .rec-guide .rec-tab.on[data-n]::before{background:var(--sec, var(--accent));color:#fff;}
   .rec-guide .rec-tab.rg-done[data-n]::before{content:'✓';background:#35d0b8;color:#06231e;}
   .rec-guide .rec-tab[data-n] > span:first-child::before, .rec-guide .rec-tab::marker{display:none;}
@@ -20641,18 +20652,17 @@
     recPreviewWrap.style.height = Math.floor(h) + 'px';
     if(recSizeKey && recSizeKey !== p.key && recPanel.classList.contains('open')){ try{ rgMorph(ow, oh, Math.floor(w), Math.floor(h), p); }catch(e){} }
     recSizeKey = p.key;
-    recPortraitDocks(p, availH);
+    recPanel.classList.remove('rec-port'); ['--dock-l', '--dock-r'].forEach(k => recPanel.style.removeProperty(k));   // (build 254: side panels keep their normal size again — recPortraitDocks is no longer used)
   }
   var recSizeKey = '';
   // build 252: a tall (portrait) video leaves a lot of empty space beside it, so the left and right settings
   // columns grow to fill it — only a slim gap is left on each side of the preview, and wide columns show their
   // cards side by side, so more settings are in reach at once.
   function recPortraitDocks(p, h){
-    const pw = recPanel.clientWidth, port = p.h > p.w && pw > 820, guide = recPanel.classList.contains('rec-guide');
+    const pw = recPanel.clientWidth, port = p.h > p.w && pw > 820;
     recPanel.classList.toggle('rec-port', port);
-    if(!port){ ['--dock-l', '--dock-r', '--gd'].forEach(k => recPanel.style.removeProperty(k)); return; }
+    if(!port){ ['--dock-l', '--dock-r'].forEach(k => recPanel.style.removeProperty(k)); return; }
     const vw = Math.ceil(h * p.w / p.h), stageW = vw + 2 * 12, rest = Math.max(0, pw - stageW);
-    if(guide){ const g = Math.max(380, Math.floor(rest)), cg = parseFloat(recPanel.style.getPropertyValue('--gd')) || 0; if(Math.abs(cg - g) > 1) recPanel.style.setProperty('--gd', g + 'px'); return; }
     const base = pw > 1250 ? [340, 370] : [300, 320];
     if(rest <= base[0] + base[1]){ recPanel.style.removeProperty('--dock-l'); recPanel.style.removeProperty('--dock-r'); return; }
     const l = Math.floor(rest * base[0] / (base[0] + base[1])), r = Math.floor(rest - l);
@@ -23390,6 +23400,11 @@
       const nav = document.createElement('div'); nav.className = 'rec-gnav';
       nav.innerHTML = `<button type="button" class="rg-back"></button><span class="rg-dots"></span><button type="button" class="rg-next"></button>`;
       dock.appendChild(nav);
+      const lk = document.createElement('div'); lk.className = 'rg-lock' + (s === 'l' ? ' done' : '');
+      lk.innerHTML = s === 'r' ? '<div class="rg-lk-n">2</div><b>Step 2 · Effects</b><span>Freedit, images, video and texts come next, once the setup is done.</span><button type="button">Skip to effects →</button>'
+        : '<div class="rg-lk-n">✓</div><b>Step 1 · Setup</b><span>Format, timeline, tracks and colours.</span><button type="button">← Back to setup</button>';
+      lk.querySelector('button').addEventListener('click', () => rgPhase(s === 'r' ? 2 : 1));
+      dock.appendChild(lk);
       nav.querySelector('.rg-back').addEventListener('click', () => rgStep(s, -1));
       nav.querySelector('.rg-next').addEventListener('click', () => rgStep(s, 1));
       dock.querySelector('.rec-tabs').addEventListener('click', () => setTimeout(rgNav, 0));
@@ -23429,12 +23444,11 @@
   // move between the phases: the panel slides away, the next one slides in, and the preview glides across to its new spot
   function rgPhase(n){
     if(RG.mode !== 'guided' || n === RG.ph) return;
-    const wrap = recPreviewWrap, a = wrap.getBoundingClientRect();
+    const wrap = recPreviewWrap;
     RG.ph = n; rgApply(false);
     if(n === 2 && !RG.seen2){ RG.seen2 = true; recTabShow(rgDock('r'), RG_STEPS.r[0]); rgNav(); }
     const d = rgDock(n === 1 ? 'l' : 'r'); d.classList.remove('rg-in-l', 'rg-in-r'); void d.offsetWidth; d.classList.add(n === 1 ? 'rg-in-l' : 'rg-in-r');
-    requestAnimationFrame(() => { const b = wrap.getBoundingClientRect();
-      try{ wrap.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / Math.max(1, b.width)})`, transformOrigin: '0 0' }, { transform: 'none', transformOrigin: '0 0' }], { duration: 520, easing: 'cubic-bezier(.3,.8,.2,1)' }); }catch(e){} });
+    try{ wrap.animate([{ transform: 'scale(1)' }, { transform: 'scale(.97)', offset: .4 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' }); }catch(e){}
     const ban = recPanel.querySelector('.rec-ph-banner');
     ban.innerHTML = n === 2 ? '<b>Step 2 · Effects</b><span>Freedit, images, video and texts</span>' : '<b>Step 1 · Setup</b><span>Format, timeline, tracks and colours</span>';
     ban.hidden = false; ban.classList.remove('show'); void ban.offsetWidth; ban.classList.add('show');
@@ -23747,7 +23761,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 253;                 // ← goes up by one with every published version
+  const SD_BUILD = 254;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
