@@ -3961,6 +3961,73 @@
   .rec-tab.on{background:var(--bg-panel);color:#fff;border-color:var(--border);}
   .rec-tab.on::after{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:var(--accent);}
   .rec-page[hidden]{display:none;}
+  /* ===== settings groups + nicer controls (build 257) ===== */
+  .rgg{display:flex;flex-direction:column;border-radius:12px;background:rgba(255,255,255,.018);border:1px solid rgba(255,255,255,.055);}
+  .rgg[hidden]{display:none;}
+  .rgg-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;user-select:none;}
+  .rgg-h:hover{background:rgba(255,255,255,.03);}
+  .rgg-h:focus-visible{outline:2px solid var(--sec, var(--accent));outline-offset:-2px;}
+  .rgg-ic{flex:none;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;background:color-mix(in srgb, var(--sec, var(--accent)) 16%, transparent);}
+  .rgg-ic svg{width:14px;height:14px;fill:var(--sec, var(--accent));}
+  .rgg-h b{flex:1;min-width:0;font:700 11px 'Inter',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--text);}
+  .rgg-n{font:700 10px 'JetBrains Mono',monospace;color:var(--text-faint);padding:1px 6px;border-radius:8px;background:rgba(255,255,255,.05);}
+  .rgg-n:empty{display:none;}
+  .rgg-chev{flex:none;width:16px;height:16px;fill:var(--text-faint);transition:transform .3s cubic-bezier(.3,.8,.2,1);}
+  .rgg.shut .rgg-chev{transform:rotate(-90deg);}
+  .rgg-b{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.3,.8,.2,1);}
+  .rgg.shut .rgg-b{grid-template-rows:0fr;}
+  .rgg-in{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:2px 11px 12px;transition:opacity .25s, padding .32s;}
+  .rgg.shut .rgg-in{opacity:0;padding-top:0;padding-bottom:0;}
+  .rgg .rec-subhead{display:none;}
+  .rec-card .rgg-in > .rec-row, .fd-pane .rgg-in > .rec-row{margin-left:-4px;margin-right:-4px;padding-left:4px;padding-right:4px;}
+  .rec-card-body:has(> .rgg){gap:8px;}
+  #fdBeatPane:has(> .rgg){gap:8px;}
+  .fd-pane:not(#fdBeatPane):not([hidden]){padding:10px 11px 12px;border-radius:12px;background:rgba(255,255,255,.018);border:1px solid color-mix(in srgb, var(--sec, var(--accent)) 30%, rgba(255,255,255,.055));}
+
+  /* controls in the New render window */
+  .rec-guide .rec-page .rec-row{font-size:12.5px;color:var(--text);}
+  .rec-guide .rec-page .rec-row > span:first-child{color:#d9d6e8;}
+  /* sliders: a coloured fill up to the thumb, a glowing ring thumb */
+  .rec-guide .rec-page input[type=range]{--c:var(--sec, var(--accent));height:6px;border-radius:6px;
+    background:linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #000) 0, var(--c) var(--p, 0%), #24242f var(--p, 0%), #24242f 100%);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:box-shadow .2s;}
+  .rec-guide .rec-page input[type=range]:hover{box-shadow:inset 0 1px 2px rgba(0,0,0,.5), 0 0 0 4px color-mix(in srgb, var(--c) 10%, transparent);}
+  .rec-guide .rec-page input[type=range]::-webkit-slider-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;
+    box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 0 0 color-mix(in srgb, var(--c) 40%, transparent);transition:transform .15s cubic-bezier(.3,1.6,.5,1), box-shadow .2s;}
+  .rec-guide .rec-page input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12);}
+  .rec-guide .rec-page input[type=range]:active::-webkit-slider-thumb, .rec-guide .rec-page input[type=range].sd-dragging::-webkit-slider-thumb{transform:scale(1.25);box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 0 6px color-mix(in srgb, var(--c) 28%, transparent);}
+  .rec-guide .rec-page input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;}
+  .rec-guide .rec-page input[type=range]:disabled{filter:grayscale(1);opacity:.5;}
+  .rec-guide .rec-row.rs{row-gap:6px;}
+  .rec-guide .rec-row.rs > input[type=range]{margin:4px 0 2px;}
+  .rec-guide .rec-page .rec-val{font:700 11px 'JetBrains Mono',monospace;color:var(--sec, var(--accent));padding:2px 7px;border-radius:6px;background:color-mix(in srgb, var(--sec, var(--accent)) 13%, transparent);min-width:34px;text-align:center;}
+  /* switches */
+  .rec-guide .rec-page .switch{width:36px;height:20px;}
+  .rec-guide .rec-page .switch .track{background:#24242f;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+  .rec-guide .rec-page .switch .knob{top:3px;left:3px;width:14px;height:14px;background:#8a889c;box-shadow:0 1px 3px rgba(0,0,0,.5);}
+  .rec-guide .rec-page .switch input:checked ~ .track{background:linear-gradient(90deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #000), var(--sec, var(--accent)));border-color:transparent;box-shadow:0 0 12px color-mix(in srgb, var(--sec, var(--accent)) 40%, transparent);}
+  .rec-guide .rec-page .switch input:checked ~ .knob{transform:translateX(16px);background:#fff;}
+  .rec-guide .rec-page .rec-toggle{padding:2px 0;}
+  /* segmented buttons */
+  .rec-guide .rec-page .seg{background:#14141b;border-color:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.45);}
+  .rec-guide .rec-page .seg button{border-radius:6px;padding-top:4px;padding-bottom:4px;font-weight:600;}
+  .rec-guide .rec-page .seg button.active{background:color-mix(in srgb, var(--sec, var(--accent)) 85%, #000);color:#fff;box-shadow:0 2px 8px color-mix(in srgb, var(--sec, var(--accent)) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.15);}
+  /* chips */
+  .rec-guide .rec-chips{gap:6px;}
+  .rec-guide .rec-chip{border-radius:10px;transition:background .2s, border-color .2s, transform .15s;}
+  .rec-guide .rec-chip:hover{transform:translateY(-1px);}
+  /* colour swatches */
+  .rec-guide .rec-page .rec-row input[type=color]{width:34px;height:24px;border-radius:7px;padding:0;cursor:pointer;transition:transform .15s;}
+  .rec-guide .rec-page .rec-row input[type=color]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.18);border-radius:7px;}
+  .rec-guide .rec-page .rec-row input[type=color]:hover{transform:scale(1.08);}
+  /* selects, number + text fields */
+  .rec-guide .rec-page select, .rec-guide .rec-page input[type=number], .rec-guide .rec-page input[type=text], .rec-guide .rec-page textarea{background:#14141b;border:1px solid rgba(255,255,255,.08);border-radius:8px;transition:border-color .2s, box-shadow .2s;}
+  .rec-guide .rec-page select:focus, .rec-guide .rec-page input[type=number]:focus, .rec-guide .rec-page input[type=text]:focus, .rec-guide .rec-page textarea:focus{outline:none;border-color:var(--sec, var(--accent));box-shadow:0 0 0 3px color-mix(in srgb, var(--sec, var(--accent)) 18%, transparent);}
+  /* small buttons */
+  .rec-guide .rec-page .rec-small-btn{border-radius:8px;transition:transform .15s, background .2s, border-color .2s;}
+  .rec-guide .rec-page .rec-small-btn:hover{transform:translateY(-1px);}
+  /* hints read as soft notes */
+  .rec-guide .rec-page .rec-hint{border-radius:9px;background:rgba(255,255,255,.025);border-left-color:color-mix(in srgb, var(--sec, var(--accent)) 50%, transparent);}
   /* slider fine-control pill (build 256) */
   .sd-fine{position:fixed;left:50%;bottom:26px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;pointer-events:none;
     background:rgba(18,16,28,.94);border:1px solid rgba(139,107,255,.45);box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(8px);
@@ -23623,6 +23690,153 @@
   }
   rgApply(false);
 
+  // ===================== Settings grouped by what they do (build 257) =====================
+  // Each card's rows are sorted into small labelled groups (e.g. Tracks: Size & spacing · Order · See-through ·
+  // Waveforms · Text & icons · Background). Groups fold open/closed (remembered). Rows are matched by their setting key;
+  // a row without a key (a button row, a hint) stays with the row before it, a sub-heading goes with the row after it.
+  const RGG_IC = {
+    size: 'M3 5v14h18V5H3zm16 12H5V7h14v10zM7 9h4v2H9v2H7V9zm10 6h-4v-2h2v-2h2v4z',
+    sound: 'M3 10v4h4l5 5V5L7 10H3zm13.5 2A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z',
+    clock: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z',
+    eye: 'M12 4.5C7 4.5 2.7 7.6 1 12c1.7 4.4 6 7.5 11 7.5s9.3-3.1 11-7.5c-1.7-4.4-6-7.5-11-7.5zM12 17a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+    text: 'M5 4v3h5.5v12h3V7H19V4z',
+    palette: 'M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z',
+    move: 'M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z',
+    spark: 'M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z',
+    layers: 'M12 2 2 7l10 5 10-5-10-5zm-8.5 8.6L2 11.5l10 5 10-5-1.5-.9-8.5 4.3z',
+    sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
+    camera: 'M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM9 2 7.2 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3.2L15 2H9z',
+    wave: 'M3 12h2v-2h2v4h2V6h2v12h2V8h2v8h2v-6h2v4h2v-2h1v-2h-1',
+    image: 'M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3 3.5-4.5 4.5 6H5z',
+    gear: 'M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.3 7.3 0 0 0-1.7-1L15 3h-4l-.3 2.9a7.3 7.3 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.3-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5-2.1-1.6zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z',
+    play: 'M8 5v14l11-7z',
+  };
+  const RGG = {
+    format: [
+      { id: 'size', t: 'Size & quality', ic: 'size', k: ['fps', 'quality'] },
+      { id: 'length', t: 'Length & fades', ic: 'clock', k: ['rangeMode', 'renderFadeIn', 'renderFadeOut', 'renderFadeColor', 'renderFadeAudio'] },
+      { id: 'sound', t: 'Sound', ic: 'sound', k: ['audioSource', 'audioFileOffset', 'audioKbps'] },
+    ],
+    margins: [
+      { id: 'margins', t: 'Empty space', ic: 'size', k: ['marginTop', 'marginBottom'] },
+      { id: 'mview', t: 'Options', ic: 'gear', k: ['marginShade', 'fdFollowMargin'] },
+    ],
+    timeline: [
+      { id: 'view', t: 'View', ic: 'eye', k: ['widthMode', 'zoom'] },
+      { id: 'show', t: 'Show on screen', ic: 'layers', k: ['titleOn'] },
+      { id: 'labels', t: 'Labels & clock', ic: 'text', k: ['imgNames', 'imgPlace', 'clock'] },
+    ],
+    layout: [
+      { id: 'size', t: 'Size & spacing', ic: 'size', k: ['trackHeight', 'fillFrame', 'gap', 'clipRound', 'vocalOverflow'] },
+      { id: 'order', t: 'Track order', ic: 'sort', k: ['vocalReorder', 'laneKeys', 'vocalRoles'] },
+      { id: 'waves', t: 'Waveforms', ic: 'wave', k: ['recWaveMirrorToggle', 'harmonyEdge'] },
+      { id: 'see', t: 'See-through', ic: 'eye', k: ['trackOpacity', 'waveOpacity', 'rulerOpacity', 'panelOpacity'], closed: true },
+      { id: 'labels', t: 'Panel, icons & text', ic: 'text', k: ['panelWidth', 'iconSize', 'nameSize', 'headerScale', 'titleSize', 'titleOpacity'], closed: true },
+      { id: 'bg', t: 'Background', ic: 'palette', k: ['bgGrad', 'bgColor'] },
+    ],
+    beat: [
+      { id: 'pick', t: 'Edit style', ic: 'spark', k: ['beatOn', 'fdKeepInst', 'freeditMode'] },
+    ],
+    fdbeat: [
+      { id: 'tempo', t: 'Tempo & timing', ic: 'clock', k: ['beatBpm', 'beatMode', 'beatMarks', 'beatMarksHint', 'beatStart', 'beatEnd', 'beatSnap'] },
+      { id: 'cam', t: 'Camera moves', ic: 'camera', k: ['beatStyle', 'beatEvery', 'beatZoom', 'beatPulse', 'beatSeed'] },
+      { id: 'fx', t: 'Hits', ic: 'spark', k: ['beatShake', 'beatTurn', 'beatTilt', 'beatFlash'] },
+      { id: 'follow', t: 'Moves with the camera', ic: 'move', k: ['beatLyrics', 'beatOrbit'], closed: true },
+      { id: 'check', t: 'Check the beat', ic: 'play', k: ['beatClick', 'beatNow'], closed: true },
+    ],
+    orbit: [
+      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly'] },
+      { id: 'collab', t: 'Image Collab', ic: 'image', k: ['orbitOn', 'orbitFrom', 'orbitWhen', 'orbitStyle', 'orbitSolo', 'orbitNames'] },
+      { id: 'pos', t: 'Position', ic: 'move', k: ['orbitX', 'orbitY'] },
+      { id: 'circle', t: 'Circle & images', ic: 'size', k: ['orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitPerRow'] },
+      { id: 'motion', t: 'Motion', ic: 'spark', k: ['orbit3D', 'orbitTilt', 'orbitLift', 'orbitSpin', 'orbitHop', 'orbitHeight'], closed: true },
+    ],
+    video: [
+      { id: 'box', t: 'Video box', ic: 'size', k: ['videoSpace', 'videoNoStrip', 'videoFit', 'videoSlot', 'videoSize', 'videoEnd'] },
+      { id: 'pic', t: 'Picture', ic: 'image', k: ['videoScale', 'videoRatio', 'videoRatioCustom', 'videoTrim'] },
+      { id: 'frame', t: 'Framing', ic: 'move', k: ['videoFrame', 'videoZoom', 'videoPanX', 'videoPanY'] },
+      { id: 'edge', t: 'Soft edges', ic: 'spark', k: ['videoFeather', 'videoFeatherT'], closed: true },
+    ],
+    opening: [
+      { id: 'text', t: 'Text', ic: 'text', k: ['openOn', 'openStyle', 'openFont', 'openSize', 'openPos', 'openUpper'] },
+      { id: 'time', t: 'Timing', ic: 'clock', k: ['openLen', 'openDelay'] },
+      { id: 'col', t: 'Colours', ic: 'palette', k: ['openColor', 'openAccent', 'openStroke', 'openStrokeColor', 'openStrokeW', 'openDim'], closed: true },
+    ],
+    lyrics: [
+      { id: 'lyr', t: 'Lyrics', ic: 'text', k: ['lyricsOn'] },
+      { id: 'look', t: 'Look', ic: 'spark', k: ['lyricStyle', 'lyricFont', 'lyricSize', 'lyricBounce', 'lyricUpper'] },
+      { id: 'pos', t: 'Position', ic: 'move', k: ['lyricPos', 'lyricSnap', 'lyricSnapTo', 'lyricNudge', 'lyricNudgeX'] },
+      { id: 'col', t: 'Colours', ic: 'palette', k: ['@wordcolour', 'lyricGrad', 'lyricColor', 'lyricStroke', 'lyricStrokeColor', 'lyricStrokeW', 'lyricBlend', 'lyricOpacity'], closed: true },
+    ],
+  };
+  function rggKey(el){
+    if(el.classList.contains('fd-pane')) return '@fd-pane';
+    const own = el.getAttribute('data-rec-row') || el.getAttribute('data-rec');
+    if(own) return own;
+    const lab = (el.querySelector(':scope > span') || {}).textContent || '';
+    if(/^\s*Word colou?r/i.test(lab)) return '@wordcolour';
+    const d = el.querySelector('[data-rec-row], [data-rec]'); if(d) return d.getAttribute('data-rec-row') || d.getAttribute('data-rec');
+    const i = el.id || (el.querySelector('[id]') || {}).id; return i || '';
+  }
+  let rggOpen = {}; try{ rggOpen = JSON.parse(localStorage.getItem('sd.rgg') || '{}') || {}; }catch(e){}
+  function rggBuild(){
+    const conts = [...recPanel.querySelectorAll('.rec-card[data-sec]')].map(c => [c.dataset.sec, c.querySelector('.rec-card-body')]);
+    const bp = document.getElementById('fdBeatPane'); if(bp) conts.push(['fdbeat', bp]);
+    conts.forEach(([sec, body]) => {
+      const def = RGG[sec], card = { dataset: { sec } }; if(!def || !body || body.dataset.rgg) return;
+      body.dataset.rgg = '1';
+      const kids = [...body.children], where = new Map(), boxes = def.map(g => {
+        const box = document.createElement('div'); box.className = 'rgg'; box.dataset.g = g.id;
+        const key = card.dataset.sec + '.' + g.id, open = key in rggOpen ? rggOpen[key] : !g.closed;
+        box.classList.toggle('shut', !open);
+        box.innerHTML = `<button type="button" class="rgg-h" aria-expanded="${open}"><span class="rgg-ic"><svg viewBox="0 0 24 24"><path d="${RGG_IC[g.ic] || RGG_IC.gear}"/></svg></span><b>${g.t}</b><span class="rgg-n"></span><svg class="rgg-chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg></button><div class="rgg-b"><div class="rgg-in"></div></div>`;
+        box.querySelector('.rgg-h').addEventListener('click', () => { const o = box.classList.toggle('shut') === false; box.querySelector('.rgg-h').setAttribute('aria-expanded', String(o)); rggOpen[key] = o; try{ localStorage.setItem('sd.rgg', JSON.stringify(rggOpen)); }catch(e){} });
+        g.k.forEach(k => where.set(k, box)); return box;
+      });
+      // trailing general hints stay at the end of the card
+      let tail = kids.length; while(tail > 0 && kids[tail - 1].classList.contains('rec-hint') && !rggKey(kids[tail - 1])) tail--;
+      const pending = [], seq = []; let cur = boxes[0];
+      const use = (b) => { if(!seq.includes(b)) seq.push(b); };
+      kids.slice(0, tail).forEach(el => {
+        if(el.classList.contains('fd-pane')){ seq.push(el); return; }   // a Freedit's own settings stay as they are, in place
+        const k = rggKey(el), b = k && where.get(k);
+        if(el.classList.contains('rec-subhead') && !b){ pending.push(el); return; }
+        if(b) cur = b;
+        use(cur);
+        pending.splice(0).forEach(p => cur.querySelector('.rgg-in').appendChild(p));
+        cur.querySelector('.rgg-in').appendChild(el);
+      });
+      pending.forEach(p => cur.querySelector('.rgg-in').appendChild(p));
+      // put each group's rows in the listed order (rows without a key keep following theirs)
+      boxes.forEach((box, gi) => {
+        const inner = box.querySelector('.rgg-in'), order = def[gi].k, chunks = []; let ch = null;
+        [...inner.children].forEach(el => { const k = rggKey(el), i = order.indexOf(k); if(i >= 0 || !ch){ ch = { i: i >= 0 ? i : -1, els: [] }; chunks.push(ch); } ch.els.push(el); });
+        chunks.sort((a, b) => (a.i < 0 ? -1 : a.i) - (b.i < 0 ? -1 : b.i)).forEach(c => c.els.forEach(el => inner.appendChild(el)));
+      });
+      boxes.forEach(use);
+      if(seq.every(x => x.classList.contains('rgg'))) seq.splice(0, seq.length, ...boxes);   // no Freedit panes in between: groups in the listed order
+      const frag = document.createDocumentFragment(); seq.forEach(b => frag.appendChild(b));
+      body.insertBefore(frag, kids[tail] || null);
+    });
+    rggCount();
+  }
+  // hide a group whose rows are all hidden; show how many settings it has
+  function rggCount(){
+    recPanel.querySelectorAll('.rgg').forEach(box => {
+      const rows = [...box.querySelectorAll('.rgg-in > *')].filter(el => !el.hidden && el.getAttribute('aria-hidden') !== 'true' && !el.classList.contains('rec-hint') && !el.classList.contains('rec-subhead'));
+      const vis = rows.filter(el => el.offsetParent !== null || box.classList.contains('shut') || !box.offsetParent);
+      box.hidden = rows.length === 0;
+      const n = box.querySelector('.rgg-n'); const c = rows.reduce((a, el) => a + (el.classList.contains('rec-chips') ? el.querySelectorAll('.rec-chip:not([hidden])').length : 1), 0); n.textContent = c ? String(c) : '';
+      void vis;
+    });
+  }
+  // the coloured fill of every slider (how far along it is)
+  function rggFill(r){ const mn = r.min === '' ? 0 : +r.min, mx = r.max === '' ? 100 : +r.max; r.style.setProperty('--p', (mx > mn ? Math.max(0, Math.min(100, (r.value - mn) / (mx - mn) * 100)) : 0).toFixed(1) + '%'); }
+  function rggFillAll(){ recPanel.querySelectorAll('input[type=range]').forEach(rggFill); }
+  recPanel.addEventListener('input', (e) => { if(e.target.type === 'range') rggFill(e.target); }, true);
+  try{ rggBuild(); }catch(e){ console.error('rgg', e); }
+  setInterval(() => { if(recPanel.classList.contains('open')){ rggFillAll(); rggCount(); } }, 700);
+
   // ===================== Sliders: hold Ctrl or Shift for fine control (build 256) =====================
   // Every range slider is dragged by this code instead of the browser's own, so that holding Ctrl or Shift while
   // dragging moves it 10× slower (it follows the mouse's movement instead of jumping to it). A little pill at the
@@ -23972,7 +24186,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 256;                 // ← goes up by one with every published version
+  const SD_BUILD = 257;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
