@@ -1,1 +1,1 @@
-{"build": 259, "version": "V18", "file": "SaiDeck.html", "notes": "Render preview now plays only the part that will be rendered: Play starts at In (or where you are, if that's inside the part) and stops right at Out. Pressing Play at Out starts again from In."}
+{"build": 260, "version": "V18", "file": "SaiDeck.html", "notes": "Video › When it ends has a new None option: nothing happens when the video ends — it stays on screen, held on its last frame, and the tracks don't move."}

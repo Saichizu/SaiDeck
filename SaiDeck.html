@@ -5514,7 +5514,7 @@
         <div class="rec-row" data-rec-row="videoScale" data-hl="video"><span>Picture</span><div class="seg" data-rec="videoScale"><button type="button" data-value="cover">Crop to fill</button><button type="button" data-value="contain">Show whole video</button></div></div>
         <div class="rec-row" data-rec-row="videoRatio" data-hl="video"><span>Ratio</span><div class="seg" data-rec="videoRatio"><button type="button" data-value="video" class="rec-ratio-video" hidden>Video</button><button type="button" data-value="16:9">16:9</button><button type="button" data-value="4:3">4:3</button><button type="button" data-value="1:1">1:1</button><button type="button" data-value="4:5">4:5</button><button type="button" data-value="9:16">9:16</button><button type="button" data-value="custom" title="Your own width : height — type it below, or drag the edges of the video box in the preview">Custom</button></div></div>
         <div class="rec-row rec-ratio-custom" data-rec-row="videoRatioCustom" data-hl="video" title="The box's shape: width : height (any numbers — 16 : 9, 1080 : 700…). Or drag the box's edges in the preview."><span>Custom ratio</span><span class="rec-ratio-in"><input type="number" min="1" max="10000" step="1" data-rec="videoRW"><b>:</b><input type="number" min="1" max="10000" step="1" data-rec="videoRH"></span></div>
-        <div class="rec-row" data-rec-row="videoEnd" data-hl="video" title="When the video ends before the song. Fade out: it fades to see-through, then the tracks slide into its place. Wipe away: the tracks and the panel slide up over it, wiping it off as they go."><span>When it ends</span><div class="seg" data-rec="videoEnd"><button type="button" data-value="fade">Fade out</button><button type="button" data-value="wipe">Wipe away</button></div></div>
+        <div class="rec-row" data-rec-row="videoEnd" data-hl="video" title="When the video ends before the song. Fade out: it fades to see-through, then the tracks slide into its place. Wipe away: the tracks and the panel slide up over it, wiping it off as they go. None: nothing happens — it stays on screen, held on its last frame."><span>When it ends</span><div class="seg" data-rec="videoEnd"><button type="button" data-value="fade">Fade out</button><button type="button" data-value="wipe">Wipe away</button><button type="button" data-value="none">None</button></div></div>
         <div class="rec-row" data-rec-row="videoSlot" data-hl="video"><span>Position</span><select class="rec-select" data-rec="videoSlot"></select></div>
         <div class="rec-row rs" data-rec-row="videoSize" data-hl="video"><span>Size</span><input type="range" min="20" max="100" step="1" data-rec="videoSize"><span class="rec-val" data-rec-val="videoSize"></span></div>
         <div class="rec-row rs" data-rec-row="videoFeather" data-hl="video" title="Soften the edges of the video so it fades into whatever is behind it (no background band) instead of ending in a hard line. 0 = sharp edges."><span>Soft edges</span><input type="range" min="0" max="50" step="1" data-rec="videoFeather"><span class="rec-val" data-rec-val="videoFeather"></span></div>
@@ -14566,7 +14566,7 @@
     videoSpace: false,    // leave a box for a video added later in an editor
     videoRatio: '16:9',   // shape of that box
     videoFit: 'fit',
-    videoEnd: 'fade',     // a video that ends before the song: 'fade' (to see-through, then the tracks close up) / 'wipe' (the tracks slide up over it)
+    videoEnd: 'fade',     // a video that ends before the song: 'fade' (to see-through, then the tracks close up) / 'wipe' (the tracks slide up over it) / 'none' (it stays, on its last frame)
     videoScale: 'cover',  // 'cover' = video fills the box (edges trimmed) / 'contain' = whole video shows      // 'fit' = box of that ratio / 'fill' = box takes all the empty space left
     videoSlot: 'frameTop',// 'frameTop' / '0'..'n' (before track n; n = after the last) / 'frameBottom'
     videoSize: 100,       // box width, % of the frame width
@@ -22022,10 +22022,15 @@
     return String(m).padStart(2, '0') + ':' + s.toFixed(2).padStart(5, '0');
   }
   // the video time shown at song time T (it holds its first frame until it appears)
-  function videoTimeAt(T){ const d = Math.max(0, T - videoDelaySec); return videoStartSec + (videoLenSec > 0 ? Math.min(d, videoLenSec) : d); }
+  function videoTimeAt(T){
+    const d = Math.max(0, T - videoDelaySec);
+    // ("When it ends: None": it holds a frame just before its real end, so it never goes black)
+    if(recSettings.videoEnd === 'none' && projVideo && !projVideo.isImage){ const len = videoLenSec > 0 ? videoLenSec : Math.max(0, (Number(projVideo.dur) || 0) - videoStartSec); if(len > 0.05) return videoStartSec + Math.min(d, Math.max(0.05, len - VIDEO_END_LEAD)); }
+    return videoStartSec + (videoLenSec > 0 ? Math.min(d, videoLenSec) : d);
+  }
   // when the video ends on the song's clock (a shortened video, or one shorter than the song) — Infinity if it never does
   function videoEndSec(){
-    if(!projVideo || projVideo.isImage) return Infinity;
+    if(!projVideo || projVideo.isImage || recSettings.videoEnd === 'none') return Infinity;
     const len = videoLenSec > 0 ? videoLenSec : Math.max(0, (Number(projVideo.dur) || 0) - videoStartSec);
     // (everything finishes a little BEFORE its real last frame: right at the end a video can give no frame or a black
     //  one, which showed as a black rectangle)
@@ -24209,7 +24214,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 259;                 // ← goes up by one with every published version
+  const SD_BUILD = 260;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
