@@ -3961,6 +3961,18 @@
   .rec-tab.on{background:var(--bg-panel);color:#fff;border-color:var(--border);}
   .rec-tab.on::after{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:var(--accent);}
   .rec-page[hidden]{display:none;}
+  /* slider fine-control pill (build 256) */
+  .sd-fine{position:fixed;left:50%;bottom:26px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;pointer-events:none;
+    background:rgba(18,16,28,.94);border:1px solid rgba(139,107,255,.45);box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(8px);
+    font:500 12.5px 'Inter',sans-serif;color:#e9e4ff;white-space:nowrap;opacity:0;transform:translate(-50%, 14px) scale(.96);transition:opacity .2s ease, transform .25s cubic-bezier(.3,.8,.2,1), border-color .2s, background .2s;}
+  .sd-fine.show{opacity:1;transform:translate(-50%, 0) scale(1);}
+  .sd-fine kbd{font:700 11px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;color:#fff;}
+  .sd-fine-ic{font-size:14px;}
+  .sd-fine.on{border-color:#35d0b8;background:rgba(10,32,30,.94);box-shadow:0 10px 34px rgba(0,0,0,.55), 0 0 24px rgba(53,208,184,.3);}
+  .sd-fine.on b{color:#5ef0d4;} .sd-fine.on span:last-child{color:rgba(233,228,255,.65);}
+  .sd-fine.on .sd-fine-ic{animation:fineIc .4s cubic-bezier(.3,1.6,.5,1);}
+  @keyframes fineIc{from{transform:scale(.4) rotate(-30deg)}to{transform:none}}
+  input[type="range"].sd-dragging{cursor:ew-resize;}
   /* ===== Guided render (build 255): rail · inspector · preview · summary ===== */
   .rec-mode{display:flex;align-items:center;gap:14px;flex:none;min-width:0;}
   .rec-mode-seg{display:flex;padding:3px;border-radius:10px;background:#0d0d13;border:1px solid var(--border);}
@@ -23611,6 +23623,66 @@
   }
   rgApply(false);
 
+  // ===================== Sliders: hold Ctrl or Shift for fine control (build 256) =====================
+  // Every range slider is dragged by this code instead of the browser's own, so that holding Ctrl or Shift while
+  // dragging moves it 10× slower (it follows the mouse's movement instead of jumping to it). A little pill at the
+  // bottom tells you about it while you drag, and lights up when fine control is on. (Touch keeps the normal slider.)
+  const FINE = { el: null, t: 0, used: 0 };
+  try{ FINE.used = +(localStorage.getItem('sd.fineUsed') || 0); }catch(e){}
+  function fineHint(state){
+    let el = FINE.el;
+    if(!el){ el = FINE.el = document.createElement('div'); el.className = 'sd-fine'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+    clearTimeout(FINE.t);
+    if(state === 'hide'){ FINE.t = setTimeout(() => el.classList.remove('show'), 1100); return; }
+    const on = state === 'fine';
+    el.classList.toggle('on', on);
+    el.innerHTML = on ? '<span class="sd-fine-ic">🎯</span><b>Fine control</b><span>moving 10× slower</span>'
+      : '<span class="sd-fine-ic">💡</span><span>Hold <kbd>Ctrl</kbd> or <kbd>Shift</kbd> while dragging to move it slowly and precisely</span>';
+    el.classList.add('show');
+  }
+  document.addEventListener('pointerdown', (e) => {
+    const r = e.target;
+    if(!(r instanceof HTMLInputElement) || r.type !== 'range' || r.disabled || e.button !== 0 || e.pointerType === 'touch') return;
+    const rect = r.getBoundingClientRect(); if(rect.width < 30 || rect.height > rect.width) return;
+    e.preventDefault();
+    try{ r.focus({ preventScroll: true }); }catch(err){}
+    const min = r.min === '' ? 0 : +r.min, max = r.max === '' ? 100 : +r.max, step = r.step === 'any' ? 0 : (r.step === '' ? 1 : +r.step);
+    if(!(max > min)) return;
+    const th = 14, usable = Math.max(10, rect.width - th);
+    const at = (x) => min + Math.max(0, Math.min(1, (x - rect.left - th / 2) / usable)) * (max - min);
+    const snap = (v) => { v = Math.max(min, Math.min(max, v)); if(step > 0){ v = min + Math.round((v - min) / step) * step; const d = (String(step).split('.')[1] || '').length; v = +v.toFixed(Math.min(10, d + 2)); } return Math.max(min, Math.min(max, v)); };
+    const fine0 = e.ctrlKey || e.shiftKey;
+    let v = fine0 ? +r.value : at(e.clientX), lastX = e.clientX, rel = fine0, moved = false, fineSeen = fine0, changed = false;
+    const set = () => { const s = String(snap(v)); if(r.value !== s){ r.value = s; changed = true; r.dispatchEvent(new Event('input', { bubbles: true })); } };
+    set();
+    try{ r.setPointerCapture(e.pointerId); }catch(err){}
+    r.classList.add('sd-dragging');
+    const hint = (fine) => { if(fine) fineHint('fine'); else if(FINE.used < 6) fineHint('tip'); };
+    if(fine0) hint(true);
+    const move = (ev) => {
+      if(ev.pointerId !== e.pointerId) return;
+      const fine = ev.ctrlKey || ev.shiftKey, dx = ev.clientX - lastX; lastX = ev.clientX;
+      if(!moved && Math.abs(ev.clientX - e.clientX) > 2){ moved = true; hint(fine); }
+      if(fine){ rel = true; v += dx / usable * (max - min) * 0.1; if(!fineSeen){ fineSeen = true; } }
+      else if(rel) v += dx / usable * (max - min);         // after fine control, keep following the movement (no jump)
+      else v = at(ev.clientX);
+      if(moved && FINE.el && FINE.el.classList.contains('on') !== fine) hint(fine);
+      set();
+    };
+    const key = (ev) => { if(moved && (ev.key === 'Control' || ev.key === 'Shift')) hint(ev.type === 'keydown'); };
+    const up = (ev) => {
+      if(ev.pointerId !== e.pointerId) return;
+      r.removeEventListener('pointermove', move); r.removeEventListener('pointerup', up); r.removeEventListener('pointercancel', up);
+      document.removeEventListener('keydown', key, true); document.removeEventListener('keyup', key, true);
+      r.classList.remove('sd-dragging');
+      if(changed) r.dispatchEvent(new Event('change', { bubbles: true }));
+      if(fineSeen){ FINE.used++; try{ localStorage.setItem('sd.fineUsed', String(FINE.used)); }catch(err){} }
+      fineHint('hide');
+    };
+    r.addEventListener('pointermove', move); r.addEventListener('pointerup', up); r.addEventListener('pointercancel', up);
+    document.addEventListener('keydown', key, true); document.addEventListener('keyup', key, true);
+  }, true);
+
   // Per-frame list of where each element was drawn (preview only).
   var hlFrame = null;
   // what can be dragged on the preview, where it was drawn (frame px)
@@ -23900,7 +23972,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 255;                 // ← goes up by one with every published version
+  const SD_BUILD = 256;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
