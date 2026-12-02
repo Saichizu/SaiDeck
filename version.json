@@ -1,1 +1,1 @@
-{"build": 258, "version": "V18", "file": "SaiDeck.html", "notes": "With a Freedit on, the SaiDeck logo (Title) no longer sits on a black stripe — the Freedit's scene shows behind it."}
+{"build": 259, "version": "V18", "file": "SaiDeck.html", "notes": "Render preview now plays only the part that will be rendered: Play starts at In (or where you are, if that's inside the part) and stops right at Out. Pressing Play at Out starts again from In."}

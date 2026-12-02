@@ -9932,6 +9932,11 @@
       }
     } else {
       if(playheadTime >= totalDuration()) playheadTime = 0;
+      // the Render preview plays only the part that will be rendered: from In (or from where you are, if that's
+      // inside it) to Out — starting at Out or outside the part jumps back to In
+      if(recPanelReady && recPanel.classList.contains('open')){
+        try{ const r = exportRange(); if(playheadTime < r.a - 0.001 || playheadTime >= r.b - 0.05) playheadTime = r.a; }catch(e){}
+      }
       playAnchor = playheadTime;
       startPlayback();
     }
@@ -21681,7 +21686,9 @@
   recSeek.addEventListener('change', endRecSeek);
   function updateRecStageBar(){
     const r = exportRange();
-    const now = isPlaying ? currentPlayheadTime() : playheadTime;
+    let now = isPlaying ? currentPlayheadTime() : playheadTime;
+    // reached Out: stop right there (the preview never plays past the rendered part)
+    if(isPlaying && now >= r.b){ stopPlayback(false); seekTo(r.b); now = r.b; }
     const span = Math.max(0.001, r.b - r.a);
     const rel = Math.max(0, Math.min(span, now - r.a));
     recStageTime.textContent = fmtTime(rel) + ' / ' + fmtTime(span);
@@ -24202,7 +24209,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 258;                 // ← goes up by one with every published version
+  const SD_BUILD = 259;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
