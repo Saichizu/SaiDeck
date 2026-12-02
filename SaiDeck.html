@@ -18945,6 +18945,16 @@
     };
     one(0, 0, mT); one(1, yB, mB);
   }
+  // the Freedit's scene behind the Title band, kept before the tracks are drawn: when the title sticks to the top
+  // (the camera moves the tracks), it goes back behind the logo instead of a plain background stripe
+  function fdTitleGrab(ctx, M, y0, h){
+    const cv = ctx.canvas; FDM.title = null; if(h <= 0) return;
+    const sx = Math.max(0, Math.floor(M.e)), sy = Math.max(0, Math.floor(M.f + y0 * M.d)), sw = Math.min(cv.width - sx, Math.ceil(RENDER_W * M.a)), sh = Math.min(cv.height - sy, Math.ceil(h * M.d) + 1);
+    if(sw < 1 || sh < 1) return;
+    let c = FDM.ct; if(!c || c.width !== sw || c.height !== sh){ c = FDM.ct = document.createElement('canvas'); c.width = sw; c.height = sh; }
+    const g = c.getContext('2d'); g.clearRect(0, 0, sw, sh); g.drawImage(cv, sx, sy, sw, sh, 0, 0, sw, sh);
+    FDM.title = [c, sx, sy];
+  }
   function fdMarginPut(ctx){
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     for(const [c, x, y] of FDM.strips) ctx.drawImage(c, x, y);
@@ -19200,6 +19210,8 @@
     // ("Tracks can go off the frame": the tracks carry on through the bottom margin to the frame's edge, not cut off at it)
     const mBpaint = overflowOK ? 0 : mB;
     if(fdMarg) fdMarginGrab(ctx, M0, mT, contentBottom, mBpaint);
+    const fdTitleScene = !!(S.beatOn && S.freeditMode && S.freeditMode !== 'beat') && topStick && titleH > 0;
+    if(fdTitleScene) fdTitleGrab(ctx, M0, titleY, titleH); else FDM.title = null;
     if(S.showHeader && !topStick){ drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH); }
     const drawTitle = () => { if(titleH > 0){ const ta = rOpac('titleOpacity'); if(ta > 0.001){ ctx.save(); ctx.globalAlpha *= ta; drawSaiDeckLogo(ctx, RENDER_W / 2, titleY + titleH / 2, titleH * 0.62, pt); ctx.restore(); } hlAdd('title', 0, titleY, RENDER_W, titleH); } };
     if(!topStick) drawTitle();
@@ -19934,7 +19946,11 @@
       if(!S.showRuler){ ctx.fillRect(0, mT, RENDER_W, headerY - mT); }
       drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH);
     }
-    if(topStick && titleH > 0){ ctx.fillStyle = bgPaint(); ctx.fillRect(0, titleY, RENDER_W, titleH); drawTitle(); }
+    if(topStick && titleH > 0){
+      if(FDM.title){ const [c, x, y] = FDM.title; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, x, y); ctx.restore(); }
+      else { ctx.fillStyle = bgPaint(); ctx.fillRect(0, titleY, RENDER_W, titleH); }
+      drawTitle();
+    }
     if(!orbitWithCam) drawImageOrbit(ctx, u, laneCamM);
     drawJunnyyMid(ctx, pt, u);               // Freedit · Junnyy: grade + lights (under the lyrics)
     drawJvkeMid(ctx, pt, u);                 // Freedit · JVKE: sunset light
@@ -24186,7 +24202,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 257;                 // ← goes up by one with every published version
+  const SD_BUILD = 258;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
