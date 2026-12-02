@@ -223,7 +223,7 @@
   .dash-sp{flex:1;}
   .dash-me{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:600 13px 'Inter',sans-serif;}
   .dash-me.off{color:rgba(241,236,255,.6);} .dash-dot{width:8px;height:8px;border-radius:50%;background:#3ed39a;box-shadow:0 0 8px #3ed39a;}
-  .dash-cols{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start;}
+  .dash-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start;}
   @media (max-width:820px){.dash-cols{grid-template-columns:1fr;} .dash-online{order:-1;}}
   .dash-card{position:relative;background:rgba(23,20,40,.72);border:1px solid rgba(180,140,255,.25);border-radius:18px;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);backdrop-filter:blur(8px);display:flex;flex-direction:column;gap:12px;text-align:left;color:inherit;font:inherit;}
   .dash-card h2{margin:0;font:700 19px 'Inter',sans-serif;} .dash-card p{margin:0;color:rgba(241,236,255,.75);font-size:13.5px;line-height:1.5;}
@@ -781,6 +781,56 @@
   .sdu-b{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;font:700 12.5px 'Inter',sans-serif;border:1px solid var(--border);color:var(--text-dim);}
   .sdu-b.pri{background:#b48cff;border-color:#b48cff;color:#16102a;} .sdu-b:focus-visible{outline:2px solid #fff;outline-offset:2px;}
   /* the welcome screen */
+  /* ===== start screen: Studio | Lounge windows (build 252) ===== */
+  .sd-launch{position:fixed;inset:0;z-index:2147481500;display:flex;align-items:center;justify-content:center;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 0%, #1d1238 0%, #0b0913 55%, #060509 100%);color:#f1ecff;font-family:'Inter',sans-serif;
+    animation:sdlIn .45s ease-out;transition:opacity .45s ease;}
+  .sd-launch.out{opacity:0;pointer-events:none;}
+  @keyframes sdlIn{from{opacity:0}to{opacity:1}}
+  .sdl-bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.35;animation:sdlBlob 16s ease-in-out infinite alternate;}
+  .sdl-bg i:nth-child(1){width:46vw;height:46vw;left:-12vw;top:10vh;background:#6b3cff;}
+  .sdl-bg i:nth-child(2){width:40vw;height:40vw;right:-10vw;top:-8vh;background:#ff3d7f;animation-delay:-5s;}
+  .sdl-bg i:nth-child(3){width:34vw;height:34vw;left:34vw;bottom:-18vw;background:#1fc8e6;animation-delay:-9s;opacity:.22;}
+  @keyframes sdlBlob{to{transform:translate(6vw,-4vh) scale(1.15)}}
+  .sdl-in{position:relative;width:min(1240px, 94vw);display:flex;flex-direction:column;align-items:center;gap:clamp(14px, 3vh, 30px);}
+  .sdl-head{display:flex;align-items:center;gap:10px;font-size:22px;letter-spacing:.01em;animation:sdlUp .6s cubic-bezier(.2,.8,.3,1) backwards;}
+  .sdl-head .dash-logo{width:40px;height:40px;}
+  .sdl-hi{margin-left:10px;padding-left:14px;border-left:1px solid rgba(255,255,255,.18);color:rgba(241,236,255,.6);font-weight:500;font-size:16px;}
+  .sdl-wins{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px, 3vw, 40px);width:100%;perspective:1400px;}
+  .sdl-win{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;cursor:pointer;border-radius:16px;overflow:hidden;
+    background:#14121e;border:1px solid rgba(255,255,255,.1);box-shadow:0 18px 50px rgba(0,0,0,.55);
+    --acc:#8b6bff;transform-style:preserve-3d;
+    transform:translateY(0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1);
+    transition:transform .35s cubic-bezier(.2,.8,.3,1), box-shadow .35s, border-color .35s, opacity .35s, filter .35s;
+    animation:sdlUp .7s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--d, 0ms) + 120ms);}
+  .sdl-win[data-go="lounge"]{--acc:#ff4d8d;}
+  .sdl-win::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:0;transition:opacity .35s;
+    background:radial-gradient(60% 50% at var(--gx, 50%) var(--gy, 40%), rgba(255,255,255,.14), transparent 70%);}
+  .sdl-win.hot{transform:translateY(-10px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.03);border-color:var(--acc);
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px var(--acc), 0 0 60px color-mix(in srgb, var(--acc) 45%, transparent);}
+  .sdl-win.hot::after{opacity:1;}
+  .sdl-win.dim{opacity:.55;filter:saturate(.6);transform:scale(.97);}
+  .sdl-win:focus-visible{outline:none;}
+  .sdl-tb{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#1d1a2a;border-bottom:1px solid rgba(255,255,255,.07);font:600 11.5px 'Inter',sans-serif;color:rgba(241,236,255,.65);flex:none;}
+  .sdl-tb i{width:10px;height:10px;border-radius:50%;background:#ff5f57;} .sdl-tb i:nth-child(2){background:#febc2e;} .sdl-tb i:nth-child(3){background:#28c840;margin-right:8px;}
+  .sdl-tb span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
+  .sdl-on{font-style:normal;color:#5ee38f;font-weight:700;}
+  .sdl-view{position:relative;aspect-ratio:16/10;max-height:56vh;background:#0c0b12;overflow:hidden;}
+  .sdl-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transition:transform .5s cubic-bezier(.2,.8,.3,1);}
+  .sdl-win.hot .sdl-view canvas{transform:scale(1.05);}
+  .sdl-cap{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;background:linear-gradient(180deg, #17142a, #120f1e);flex:none;}
+  .sdl-cap b{font-size:20px;color:#fff;} .sdl-cap span{font-size:13px;color:rgba(241,236,255,.62);}
+  .sdl-win.hot .sdl-cap b{color:color-mix(in srgb, var(--acc) 55%, #fff);}
+  .sdl-foot{font-size:12px;color:rgba(241,236,255,.45);display:flex;gap:6px;align-items:center;animation:sdlUp .6s .4s backwards;}
+  .sdl-foot kbd{font:600 11px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);}
+  @keyframes sdlUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  /* picked: the window flies to fill the screen; the rest fades */
+  .sd-launch.going .sdl-head, .sd-launch.going .sdl-foot, .sd-launch.going .sdl-win:not(.zoom){opacity:0;transition:opacity .3s;}
+  .sd-launch.going .sdl-bg{opacity:0;transition:opacity .5s;}
+  .sdl-win.zoom{z-index:5;animation:none;transition:none;border-radius:0;}
+  .sdl-win.zoom .sdl-tb, .sdl-win.zoom .sdl-cap{opacity:0;transition:opacity .25s;}
+  @media (max-width:760px){ .sdl-wins{grid-template-columns:1fr;} .sdl-view{aspect-ratio:16/8;max-height:26vh;} .sdl-cap{padding:10px 14px;} .sdl-cap b{font-size:17px;} .sdl-hi{display:none;} .sdl-foot{display:none;} }
+  @media (prefers-reduced-motion:reduce){ .sdl-win, .sdl-bg i, .sdl-head{animation:none !important;} }
   .sd-welcome{position:fixed;inset:0;z-index:2147482000;background:radial-gradient(80% 70% at 50% 40%, #2a1d4a 0%, #120d22 55%, #07060d 100%);display:flex;align-items:center;justify-content:center;cursor:pointer;animation:sduIn .5s ease-out;transition:opacity .7s ease, transform .7s ease;}
   .sd-welcome.out{opacity:0;transform:scale(1.04);pointer-events:none;}
   .sd-welcome canvas{position:absolute;inset:0;}
@@ -3896,7 +3946,10 @@
   .rec-top-render .rec-render-btn{width:auto;height:34px;padding:0 18px;margin:0;font-size:13px;}
   .rec-top-render .rec-foot-info{order:-1;font-size:11px;color:var(--text-faint);white-space:nowrap;}
   /* the side panels, each with a row of tabs */
-  .rec-dock{grid-row:2;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg-panel);}
+  .rec-dock{grid-row:2;display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--bg-panel);container-type:inline-size;}
+  .rec-panel.rec-port .rec-stage{padding-left:12px;padding-right:12px;}
+  .rec-panel.rec-port{transition:opacity .18s ease, grid-template-columns .3s ease;}
+  @container (min-width:600px){ .rec-dock .rec-page:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit, minmax(290px, 1fr));align-items:start;gap:8px;} .rec-dock .rec-page > :not(.rec-card){grid-column:1 / -1;} }
   .rec-dock-l{grid-column:1;border-right:1px solid var(--border);}
   .rec-dock-r{grid-column:3;border-left:1px solid var(--border);}
   .rec-tabs{display:flex;gap:2px;padding:6px 8px 0;border-bottom:1px solid var(--border);background:#15161c;flex-shrink:0;overflow-x:auto;scrollbar-width:none;}
@@ -4614,7 +4667,7 @@
         </span>
         <span id="brandName">SaiDeck</span>
       </span>
-      <button type="button" class="home-btn" id="homeBtn" title="Back to the lounge (home)" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+      <button type="button" class="home-btn" id="homeBtn" title="Home — choose Studio or Lounge" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
       <span class="title" id="projTitle" title="Click to rename session">Untitled session</span>
       <button type="button" class="tutorial-btn" id="tutorialBtn" title="Show what the less obvious buttons do">
         <span class="q">?</span><span class="tut-lab">Tutorial</span>
@@ -14023,7 +14076,7 @@
     toast('Started a new session.', 1800);
   }
   $('newSessionBtn').addEventListener('click', newSession);
-  $('homeBtn').addEventListener('click', () => homeOpen());
+  $('homeBtn').addEventListener('click', () => sdLaunch());
   // ---------- Save as ----------
   // Suggests "name(1)", or the next number up if the name already ends in
   // one (and skips numbers already used in the project folder).
@@ -20511,6 +20564,21 @@
     if(w > availW){ w = availW; h = w * p.h / p.w; }
     recPreviewWrap.style.width = Math.floor(w) + 'px';
     recPreviewWrap.style.height = Math.floor(h) + 'px';
+    recPortraitDocks(p, availH);
+  }
+  // build 252: a tall (portrait) video leaves a lot of empty space beside it, so the left and right settings
+  // columns grow to fill it — only a slim gap is left on each side of the preview, and wide columns show their
+  // cards side by side, so more settings are in reach at once.
+  function recPortraitDocks(p, h){
+    const pw = recPanel.clientWidth, port = p.h > p.w && pw > 820;
+    recPanel.classList.toggle('rec-port', port);
+    if(!port){ if(recPanel.style.getPropertyValue('--dock-l')){ recPanel.style.removeProperty('--dock-l'); recPanel.style.removeProperty('--dock-r'); } return; }
+    const vw = Math.ceil(h * p.w / p.h), stageW = vw + 2 * 12, rest = Math.max(0, pw - stageW);
+    const base = pw > 1250 ? [340, 370] : [300, 320];
+    if(rest <= base[0] + base[1]){ recPanel.style.removeProperty('--dock-l'); recPanel.style.removeProperty('--dock-r'); return; }
+    const l = Math.floor(rest * base[0] / (base[0] + base[1])), r = Math.floor(rest - l);
+    const cur = parseFloat(recPanel.style.getPropertyValue('--dock-l')) || 0;
+    if(Math.abs(cur - l) > 1){ recPanel.style.setProperty('--dock-l', l + 'px'); recPanel.style.setProperty('--dock-r', r + 'px'); }
   }
 
   // Position choices for the video space: frame top, every gap between
@@ -23503,7 +23571,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 251;                 // ← goes up by one with every published version
+  const SD_BUILD = 252;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -25206,14 +25274,9 @@
     }
     D.innerHTML = `<div class="dash-bg" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="dash-in">
-        <div class="dash-top"><button type="button" class="dash-back" data-a="back" title="Back to the lounge">←</button><span class="dash-logo"></span><span class="dash-name">SaiDeck Studio</span><span class="dash-sp"></span>${sdUpdClone()}${dashMe()}</div>
+        <div class="dash-top"><button type="button" class="dash-back" data-a="back" title="Home">←</button><span class="dash-logo"></span><span class="dash-name">SaiDeck Studio</span><span class="dash-sp"></span>${sdUpdClone()}${dashMe()}</div>
         <div class="dash-cols">
           ${main}
-          <button type="button" class="dash-card dash-online" data-a="back">
-            <span class="dash-oi">🏫</span><h2>Back to the lounge</h2>
-            <p>Hang out with everyone, play the games in the Game Hall, or explore the school.</p>
-            <span class="dash-btn alt">← Back to the lounge</span>
-          </button>
         </div>
         <div class="dash-foot">Build ${SD_BUILD}</div>
       </div>`;
@@ -25257,6 +25320,7 @@
       }catch(err){ if(err && err.name !== 'AbortError') console.error(err); }
     }
     else if(a === 'editor') editorEnter();
+    else if(a === 'back' && !document.body.classList.contains('sd-home')){ if(b.classList.contains('dash-back')) sdLaunch(); else homeOpen(); }   // from the Studio: the arrow goes Home, the card to the lounge
     else if(a === 'online' || a === 'back') dashClose();
   }
   // SaiDeck Online: only the chat and the games
@@ -25423,7 +25487,7 @@
   // open the dashboard when SaiDeck starts (after the folder has had its chance to reconnect by itself)
   setTimeout(() => {
     try{ sessionStorage.removeItem('sd.goOnline'); }catch(e){}
-    try{ if(localStorage.getItem('sd.dash.skip') !== '1') homeOpen(); }catch(e){ homeOpen(); }
+    try{ if(localStorage.getItem('sd.dash.skip') !== '1') sdLaunch(); }catch(e){ sdLaunch(); }
   }, 0);
   function chatRenderSetup(fromSettings){
     const name = chatName();
@@ -36990,13 +37054,147 @@
   }
   // ===================== Home (build 206): the lounge is the home screen =====================
   const homeIsOn = () => document.body.classList.contains('sd-home');
+  // ===================== The start screen (build 252): two windows — Studio on the left, Lounge on the right =====================
+  // Hover a window and it lifts, tilts toward your cursor and its little live preview speeds up; pick one and the window
+  // zooms in to fill the screen, straight into that app. The Home buttons bring you back here.
+  const SDL = { el: null, raf: 0, hot: null, busy: false };
+  function sdLaunchIsOn(){ return !!(SDL.el && SDL.el.isConnected); }
+  function sdLaunch(){
+    if(sdLaunchIsOn()) return;
+    try{ stopPlayback(true); }catch(e){}
+    try{ dashClose(); }catch(e){}
+    try{ lgPause(); }catch(e){}
+    try{ lgSprites(); }catch(e){}
+    const L = document.createElement('div'); L.className = 'sd-launch'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-label', 'SaiDeck — choose Studio or Lounge');
+    const online = (() => { try{ const now = Date.now() + (PRES.offset || 0); return Object.values(PRES.list || {}).filter(p => p && p.x !== false && typeof p.t === 'number' && now - p.t < 150000).length; }catch(e){ return 0; } })();
+    L.innerHTML = `<div class="sdl-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="sdl-in">
+        <div class="sdl-head"><span class="dash-logo"></span><b>SaiDeck</b><span class="sdl-hi">Where to?</span></div>
+        <div class="sdl-wins">
+          <button type="button" class="sdl-win" data-go="studio" aria-label="Open the Studio — make song videos">
+            <div class="sdl-tb"><i></i><i></i><i></i><span>SaiDeck Studio</span></div>
+            <div class="sdl-view"><canvas></canvas></div>
+            <div class="sdl-cap"><b>🎛️ Studio</b><span>Make song videos: your projects, tracks, lyrics and renders</span></div>
+          </button>
+          <button type="button" class="sdl-win" data-go="lounge" aria-label="Open the Lounge — hang out and play">
+            <div class="sdl-tb"><i></i><i></i><i></i><span>SaiDeck Lounge</span>${online ? `<em class="sdl-on">● ${online} online</em>` : ''}</div>
+            <div class="sdl-view"><canvas></canvas></div>
+            <div class="sdl-cap"><b>🏫 Lounge</b><span>Hang out, chat and play games with everyone</span></div>
+          </button>
+        </div>
+        <div class="sdl-foot"><kbd>←</kbd><kbd>→</kbd> choose · <kbd>Enter</kbd> open</div>
+      </div>`;
+    try{ L.querySelector('.dash-logo').appendChild(Object.assign(new Image(), { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SD_EMBLEM_SVG), alt: '' })); }catch(e){}
+    document.body.appendChild(L); SDL.el = L; SDL.busy = false; SDL.hot = null;
+    const wins = [...L.querySelectorAll('.sdl-win')];
+    const setHot = (w) => { SDL.hot = w; wins.forEach(x => { x.classList.toggle('hot', x === w); x.classList.toggle('dim', !!w && x !== w); }); };
+    wins.forEach((w, i) => {
+      w.style.setProperty('--d', (i * 120) + 'ms');
+      w.addEventListener('pointerenter', () => setHot(w));
+      w.addEventListener('pointerleave', () => { if(SDL.hot === w) setHot(null); w.style.removeProperty('--rx'); w.style.removeProperty('--ry'); });
+      w.addEventListener('pointermove', (e) => { const r = w.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5;
+        w.style.setProperty('--rx', (-py * 7).toFixed(2) + 'deg'); w.style.setProperty('--ry', (px * 9).toFixed(2) + 'deg');
+        w.style.setProperty('--gx', ((px + .5) * 100).toFixed(1) + '%'); w.style.setProperty('--gy', ((py + .5) * 100).toFixed(1) + '%'); });
+      w.addEventListener('focus', () => setHot(w));
+      w.addEventListener('click', () => sdLaunchGo(w));
+    });
+    L.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); const w = wins[e.key === 'ArrowLeft' ? 0 : 1]; setHot(w); w.focus({ preventScroll: true }); }
+      else if((e.key === 'Enter' || e.key === ' ') && SDL.hot){ e.preventDefault(); sdLaunchGo(SDL.hot); }
+    });
+    L.addEventListener('keyup', (e) => e.stopPropagation());
+    // the little live previews
+    const cvs = wins.map(w => w.querySelector('canvas')), sp = [1, 1];
+    const t0 = performance.now(); let last = t0, tt = [0, 0];
+    const walkers = Array.from({ length: 6 }, (_, i) => ({ c: (i * 7 + 2) % LG_SPRITES.length, x: .1 + Math.random() * .8, y: .55 + Math.random() * .35, tx: Math.random(), ty: .55 + Math.random() * .35, face: 1, wait: Math.random() * 2 }));
+    const tick = (now) => {
+      if(!sdLaunchIsOn()){ cancelAnimationFrame(SDL.raf); return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now;
+      cvs.forEach((cv, i) => {
+        const hot = wins[i].classList.contains('hot'); sp[i] += ((hot ? 2.4 : 1) - sp[i]) * Math.min(1, dt * 6); tt[i] += dt * sp[i];
+        const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = Math.max(10, r.width), H = Math.max(10, r.height);
+        if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+        const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        try{ (i ? sdlLounge : sdlStudio)(g, W, H, tt[i], dt * sp[i], walkers); }catch(e){}
+      });
+      SDL.raf = requestAnimationFrame(tick);
+    };
+    SDL.raf = requestAnimationFrame(tick);
+    setTimeout(() => { if(sdLaunchIsOn() && !document.querySelector('.sd-welcome')) wins[0].focus({ preventScroll: true }); }, 700);
+  }
+  // pick one: the window zooms in to fill the screen, the app opens underneath, then the start screen fades away
+  function sdLaunchGo(w){
+    if(SDL.busy || !sdLaunchIsOn()) return; SDL.busy = true;
+    const L = SDL.el, go = w.dataset.go, r = w.getBoundingClientRect();
+    L.classList.add('going'); w.classList.add('zoom');
+    const s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.04, dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    try{ w.animate([{ transform: 'translateY(-6px) scale(1.02)' }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: still ? 1 : 700, easing: 'cubic-bezier(.65,0,.2,1)', fill: 'forwards' }); }catch(e){}
+    try{ sbSfx('whoosh'); }catch(e){}
+    setTimeout(() => {
+      try{ if(go === 'lounge') homeOpen(); else { editorEnter(); dashOpen(); } }catch(e){ console.error(e); }
+      L.classList.add('out');
+      setTimeout(() => { cancelAnimationFrame(SDL.raf); L.remove(); SDL.el = null; SDL.busy = false; }, 450);
+    }, still ? 10 : 520);
+  }
+  // ---- the Studio preview: a little timeline with clips sliding by, a playhead, and a tiny video playing above ----
+  function sdlStudio(g, W, H, t){
+    g.fillStyle = '#121219'; g.fillRect(0, 0, W, H);
+    const vh = H * .46, vw = vh * 9 / 16, vx = W / 2 - vw / 2, vy = H * .05;
+    // the video (a vertical frame with colourful lanes and bouncing notes)
+    const vg = g.createLinearGradient(0, vy, 0, vy + vh); vg.addColorStop(0, '#2a1450'); vg.addColorStop(1, '#0d0a1e'); g.fillStyle = vg; g.fillRect(vx, vy, vw, vh);
+    const COLS = ['#ff6fae', '#57e1ff', '#ffd166', '#8b6bff', '#35d0b8'];
+    for(let k = 0; k < 5; k++){ const ly = vy + vh * (.16 + k * .16); g.strokeStyle = COLS[k] + '55'; g.lineWidth = 1; g.beginPath(); g.moveTo(vx + 4, ly); g.lineTo(vx + vw - 4, ly); g.stroke();
+      for(let j = 0; j < 6; j++){ const nx = vx + vw - ((t * 30 * (1 + k * .15) + j * 37 + k * 11) % (vw + 30)), nw = 8 + ((j * 13 + k) % 4) * 5; g.fillStyle = COLS[k]; g.shadowColor = COLS[k]; g.shadowBlur = 6; g.fillRect(nx, ly - 2.5 - Math.sin(j + k) * 3, nw, 5); } }
+    g.shadowBlur = 0; g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(vx + vw * .5 - .5, vy + 4, 1, vh - 8);
+    g.strokeStyle = 'rgba(255,255,255,.18)'; g.strokeRect(vx + .5, vy + .5, vw - 1, vh - 1);
+    // the timeline
+    const ty = vy + vh + H * .06, th = H - ty - H * .04, rows = 5, rh = th / rows;
+    g.fillStyle = '#1b1b25'; g.fillRect(0, ty - 10, W, 10); g.fillStyle = '#6a6880'; for(let x = -((t * 40) % 20); x < W; x += 20) g.fillRect(x, ty - (Math.round((x + t * 40) / 20) % 4 ? 4 : 8), 1, 8);
+    for(let k = 0; k < rows; k++){
+      const y = ty + k * rh; g.fillStyle = k % 2 ? '#16161f' : '#191923'; g.fillRect(0, y, W, rh);
+      g.fillStyle = COLS[k]; g.fillRect(4, y + rh * .3, 3, rh * .4);
+      for(let j = 0; j < 4; j++){
+        const cw = W * (.18 + ((j * 7 + k * 3) % 5) * .05), cx = ((j * W * .34 + k * 23) - t * 26) % (W * 1.36); const x0 = cx < -cw ? cx + W * 1.36 : cx;
+        g.fillStyle = COLS[k] + '40'; g.fillRect(x0 + 14, y + 3, cw, rh - 6); g.strokeStyle = COLS[k] + 'cc'; g.lineWidth = 1; g.strokeRect(x0 + 14.5, y + 3.5, cw - 1, rh - 7);
+        g.strokeStyle = COLS[k]; g.beginPath(); for(let q = 0; q < cw; q += 3){ const a = Math.abs(Math.sin((q + j * 40) * .15) * Math.sin((q + k * 9) * .031)) * (rh * .32); g.moveTo(x0 + 14 + q, y + rh / 2 - a); g.lineTo(x0 + 14 + q, y + rh / 2 + a); } g.stroke();
+      }
+    }
+    const px = W * (.35 + .25 * Math.sin(t * .6)); g.fillStyle = '#ff4d6d'; g.shadowColor = '#ff4d6d'; g.shadowBlur = 8; g.fillRect(px, ty - 10, 2, th + 10); g.shadowBlur = 0;
+    g.beginPath(); g.moveTo(px - 5, ty - 10); g.lineTo(px + 7, ty - 10); g.lineTo(px + 1, ty - 3); g.fill();
+  }
+  // ---- the Lounge preview: a bit of the Great Hall with real lounge characters wandering about ----
+  function sdlLounge(g, W, H, t, dt, walkers){
+    // wall + floor
+    const wy = H * .34; const wg = g.createLinearGradient(0, 0, 0, wy); wg.addColorStop(0, '#2a0a18'); wg.addColorStop(1, '#5a1426'); g.fillStyle = wg; g.fillRect(0, 0, W, wy);
+    for(let k = 0; k < 3; k++){ const ax = W * (.2 + k * .3), aw = W * .1; g.fillStyle = '#12061a'; g.beginPath(); g.moveTo(ax - aw / 2, wy - 6); g.lineTo(ax - aw / 2, wy * .4); g.arc(ax, wy * .4, aw / 2, Math.PI, 0); g.lineTo(ax + aw / 2, wy - 6); g.fill();
+      g.fillStyle = '#f4ecd0'; g.beginPath(); g.arc(ax, wy * .38, aw * .18, 0, 7); g.fill(); g.fillStyle = '#12061a'; g.beginPath(); g.arc(ax + aw * .07, wy * .35, aw * .15, 0, 7); g.fill(); }
+    for(let k = 0; k < 4; k++){ const cx = W * (.08 + k * .28), fl = .7 + .3 * Math.sin(t * 9 + k * 2); g.fillStyle = '#c9a24a'; g.fillRect(cx - 1, wy * .55, 2, wy * .4); g.fillStyle = '#fff3c8'; g.fillRect(cx - 2, wy * .5, 4, 6);
+      const fg = g.createRadialGradient(cx, wy * .47, 1, cx, wy * .47, 22 * fl); fg.addColorStop(0, 'rgba(255,210,120,.55)'); fg.addColorStop(1, 'rgba(255,210,120,0)'); g.fillStyle = fg; g.fillRect(cx - 24, wy * .47 - 24, 48, 48);
+      g.fillStyle = '#ffd166'; g.beginPath(); g.ellipse(cx, wy * .47, 2.2 * fl, 4 * fl, 0, 0, 7); g.fill(); }
+    const ts = Math.max(18, W / 14); for(let y = wy; y < H; y += ts) for(let x = 0; x < W; x += ts){ g.fillStyle = ((x / ts | 0) + ((y - wy) / ts | 0)) % 2 ? '#3a0e18' : '#1a0a10'; g.fillRect(x, y, ts, ts); }
+    g.fillStyle = 'rgba(150,20,40,.55)'; g.fillRect(W * .44, wy, W * .12, H - wy);
+    // the walkers (real lounge sprites)
+    const sc = Math.max(1, Math.min(3, H / 150)), list = walkers.slice().sort((a, b) => a.y - b.y);
+    for(const w of list){
+      const dx = w.tx - w.x, dy = w.ty - w.y, d = Math.hypot(dx * W, dy * H);
+      let moving = false;
+      if(w.wait > 0) w.wait -= dt; else if(d > 3){ const st = 42 * dt; w.x += dx * W / d * st / W; w.y += dy * H / d * st / H; moving = true; if(Math.abs(dx) > .002) w.face = dx < 0 ? -1 : 1; }
+      else { w.tx = .06 + Math.random() * .88; w.ty = .55 + Math.random() * .38; w.wait = .4 + Math.random() * 2.2; }
+      const spr = lgChar(w.c); if(!spr) continue; const row = moving && spr.rows.walk ? 'walk' : 'idle', n = (spr.rows[row] || spr.rows.idle)[1];
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(w.x * W, w.y * H, 9 * sc, 3 * sc, 0, 0, 7); g.fill();
+      sbSpr(g, w.c, row, Math.floor(t * (moving ? 10 : 6) + w.c) % n, w.x * W, w.y * H, sc * .9, w.face, 1);
+    }
+  }
   function homeBar(){
     let bar = document.querySelector('.sd-hbar');
     if(!bar){
       bar = document.createElement('div'); bar.className = 'sd-hbar';
-      bar.innerHTML = `<span class="dash-logo"></span><b>SaiDeck</b><span class="sd-hroom"></span><span class="dash-sp"></span><span class="sd-opts" title="Your points — what you can spend in every game"></span>${sdUpdClone()}<button type="button" class="sd-hbtn" data-h="studio" title="Your projects — open the SaiDeck editor">🎬<span> Studio</span></button><button type="button" class="sd-hbtn" data-h="chat" title="Chat">💬<span class="sd-hchat"> Chat</span></button>`;
+      bar.innerHTML = `<span class="dash-logo"></span><b>SaiDeck</b><span class="sd-hroom"></span><span class="dash-sp"></span><span class="sd-opts" title="Your points — what you can spend in every game"></span>${sdUpdClone()}<button type="button" class="sd-hbtn" data-h="home" title="Home — choose Studio or Lounge">🏠<span> Home</span></button><button type="button" class="sd-hbtn" data-h="studio" title="Your projects — open the SaiDeck editor">🎬<span> Studio</span></button><button type="button" class="sd-hbtn" data-h="chat" title="Chat">💬<span class="sd-hchat"> Chat</span></button>`;
       try{ bar.querySelector('.dash-logo').appendChild(Object.assign(new Image(), { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SD_EMBLEM_SVG), alt: '' })); }catch(e){}
       bar.querySelector('[data-h="studio"]').addEventListener('click', () => dashOpen());
+      bar.querySelector('[data-h="home"]').addEventListener('click', () => sdLaunch());
       bar.querySelector('[data-h="chat"]').addEventListener('click', () => { chatToggle(); setTimeout(lgFit, 50); });
       document.body.appendChild(bar);
     }
