@@ -4348,6 +4348,11 @@
   .fdc-row b{font:600 11px 'JetBrains Mono',monospace;color:var(--text-faint);min-width:40px;text-align:right;}
   .fdc-row input[type=color], .fdc-cols input{width:34px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:none;cursor:pointer;}
   .fdc-cols{display:inline-flex;gap:5px;}
+  .fdc-pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:2px 0 8px;}
+  .fdc-pal{position:relative;height:44px;border:1px solid rgba(255,255,255,.12);border-radius:9px;cursor:pointer;padding:0;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s;}
+  .fdc-pal span{position:absolute;left:0;right:0;bottom:0;padding:3px 4px;font:600 9.5px 'Inter',sans-serif;color:#fff;text-align:center;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .fdc-pal:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.35);}
+  .fdc-pal.active{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
   .fdc-name{width:100%;box-sizing:border-box;background:var(--bg-deep, #0c0d12);border:1px solid var(--border);border-radius:8px;padding:8px 10px;color:var(--text);font:600 13px 'Inter',sans-serif;outline:none;}
   .fdc-name:focus{border-color:var(--accent);}
   .fdc-chips{display:flex;flex-wrap:wrap;gap:5px;}
@@ -5461,7 +5466,7 @@
         <div class="rec-row fd-pick" data-hl="frame" title="Which edit Freedit makes"><span class="fd-pick-lbl">Edit style<button type="button" class="fd-manage-btn" id="fdManageBtn" title="See and remove the installed Freedits"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg><span id="fdManageCount">0</span></button></span><div class="seg fd-grid" data-rec="freeditMode"><button type="button" data-value="beat">Beat zoom</button><button type="button" data-value="jvke">JVKE</button></div></div>
         <div class="rec-row fd-install" data-hl="frame" title="Freedit styles come as .saifreedit files. Install the ones you've been given; only installed styles show up above."><span>More styles</span><span class="rec-unit" id="fdInstalledTxt">none installed</span><button type="button" class="rec-small-btn lit" id="fdInstallBtn">Install Freedit…</button><button type="button" class="rec-small-btn" id="fdRefreshBtn" title="Look in your Freedits folder again: installs new Freedits and updates the ones that changed">↻ Refresh</button><input type="file" id="fdInstallInput" accept=".saifreedit" multiple hidden></div>
         <div class="rec-hint" id="fdFolderHint"></div>
-        <div class="rec-row" data-hl="frame" title="Make your own Freedit: a background (colours or your own pictures), overlay effects, a colour look, the camera and a big moment"><span>Your own</span><button type="button" class="rec-small-btn lit" id="fdCustomBtn">Create custom…</button></div>
+        <div class="rec-row" data-hl="frame" title="Make your own Freedit: a background (colours or your own pictures), overlay effects, a colour look, the camera and a big moment"><span>Your own</span><button type="button" class="rec-small-btn" id="fdCustomEditBtn" hidden title="Change the custom Freedit that's picked right now">Edit …</button><button type="button" class="rec-small-btn lit" id="fdCustomBtn">Create custom…</button></div>
         <div class="fd-installed" id="fdInstalledList"></div>
         <div class="rec-hint fd-missing" id="fdMissing" hidden></div>
         <div class="fd-pane" id="fdBeatPane">
@@ -20984,6 +20989,7 @@
     }
   }
   function syncRecControls(){
+    try{ fdcEditSync(); }catch(e){}
     try{ buildTrackColorList(); }catch(e){}
     try{ buildLaneKeyList(); }catch(e){}
     buildVideoSlotOptions();
@@ -24284,7 +24290,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 265;                 // ← goes up by one with every published version
+  const SD_BUILD = 266;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -41337,6 +41343,7 @@
   const fdDbPut = (rec) => fdDbReq('readwrite', st => st.put(rec));
   const fdDbDel = (id) => fdDbReq('readwrite', st => st.delete(id));
   function fdRenderInstalled(){
+    setTimeout(() => { try{ fdcEditSync(); }catch(e){} }, 0);
     const ids = FD_ORDER.filter(k => FD_INSTALLED[k]);
     const tx = $('fdInstalledTxt'); if(tx) tx.textContent = ids.length ? `${ids.length} installed` : 'none installed';
     const mc = $('fdManageCount'); if(mc) mc.textContent = ids.length;
@@ -41569,6 +41576,14 @@
     ['burst', 'Beat burst', 'Rings and sparks burst from the middle on the beat'], ['shake', 'Shake', 'The camera shakes on the beat'],
     ['pulse', 'Glow pulse', 'Everything glows and breathes with the beat'], ['push', 'Slow push-in', 'The camera slowly pushes in, closer and closer'],
     ['spin', 'Spin', 'The camera turns slowly side to side'], ['wash', 'Colour wash', 'The whole picture washes over in the big moment colour']];
+  // (build 266) ready-made background palettes (top → middle → bottom)
+  const FDC_PALS = [
+    ['Midnight', ['#1a1033', '#5b2a86', '#0b0b18']], ['Ocean', ['#03182b', '#0e6a8a', '#020b14']], ['Sunset', ['#2b0b2e', '#d9465f', '#160812']],
+    ['Golden hour', ['#2a1405', '#e08a2e', '#140a03']], ['Forest', ['#06170f', '#1f6b45', '#030c07']], ['Aurora', ['#041a24', '#1fbf8f', '#130a2b']],
+    ['Neon', ['#12002b', '#ff2d95', '#00121f']], ['Rose', ['#2a0d1c', '#e48fb0', '#170812']], ['Ice', ['#0b1a2e', '#8fd3ff', '#0a0f1c']],
+    ['Ember', ['#1a0603', '#b3261e', '#0d0302']], ['Lavender', ['#1b1530', '#9b8cf0', '#0e0b1a']], ['Christmas', ['#0b1f12', '#b3122e', '#06110a']],
+    ['Peach', ['#2e1410', '#ffb38a', '#1a0b09']], ['Mint', ['#06201c', '#5fe0b8', '#03110e']], ['Royal', ['#0a0f2e', '#d4a72c', '#05071a']], ['Mono', ['#0e0e10', '#3a3a42', '#050506']]
+  ];
   function fdcHex(h, a){ const c = hexToRgb(h || '#ffffff'); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
   function fdCustomEngine(C, px, id){
     FD_CUSTOM_CFG[id] = C;
@@ -41825,7 +41840,7 @@
         <div class="fdc-sec"><div class="fdc-lbl">Name</div><input type="text" class="fdc-name" maxlength="28" placeholder="e.g. Midnight Drive"></div>
         <div class="fdc-sec"><div class="fdc-lbl">Background</div>
           <div class="seg fdc-bgtype"><button type="button" data-v="colors">Colours</button><button type="button" data-v="images">Your pictures</button></div>
-          <div class="fdc-bg-colors"><div class="fdc-row"><span>Colours (top → bottom)</span><span class="fdc-cols"><input type="color" data-c="0"><input type="color" data-c="1"><input type="color" data-c="2"></span></div>
+          <div class="fdc-bg-colors"><div class="fdc-pals">${FDC_PALS.map(([n, c], i) => `<button type="button" class="fdc-pal" data-p="${i}" title="${n}" style="background:linear-gradient(180deg,${c[0]},${c[1]} 55%,${c[2]})"><span>${n}</span></button>`).join('')}</div><div class="fdc-row"><span>Colours (top → bottom)</span><span class="fdc-cols"><input type="color" data-c="0"><input type="color" data-c="1"><input type="color" data-c="2"></span></div>
             <label class="fdc-row"><span>Moving glow</span><input type="checkbox" class="fdc-blobs"></label></div>
           <div class="fdc-bg-images"><div class="fdc-thumbs"></div><button type="button" class="rec-small-btn fdc-addimg">Add pictures…</button><input type="file" class="fdc-imgin" accept="image/*" multiple hidden>
             <div class="fdc-row"><span>Change picture every</span><input type="range" min="2" max="20" step="0.5" class="fdc-every"><b class="fdc-v-every"></b></div>
@@ -41855,6 +41870,7 @@
       ov.querySelectorAll('.fdc-bgtype button').forEach(b => b.classList.toggle('active', b.dataset.v === C.bg.type));
       q('.fdc-bg-colors').hidden = C.bg.type !== 'colors'; q('.fdc-bg-images').hidden = C.bg.type !== 'images';
       ov.querySelectorAll('.fdc-cols input').forEach(i => { i.value = C.bg.colors[+i.dataset.c] || '#000000'; });
+      ov.querySelectorAll('.fdc-pal').forEach(b => { const c = FDC_PALS[+b.dataset.p][1]; b.classList.toggle('active', c.every((x, k) => String(C.bg.colors[k] || '').toLowerCase() === x)); });
       q('.fdc-blobs').checked = C.bg.blobs !== false;
       q('.fdc-every').value = C.bg.every; q('.fdc-v-every').textContent = C.bg.every + ' s';
       q('.fdc-kb').checked = C.bg.kenburns !== false;
@@ -41876,7 +41892,8 @@
     q('.fdc-name').addEventListener('input', (e) => { C.name = e.target.value; });
     ov.querySelectorAll('input[type=text], textarea').forEach(i => i.addEventListener('keydown', (e) => e.stopPropagation()));
     q('.fdc-bgtype').addEventListener('click', (e) => { const b = e.target.closest('button'); if(!b) return; C.bg.type = b.dataset.v; sync(); });
-    ov.querySelectorAll('.fdc-cols input').forEach(i => i.addEventListener('input', () => { C.bg.colors[+i.dataset.c] = i.value; }));
+    ov.querySelectorAll('.fdc-cols input').forEach(i => i.addEventListener('input', () => { C.bg.colors[+i.dataset.c] = i.value; ov.querySelectorAll('.fdc-pal').forEach(b => b.classList.remove('active')); }));
+    q('.fdc-pals').addEventListener('click', (e) => { const b = e.target.closest('.fdc-pal'); if(!b) return; C.bg.colors = FDC_PALS[+b.dataset.p][1].slice(); sync(); });
     q('.fdc-blobs').addEventListener('change', (e) => { C.bg.blobs = e.target.checked; });
     q('.fdc-every').addEventListener('input', (e) => { C.bg.every = +e.target.value; sync(); });
     q('.fdc-kb').addEventListener('change', (e) => { C.bg.kenburns = e.target.checked; });
@@ -41933,6 +41950,16 @@
     });
   }
   $('fdCustomBtn').addEventListener('click', (e) => { e.currentTarget.blur(); openFdCustom(null); });
+  // (build 266) "Edit …" right next to Create custom…, for the custom Freedit that's picked now
+  function fdcEditSync(){
+    const b = document.getElementById('fdCustomEditBtn'); if(!b) return;
+    const S = recSettings, id = S.beatOn ? S.freeditMode : null, C = id && FD_CUSTOM_CFG[id];
+    b.hidden = !C;
+    if(C){ const nm = String(C.name || 'Freedit'); b.textContent = 'Edit ' + (nm.length > 16 ? nm.slice(0, 15) + '…' : nm); b.dataset.fdEdit = id; b.title = 'Change ' + nm + ' — background, effects, colours, camera, big moment'; }
+  }
+  recPanel.addEventListener('click', () => setTimeout(fdcEditSync, 0));
+  recPanel.addEventListener('change', () => setTimeout(fdcEditSync, 0));
+  setTimeout(fdcEditSync, 1500);
   recPanel.addEventListener('click', (e) => { const b = e.target.closest('[data-fd-edit]'); if(!b) return; b.blur(); openFdCustom(b.dataset.fdEdit); });
 
 
