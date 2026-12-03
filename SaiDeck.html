@@ -19132,11 +19132,15 @@
     const areaTop = topH;              // the first track sits right under the top bars
     const gapGap = (typeof vidSlot === 'number') ? (vidH + gap) * (1 - vidGone) : 0;  // the video box plus one more gap (closing with it)
     const areaH = Math.max(8, contentBottom - areaTop - gap - gapGap - vidBottom);
-    const fitH = (areaH - gap*(n-1)) / n;
+    let fitH = (areaH - gap*(n-1)) / n;
+    // (build 269) a Freedit can ease the tracks into fitting the frame (all visible), leaving `pad` px free below
+    let fdFit = 0;
+    { const Gf = fdGen(); if(Gf && Gf.fitTracks){ try{ const o = Gf.fitTracks(renderNowTime); const w = typeof o === 'number' ? o : o && o.w; if(w > 0.0005){ fdFit = Math.min(1, w); const pad = o && o.pad > 0 ? o.pad : 0; if(pad) fitH = Math.max(4 * u, (areaH - pad - gap*(n-1)) / n); } }catch(e){} } }
     const fillTracks = S.fillFrame && !(S.videoSpace && S.videoFit === 'fill');
     // ("Tracks can go off the frame": the set height, whatever doesn't fit runs off the bottom)
     const overflowOK = !fillTracks && S.vocalOverflow;
-    const laneH = Math.max(6*u, fillTracks ? fitH : overflowOK ? S.trackHeight * u : Math.min(S.trackHeight * u, fitH));
+    const laneH0 = Math.max(6*u, fillTracks ? fitH : overflowOK ? S.trackHeight * u : Math.min(S.trackHeight * u, fitH));
+    const laneH = fdFit > 0 && laneH0 > fitH ? laneH0 + (Math.max(4 * u, fitH) - laneH0) * fdFit : laneH0;
     const blockH = n*laneH + (n-1)*gap;
     const spare = Math.max(0, areaH - blockH);
     const lanesTop = areaTop;
@@ -24304,7 +24308,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 268;                 // ← goes up by one with every published version
+  const SD_BUILD = 269;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -41583,7 +41587,8 @@
   // config; it's wrapped as a regular generic Freedit, so it installs,
   // saves, shows up under Edit style and can be exported like any other.
   // =====================================================================
-  var FD_HAS_SPANS = true;   // (build 267) Freedits may use the laneSpans hook
+  var FD_HAS_SPANS = true;
+  var FD_HAS_FIT = true;      // (build 269) Freedits may use the fitTracks hook   // (build 267) Freedits may use the laneSpans hook
   const FD_CUSTOM_CFG = {};      // id -> config (for editing)
   const FDC_FX = [['sparkles', 'Sparkles'], ['snow', 'Snow'], ['rain', 'Rain'], ['petals', 'Petals'], ['bokeh', 'Soft lights'], ['dust', 'Dust'],
     ['fireflies', 'Fireflies'], ['hearts', 'Hearts'], ['stars', 'Stars'], ['leaks', 'Light leaks'], ['grain', 'Film grain'], ['scan', 'Scanlines']];
