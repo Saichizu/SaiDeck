@@ -19515,7 +19515,8 @@
         if(pcF) ctx.restore();
       }
       const fdSp = fdSpans ? fdSpans(t) : null, fdNoPic = !!(fdSp && fdSp.pic === false);
-      if(S.showIcons && !fdNoPic){
+      const fdNoCell = !!(fdSp && (fdSp.cell === false || (fdSp.cell == null && fdSp.pic === false)));   // (build 268: picture and panel cell separately)
+      if(S.showIcons && !fdNoCell){
         if(stickOn) stuckCells.push({ t, laneTop, harm, M: ctx.getTransform(), sc: laneScNow });     // drawn over the lanes, below
         else drawRenderTrackCell(ctx, t, 0, laneTop, colW - Math.max(1, u), laneH, u, iconSize, harm);
       }
@@ -24303,7 +24304,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 267;                 // ← goes up by one with every published version
+  const SD_BUILD = 268;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
