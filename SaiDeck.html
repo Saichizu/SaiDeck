@@ -19195,7 +19195,10 @@
 
     // where each lane sits: its own row, or — with "Singing tracks move up" —
     // a (possibly in-between, while sliding) row from the singers' order now
-    const lanePos = vocalLanePositions(pt);
+    let lanePos = vocalLanePositions(pt);
+    // (build 265) a Freedit can move the lanes to other rows — even several on one row, so they look like one track
+    { const Gl = fdGen(); if(Gl && Gl.laneRows){ try{ const o = Gl.laneRows(pt, lanePos ? lanePos.slice() : tracks.map((t, i) => i), tracks); if(o && o.length === tracks.length) lanePos = o; }catch(e){ console.error(e); } } }
+    const fdLaneA = (() => { const Gl = fdGen(); return Gl && Gl.laneAlpha ? (t) => { try{ const a = Gl.laneAlpha(t, pt); return a == null ? 1 : Math.max(0, Math.min(1, a)); }catch(e){ return 1; } } : null; })();
     const laneYAt = (p) => { const f0 = Math.floor(p), fr = p - f0; return fr < 1e-4 ? laneTopAt(f0) : laneTopAt(f0) + (laneTopAt(f0 + 1) - laneTopAt(f0)) * fr; };
     // Beat zoom: the camera for this moment (everything up to the lyrics
     // goes through it; the lyrics and safe margins stay put)
@@ -19332,6 +19335,10 @@
       return true;
     };
     const drawLane = (idx) => {
+      if(fdLaneA){ const a = fdLaneA(rows[idx]); if(a <= 0.002) return; if(a < 0.998){ ctx.save(); ctx.globalAlpha *= a; try{ drawLane0(idx); } finally { ctx.restore(); } return; } }
+      drawLane0(idx);
+    };
+    const drawLane0 = (idx) => {
       laneFrameM = ctx.getTransform();
       if(dvF){
         const lt0 = lanePos ? laneYAt(lanePos[idx]) : laneTopAt(idx), cy0 = lt0 + laneH / 2;
@@ -19418,6 +19425,7 @@
       return byT.size ? { byT, ym, mx } : null;
     })() : null;
     SZ.imgHide = 0;
+    { const Gh = fdGen(); if(Gh && Gh.hideImages){ try{ SZ.imgHide = Math.max(0, Math.min(1, Number(Gh.hideImages(pt)) || 0)); }catch(e){} } }   // (build 265: a Freedit can draw the pictures itself)
     const szMoves = [];
     const szRect = (pc) => [Math.max(clipX0, clipX0 + (pc.a - viewStart) * pps), Math.min(RENDER_W, clipX0 + (pc.b - viewStart) * pps)];
     // cut the moved parts out of their lane (they've flown out of it)
@@ -19826,7 +19834,8 @@
         ctx.restore();
       }
       for(const c of stuckCells){
-        ctx.save(); ctx.setTransform(c.M);
+        const ca = fdLaneA ? fdLaneA(c.t) : 1; if(ca <= 0.002) continue;
+        ctx.save(); ctx.setTransform(c.M); ctx.globalAlpha *= ca;
         // (a lane growing in the big moment grows from the middle: place its
         // cell so that, grown, it still lands on the column)
         const sx = camStickX(c.laneTop + laneH / 2), sc = c.sc || 1;
@@ -24275,7 +24284,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 264;                 // ← goes up by one with every published version
+  const SD_BUILD = 265;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
