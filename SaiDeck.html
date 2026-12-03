@@ -19203,6 +19203,9 @@
     let lanePos = vocalLanePositions(pt);
     // (build 265) a Freedit can move the lanes to other rows — even several on one row, so they look like one track
     { const Gl = fdGen(); if(Gl && Gl.laneRows){ try{ const o = Gl.laneRows(pt, lanePos ? lanePos.slice() : tracks.map((t, i) => i), tracks); if(o && o.length === tracks.length) lanePos = o; }catch(e){ console.error(e); } } }
+    // (build 267) a Freedit can show only some stretches of a track (song times) and hide its picture / panel
+    // cell — used to fuse several tracks into one continuous lane (Snowman)
+    const fdSpans = (() => { const Gl = fdGen(); return Gl && Gl.laneSpans ? (t) => { try{ return Gl.laneSpans(t, pt) || null; }catch(e){ return null; } } : null; })();
     const fdLaneA = (() => { const Gl = fdGen(); return Gl && Gl.laneAlpha ? (t) => { try{ const a = Gl.laneAlpha(t, pt); return a == null ? 1 : Math.max(0, Math.min(1, a)); }catch(e){ return 1; } } : null; })();
     const laneYAt = (p) => { const f0 = Math.floor(p), fr = p - f0; return fr < 1e-4 ? laneTopAt(f0) : laneTopAt(f0) + (laneTopAt(f0 + 1) - laneTopAt(f0)) * fr; };
     // Beat zoom: the camera for this moment (everything up to the lyrics
@@ -19511,7 +19514,8 @@
         if(sgF) ctx.restore();
         if(pcF) ctx.restore();
       }
-      if(S.showIcons){
+      const fdSp = fdSpans ? fdSpans(t) : null, fdNoPic = !!(fdSp && fdSp.pic === false);
+      if(S.showIcons && !fdNoPic){
         if(stickOn) stuckCells.push({ t, laneTop, harm, M: ctx.getTransform(), sc: laneScNow });     // drawn over the lanes, below
         else drawRenderTrackCell(ctx, t, 0, laneTop, colW - Math.max(1, u), laneH, u, iconSize, harm);
       }
@@ -19519,7 +19523,7 @@
       let anySplit = false;
       const frPieces = [];
       const sgClipped = sgClipLane(t, laneTop), szClipped = szClipLane(t, laneTop);
-      rLaneOwnsAvatar = shared;
+      rLaneOwnsAvatar = shared || !!(fdSp && (fdSp.spans || fdSp.pic === false));
       const pcL = panelClip();
       for(const mt of members){
       const o = mt.offset || 0;
@@ -19537,6 +19541,13 @@
         if(frField) frPieces.push([tA, tB, split && po + g.s >= tA - 1e-6 && po + g.s > viewStart, split && po + g.e <= tB + 1e-6, po]);
         const pHarm = mHarm * (split ? pieceHarmFade(mt, g, pt) : 1);
         const harmHere = S.harmonyEdge !== false && pHarm * (1 - (FR.bare || 0)) > 0.01;   // (no glowing box round a bare Frieren fight clip)
+        const mSp = fdSpans ? (mt === t ? fdSp : fdSpans(mt)) : null;
+        if(mSp && mSp.spans){
+          ctx.save(); ctx.beginPath();
+          for(const [sa, sb] of mSp.spans){ const xa = clipX0 + (Math.max(sa, viewStart - 1) - viewStart) * pps, xb = clipX0 + (Math.min(sb, viewEnd + 1) - viewStart) * pps; if(xb > xa) ctx.rect(xa, laneTop - laneH, xb - xa, laneH * 3); }
+          ctx.clip();
+        }
+        try{
         if(harmHere) drawHarmonyAura(ctx, mt, cx, laneTop, clipW, laneH, u, pHarm * (1 - (FR.bare || 0)), pt, true);
         drawRenderClip(ctx, mt, cx, laneTop, clipW, laneH, u, k, playheadX, now, tA - po, spp, split ? g : null);
         if(hlFrame){
@@ -19547,6 +19558,7 @@
         if(!clipRects.has(mt)) clipRects.set(mt, []);
         clipRects.get(mt).push({ x: cx, y: laneTop, w: clipW, h: laneH });
         if(harmHere) drawHarmonyAura(ctx, mt, cx, laneTop, clipW, laneH, u, pHarm * (1 - (FR.bare || 0)), pt, false);
+        } finally { if(mSp && mSp.spans) ctx.restore(); }
         ux0 = Math.min(ux0, cx); ux1 = Math.max(ux1, cx + clipW);
       }
       }
@@ -19572,11 +19584,12 @@
       }
       // (with "Keep images" the image is drawn here, over the lane rather than
       // inside the clip, so the clip's end scrolling past can't cut it off)
-      if(shared) personLanes.set(t, { top: laneTop, row: lanePos ? lanePos[idx] : idx, x0: ux1 > ux0 ? ux0 : null, x1: ux1 > ux0 ? ux1 : null });
-      else if((anySplit || S.persistImages) && ux1 > ux0) drawRenderAvatar(ctx, t, ux0, laneTop, ux1 - ux0, laneH, u, playheadX);
+      if(fdNoPic){}
+      else if(shared) personLanes.set(t, { top: laneTop, row: lanePos ? lanePos[idx] : idx, x0: ux1 > ux0 ? ux0 : null, x1: ux1 > ux0 ? ux1 : null });
+      else if((anySplit || S.persistImages || (fdSp && fdSp.spans)) && ux1 > ux0) drawRenderAvatar(ctx, t, ux0, laneTop, ux1 - ux0, laneH, u, playheadX);
       // "Keep images": once the track has finished and scrolled away, its
       // image stays pinned at the start of the lane, greyed out.
-      if(!shared && S.persistImages && S.showImages && t._rAvatarSeq !== renderFrameSeq && pt >= personEnd(t)){
+      if(!fdNoPic && !shared && S.persistImages && S.showImages && t._rAvatarSeq !== renderFrameSeq && pt >= personEnd(t)){
         drawPersistedAvatar(ctx, t, clipX0 + 6*u, laneTop, laneH, u, waveW);
       }
       if(trailOn && renderIsLive() && playheadInView) for(const mt of members) spawnRenderParticles(mt, playheadX, laneTop, laneH, k, dtSec);
@@ -24290,7 +24303,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 266;                 // ← goes up by one with every published version
+  const SD_BUILD = 267;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -41569,6 +41582,7 @@
   // config; it's wrapped as a regular generic Freedit, so it installs,
   // saves, shows up under Edit style and can be exported like any other.
   // =====================================================================
+  var FD_HAS_SPANS = true;   // (build 267) Freedits may use the laneSpans hook
   const FD_CUSTOM_CFG = {};      // id -> config (for editing)
   const FDC_FX = [['sparkles', 'Sparkles'], ['snow', 'Snow'], ['rain', 'Rain'], ['petals', 'Petals'], ['bokeh', 'Soft lights'], ['dust', 'Dust'],
     ['fireflies', 'Fireflies'], ['hearts', 'Hearts'], ['stars', 'Stars'], ['leaks', 'Light leaks'], ['grain', 'Film grain'], ['scan', 'Scanlines']];
