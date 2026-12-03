@@ -8571,6 +8571,8 @@
   // globalAlpha. The picture is the same — only cheaper.
   const GLOW_SPR = new Map();
   function glowSprite(rgb, a0, aMid, mid){
+    // (build 264: colours are rounded to steps of 12, so a track colour fading slowly doesn't make a new sprite every frame)
+    rgb = String(rgb).split(',').map(v => Math.min(255, Math.round((+v || 0) / 12) * 12)).join(',');
     const k = rgb + '|' + a0 + '|' + aMid + '|' + mid;
     let c = GLOW_SPR.get(k);
     if(!c){
@@ -17848,10 +17850,18 @@
     if(!t._bucketVer || t._bucketVer.length !== t.dispMaxs.length) t._bucketVer = new Uint32Array(t.dispMaxs.length);
     t._bucketVer[j] = t._dispVer;
   }
+  // (build 264) Waveform tiles are painted once in white and coloured when they're laid on the strip, so a track
+  // changing colour (Freedits fade the track colours in and out) no longer throws every tile away and paints new
+  // ones. Thrown-away tiles go into a small pool and are reused, instead of making thousands of new canvases —
+  // that churn could make the graphics card reset (Chrome going black, then blank or broken pictures).
+  const WAVE_POOL = [];
   function newTileCanvas(w, h){
+    for(let k = WAVE_POOL.length - 1; k >= 0; k--){ const c = WAVE_POOL[k]; if(c.width === w && c.height === h){ WAVE_POOL.splice(k, 1); return c; } }
+    if(WAVE_POOL.length > 40){ const c = WAVE_POOL.pop(); c.width = w; c.height = h; return c; }
     if(typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(w, h);
     const c = document.createElement('canvas'); c.width = w; c.height = h; return c;
   }
+  function waveTilesFree(C){ if(!C || !C.tiles) return; for(const v of C.tiles.values()) if(WAVE_POOL.length < 120) WAVE_POOL.push(v.c); C.tiles.clear(); }
   function drawWaveTiles(ctx, t, clipX, clipY, clipW, clipH, u, tStart, spp){
     const M = ctx.getTransform();
     // canvas px per frame px — leaving the Beat zoom camera out of it (with
@@ -17862,9 +17872,9 @@
     const S = Math.abs(S0 - 1) < 1e-6 ? 1 : Math.pow(2, Math.ceil(Math.log2(S0) * 4 - 1e-6) / 4);
     const sppc = spp / S;                                          // song seconds per canvas px
     const hC = Math.max(2, Math.round(clipH * S));
-    const key = sppc.toPrecision(9) + '|' + hC + '|' + (t._waveInk || t.color) + '|' + (u * S).toFixed(4) + '|' + t.dispMaxs.length + (waveMirror ? '|m' : '');
+    const key = sppc.toPrecision(9) + '|' + hC + '|' + (u * S).toFixed(4) + '|' + t.dispMaxs.length + (waveMirror ? '|m' : ''), ink = t._waveInk || t.color;
     let C = t._waveTiles;
-    if(!C || C.key !== key){ C = t._waveTiles = { key, tiles: new Map(), use: 0 }; }
+    if(!C || C.key !== key){ waveTilesFree(C); C = t._waveTiles = { key, tiles: new Map(), use: 0 }; }
     const buckets = t.peaks.buckets, tDur = Math.max(0.001, t.buffer.duration);
     const bpt = (buckets - 1) * sppc / tDur;                       // buckets per canvas px
     const i0 = Math.floor((tStart / sppc) / WAVE_TILE);
@@ -17889,7 +17899,7 @@
         if(C.tiles.size > WAVE_TILES_MAX){
           let oldK = null, oldU = Infinity;
           for(const [k2, v] of C.tiles) if(v.used < oldU && (k2 < i0 || k2 > i1)){ oldU = v.used; oldK = k2; }
-          if(oldK != null) C.tiles.delete(oldK);
+          if(oldK != null){ if(WAVE_POOL.length < 120) WAVE_POOL.push(C.tiles.get(oldK).c); C.tiles.delete(oldK); }
         }
       }
       tile.used = ++C.use;
@@ -17901,7 +17911,7 @@
     }
     // the strip starts at song time i0*WAVE_TILE*sppc; in frame px from clipX:
     const dx = clipX + (i0 * WAVE_TILE * sppc - tStart) / spp, n = (i1 - i0 + 1) * WAVE_TILE;
-    if(n > 0) ctx.drawImage(WAVE_STRIP, 0, 0, n, hC, dx, clipY, n / S, clipH);
+    if(n > 0){ WS.globalCompositeOperation = 'source-in'; WS.fillStyle = ink; WS.fillRect(0, 0, n, hC); WS.globalCompositeOperation = 'source-over'; ctx.drawImage(WAVE_STRIP, 0, 0, n, hC, dx, clipY, n / S, clipH); }
   }
   var WAVE_STRIP = document.createElement('canvas'); WAVE_STRIP.width = WAVE_TILE; WAVE_STRIP.height = 64;
   var WS = WAVE_STRIP.getContext('2d');
@@ -17942,7 +17952,7 @@
     tracePath(g, top, false);
     tracePath(g, bot.slice().reverse(), true);
     g.closePath();
-    const ink = t._waveInk || t.color;
+    const ink = '#ffffff';
     g.fillStyle = ink;
     g.globalAlpha = brightClips ? 1 : 0.82;
     g.fill();
@@ -24265,7 +24275,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 263;                 // ← goes up by one with every published version
+  const SD_BUILD = 264;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -34471,6 +34481,8 @@
     LG.paused = true;
     clearInterval(LG.beat); clearInterval(LG.poll); cancelAnimationFrame(LG.raf);
     liveClose('lounge'); liveClose('loungejb'); liveClose('loungelt'); lgAudioStop(); lgPanel('');
+    try{ sbUnstream(); }catch(e){}
+    try{ LG.chunks = new Map(); if(LG.darkCv){ LG.darkCv.width = LG.darkCv.height = 1; LG.darkCv = null; } if(LG.mmCv){ LG.mmCv.width = LG.mmCv.height = 1; LG.mmCv = null; LG.mmKey = ''; } }catch(e){}   // (build 264: the lounge's map pictures are let go while you're in the Studio; they're made again when you come back)
     { const [sx, sy] = lgSlotFor(LG_STUDIO); Object.assign(LG.me, { x: sx, y: sy, a: 'edit', gm: '', p: '' }); }
     LG.me.tx = LG.me.x; LG.me.ty = LG.me.y; LG.me.t = trdNow(); LG.pend = null;
     lgWrite(lgFull(), 'PUT');
@@ -41243,6 +41255,24 @@
   // =====================================================================
   // (runs the file inside the app, so the style can use the app's drawing helpers)
   function fdEvalPlugin(__fdSrc){ return eval(__fdSrc); }
+  var FD_PLUG = {};
+  // (build 264) If the graphics card resets (Chrome flashes black), every picture SaiDeck had kept ready — waveform
+  // tiles, glows, each Freedit's scenery — comes back blank. Throw them all away so they're made again.
+  function gpuRecover(){
+    try{ (tracks || []).forEach(t => { t._waveTiles = null; t._harmCnv = null; t._greyAvatar = null; }); }catch(e){}
+    try{ WAVE_POOL.length = 0; GLOW_SPR.clear(); }catch(e){}
+    try{ orbCache = null; introCache = null; }catch(e){}
+    try{ for(const k of Object.keys(FDM)) if(FDM[k] && FDM[k].getContext) FDM[k] = null; FDM.title = null; }catch(e){}
+    for(const [id, P] of Object.entries(FD_PLUG)){
+      try{ const out = P.setup(); if(P.generic) FD_GEN[id] = Object.assign({ px: P.px }, out.hooks || {}); else fdBind(out.exports || {}); if(out.intro) FD_INTRO[id] = out.intro; }catch(e){ console.error(e); }
+    }
+  }
+  document.addEventListener('contextlost', (e) => { if(e.target && e.target.tagName === 'CANVAS'){ GPU_LOST.n++; } }, true);
+  document.addEventListener('contextrestored', (e) => {
+    if(!(e.target && e.target.tagName === 'CANVAS')) return;
+    clearTimeout(GPU_LOST.t); GPU_LOST.t = setTimeout(() => { gpuRecover(); try{ toast('Your graphics card reset for a moment — SaiDeck redrew everything. If it keeps happening, set the preview to ½.'); }catch(e){} }, 150);
+  }, true);
+  var GPU_LOST = { n: 0, t: 0 };
   function fdActivate(src){
     let P;
     try{ P = fdEvalPlugin(src); }catch(err){ console.error(err); throw new Error("That file isn't a working Freedit."); }
@@ -41257,7 +41287,7 @@
       if(!FD_ORDER.includes(P.id)) FD_ORDER.push(P.id);
       FD_INTRO_KEY[P.id] = P.px + 'Intro'; FD_LYR_KEY[P.id] = P.px + 'LyrTheme';
     }
-    const out = P.setup();
+    const out = P.setup(); FD_PLUG[P.id] = P;
     if(gen) FD_GEN[P.id] = Object.assign({ px: P.px }, out.hooks || {});
     else fdBind(out.exports || {});
     if(out.intro) FD_INTRO[P.id] = out.intro;
