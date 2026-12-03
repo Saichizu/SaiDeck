@@ -4028,6 +4028,33 @@
   .rec-guide .rec-page .rec-small-btn:hover{transform:translateY(-1px);}
   /* hints read as soft notes */
   .rec-guide .rec-page .rec-hint{border-radius:9px;background:rgba(255,255,255,.025);border-left-color:color-mix(in srgb, var(--sec, var(--accent)) 50%, transparent);}
+  /* build 261: no boxes inside boxes in the New render window — cards and groups are flat sections, so the
+     settings get the panel's whole width */
+  .rec-guide .rec-panel-body{padding:4px 4px 16px;gap:0;}
+  .rec-guide .rec-page{gap:0;}
+  .rec-guide .rec-page .rec-card, .rec-guide .rec-page .rec-card:hover{background:none;border:none;border-radius:0;box-shadow:none;}
+  .rec-guide .rec-page .rec-card + .rec-card{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+  .rec-guide .rec-page .rec-card-head{padding:10px 10px 6px;border-radius:8px;}
+  .rec-guide .rec-page .rec-card-ico{width:26px;height:26px;border-radius:7px;}
+  .rec-guide .rec-page .rec-card-ico svg{width:15px;height:15px;}
+  .rec-guide .rec-page .rec-card-body{padding:0 0 8px;gap:0;}
+  .rec-guide .rgg{background:none;border:none;border-radius:0;}
+  .rec-guide .rgg + .rgg, .rec-guide .rgg + .fd-pane, .rec-guide .fd-pane + .rgg{border-top:1px solid rgba(255,255,255,.05);}
+  .rec-guide .rgg-h{padding:10px 10px 8px;border-radius:8px;}
+  .rec-guide .rgg-ic{width:20px;height:20px;border-radius:6px;}
+  .rec-guide .rgg-ic svg{width:12px;height:12px;}
+  .rec-guide .rgg-in{padding:0 10px 12px;gap:10px;}
+  .rec-guide .rgg.shut .rgg-in{padding-top:0;padding-bottom:0;}
+  .rec-guide .rec-card .rgg-in > .rec-row, .rec-guide .fd-pane .rgg-in > .rec-row{margin-left:0;margin-right:0;padding-left:0;padding-right:0;}
+  .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){border:none;border-radius:0;background:none;padding:8px 10px 12px;}
+  .rec-guide #fdBeatPane:has(> .rgg){gap:0;}
+  .rec-guide .rec-card-body:has(> .rgg){gap:0;}
+  .rec-guide .rec-card-body > .rec-row, .rec-guide .rec-card-body > .rec-hint, .rec-guide .rec-card-body > .rec-chips{margin-left:10px;margin-right:10px;}
+  .rec-guide .rec-card-body > .rec-hint{margin-top:8px;}
+  /* a section with just one card: its header would repeat the section's own header, so it goes and the card stays open */
+  .rec-guide .rec-page > .rec-card:only-child > .rec-card-head{display:none;}
+  .rec-guide .rec-page > .rec-card:only-child.collapsed > .rec-card-body{display:flex;}
+  .rec-guide .rec-page > .rec-card:only-child > .rec-card-body{padding-top:2px;}
   /* slider fine-control pill (build 256) */
   .sd-fine{position:fixed;left:50%;bottom:26px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;pointer-events:none;
     background:rgba(18,16,28,.94);border:1px solid rgba(139,107,255,.45);box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(8px);
@@ -24214,7 +24241,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 260;                 // ← goes up by one with every published version
+  const SD_BUILD = 261;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

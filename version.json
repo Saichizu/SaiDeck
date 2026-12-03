@@ -1,1 +1,1 @@
-{"build": 260, "version": "V18", "file": "SaiDeck.html", "notes": "Video › When it ends has a new None option: nothing happens when the video ends — it stays on screen, held on its last frame, and the tracks don't move."}
+{"build": 261, "version": "V18", "file": "SaiDeck.html", "notes": "New render window: no more boxes inside boxes — cards and setting groups are now flat sections with thin dividers, so the settings use the panel's full width. A section with one card no longer repeats its header."}
