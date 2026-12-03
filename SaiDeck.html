@@ -4055,6 +4055,25 @@
   .rec-guide .rec-page > .rec-card:only-child > .rec-card-head{display:none;}
   .rec-guide .rec-page > .rec-card:only-child.collapsed > .rec-card-body{display:flex;}
   .rec-guide .rec-page > .rec-card:only-child > .rec-card-body{padding-top:2px;}
+  /* build 262: in the New render window nothing folds and there are no sub-titles — each group of settings is
+     its own coloured block instead (a stripe down its left side and a faint tint; its sliders and switches take
+     the same colour) */
+  .rec-guide .rec-page .rec-card > .rec-card-head{display:none;}
+  .rec-guide .rec-page .rec-card.collapsed > .rec-card-body{display:flex;}
+  .rec-guide .rec-page .rec-card + .rec-card{margin-top:0;padding-top:0;border-top:none;}
+  .rec-guide .rec-page .rec-card-body{padding:0;gap:8px;}
+  .rec-guide .rec-panel-body{padding:8px 8px 16px;}
+  .rec-guide .rec-page{gap:8px;}
+  .rec-guide .rgg-h{display:none;}
+  .rec-guide .rgg.shut .rgg-b{grid-template-rows:1fr;}
+  .rec-guide .rgg.shut .rgg-in, .rec-guide .rgg-in{opacity:1;padding:12px 12px 13px 13px;}
+  .rec-guide .rgg, .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){--sec:var(--gc, var(--accent));border-radius:11px;border:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);border-left:3px solid var(--gc, var(--accent));
+    background:linear-gradient(100deg, color-mix(in srgb, var(--gc, var(--accent)) 9%, transparent), color-mix(in srgb, var(--gc, var(--accent)) 3%, transparent) 70%);}
+  .rec-guide .rgg + .rgg, .rec-guide .rgg + .fd-pane, .rec-guide .fd-pane + .rgg{border-top:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);}
+  .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){padding:12px 12px 13px 13px;}
+  .rec-guide #fdBeatPane:has(> .rgg){gap:8px;}
+  .rec-guide .rec-card-body:has(> .rgg){gap:8px;}
+  .rec-guide .rec-card-body > .rec-row, .rec-guide .rec-card-body > .rec-hint, .rec-guide .rec-card-body > .rec-chips{margin-left:4px;margin-right:4px;}
   /* slider fine-control pill (build 256) */
   .sd-fine{position:fixed;left:50%;bottom:26px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;pointer-events:none;
     background:rgba(18,16,28,.94);border:1px solid rgba(139,107,255,.45);box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(8px);
@@ -23874,6 +23893,11 @@
       body.insertBefore(frag, kids[tail] || null);
     });
     rggCount();
+    rggColour();
+  }
+  const RGG_COLS = ['#5aa9ff', '#35d0b8', '#ffb547', '#ff7ab6', '#b48cff', '#7bd96b', '#ff8a4c', '#f5d04a'];
+  function rggColour(){
+    recPanel.querySelectorAll('.rec-page').forEach(pg => { let n = 0; pg.querySelectorAll('.rgg, .fd-pane:not(#fdBeatPane)').forEach(b => { b.style.setProperty('--gc', RGG_COLS[n++ % RGG_COLS.length]); }); });
   }
   // hide a group whose rows are all hidden; show how many settings it has
   function rggCount(){
@@ -24241,7 +24265,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 261;                 // ← goes up by one with every published version
+  const SD_BUILD = 262;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
