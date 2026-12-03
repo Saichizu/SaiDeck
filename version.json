@@ -1,1 +1,1 @@
-{"build": 262, "version": "V18", "file": "SaiDeck.html", "notes": "New render window: nothing folds away any more and the sub-titles are gone — each group of settings is its own coloured block (a coloured stripe and tint, with its sliders and switches in the same colour), so every option is always in view."}
+{"build": 263, "version": "V18", "file": "SaiDeck.html", "notes": "Classic render window now has the same clean look as New: no cards inside cards, nothing folds, no sub-titles — each group of settings is its own coloured block with matching sliders and switches."}

@@ -3984,96 +3984,96 @@
   #fdBeatPane:has(> .rgg){gap:8px;}
   .fd-pane:not(#fdBeatPane):not([hidden]){padding:10px 11px 12px;border-radius:12px;background:rgba(255,255,255,.018);border:1px solid color-mix(in srgb, var(--sec, var(--accent)) 30%, rgba(255,255,255,.055));}
 
-  /* controls in the New render window */
-  .rec-guide .rec-page .rec-row{font-size:12.5px;color:var(--text);}
-  .rec-guide .rec-page .rec-row > span:first-child{color:#d9d6e8;}
+  /* controls in the render window (New and Classic, build 263) */
+  .rec-panel .rec-page .rec-row{font-size:12.5px;color:var(--text);}
+  .rec-panel .rec-page .rec-row > span:first-child{color:#d9d6e8;}
   /* sliders: a coloured fill up to the thumb, a glowing ring thumb */
-  .rec-guide .rec-page input[type=range]{--c:var(--sec, var(--accent));height:6px;border-radius:6px;
+  .rec-panel .rec-page input[type=range]{--c:var(--sec, var(--accent));height:6px;border-radius:6px;
     background:linear-gradient(90deg, color-mix(in srgb, var(--c) 60%, #000) 0, var(--c) var(--p, 0%), #24242f var(--p, 0%), #24242f 100%);
     box-shadow:inset 0 1px 2px rgba(0,0,0,.5);transition:box-shadow .2s;}
-  .rec-guide .rec-page input[type=range]:hover{box-shadow:inset 0 1px 2px rgba(0,0,0,.5), 0 0 0 4px color-mix(in srgb, var(--c) 10%, transparent);}
-  .rec-guide .rec-page input[type=range]::-webkit-slider-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;
+  .rec-panel .rec-page input[type=range]:hover{box-shadow:inset 0 1px 2px rgba(0,0,0,.5), 0 0 0 4px color-mix(in srgb, var(--c) 10%, transparent);}
+  .rec-panel .rec-page input[type=range]::-webkit-slider-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;
     box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 0 0 color-mix(in srgb, var(--c) 40%, transparent);transition:transform .15s cubic-bezier(.3,1.6,.5,1), box-shadow .2s;}
-  .rec-guide .rec-page input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12);}
-  .rec-guide .rec-page input[type=range]:active::-webkit-slider-thumb, .rec-guide .rec-page input[type=range].sd-dragging::-webkit-slider-thumb{transform:scale(1.25);box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 0 6px color-mix(in srgb, var(--c) 28%, transparent);}
-  .rec-guide .rec-page input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;}
-  .rec-guide .rec-page input[type=range]:disabled{filter:grayscale(1);opacity:.5;}
-  .rec-guide .rec-row.rs{row-gap:6px;}
-  .rec-guide .rec-row.rs > input[type=range]{margin:4px 0 2px;}
-  .rec-guide .rec-page .rec-val{font:700 11px 'JetBrains Mono',monospace;color:var(--sec, var(--accent));padding:2px 7px;border-radius:6px;background:color-mix(in srgb, var(--sec, var(--accent)) 13%, transparent);min-width:34px;text-align:center;}
+  .rec-panel .rec-page input[type=range]:hover::-webkit-slider-thumb{transform:scale(1.12);}
+  .rec-panel .rec-page input[type=range]:active::-webkit-slider-thumb, .rec-panel .rec-page input[type=range].sd-dragging::-webkit-slider-thumb{transform:scale(1.25);box-shadow:0 2px 6px rgba(0,0,0,.5), 0 0 0 6px color-mix(in srgb, var(--c) 28%, transparent);}
+  .rec-panel .rec-page input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--c);box-sizing:border-box;}
+  .rec-panel .rec-page input[type=range]:disabled{filter:grayscale(1);opacity:.5;}
+  .rec-panel .rec-row.rs{row-gap:6px;}
+  .rec-panel .rec-row.rs > input[type=range]{margin:4px 0 2px;}
+  .rec-panel .rec-page .rec-val{font:700 11px 'JetBrains Mono',monospace;color:var(--sec, var(--accent));padding:2px 7px;border-radius:6px;background:color-mix(in srgb, var(--sec, var(--accent)) 13%, transparent);min-width:34px;text-align:center;}
   /* switches */
-  .rec-guide .rec-page .switch{width:36px;height:20px;}
-  .rec-guide .rec-page .switch .track{background:#24242f;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
-  .rec-guide .rec-page .switch .knob{top:3px;left:3px;width:14px;height:14px;background:#8a889c;box-shadow:0 1px 3px rgba(0,0,0,.5);}
-  .rec-guide .rec-page .switch input:checked ~ .track{background:linear-gradient(90deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #000), var(--sec, var(--accent)));border-color:transparent;box-shadow:0 0 12px color-mix(in srgb, var(--sec, var(--accent)) 40%, transparent);}
-  .rec-guide .rec-page .switch input:checked ~ .knob{transform:translateX(16px);background:#fff;}
-  .rec-guide .rec-page .rec-toggle{padding:2px 0;}
+  .rec-panel .rec-page .switch{width:36px;height:20px;}
+  .rec-panel .rec-page .switch .track{background:#24242f;border-color:rgba(255,255,255,.08);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);}
+  .rec-panel .rec-page .switch .knob{top:3px;left:3px;width:14px;height:14px;background:#8a889c;box-shadow:0 1px 3px rgba(0,0,0,.5);}
+  .rec-panel .rec-page .switch input:checked ~ .track{background:linear-gradient(90deg, color-mix(in srgb, var(--sec, var(--accent)) 70%, #000), var(--sec, var(--accent)));border-color:transparent;box-shadow:0 0 12px color-mix(in srgb, var(--sec, var(--accent)) 40%, transparent);}
+  .rec-panel .rec-page .switch input:checked ~ .knob{transform:translateX(16px);background:#fff;}
+  .rec-panel .rec-page .rec-toggle{padding:2px 0;}
   /* segmented buttons */
-  .rec-guide .rec-page .seg{background:#14141b;border-color:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.45);}
-  .rec-guide .rec-page .seg button{border-radius:6px;padding-top:4px;padding-bottom:4px;font-weight:600;}
-  .rec-guide .rec-page .seg button.active{background:color-mix(in srgb, var(--sec, var(--accent)) 85%, #000);color:#fff;box-shadow:0 2px 8px color-mix(in srgb, var(--sec, var(--accent)) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.15);}
+  .rec-panel .rec-page .seg{background:#14141b;border-color:rgba(255,255,255,.07);border-radius:9px;padding:3px;gap:2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.45);}
+  .rec-panel .rec-page .seg button{border-radius:6px;padding-top:4px;padding-bottom:4px;font-weight:600;}
+  .rec-panel .rec-page .seg button.active{background:color-mix(in srgb, var(--sec, var(--accent)) 85%, #000);color:#fff;box-shadow:0 2px 8px color-mix(in srgb, var(--sec, var(--accent)) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.15);}
   /* chips */
-  .rec-guide .rec-chips{gap:6px;}
-  .rec-guide .rec-chip{border-radius:10px;transition:background .2s, border-color .2s, transform .15s;}
-  .rec-guide .rec-chip:hover{transform:translateY(-1px);}
+  .rec-panel .rec-chips{gap:6px;}
+  .rec-panel .rec-chip{border-radius:10px;transition:background .2s, border-color .2s, transform .15s;}
+  .rec-panel .rec-chip:hover{transform:translateY(-1px);}
   /* colour swatches */
-  .rec-guide .rec-page .rec-row input[type=color]{width:34px;height:24px;border-radius:7px;padding:0;cursor:pointer;transition:transform .15s;}
-  .rec-guide .rec-page .rec-row input[type=color]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.18);border-radius:7px;}
-  .rec-guide .rec-page .rec-row input[type=color]:hover{transform:scale(1.08);}
+  .rec-panel .rec-page .rec-row input[type=color]{width:34px;height:24px;border-radius:7px;padding:0;cursor:pointer;transition:transform .15s;}
+  .rec-panel .rec-page .rec-row input[type=color]::-webkit-color-swatch{border:2px solid rgba(255,255,255,.18);border-radius:7px;}
+  .rec-panel .rec-page .rec-row input[type=color]:hover{transform:scale(1.08);}
   /* selects, number + text fields */
-  .rec-guide .rec-page select, .rec-guide .rec-page input[type=number], .rec-guide .rec-page input[type=text], .rec-guide .rec-page textarea{background:#14141b;border:1px solid rgba(255,255,255,.08);border-radius:8px;transition:border-color .2s, box-shadow .2s;}
-  .rec-guide .rec-page select:focus, .rec-guide .rec-page input[type=number]:focus, .rec-guide .rec-page input[type=text]:focus, .rec-guide .rec-page textarea:focus{outline:none;border-color:var(--sec, var(--accent));box-shadow:0 0 0 3px color-mix(in srgb, var(--sec, var(--accent)) 18%, transparent);}
+  .rec-panel .rec-page select, .rec-panel .rec-page input[type=number], .rec-panel .rec-page input[type=text], .rec-panel .rec-page textarea{background:#14141b;border:1px solid rgba(255,255,255,.08);border-radius:8px;transition:border-color .2s, box-shadow .2s;}
+  .rec-panel .rec-page select:focus, .rec-panel .rec-page input[type=number]:focus, .rec-panel .rec-page input[type=text]:focus, .rec-panel .rec-page textarea:focus{outline:none;border-color:var(--sec, var(--accent));box-shadow:0 0 0 3px color-mix(in srgb, var(--sec, var(--accent)) 18%, transparent);}
   /* small buttons */
-  .rec-guide .rec-page .rec-small-btn{border-radius:8px;transition:transform .15s, background .2s, border-color .2s;}
-  .rec-guide .rec-page .rec-small-btn:hover{transform:translateY(-1px);}
+  .rec-panel .rec-page .rec-small-btn{border-radius:8px;transition:transform .15s, background .2s, border-color .2s;}
+  .rec-panel .rec-page .rec-small-btn:hover{transform:translateY(-1px);}
   /* hints read as soft notes */
-  .rec-guide .rec-page .rec-hint{border-radius:9px;background:rgba(255,255,255,.025);border-left-color:color-mix(in srgb, var(--sec, var(--accent)) 50%, transparent);}
+  .rec-panel .rec-page .rec-hint{border-radius:9px;background:rgba(255,255,255,.025);border-left-color:color-mix(in srgb, var(--sec, var(--accent)) 50%, transparent);}
   /* build 261: no boxes inside boxes in the New render window — cards and groups are flat sections, so the
      settings get the panel's whole width */
-  .rec-guide .rec-panel-body{padding:4px 4px 16px;gap:0;}
-  .rec-guide .rec-page{gap:0;}
-  .rec-guide .rec-page .rec-card, .rec-guide .rec-page .rec-card:hover{background:none;border:none;border-radius:0;box-shadow:none;}
-  .rec-guide .rec-page .rec-card + .rec-card{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
-  .rec-guide .rec-page .rec-card-head{padding:10px 10px 6px;border-radius:8px;}
-  .rec-guide .rec-page .rec-card-ico{width:26px;height:26px;border-radius:7px;}
-  .rec-guide .rec-page .rec-card-ico svg{width:15px;height:15px;}
-  .rec-guide .rec-page .rec-card-body{padding:0 0 8px;gap:0;}
-  .rec-guide .rgg{background:none;border:none;border-radius:0;}
-  .rec-guide .rgg + .rgg, .rec-guide .rgg + .fd-pane, .rec-guide .fd-pane + .rgg{border-top:1px solid rgba(255,255,255,.05);}
-  .rec-guide .rgg-h{padding:10px 10px 8px;border-radius:8px;}
-  .rec-guide .rgg-ic{width:20px;height:20px;border-radius:6px;}
-  .rec-guide .rgg-ic svg{width:12px;height:12px;}
-  .rec-guide .rgg-in{padding:0 10px 12px;gap:10px;}
-  .rec-guide .rgg.shut .rgg-in{padding-top:0;padding-bottom:0;}
-  .rec-guide .rec-card .rgg-in > .rec-row, .rec-guide .fd-pane .rgg-in > .rec-row{margin-left:0;margin-right:0;padding-left:0;padding-right:0;}
-  .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){border:none;border-radius:0;background:none;padding:8px 10px 12px;}
-  .rec-guide #fdBeatPane:has(> .rgg){gap:0;}
-  .rec-guide .rec-card-body:has(> .rgg){gap:0;}
-  .rec-guide .rec-card-body > .rec-row, .rec-guide .rec-card-body > .rec-hint, .rec-guide .rec-card-body > .rec-chips{margin-left:10px;margin-right:10px;}
-  .rec-guide .rec-card-body > .rec-hint{margin-top:8px;}
+  .rec-panel .rec-panel-body{padding:4px 4px 16px;gap:0;}
+  .rec-panel .rec-page{gap:0;}
+  .rec-panel .rec-page .rec-card, .rec-panel .rec-page .rec-card:hover{background:none;border:none;border-radius:0;box-shadow:none;}
+  .rec-panel .rec-page .rec-card + .rec-card{margin-top:6px;padding-top:6px;border-top:1px solid var(--border);}
+  .rec-panel .rec-page .rec-card-head{padding:10px 10px 6px;border-radius:8px;}
+  .rec-panel .rec-page .rec-card-ico{width:26px;height:26px;border-radius:7px;}
+  .rec-panel .rec-page .rec-card-ico svg{width:15px;height:15px;}
+  .rec-panel .rec-page .rec-card-body{padding:0 0 8px;gap:0;}
+  .rec-panel .rgg{background:none;border:none;border-radius:0;}
+  .rec-panel .rgg + .rgg, .rec-panel .rgg + .fd-pane, .rec-panel .fd-pane + .rgg{border-top:1px solid rgba(255,255,255,.05);}
+  .rec-panel .rgg-h{padding:10px 10px 8px;border-radius:8px;}
+  .rec-panel .rgg-ic{width:20px;height:20px;border-radius:6px;}
+  .rec-panel .rgg-ic svg{width:12px;height:12px;}
+  .rec-panel .rgg-in{padding:0 10px 12px;gap:10px;}
+  .rec-panel .rgg.shut .rgg-in{padding-top:0;padding-bottom:0;}
+  .rec-panel .rec-card .rgg-in > .rec-row, .rec-panel .fd-pane .rgg-in > .rec-row{margin-left:0;margin-right:0;padding-left:0;padding-right:0;}
+  .rec-panel .fd-pane:not(#fdBeatPane):not([hidden]){border:none;border-radius:0;background:none;padding:8px 10px 12px;}
+  .rec-panel #fdBeatPane:has(> .rgg){gap:0;}
+  .rec-panel .rec-card-body:has(> .rgg){gap:0;}
+  .rec-panel .rec-card-body > .rec-row, .rec-panel .rec-card-body > .rec-hint, .rec-panel .rec-card-body > .rec-chips{margin-left:10px;margin-right:10px;}
+  .rec-panel .rec-card-body > .rec-hint{margin-top:8px;}
   /* a section with just one card: its header would repeat the section's own header, so it goes and the card stays open */
-  .rec-guide .rec-page > .rec-card:only-child > .rec-card-head{display:none;}
-  .rec-guide .rec-page > .rec-card:only-child.collapsed > .rec-card-body{display:flex;}
-  .rec-guide .rec-page > .rec-card:only-child > .rec-card-body{padding-top:2px;}
+  .rec-panel .rec-page > .rec-card:only-child > .rec-card-head{display:none;}
+  .rec-panel .rec-page > .rec-card:only-child.collapsed > .rec-card-body{display:flex;}
+  .rec-panel .rec-page > .rec-card:only-child > .rec-card-body{padding-top:2px;}
   /* build 262: in the New render window nothing folds and there are no sub-titles — each group of settings is
      its own coloured block instead (a stripe down its left side and a faint tint; its sliders and switches take
      the same colour) */
-  .rec-guide .rec-page .rec-card > .rec-card-head{display:none;}
-  .rec-guide .rec-page .rec-card.collapsed > .rec-card-body{display:flex;}
-  .rec-guide .rec-page .rec-card + .rec-card{margin-top:0;padding-top:0;border-top:none;}
-  .rec-guide .rec-page .rec-card-body{padding:0;gap:8px;}
-  .rec-guide .rec-panel-body{padding:8px 8px 16px;}
-  .rec-guide .rec-page{gap:8px;}
-  .rec-guide .rgg-h{display:none;}
-  .rec-guide .rgg.shut .rgg-b{grid-template-rows:1fr;}
-  .rec-guide .rgg.shut .rgg-in, .rec-guide .rgg-in{opacity:1;padding:12px 12px 13px 13px;}
-  .rec-guide .rgg, .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){--sec:var(--gc, var(--accent));border-radius:11px;border:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);border-left:3px solid var(--gc, var(--accent));
+  .rec-panel .rec-page .rec-card > .rec-card-head{display:none;}
+  .rec-panel .rec-page .rec-card.collapsed > .rec-card-body{display:flex;}
+  .rec-panel .rec-page .rec-card + .rec-card{margin-top:0;padding-top:0;border-top:none;}
+  .rec-panel .rec-page .rec-card-body{padding:0;gap:8px;}
+  .rec-panel .rec-panel-body{padding:8px 8px 16px;}
+  .rec-panel .rec-page{gap:8px;}
+  .rec-panel .rgg-h{display:none;}
+  .rec-panel .rgg.shut .rgg-b{grid-template-rows:1fr;}
+  .rec-panel .rgg.shut .rgg-in, .rec-panel .rgg-in{opacity:1;padding:12px 12px 13px 13px;}
+  .rec-panel .rgg, .rec-panel .fd-pane:not(#fdBeatPane):not([hidden]){--sec:var(--gc, var(--accent));border-radius:11px;border:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);border-left:3px solid var(--gc, var(--accent));
     background:linear-gradient(100deg, color-mix(in srgb, var(--gc, var(--accent)) 9%, transparent), color-mix(in srgb, var(--gc, var(--accent)) 3%, transparent) 70%);}
-  .rec-guide .rgg + .rgg, .rec-guide .rgg + .fd-pane, .rec-guide .fd-pane + .rgg{border-top:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);}
-  .rec-guide .fd-pane:not(#fdBeatPane):not([hidden]){padding:12px 12px 13px 13px;}
-  .rec-guide #fdBeatPane:has(> .rgg){gap:8px;}
-  .rec-guide .rec-card-body:has(> .rgg){gap:8px;}
-  .rec-guide .rec-card-body > .rec-row, .rec-guide .rec-card-body > .rec-hint, .rec-guide .rec-card-body > .rec-chips{margin-left:4px;margin-right:4px;}
+  .rec-panel .rgg + .rgg, .rec-panel .rgg + .fd-pane, .rec-panel .fd-pane + .rgg{border-top:1px solid color-mix(in srgb, var(--gc, var(--accent)) 22%, transparent);}
+  .rec-panel .fd-pane:not(#fdBeatPane):not([hidden]){padding:12px 12px 13px 13px;}
+  .rec-panel #fdBeatPane:has(> .rgg){gap:8px;}
+  .rec-panel .rec-card-body:has(> .rgg){gap:8px;}
+  .rec-panel .rec-card-body > .rec-row, .rec-panel .rec-card-body > .rec-hint, .rec-panel .rec-card-body > .rec-chips{margin-left:4px;margin-right:4px;}
   /* slider fine-control pill (build 256) */
   .sd-fine{position:fixed;left:50%;bottom:26px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:22px;pointer-events:none;
     background:rgba(18,16,28,.94);border:1px solid rgba(139,107,255,.45);box-shadow:0 10px 34px rgba(0,0,0,.55);backdrop-filter:blur(8px);
@@ -24265,7 +24265,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 262;                 // ← goes up by one with every published version
+  const SD_BUILD = 263;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
