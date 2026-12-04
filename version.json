@@ -1,1 +1,6 @@
-{"build": 271, "version": "V18", "file": "SaiDeck.html", "notes": "Timeline: drag a track's or part's edges to trim it even with Sung parts off (trimmed bits can be clicked back), and a waveform intensity handle on every track / part (0% = a flat line; the sound isn't changed)."}
+{
+  "build": 272,
+  "version": "V18",
+  "file": "SaiDeck.html",
+  "notes": "Video as background: the video can fill the whole frame behind the tracks, with zoom, move and darken."
+}

@@ -5558,6 +5558,8 @@
       </button>
       <div class="rec-card-body">
         <label class="rec-row rec-toggle" data-hl="video"><span>Leave space for a video</span><span class="switch"><input type="checkbox" data-rec="videoSpace"><span class="track"></span><span class="knob"></span></span></label>
+        <label class="rec-row rec-toggle" data-rec-row="videoBg" data-hl="video" title="The video (or picture) fills the whole frame behind the tracks, like a background, instead of sitting in its own box. Zoom and move it with Framing below."><span>Use it as the background</span><span class="switch"><input type="checkbox" data-rec="videoBg"><span class="track"></span><span class="knob"></span></span></label>
+        <div class="rec-row rs" data-rec-row="videoBgDim" data-hl="video" title="Darkens the background video so the tracks stand out. 0 = as it is."><span>Darken it</span><input type="range" min="0" max="90" step="1" data-rec="videoBgDim"><span class="rec-val" data-rec-val="videoBgDim"></span></div>
         <label class="rec-row rec-toggle" data-rec-row="videoNoStrip" data-hl="video column" title="On: the dark strip with the track icons down the left edge stops at the video, so the video has nothing beside it (the strip still runs beside the tracks)."><span>Hide the icon strip beside the video</span><span class="switch"><input type="checkbox" data-rec="videoNoStrip"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-video-row" data-hl="video">
           <div class="rec-video-name" id="recVideoName">No video added</div>
@@ -14761,6 +14763,8 @@
     videoZoom: 100,       // the picture inside the box: 100 = as Picture sets it, more = zoomed in, less = zoomed out
     videoPanX: 0,         // where the picture sits in the box: -100 (left) .. 100 (right)
     videoPanY: 0,         // -100 (top) .. 100 (bottom)
+    videoBg: false,       // (272) the video fills the whole frame behind everything, instead of sitting in a box
+    videoBgDim: 30,       // how much it's darkened behind the tracks, % (0 = as it is)
     dimUnplayed: true,
     showPlayhead: true,
     fps: 30,
@@ -14958,7 +14962,32 @@
     }
     ctx.drawImage(vidSoftC, x, y, w, h);
   }
+  // (272) the video as the background: each frame its picture (framed, darkened) is drawn once into a frame-sized
+  // canvas, and every background fill uses that as its paint, so it shows behind the header, ruler and panel too
+  const BGV = { c: null, pat: null, on: false };
+  function bgVideoPrep(pt){
+    BGV.on = false;
+    const S = recSettings;
+    if(!(S.videoSpace && S.videoBg) || typeof projVideo === 'undefined' || !projVideo) return;
+    const exporting = !!(renderState && renderState.active);
+    if(!exporting && renderOfflineTime == null){ try{ syncPreviewVideo(pt); }catch(e){} }
+    let src = null, rot = 0;
+    if(projVideo.isImage) src = projVideo.img;
+    else if(exporting && projVideo.frameSrc && projVideo.exportFrame){ src = projVideo.exportFrame; rot = projVideo.frameSrc.rotation; }
+    else { const el = exporting ? (projVideo.exporter || projVideo.preview) : projVideo.preview; if(el && el.readyState >= 2) src = el; }
+    if(!src) return;
+    if(!BGV.c || BGV.c.width !== RENDER_W || BGV.c.height !== RENDER_H){ BGV.c = document.createElement('canvas'); BGV.c.width = RENDER_W; BGV.c.height = RENDER_H; BGV.g = BGV.c.getContext('2d'); }
+    const g = BGV.g;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.fillStyle = bgPaint(); g.fillRect(0, 0, RENDER_W, RENDER_H);
+    let va = 1; try{ va = videoAlphaAt(pt) * (1 - videoOutAt(pt)); }catch(e){}
+    if(va > 0.001){ g.globalAlpha = va; drawVideoFramed(g, src, rot, 0, 0, RENDER_W, RENDER_H, S); g.globalAlpha = 1; }
+    const dim = Math.max(0, Math.min(90, Number(S.videoBgDim) || 0)) / 100;
+    if(dim > 0){ g.fillStyle = `rgba(0,0,0,${dim})`; g.fillRect(0, 0, RENDER_W, RENDER_H); }
+    BGV.pat = g.createPattern(BGV.c, 'repeat'); BGV.on = !!BGV.pat;
+  }
   function bgPaint(){
+    if(BGV.on) return BGV.pat;
     const S = recSettings, G = bgGradOf(S);
     if(!G) return S.bg;
     const key = S.bgGrad + '|' + RENDER_W + 'x' + RENDER_H;
@@ -19192,6 +19221,7 @@
     lyrLiteFrame = false;
     ctx.clearRect(0, 0, RENDER_W, RENDER_H);
     rT = renderTheme(bgBase(S));
+    try{ bgVideoPrep(pt); }catch(e){ BGV.on = false; }
     ctx.fillStyle = bgPaint();
     ctx.fillRect(0, 0, RENDER_W, RENDER_H);
 
@@ -19213,7 +19243,7 @@
     const contentBottom = RENDER_H - mB;
     const contentH = contentBottom - mT;
     let vidW = 0, vidH = 0, vidSlot = null;
-    if(S.videoSpace){
+    if(S.videoSpace && !S.videoBg){
       const m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(S.videoRatio || '16:9');
       let rw = m ? Number(m[1]) : 16, rh = m ? Number(m[2]) : 9;
       if(S.videoRatio === 'custom'){ rw = Math.max(1, Number(S.videoRW) || 16); rh = Math.max(1, Number(S.videoRH) || 9); }
@@ -21172,7 +21202,7 @@
       if(key.startsWith('jv')){ el.textContent = recSettings[key] + '%'; return; }
       if(key === 'introLen'){ el.textContent = Number(recSettings[key]).toFixed(1) + ' s'; return; }
       if(key === 'beatPulse'){ el.textContent = recSettings[key] ? recSettings[key] + '%' : 'off'; return; }
-      el.textContent = recSettings[key] + (key === 'zoom' ? ' px/s' : key === 'orbitSpin' ? '°/s' : key === 'orbitHop' ? '/s' : key === 'audioFileOffset' ? ' ms' : (key === 'headerScale' || key === 'nameSize' || key === 'titleSize' || key === 'titleOpacity' || key === 'videoSize' || key === 'videoFeather' || key === 'lyricBounce' || key === 'lyricOpacity' || key === 'trackOpacity' || key === 'waveOpacity' || key === 'rulerOpacity' || key === 'panelOpacity' || key === 'orbitX' || key === 'orbitY' || key === 'orbitTilt' || key === 'orbitLift') ? '%' : 'px');
+      el.textContent = recSettings[key] + (key === 'zoom' ? ' px/s' : key === 'orbitSpin' ? '°/s' : key === 'orbitHop' ? '/s' : key === 'audioFileOffset' ? ' ms' : (key === 'headerScale' || key === 'nameSize' || key === 'titleSize' || key === 'titleOpacity' || key === 'videoSize' || key === 'videoFeather' || key === 'videoBgDim' || key === 'lyricBounce' || key === 'lyricOpacity' || key === 'trackOpacity' || key === 'waveOpacity' || key === 'rulerOpacity' || key === 'panelOpacity' || key === 'orbitX' || key === 'orbitY' || key === 'orbitTilt' || key === 'orbitLift') ? '%' : 'px');
     });
     const videoFill = recSettings.videoSpace && recSettings.videoFit === 'fill';
     const heightRow = recPanel.querySelector('[data-rec-row="trackHeight"]');
@@ -21207,6 +21237,9 @@
       const row = recPanel.querySelector(`[data-rec-row="${key}"]`);
       if(row) row.classList.toggle('disabled', !recSettings.videoSpace || (videoFill && (key === 'videoRatio' || key === 'videoSize')) || (/^videoFrame|^videoZoom|^videoPan/.test(key) && !projVideo));
     });
+    { const vb = !!(recSettings.videoSpace && recSettings.videoBg);   // (as the background: the box's own settings don't apply)
+      ['videoNoStrip', 'videoFit', 'videoRatio', 'videoRatioCustom', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherSides'].forEach(k => { const r = recPanel.querySelector(`[data-rec-row="${k}"]`); if(r && vb) r.classList.add('disabled'); });
+      const d = recPanel.querySelector('[data-rec-row="videoBgDim"]'); if(d) d.classList.toggle('disabled', !vb); }
     { const bc = recPanel.querySelector('[data-rec-row="bgColor"]'); if(bc) bc.classList.toggle('disabled', !!bgGradOf()); const bp = recPanel.querySelector('.bg-grid'); if(bp) bp.style.setProperty('--plain-bg', recSettings.bg); }
     { const cr = recPanel.querySelector('[data-rec-row="videoRatioCustom"]'); if(cr){ cr.hidden = recSettings.videoRatio !== 'custom'; cr.classList.toggle('disabled', !recSettings.videoSpace || videoFill); } }
     const vHint = $('recVideoHint');
@@ -21215,6 +21248,7 @@
       : 'The box keeps the ratio you pick (choose "Video" to match the video exactly).')
       + (recSettings.videoScale === 'contain' ? ' The whole video shows inside it, with background around it if the shapes differ.' : ' The video covers it, trimmed at the edges if the shapes differ.');
     if(!projVideo && vHint) vHint.textContent += ' With no video added, a white placeholder shows in the preview only.';
+    if(vHint && recSettings.videoSpace && recSettings.videoBg) vHint.textContent = 'The video fills the whole frame behind the tracks. Use Zoom and Move to frame it, and Darken it so the tracks stand out.' + (projVideo ? '' : ' Add a video or picture above.') + (recSettings.beatOn && recSettings.freeditMode && recSettings.freeditMode !== 'beat' ? ' (A Freedit with its own background covers it: turn that Freedit\'s Background off to see the video.)' : '');
     updateRecSummaries();
     if(renderPresetsReady) refreshPresetSelect();
     if(lyrReady) updateLyricsUI();
@@ -21260,6 +21294,8 @@
       el.addEventListener('change', () => {
         recSettings[key] = el.checked;
         if(key === 'lyricSnap' && el.checked) recSettings.lyricNudge = 0;      // (latching on starts dead-centre on the lane)
+        if(key === 'videoBg' && el.checked) recSettings.videoSpace = true;    // (a background video needs the video on)
+        if(key === 'videoSpace' && !el.checked) recSettings.videoBg = false;      // (latching on starts dead-centre on the lane)
         saveRecSettings(); syncRecControls();
       });
     } else if(el.type === 'number'){
@@ -23672,6 +23708,7 @@
       : `${S.beatBpm} BPM · from ${fmtTime(S.beatStart || 0)} · ${(S.beatStyle || 'punchy').replace(/^./, c => c.toUpperCase())}`);
     set('margins', (S.marginTop || S.marginBottom) ? `Top ${S.marginTop}px · Bottom ${S.marginBottom}px` : 'Off');
     if(!S.videoSpace) set('video', projVideo ? 'Off · ' + projVideo.name : 'Off');
+    else if(S.videoBg) set('video', `${projVideo ? projVideo.name : 'No video yet'} · as the background · zoom ${S.videoZoom}%`);
     else set('video', `${projVideo ? projVideo.name : 'Placeholder'} · ${S.videoFit === 'fill' ? 'fills empty space' : (S.videoRatio === 'video' ? 'video ratio' : S.videoRatio)} · ${S.videoScale === 'contain' ? 'whole video' : 'cropped to fill'}`);
     const shown = [['showHeader', 'header'], ['showIcons', 'icons'], ['showNames', 'names'], ['showImages', 'images'], ['showPlayhead', 'playhead']]
       .filter(([k]) => S[k]).map(([, l]) => l);
@@ -24003,7 +24040,7 @@
       { id: 'motion', t: 'Motion', ic: 'spark', k: ['orbit3D', 'orbitTilt', 'orbitLift', 'orbitSpin', 'orbitHop', 'orbitHeight'], closed: true },
     ],
     video: [
-      { id: 'box', t: 'Video box', ic: 'size', k: ['videoSpace', 'videoNoStrip', 'videoFit', 'videoSlot', 'videoSize', 'videoEnd'] },
+      { id: 'box', t: 'Video box', ic: 'size', k: ['videoSpace', 'videoBg', 'videoBgDim', 'videoNoStrip', 'videoFit', 'videoSlot', 'videoSize', 'videoEnd'] },
       { id: 'pic', t: 'Picture', ic: 'image', k: ['videoScale', 'videoRatio', 'videoRatioCustom', 'videoTrim'] },
       { id: 'frame', t: 'Framing', ic: 'move', k: ['videoFrame', 'videoZoom', 'videoPanX', 'videoPanY'] },
       { id: 'edge', t: 'Soft edges', ic: 'spark', k: ['videoFeather', 'videoFeatherT'], closed: true },
@@ -24244,7 +24281,7 @@
   // connected project folder (render-presets.saideck.json).
   const PRESET_KEYS = ['widthMode', 'zoom', 'trackHeight', 'fillFrame', 'gap', 'marginTop', 'marginBottom', 'bg', 'bgGrad',
     'showHeader', 'clock', 'showIcons', 'showNames', 'showImages', 'panelWidth', 'iconSize', 'headerScale', 'nameSize', 'clipRound', 'titleOn', 'titleSize', 'titleOpacity',
-    'persistImages', 'videoSpace', 'videoRatio', 'videoFit', 'videoScale', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherT', 'videoFeatherB', 'videoFeatherL', 'videoFeatherR', 'videoRW', 'videoRH', 'videoTrim', 'videoZoom', 'videoPanX', 'videoPanY',
+    'persistImages', 'videoSpace', 'videoRatio', 'videoFit', 'videoScale', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherT', 'videoFeatherB', 'videoFeatherL', 'videoFeatherR', 'videoRW', 'videoRH', 'videoTrim', 'videoZoom', 'videoPanX', 'videoPanY', 'videoBg', 'videoBgDim',
     'dimUnplayed', 'showPlayhead', 'fps', 'quality', 'audioKbps', 'rangeMode',
     'lyricsOn', 'lyricStyle', 'lyricFont', 'lyricSize', 'lyricBounce', 'lyricPos', 'lyricNudge', 'lyricNudgeX', 'lyricSnap', 'lyricSnapTo', 'lyricBySinger', 'lyricAllTracks', 'lyricCustomGrad', 'lyricGradColors', 'lyricColor', 'lyricUpper', 'lyricBlend', 'lyricOpacity', 'vocalReorder', 'orbitOn', 'orbitX', 'orbitY', 'orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitSpin', 'orbitStyle', 'orbitHop', 'orbitHeight', 'orbitPerRow', 'orbitWhen', 'orbit3D', 'orbitTilt', 'orbitLift', 'orbitNames'];
   const BUILTIN_RENDER_PRESETS = [
@@ -24442,7 +24479,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 271;                 // ← goes up by one with every published version
+  const SD_BUILD = 272;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
