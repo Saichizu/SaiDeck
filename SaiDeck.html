@@ -3122,7 +3122,14 @@
   .clip-ghost:hover{background:color-mix(in srgb, var(--tc) 22%, transparent);border-color:color-mix(in srgb, var(--tc) 75%, transparent);border-style:solid;}
   .seg-grip{display:none;position:absolute;top:0;bottom:0;width:10px;cursor:ew-resize;pointer-events:auto;z-index:5;}
   .seg-grip.l{left:-5px;} .seg-grip.r{right:-5px;}
-  .clip-seg.takes .seg-grip{display:block;}
+  .clip-seg .seg-grip, .clip > .seg-grip.clipg{display:block;}
+  .wi-knob{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:58px;height:15px;border-radius:8px;background:rgba(10,12,18,.82);border:1px solid rgba(255,255,255,.28);
+    font:700 9.5px Inter,system-ui,sans-serif;color:#fff;display:flex;align-items:center;justify-content:center;cursor:ew-resize;opacity:0;transition:opacity .15s;z-index:6;pointer-events:auto;overflow:hidden;touch-action:none;}
+  .wi-knob i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(124,92,255,.75),rgba(255,107,154,.75));pointer-events:none;}
+  .wi-knob span{position:relative;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+  .clip:hover > .wi-knob, .clip.split:hover .clip-seg .wi-knob, .wi-knob.dragging{opacity:1;}
+  .wi-knob.changed{opacity:.55;}
+  .clip-seg .wi-knob{min-width:0;max-width:calc(100% - 12px);}
   .seg-grip::after{content:'';position:absolute;top:22%;bottom:22%;left:3px;width:4px;border-radius:2px;background:rgba(255,255,255,.0);transition:background .12s;}
   .seg-grip:hover::after{background:rgba(255,255,255,.75);}
   .clip-seg.sel{box-shadow:0 0 0 2px #fff, 0 0 12px rgba(255,255,255,.35);}
@@ -6034,6 +6041,32 @@
     return t.segs;
   }
   function isSplit(t){ return !!(t.segs && t.segs.length > 1); }
+  // (build 271) Waveform intensity: how tall a stretch of a track's waveform is drawn (0 = a flat line, 1 = as
+  // recorded, up to 2). Kept as ranges of the track's own audio [a, b, k], so cutting / moving pieces keeps it.
+  // Only the look — the sound isn't changed.
+  function waveIntAt(t, bt){ for(const r of (t.waveInt || [])) if(bt >= r[0] && bt < r[1]) return r[2]; return 1; }
+  function waveIntSet(t, a, b, k){
+    k = Math.max(0, Math.min(2, Math.round(k * 100) / 100));
+    const out = [];
+    for(const r of (t.waveInt || [])){ if(r[1] <= a || r[0] >= b){ out.push(r); continue; } if(r[0] < a) out.push([r[0], a, r[2]]); if(r[1] > b) out.push([b, r[1], r[2]]); }
+    if(Math.abs(k - 1) > 0.001) out.push([a, b, k]);
+    out.sort((x, y) => x[0] - y[0]);
+    const m = []; for(const r of out){ const l = m[m.length - 1]; if(l && Math.abs(l[2] - r[2]) < 0.001 && r[0] <= l[1] + 0.001) l[1] = Math.max(l[1], r[1]); else if(r[1] - r[0] > 0.001) m.push(r.map(v => Math.round(v * 1000) / 1000)); }
+    t.waveInt = m.length ? m : null;
+    waveKRebuild(t);
+  }
+  function waveKRebuild(t){
+    if(!t.peaks || !t.buffer){ t._waveK = null; return; }
+    if(!t.waveInt || !t.waveInt.length){ t._waveK = null; }
+    else {
+      const B = t.peaks.buckets, D = Math.max(0.001, t.buffer.duration), K = new Float32Array(B).fill(1);
+      for(const [a, b, k] of t.waveInt){ const i0 = Math.max(0, Math.floor(a / D * (B - 1))), i1 = Math.min(B - 1, Math.ceil(b / D * (B - 1))); for(let i = i0; i <= i1; i++) K[i] = k; }
+      t._waveK = K;
+    }
+    // redraw: the timeline clip and the video's cached waveform pictures
+    try{ if(t._waveTiles) waveTilesFree(t._waveTiles); }catch(e){}
+    t._waveTiles = null; t._dispVer = (t._dispVer || 0) + 1; t._waveformDirty = true;
+  }
   function trackSpan(t){
     let m = 0;
     for(const g of segsOf(t)) m = Math.max(m, g.e + g.d);
@@ -6348,6 +6381,7 @@
   }
   // dragging a take's edge (timeline, "Sung parts only"): out = show more of the track there, in = hide it
   function takeEdgeDrag(e, el, side){
+    if(e.button === 0 && !takesView) return segEdgeDrag(e, el._t, el._g, side);
     if(e.button !== 0 || !takesView) return;
     const t = el._t, g = el._g; if(!t || !g) return;
     e.stopPropagation(); e.preventDefault();
@@ -6376,6 +6410,82 @@
       removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
       document.body.classList.remove('key-dragging');
       if(raf){ cancelAnimationFrame(raf); apply(); }
+      if(typeof scheduleHistoryCheck === 'function') scheduleHistoryCheck(0);
+    };
+    document.body.classList.add('key-dragging');
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  // (build 271) dragging a piece's edge with "Sung parts only" off: trims (or lengthens) the piece for real, like
+  // the razor — what's trimmed off is kept as a deleted part (faint, click to bring back)
+  function segEdgeDrag(e, t, g, side){
+    if(e.button !== 0 || !t || !g || !t.buffer) return;
+    e.stopPropagation(); e.preventDefault();
+    const dur = t.buffer.duration, others = segsOf(t).filter(x => x !== g);
+    const A0 = g.s + g.d, B0 = g.e + g.d, s0 = g.s, e0 = g.e, x0 = e.clientX;
+    const lo = Math.max(g.d, ...others.map(o => o.e + o.d).filter(v => v <= A0 + 1e-6));
+    const hi = Math.min(g.d + dur, ...others.map(o => o.s + o.d).filter(v => v >= B0 - 1e-6));
+    const cuts0 = (t.cuts || []).map(c => Object.assign({}, c));
+    let raf = 0, cur = side === 'l' ? A0 : B0;
+    const apply = () => {
+      raf = 0;
+      if(side === 'l') g.s = Math.round((cur - g.d) * 1e4) / 1e4; else g.e = Math.round((cur - g.d) * 1e4) / 1e4;
+      const ns = side === 'l' ? g.s : g.e, os = side === 'l' ? s0 : e0, a = Math.min(ns, os), b = Math.max(ns, os);
+      let cuts = cuts0.map(c => Object.assign({}, c));
+      if(b - a > 0.001){
+        const trimmed = side === 'l' ? ns > os : ns < os;
+        if(trimmed) cuts.push({ s: a, e: b, d: g.d });
+        else cuts = cuts.flatMap(c => (Math.abs(c.d - g.d) > 1e-4 || c.e <= a || c.s >= b) ? [c] : [c.s < a ? { s: c.s, e: a, d: c.d } : null, c.e > b ? { s: b, e: c.e, d: c.d } : null].filter(Boolean));
+      }
+      cuts = cuts.filter(c => c.e - c.s > 0.005);
+      t.cuts = cuts.length ? cuts : null;
+      layoutClip(t);
+    };
+    const move = (ev) => {
+      const dt = (ev.clientX - x0) / pxPerSecond;
+      cur = side === 'l' ? Math.max(lo, Math.min(B0 - 0.1, A0 + dt)) : Math.max(A0 + 0.1, Math.min(hi, B0 + dt));
+      if(!raf) raf = requestAnimationFrame(apply);
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      document.body.classList.remove('key-dragging');
+      if(raf){ cancelAnimationFrame(raf); apply(); }
+      normalizeSegs(t); relayout();
+      t._activeKeyId = undefined; updateTrackKeyStates();
+      if(isPlaying) seekTo(currentPlayheadTime());
+      if(typeof scheduleHistoryCheck === 'function') scheduleHistoryCheck(0);
+    };
+    document.body.classList.add('key-dragging');
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  }
+  // (build 271) the waveform-intensity handle on a track / piece: drag left-right (hold Shift or Ctrl for fine),
+  // double-click for 100 %. 0 % is a flat line.
+  function wiKnobShow(kn, t, g){
+    if(!kn || !g) return;
+    const k = waveIntAt(t, (g.s + g.e) / 2);
+    const sp = kn.querySelector('span'), bar = kn.querySelector('i');
+    const txt = Math.round(k * 100) + '%'; if(sp.textContent !== txt) sp.textContent = txt;
+    bar.style.width = (k / 2 * 100) + '%';
+    kn.classList.toggle('changed', Math.abs(k - 1) > 0.001);
+    kn.title = 'Waveform intensity ' + txt + ' — drag left / right (hold Shift for fine), double-click for 100%. Only the look: the sound isn\'t changed.';
+  }
+  function wiKnobDrag(e, t, getG, kn){
+    if(e.button !== 0 || !t) return;
+    e.stopPropagation(); e.preventDefault();
+    const g = getG(); if(!g) return;
+    const k0 = waveIntAt(t, (g.s + g.e) / 2), x0 = e.clientX;
+    let raf = 0, k = k0, last = x0, acc = k0;
+    kn.classList.add('dragging');
+    const apply = () => { raf = 0; waveIntSet(t, g.s, g.e, k); drawWaveform(t, Math.max(2, Math.round(trackSpan(t) * pxPerSecond))); wiKnobShow(kn, t, g); };
+    const move = (ev) => {
+      const fine = ev.shiftKey || ev.ctrlKey; acc += (ev.clientX - last) / (fine ? 600 : 120); last = ev.clientX;
+      acc = Math.max(0, Math.min(2, acc)); k = Math.round(acc * (fine ? 100 : 20)) / (fine ? 100 : 20);
+      if(!raf) raf = requestAnimationFrame(apply);
+    };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      kn.classList.remove('dragging'); document.body.classList.remove('key-dragging');
+      if(raf){ cancelAnimationFrame(raf); apply(); }
+      layoutClip(t);
       if(typeof scheduleHistoryCheck === 'function') scheduleHistoryCheck(0);
     };
     document.body.classList.add('key-dragging');
@@ -6415,6 +6525,7 @@
     return best;
   }
   function layoutClip(t){
+    if(t.waveInt && t.waveInt.length && (!t._waveK || (t.peaks && t._waveK.length !== t.peaks.buckets))) waveKRebuild(t);
     const w = Math.max(2, Math.round(trackSpan(t) * pxPerSecond));
     t.clipEl.style.width = w + 'px';
     t.clipEl.style.left = ((t.offset || 0) * pxPerSecond) + 'px';
@@ -6436,7 +6547,8 @@
       const el = document.createElement('div');
       el.className = 'clip-seg';
       // ("Sung parts only": drag a take's edges to make it longer / shorter — just the look, the sound isn't touched)
-      for(const side of ['l', 'r']){ const gr = document.createElement('div'); gr.className = 'seg-grip ' + side; gr.title = 'Drag to make this take longer or shorter'; gr.addEventListener('pointerdown', (e) => takeEdgeDrag(e, el, side)); el.appendChild(gr); }
+      for(const side of ['l', 'r']){ const gr = document.createElement('div'); gr.className = 'seg-grip ' + side; gr.title = 'Drag to make this part longer or shorter'; gr.addEventListener('pointerdown', (e) => takeEdgeDrag(e, el, side)); el.appendChild(gr); }
+      { const kn = document.createElement('div'); kn.className = 'wi-knob'; kn.innerHTML = '<i></i><span></span>'; kn.addEventListener('pointerdown', (e) => wiKnobDrag(e, el._t, () => el._g, kn)); kn.addEventListener('dblclick', (e) => { e.stopPropagation(); const g = el._g, t2 = el._t; if(g && t2){ waveIntSet(t2, g.s, g.e, 1); layoutClip(t2); if(typeof scheduleHistoryCheck === 'function') scheduleHistoryCheck(0); } }); el.appendChild(kn); el._kn = kn; }
       t.clipEl.insertBefore(el, t.clipEl.firstChild);
       t.segEls.push(el);
     }
@@ -6492,12 +6604,25 @@
       el.style.left = ((g.s + g.d) * pxPerSecond) + 'px';
       el.style.width = Math.max(2, (g.e - g.s) * pxPerSecond) + 'px';
     });
+    // (build 271) an uncut track: grips on the clip's own edges, and one intensity handle for the whole track
+    if(!t.clipGrips){
+      t.clipGrips = ['l', 'r'].map(side => { const gr = document.createElement('div'); gr.className = 'seg-grip clipg ' + side; gr.title = 'Drag to make the track longer or shorter';
+        gr.addEventListener('pointerdown', (e) => segEdgeDrag(e, t, segsOf(t)[0], side)); t.clipEl.appendChild(gr); return gr; });
+      const kn = document.createElement('div'); kn.className = 'wi-knob clipk'; kn.innerHTML = '<i></i><span></span>';
+      kn.addEventListener('pointerdown', (e) => wiKnobDrag(e, t, () => segsOf(t)[0], kn));
+      kn.addEventListener('dblclick', (e) => { e.stopPropagation(); const g = segsOf(t)[0]; waveIntSet(t, g.s, g.e, 1); layoutClip(t); if(typeof scheduleHistoryCheck === 'function') scheduleHistoryCheck(0); });
+      t.clipEl.appendChild(kn); t.clipKnob = kn;
+    }
+    t.clipGrips.forEach(gr => { gr.style.display = split ? 'none' : ''; });
+    t.clipKnob.style.display = split ? 'none' : '';
+    if(!split){ wiKnobShow(t.clipKnob, t, segsOf(t)[0]); }
     if(!split){ t.selSeg = null; return; }
     vs.forEach((g, i) => {
       const el = t.segEls[i];
       el._g = g; el._t = t; el.classList.toggle('takes', !!takesView);
       el.style.left = ((g.s + g.d) * pxPerSecond) + 'px';
       el.style.width = Math.max(2, (g.e - g.s) * pxPerSecond) + 'px';
+      if(el._kn) wiKnobShow(el._kn, t, g);
       el.classList.toggle('sel', !!t.selSeg && (t.selSeg === g || t.selSeg === g.src));
     });
   }
@@ -6665,6 +6790,7 @@
       const tt = bf - bi0;
       let mx = dispMaxs[bi0] + (dispMaxs[bi1] - dispMaxs[bi0]) * tt;
       let mn = dispMins[bi0] + (dispMins[bi1] - dispMins[bi0]) * tt;
+      if(t._waveK){ const kk = t._waveK[Math.round(bf)]; mx *= kk; mn *= kk; }
       if(waveMirror){ const a = Math.max(Math.abs(mx), Math.abs(mn)); mx = a; mn = -a; }
       topPts.push([x, mid - mx*mid*0.88]);
       botPts.push([x, mid - mn*mid*0.88]);
@@ -10090,7 +10216,7 @@
     const savedName = await writeAudioFileToProject(file);
     const peaks = computePeaks(buffer, 2000);
     t.buffer = buffer; t.peaks = peaks;
-    t.dispMaxs = Float32Array.from(peaks.maxs); t.dispMins = Float32Array.from(peaks.mins);
+    t.dispMaxs = Float32Array.from(peaks.maxs); t.dispMins = Float32Array.from(peaks.mins); t._waveK = null;
     t.damageType = new Array(peaks.buckets).fill(null); t.damageAmt = new Float32Array(peaks.buckets);
     t.trailGlowAmt = new Float32Array(peaks.buckets); t.trailGlowStamp = new Float32Array(peaks.buckets);
     t._lastDamageBi = null; t._lastGlowBi = null; t.stuckParticles = [];
@@ -10135,6 +10261,7 @@
       audioFileName: t.audioFileName || null,
       offset: t.offset || 0,
       segs: (isSplit(t) || segPartial(t)) ? t.segs.map(g => ({ s: g.s, e: g.e, d: g.d })) : undefined,
+      waveInt: t.waveInt && t.waveInt.length ? t.waveInt.map(r => r.slice()) : undefined,
       cuts: (t.cuts && t.cuts.length) ? t.cuts.map(c => ({ s: c.s, e: c.e, d: c.d })) : undefined,
       takesShow: (t.takesShow && t.takesShow.length) ? t.takesShow.map(r => r.slice()) : undefined,
       takesHide: (t.takesHide && t.takesHide.length) ? t.takesHide.map(r => r.slice()) : undefined,
@@ -10163,6 +10290,7 @@
       audioFileName: tdata.audioFileName || null,
       offset: typeof tdata.offset === 'number' && isFinite(tdata.offset) ? tdata.offset : 0,
       segs: Array.isArray(tdata.segs) ? tdata.segs : null,
+      waveInt: Array.isArray(tdata.waveInt) ? tdata.waveInt : null,
       takesShow: Array.isArray(tdata.takesShow) ? tdata.takesShow : null,
       takesHide: Array.isArray(tdata.takesHide) ? tdata.takesHide : null,
       cuts: Array.isArray(tdata.cuts) ? tdata.cuts : null,
@@ -10246,6 +10374,7 @@
       // Time shift from dragging the clip (seconds; negative = starts early).
       offset: typeof opts.offset === 'number' ? opts.offset : 0,
       segs: cleanSegs(opts.segs, buffer.duration),
+      waveInt: Array.isArray(opts.waveInt) ? opts.waveInt.filter(r => Array.isArray(r) && r.length === 3 && r.every(isFinite) && r[1] > r[0]).map(r => [r[0], r[1], Math.max(0, Math.min(2, r[2]))]) : null,
       cuts: Array.isArray(opts.cuts) ? (opts.cuts.filter(c => c && isFinite(c.s) && isFinite(c.e) && isFinite(c.d) && c.e - c.s > 0.02).map(c => ({ s: Math.max(0, c.s), e: Math.min(buffer.duration, c.e), d: c.d })).filter(c => c.e - c.s > 0.02)) : null,
       takesShow: Array.isArray(opts.takesShow) ? opts.takesShow.filter(r => Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && r[1] > r[0]).map(r => [r[0], r[1]]) : [],
       takesHide: Array.isArray(opts.takesHide) ? opts.takesHide.filter(r => Array.isArray(r) && isFinite(r[0]) && isFinite(r[1]) && r[1] > r[0]).map(r => [r[0], r[1]]) : [],
@@ -13625,6 +13754,7 @@
         avatarDataUrl: t.avatarDataUrl, avatarShape: t.avatarShape,
         offset: t.offset || 0,
         segs: segsOf(t).map(g => ({ s: g.s, e: g.e, d: g.d })),
+        waveInt: (t.waveInt || []).map(r => r.slice()),
         takesShow: (t.takesShow || []).map(r => r.slice()),
         takesHide: (t.takesHide || []).map(r => r.slice()),
         cuts: (t.cuts || []).map(c => ({ s: c.s, e: c.e, d: c.d })),
@@ -13642,7 +13772,7 @@
     // short id (so a big image isn't re-serialised on every check).
     snap.sig = JSON.stringify({
       tracks: snap.tracks.map(x => [x.ref.id, x.name, x.color, x.icon, x.volume, x.muted, x.solo, x.trailEffect,
-        historyAvatarId(x.avatarDataUrl), x.avatarShape, x.offset, x.segs, x.takesShow, x.takesHide, x.cuts, x.harmMarks, x.power, x.keys, x.linkTo]),
+        historyAvatarId(x.avatarDataUrl), x.avatarShape, x.offset, x.segs, x.waveInt, x.takesShow, x.takesHide, x.cuts, x.harmMarks, x.power, x.keys, x.linkTo]),
       trailEffect: snap.trailEffect, markIn: snap.markIn, markOut: snap.markOut,
       sessionName: snap.sessionName, rec: snap.rec, lyrics: snap.lyrics.map(x => [x.text, x.lines, x.cuts, x.looks])
     });
@@ -13745,6 +13875,7 @@
     }
     t.offset = x.offset;
     if(x.segs) t.segs = x.segs.map(g => Object.assign({}, g));
+    { const wi = x.waveInt && x.waveInt.length ? x.waveInt.map(r => r.slice()) : null; if(JSON.stringify(wi) !== JSON.stringify(t.waveInt || null)){ t.waveInt = wi; waveKRebuild(t); } }
     if(x.takesShow) t.takesShow = x.takesShow.map(r => r.slice());
     t.takesHide = (x.takesHide || []).map(r => r.slice());
     t.cuts = x.cuts && x.cuts.length ? x.cuts.map(c => Object.assign({}, c)) : null;
@@ -17948,6 +18079,7 @@
         mx = dispMaxs[bi0] + (dispMaxs[bi1] - dispMaxs[bi0]) * tt;
         mn = dispMins[bi0] + (dispMins[bi1] - dispMins[bi0]) * tt;
       }
+      if(t._waveK){ const kk = t._waveK[Math.round(bf)]; mx *= kk; mn *= kk; }
       if(waveMirror){ const a = Math.max(Math.abs(mx), Math.abs(mn)); mx = a; mn = -a; }
       top.push([X - x0g, mid - mx * half]);
       bot.push([X - x0g, mid - mn * half]);
@@ -18096,6 +18228,7 @@
           mx = dispMaxs[bi0] + (dispMaxs[bi1]-dispMaxs[bi0])*tt;
           mn = dispMins[bi0] + (dispMins[bi1]-dispMins[bi0])*tt;
         }
+        if(t._waveK){ const kk = t._waveK[Math.round(bf)]; mx *= kk; mn *= kk; }
         if(waveMirror){ const a = Math.max(Math.abs(mx), Math.abs(mn)); mx = a; mn = -a; }
         topPts.push([clipX + xx, mid - mx*half]);
         botPts.push([clipX + xx, mid - mn*half]);
@@ -24309,7 +24442,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 270;                 // ← goes up by one with every published version
+  const SD_BUILD = 271;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
