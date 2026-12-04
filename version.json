@@ -1,6 +1,6 @@
 {
-  "build": 272,
+  "build": 273,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Video as background: the video can fill the whole frame behind the tracks, with zoom, move and darken."
+  "notes": "Video keying: in Render \u203a Video \u203a Framing, turn on Keying, then change the zoom or position at different spots in the song. Each change is saved as a key at the playhead, and the video glides smoothly between keys."
 }
