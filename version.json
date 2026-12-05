@@ -1,6 +1,6 @@
 {
-  "build": 273,
+  "build": 274,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Video keying: in Render \u203a Video \u203a Framing, turn on Keying, then change the zoom or position at different spots in the song. Each change is saved as a key at the playhead, and the video glides smoothly between keys."
+  "notes": "Pixel effects in custom Freedits: Freedit \u203a Create custom\u2026 (or Edit) has a new Pixel effects section with 244 pixel art effects (fire, explosions, magic, weather, critters\u2026). Play each on the singer's picture when they start, on big beats, in the big moment or all the time, with colours, speed, size, mirror, character and seed."
 }

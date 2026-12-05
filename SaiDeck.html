@@ -4944,6 +4944,12 @@
 .vk-chip b{font-weight:600;color:#ffd36b}.vk-chip.on{border-color:#ffd36b;background:rgba(255,211,107,.15)}
 .vk-chip button{border:0;background:rgba(255,255,255,.1);color:inherit;width:18px;height:18px;border-radius:50%;cursor:pointer;line-height:1;padding:0}
 .vk-chip button:hover{background:#e8263a}.vk-empty{font-size:12px;opacity:.6}
+.fdc-px-row{display:flex;gap:10px;align-items:center;padding:8px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+.fdc-px-cv{width:72px;height:72px;flex:none;border-radius:8px;background:#0d0d14;image-rendering:pixelated}
+.fdc-px-f{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.fdc-px-f select{width:100%}
+.fdc-px-two{display:flex;gap:6px}.fdc-px-two select{flex:1;min-width:0}
+.fdc-px-x{flex:none;width:26px;height:26px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:inherit;cursor:pointer}.fdc-px-x:hover{background:#e8263a}
+.fdc-px-glob{margin-top:8px}
 </style>
 
 <div class="app" style="--sidebar-w:250px;--lane-h:92px;">
@@ -15324,7 +15330,7 @@
     ctx.stroke();
     ctx.clip();
     ctx.drawImage(greyAvatarFor(t, img), x + (a - iw*fit)/2, ay + (a - ih*fit)/2, iw*fit, ih*fit);
-    imgLightIn(ctx, x + a / 2, ay + a / 2, a);
+    imgLightIn(ctx, x + a / 2, ay + a / 2, a); pxPicMark(ctx, t, x + a / 2, ay + a / 2, a);
     ctx.restore();
     imgLightHalo(ctx, x + a / 2, ay + a / 2, a);
   }
@@ -16619,6 +16625,12 @@
     return null;
   }
   // (inside the image's own clip: brightens the picture itself)
+  // (274) where each track's picture is this frame (screen space), for effects that play on a singer's picture
+  const PXPIC = new Map();
+  function pxPicMark(ctx, t, cx, cy, a){
+    if(!t) return;
+    try{ const M = ctx.getTransform(), p = M.transformPoint(new DOMPoint(cx, cy)), v = { x: p.x, y: p.y, a: a * Math.hypot(M.a, M.b) }; PXPIC.set(t.id, v); }catch(e){}
+  }
   function imgLightIn(ctx, cx, cy, a){
     if(todohActive() || davidActive() || khaiiActive() || sageActive() || saichizuActive() || junnyyActive() || forestActive() || fdGenKeep()){ const M = ctx.getTransform(), p = M.transformPoint(new DOMPoint(cx, cy)); (TD.holes || (TD.holes = [])).push([p.x, p.y, a * 0.56 * Math.hypot(M.a, M.b)]); }
     const L = bigMomentImgLight(); if(!L) return;
@@ -17382,7 +17394,7 @@
         const dx = ax + (a - iw*fit)/2, dy = ay + (a - ih*fit)/2;
         if(lit < 0.99) ctx.drawImage(greyAvatarFor(t, img), dx, dy, iw*fit, ih*fit);
         if(lit > 0.01){ ctx.globalAlpha = alpha * lit; ctx.drawImage(img, dx, dy, iw*fit, ih*fit); }
-        imgLightIn(ctx, ax + a / 2, ay + a / 2, a);
+        imgLightIn(ctx, ax + a / 2, ay + a / 2, a); pxPicMark(ctx, t, ax + a / 2, ay + a / 2, a);
         ctx.restore();
         if(alpha > 0.05) imgLightHalo(ctx, ax + a / 2, ay + a / 2, a * Math.min(1, alpha));
         drawImgName(ctx, t, ax, ay, a, alpha, u, lit);
@@ -17592,7 +17604,7 @@
       const dx = ax + (a - iw*fit)/2, dy = ay + (a - ih*fit)/2;
       if(lit < 0.99) ctx.drawImage(greyAvatarFor(root, img), dx, dy, iw*fit, ih*fit);
       if(lit > 0.01){ ctx.globalAlpha = alpha * lit; ctx.drawImage(img, dx, dy, iw*fit, ih*fit); }
-      imgLightIn(ctx, ax + a / 2, ay + a / 2, a);
+      imgLightIn(ctx, ax + a / 2, ay + a / 2, a); pxPicMark(ctx, root, ax + a / 2, ay + a / 2, a);
       ctx.restore();
       if(alpha > 0.05) imgLightHalo(ctx, ax + a / 2, ay + a / 2, a * Math.min(1, alpha));
       drawImgName(ctx, root, ax, ay, a, alpha, u, lit);
@@ -19410,7 +19422,7 @@
     if(frierenActive()) frNoteLanes(camHL, rows.map((t, i) => camGeo.laneTop(i) + laneH / 2), laneH);
     FS.M = camHL;      // (Forest's: the moonbeam starts where the moon is on screen)
     DV.M = camHL; DV.phx = playheadX; DV.cy = camGeo.cy; DV.pps = pps;   // (David: the playhead and the time scale, for the slices)
-    TD.holes = [];     // (Todoh: where the pictures are this frame, to keep them out of the dimming)
+    TD.holes = []; PXPIC.clear();     // (Todoh: where the pictures are this frame, to keep them out of the dimming)
     const camOn = !!camHL;
     // what part of the frame the camera shows (images stay inside it)
     camView = null; camRot = 0;
@@ -24491,7 +24503,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 273;                 // ← goes up by one with every published version
+  const SD_BUILD = 274;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -41774,6 +41786,96 @@
   var FD_HAS_FIT = true;
   var FD_LANE_GEO = null;      // (build 269) Freedits may use the fitTracks hook   // (build 267) Freedits may use the laneSpans hook
   const FD_CUSTOM_CFG = {};      // id -> config (for editing)
+  // ---- (274) Pixel effects: the pixelfx library (MIT, by Patch and Hugo Duprez; github.com/patch-gg/pixelfx) ----
+  // It lives in pixelfx.js next to SaiDeck.html and only loads when something uses it. fdPxDraw plays one effect
+  // as a pure function of its own clock t (seconds since it started): an instance is kept per key and stepped
+  // forward; going back in time (seeking) rebuilds it and steps up to t again.
+  const PXF = { st: 0, cb: [], inst: new Map() };
+  const PX_PALS = ['fire', 'ember', 'lava', 'smoke', 'dust', 'ice', 'water', 'electric', 'volt', 'poison', 'holy', 'heal', 'arcane', 'shadow', 'blood', 'earth', 'stone', 'gold', 'leaf', 'wood', 'metal', 'bone', 'neon', 'cyber', 'matrix', 'candy', 'night'];
+  const PX_SIZES = { small: 0.6, medium: 1, large: 1.5 };
+  function fdPxLoad(cb){
+    if(window.PixelFX){ if(cb) cb(); return true; }
+    if(cb) PXF.cb.push(cb);
+    if(PXF.st === 1) return false;
+    PXF.st = 1;
+    const sc = document.createElement('script');
+    sc.src = 'pixelfx.js?v=' + SD_BUILD;
+    sc.onload = () => { PXF.st = 2; PXF.cb.splice(0).forEach(f => { try{ f(); }catch(e){ console.error(e); } }); };
+    const done = () => { PXF.st = 2; PXF.cb.splice(0).forEach(f => { try{ f(); }catch(e){ console.error(e); } }); };
+    const fail = () => { PXF.st = 3; PXF.cb.length = 0; toast('Pixel effects couldn\'t load (pixelfx.js). Put it next to SaiDeck.html, or go online once.', 4500); };
+    // not next to this file (a downloaded SaiDeck): fetch it from the SaiDeck repo instead
+    sc.onerror = () => { fetch(`https://raw.githubusercontent.com/${SD_REPO}/main/pixelfx.js`).then(r => { if(!r.ok) throw new Error(r.status); return r.text(); })
+      .then(code => { const s2 = document.createElement('script'); s2.textContent = code; document.head.appendChild(s2); if(window.PixelFX) done(); else fail(); }).catch(fail); };
+    document.head.appendChild(sc);
+    return false;
+  }
+  function fdPxNames(){
+    if(!window.PixelFX) return [];
+    const P = window.PixelFX, out = [];
+    for(const c of P.categories){ const list = Object.keys(P.effects).filter(k => k.split('/')[0] === c.id); if(list.length) out.push({ id: c.id, name: c.name, list: list.map(k => [k, (P.effects[k].meta && P.effects[k].meta.name) || k]) }); }
+    return out;
+  }
+  function fdPxLen(id){ const P = window.PixelFX, m = P && P.effects[id]; return m ? { d: (m.meta && m.meta.duration) || 1, loop: !!(m.meta && m.meta.loop) } : { d: 1, loop: false }; }
+  // o: { palette ('own' | one of PX_PALS | a ramp), mirror, seed, character, anchor ('center' | 'origin') }; h = the effect's height in px
+  function fdPxDraw(ctx, key, id, t, x, y, h, o){
+    if(!window.PixelFX){ fdPxLoad(); return false; }
+    const P = window.PixelFX, mod = P.effects[id]; if(!mod || !(t >= 0)) return false;
+    o = o || {};
+    const meta = mod.meta || {}, D = meta.duration || 1, loop = !!meta.loop, act = !!(o.character && mod.act);
+    if(!loop && t > D + (act ? 1.2 : 0.05)) return false;
+    const pal = Array.isArray(o.palette) ? o.palette.join(',') : (o.palette || 'own');
+    const sig = key + '|' + id + '|' + pal + '|' + (o.mirror ? 1 : 0) + '|' + (o.seed | 0) + '|' + (act ? 1 : 0);
+    let I = PXF.inst.get(sig);
+    if(!I || t < I.t + I.off - 1e-4 || t - (I.t + I.off) > 4){
+      const opts = { flip: !!o.mirror };
+      if(o.seed) opts.seed = o.seed | 0;
+      if(Array.isArray(o.palette)) opts.palette = o.palette; else if(o.palette && o.palette !== 'own' && P.PAL[o.palette]) opts.palette = P.PAL[o.palette];
+      const [mw, mh] = meta.size || [64, 64], [mox, moy] = meta.origin || [mw / 2, mh / 2];
+      let x0 = -mox, y0 = -moy, x1 = mw - mox, y1 = mh - moy;
+      if(act){ try{ const b = P.actBounds(mod); x0 = Math.min(x0, b.x0); y0 = Math.min(y0, b.y0); x1 = Math.max(x1, b.x1); y1 = Math.max(y1, b.y1); }catch(e){} }
+      if(opts.flip){ const a = -x1, b = -x0; x0 = a; x1 = b; }
+      const w = Math.ceil(x1 - x0) + 2, hh = Math.ceil(y1 - y0) + 2, ox = Math.round(-x0) + 1, oy = Math.round(-y0) + 1;
+      opts.x = ox; opts.y = oy;
+      let fx; try{ fx = act ? P.createAct(mod, opts) : P.createFx(mod, opts); }catch(e){ console.error(e); return false; }
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = hh;
+      const t0 = loop && t > D * 2 ? D + (t % D) : t;
+      I = { fx, t: 0, off: t - t0, frame: P.createFrame(w, hh), img: new ImageData(w, hh), cv, g: cv.getContext('2d'), w, hh, ox, oy, mw, mh, mox, moy };
+      PXF.inst.set(sig, I);
+    }
+    I.used = performance.now();
+    const tt = t - I.off;
+    for(let n = 0; I.t < tt - 1e-6 && n < 600; n++){ const dt = Math.min(1 / 30, tt - I.t); I.fx.update(dt); I.t += dt; }
+    if(I.drawnT !== I.t){
+      P.clearFrame(I.frame); I.fx.draw(I.frame); P.composite(I.frame, I.img.data, null); I.g.putImageData(I.img, 0, 0); I.drawnT = I.t;
+    }
+    const k = h / I.mh;
+    // where (x, y) lands: the middle of the effect's own box, or its origin (its ground point)
+    let ax = I.ox, ay = I.oy;
+    if(o.anchor !== 'origin'){ const cx = I.mw / 2 - I.mox, cy = I.mh / 2 - I.moy; ax += o.mirror ? -cx : cx; ay += cy; }
+    ctx.save(); ctx.imageSmoothingEnabled = false;
+    if(o.alpha != null) ctx.globalAlpha *= o.alpha;
+    ctx.drawImage(I.cv, x - ax * k, y - ay * k, I.w * k, I.hh * k);
+    ctx.restore();
+    if(PXF.inst.size > 48){ const now = performance.now(); for(const [k2, v] of PXF.inst) if(now - v.used > 4000) PXF.inst.delete(k2); }
+    return true;
+  }
+  // when each singer starts singing (after at least 1.5 s quiet), from the timeline (cuts count as quiet)
+  const PXT = { sig: '', turns: [] };
+  function fdPxTurns(){
+    if(typeof tracks === 'undefined') return [];
+    const sig = tracks.map(t => t.id + ':' + (t.offset || 0) + ':' + (t.buffer ? t.buffer.duration.toFixed(2) : 0) + ':' + (t.muted ? 1 : 0) + ':' + (t.cuts ? t.cuts.length : 0)).join('|');
+    if(PXT.sig === sig) return PXT.turns;
+    PXT.sig = sig; const out = [], step = 0.1;
+    tracks.forEach((t, i) => {
+      if(!isSinger(t) || !t.buffer) return;
+      const g0 = effectiveGain(t), a = t.offset || 0, b = a + t.buffer.duration; let quiet = 99;
+      for(let tm = Math.max(0, a); tm < b; tm += step){
+        const loud = (getAmplitudeAt(t, tm) * g0) >= 0.035;
+        if(loud){ if(quiet >= 1.5) out.push({ ts: Math.round(tm * 10) / 10, ti: i, id: t.id }); quiet = 0; } else quiet += step;
+      }
+    });
+    out.sort((p, q) => p.ts - q.ts); PXT.turns = out; return out;
+  }
   const FDC_FX = [['sparkles', 'Sparkles'], ['snow', 'Snow'], ['rain', 'Rain'], ['petals', 'Petals'], ['bokeh', 'Soft lights'], ['dust', 'Dust'],
     ['fireflies', 'Fireflies'], ['hearts', 'Hearts'], ['stars', 'Stars'], ['leaks', 'Light leaks'], ['grain', 'Film grain'], ['scan', 'Scanlines']];
   const FDC_BIG = [['flash', 'Flash punch', 'A bright flash and a zoom punch on every big beat'], ['rays', 'Light rays', 'Rays of light turning slowly behind everything'],
@@ -41799,6 +41901,65 @@
     const glowK = () => { const v = Number(S()[px + 'ClimaxGlow']); return isFinite(v) ? Math.max(0, Math.min(2, v / 100)) : 1; };
     const pulse = (T) => { const hits = fdHits(0.4); let k = 0; for(let i = fdHitIdx(hits, T); i >= 0; i--){ const d = T - hits[i].t; if(d > 1) break; k = Math.max(k, hits[i].v * Math.exp(-d / 0.22)); } return k; };
     const fx = new Set(C.fx || []), fxc = C.fxColor || '#ffffff', big = C.big || 'flash', bigc = C.bigColor || '#ffd27a';
+    // (274) pixel effects
+    const PX = C.pix && Array.isArray(C.pix.list) && C.pix.list.length ? C.pix : null;
+    const PL = { map: new Map(), done: false };
+    if(PX) fdPxLoad();
+    function pxLane(ctx, L){
+      if(!PX || !on()) return;
+      if(PL.done){ PL.map.clear(); PL.done = false; }
+      const m = ctx.getTransform(), u = L.u || 1, a = Math.max(8 * u, Math.min(L.h - 12 * u, 200 * u));
+      if(L.playheadX == null || !L.t) return;
+      const q = m.transformPoint({ x: L.playheadX - a / 2 - 6 * u, y: L.y + L.h / 2 });
+      if(!PL.map.has(L.t.id)) PL.map.set(L.t.id, { x: q.x, y: q.y, h: L.h * Math.hypot(m.a, m.b) });
+    }
+    function pxFront(ctx, T){
+      if(!PX) return;
+      PL.done = true;
+      const W = RENDER_W, H = RENDER_H, M = Math.min(W, H), sp = Math.max(0.1, Math.min(3, Number(PX.speed) || 1)), sz = PX_SIZES[PX.size] || 1;
+      const base = { palette: PX.palette || 'own', mirror: !!PX.mirror, seed: Number(PX.seed) || 1, character: !!PX.character };
+      const turns = fdPxTurns(), hits = fdHits(0.4), cl = Number(S()[px + 'Climax']), cEnd = cl + len();
+      const spot = (where, n) => {
+        if(where === 'bottom') return [W / 2, H * 0.86, 'origin'];
+        if(where === 'top') return [W / 2, H * 0.16, 'center'];
+        if(where === 'random') return [W * (0.15 + 0.7 * hash01(n * 5.31 + 1)), H * (0.2 + 0.6 * hash01(n * 2.17 + 3)), 'center'];
+        return [W / 2, H / 2, 'center'];
+      };
+      const m0 = ctx.getTransform();
+      // a singer's picture: where it was drawn this frame, else where it would sit at the playhead on its track
+      const picAt = (ti) => { const tr = ti != null ? tracks[ti] : null; if(!tr) return null;
+        let r = null; try{ r = linkRoot(tr); }catch(e){}
+        const pp = PXPIC.get(tr.id) || (r && PXPIC.get(r.id)); if(pp) return { x: pp.x, y: pp.y, h: pp.a * 1.15 };
+        return PL.map.get(tr.id) || null; };
+      PX.list.forEach((sl, si) => {
+        if(!sl || !sl.fx) return;
+        const ln = fdPxLen(sl.fx), dur = (ln.loop ? Math.max(2.5, ln.d) : ln.d + (base.character ? 1.2 : 0.1)) / sp;
+        const play = (key, t0, n, ti) => {
+          const t = (T - t0) * sp; if(t < 0 || T - t0 > dur) return;
+          const fade = ln.loop ? Math.min(1, (dur - (T - t0)) / 0.4, (T - t0) / 0.15) : 1;
+          const o = Object.assign({}, base, { alpha: fade });
+          if(sl.where === 'picture'){
+            const Lp = picAt(ti); if(!Lp) return;
+            ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fdPxDraw(ctx, 'c' + px + si + ':' + key, sl.fx, t, Lp.x, Lp.y, Lp.h * 2.2 * sz, o); ctx.restore();
+          } else {
+            const [x, y, an] = spot(sl.where, n); o.anchor = an;
+            ctx.save(); ctx.setTransform(m0); fdPxDraw(ctx, 'c' + px + si + ':' + key, sl.fx, t, x, y, M * 0.34 * sz, o); ctx.restore();
+          }
+        };
+        const lastSinger = () => { let r = null; for(const q of turns){ if(q.ts > T) break; r = q.ti; } return r; };
+        if(sl.when === 'turn'){ for(const q of turns){ if(q.ts > T) break; if(T - q.ts <= dur) play('t' + q.ts + ':' + q.ti, q.ts, Math.round(q.ts * 10), q.ti); } }
+        else if(sl.when === 'beat' || sl.when === 'big'){
+          const ti = lastSinger();
+          for(let i = fdHitIdx(hits, T); i >= 0; i--){ const h = hits[i]; if(T - h.t > dur) break; if(sl.when === 'big' && !(cl >= 0 && h.t >= cl && h.t <= cEnd)) continue; if(sl.when === 'beat' && h.v < 0.55) continue; play('b' + i, h.t, i, ti); }
+        } else {   // all the time
+          const ti = lastSinger();
+          if(ln.loop){ const t = T * sp, o = Object.assign({}, base);
+            if(sl.where === 'picture'){ const Lp = picAt(ti); if(Lp){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fdPxDraw(ctx, 'c' + px + si + ':a', sl.fx, t, Lp.x, Lp.y, Lp.h * 2.2 * sz, o); ctx.restore(); } }
+            else { const [x, y, an] = spot(sl.where, 0); o.anchor = an; ctx.save(); ctx.setTransform(m0); fdPxDraw(ctx, 'c' + px + si + ':a', sl.fx, t, x, y, M * 0.34 * sz, o); ctx.restore(); } }
+          else { const per = ln.d / sp + 0.6, n = Math.floor(Math.max(0, T) / per); play('r' + n, n * per, n, ti); }
+        }
+      });
+    }
     // your pictures, decoded once
     const imgs = (C.bg && C.bg.type === 'images' ? C.bg.images || [] : []).map(src => { const im = new Image(); im.src = src; return im; });
     // ----- camera -----
@@ -41898,6 +42059,7 @@
     // ----- in front: the overlay effects -----
     function front(ctx, T, u){
       if(!on()) return;
+      try{ pxFront(ctx, T); }catch(err){ console.error(err); }
       const W = RENDER_W, H = RENDER_H, k = K('Fx', 60), e = env(T), p = pulse(T), gl = glowK();
       ctx.save();
       const boost = 1 + 1.2 * e;
@@ -41957,7 +42119,7 @@
         if(na > 0.01){ ctx.save(); ctx.globalAlpha = na; fiText(ctx, L, names[i], x, y + base * 0.62 + fs * 1.1, { fs, font: lf, weight: fontWeightOf(lf), fill: lc, glow: fdcHex(lg, 0.9), blur: 16, maxW: mw }); ctx.restore(); }
       });
     }
-    return { intro, hooks: { camera: (T, geo) => on() ? camera(T, geo) : null, back, mid, front, glow: (T) => { const e = env(T); return e > 0.002 ? [e * 0.85 * glowK(), hexToRgb(bigc).join(',')] : null; }, keepPic: true } };
+    return { intro, hooks: { camera: (T, geo) => on() ? camera(T, geo) : null, back, mid, front, lane: PX ? pxLane : undefined, glow: (T) => { const e = env(T); return e > 0.002 ? [e * 0.85 * glowK(), hexToRgb(bigc).join(',')] : null; }, keepPic: true } };
   }
   // the panel under Edit style for a custom Freedit
   function fdcPane(C, px, id){
@@ -41965,7 +42127,7 @@
     const rng = (k, lab, mn, mx, st, title, hl) => `<div class="rec-row rs" data-rec-row="${px}${k}" data-hl="${hl || 'frame'}" title="${title || ''}"><span>${lab}</span><input type="range" min="${mn}" max="${mx}" step="${st}" data-rec="${px}${k}"><span class="rec-val" data-rec-val="${px}${k}"></span></div>`;
     const bigName = (FDC_BIG.find(b => b[0] === C.big) || FDC_BIG[0])[1];
     return `<div class="fd-pane" id="fd${px[0].toUpperCase()}${px[1]}Pane" hidden>
-  <div class="rec-hint">Your own Freedit${C.fx && C.fx.length ? ' · ' + C.fx.map(f => (FDC_FX.find(x => x[0] === f) || [0, f])[1]).join(', ').toLowerCase() : ''} · big moment: ${bigName.toLowerCase()}. <button type="button" class="rec-small-btn fdc-edit" data-fd-edit="${id}">Edit this Freedit…</button></div>
+  <div class="rec-hint">Your own Freedit${C.fx && C.fx.length ? ' · ' + C.fx.map(f => (FDC_FX.find(x => x[0] === f) || [0, f])[1]).join(', ').toLowerCase() : ''}${C.pix && C.pix.list && C.pix.list.length ? ' · ' + C.pix.list.length + ' pixel effect' + (C.pix.list.length > 1 ? 's' : '') : ''} · big moment: ${bigName.toLowerCase()}. <button type="button" class="rec-small-btn fdc-edit" data-fd-edit="${id}">Edit this Freedit…</button></div>
   ${tog('LyrTheme', 'Style lyrics', 'On: the lyrics use this Freedit\'s own look (its font and colours). Size and position still come from the Lyrics settings.', 'lyrics')}
   ${tog('Intro', 'Style intro', 'On: each singer with a picture pops in with a ring, then their name.', 'images')}
   ${rng('IntroLen', 'Intro length', 1, 8, 0.1, 'How long each introduction stays on screen', 'images')}
@@ -42034,6 +42196,7 @@
       fx: ['sparkles', 'bokeh'], fxColor: '#ffffff', tint: '#7a5cff', tintAmt: 35, vignette: 45, camera: 'drift', big: 'flash', bigColor: '#ffd27a',
       lyr: { font: 'Poppins', color: '#ffffff', glow: '#ff4f8b' }
     };
+    if(!C.pix) C.pix = { list: [], palette: 'own', speed: 1, size: 'medium', mirror: false, character: false, seed: 1 };
     const ov = document.createElement('div');
     ov.className = 'confirm-overlay fdc-overlay';
     const fonts = ['Poppins', 'Anton', 'Bangers', 'Fredoka', 'Manrope', 'Inter', 'Pixelify Sans', 'VT323', 'Bebas Neue', 'Montserrat', 'Playfair Display', 'Pacifico', 'Lobster', 'Permanent Marker', 'Righteous', 'Orbitron', 'Caveat', 'Press Start 2P', 'Luckiest Guy', 'Dancing Script'];
@@ -42054,6 +42217,18 @@
         </div>
         <div class="fdc-sec"><div class="fdc-lbl">Overlay effects <span>(pick any)</span></div><div class="fdc-chips fdc-fx">${FDC_FX.map(([k, n]) => `<button type="button" data-v="${k}">${n}</button>`).join('')}</div>
           <div class="fdc-row"><span>Effect colour</span><input type="color" class="fdc-fxc"></div></div>
+        <div class="fdc-sec fdc-pix"><div class="fdc-lbl">Pixel effects <span>(fire, explosions, magic, weather… 244 to pick from)</span></div>
+          <div class="fdc-px-list"></div>
+          <button type="button" class="rec-small-btn fdc-px-add">+ Add a pixel effect</button>
+          <div class="fdc-px-glob">
+            <div class="fdc-row"><span>Colours</span><select class="rec-select fdc-px-pal"><option value="own">Its own</option>${PX_PALS.map(p => `<option value="${p}">${p[0].toUpperCase() + p.slice(1)}</option>`).join('')}</select></div>
+            <div class="fdc-row"><span>Speed</span><input type="range" min="0.1" max="3" step="0.05" class="fdc-px-speed"><b class="fdc-v-pxs"></b></div>
+            <div class="fdc-row"><span>Size</span><span class="seg fdc-px-size"><button type="button" data-v="small">Small</button><button type="button" data-v="medium">Medium</button><button type="button" data-v="large">Large</button></span></div>
+            <label class="fdc-row"><span>Mirror</span><input type="checkbox" class="fdc-px-mirror"></label>
+            <label class="fdc-row" title="Effects that come with a little character (sword slashes, spells…) play with him acting it out"><span>Character</span><input type="checkbox" class="fdc-px-char"></label>
+            <div class="fdc-row"><span>Seed</span><input type="number" min="1" max="9999" step="1" class="fdc-px-seed" style="width:80px"></div>
+          </div>
+          <div class="fdc-note">Pixel effects by pixelfx (MIT). Each one plays on its own: on each singer's picture when they start singing, on big beats, during the big moment, or all the time.</div></div>
         <div class="fdc-sec"><div class="fdc-lbl">Colour look</div>
           <div class="fdc-row"><span>Tint</span><input type="color" class="fdc-tint"><input type="range" min="0" max="100" step="5" class="fdc-tinta"><b class="fdc-v-tinta"></b></div>
           <div class="fdc-row"><span>Vignette</span><input type="range" min="0" max="100" step="5" class="fdc-vig"><b class="fdc-v-vig"></b></div></div>
@@ -42091,7 +42266,59 @@
       ov.querySelectorAll('.fdc-big button').forEach(b => b.classList.toggle('active', b.dataset.v === C.big));
       q('.fdc-bigc').value = C.bigColor;
       q('.fdc-font').value = C.lyr.font; q('.fdc-lc').value = C.lyr.color; q('.fdc-lg').value = C.lyr.glow;
+      pxSync();
     };
+    // ---- (274) pixel effects list, with a small live preview of each ----
+    const PXW = [['turn', "Each singer's turn"], ['beat', 'Big beats'], ['big', 'Big moment'], ['always', 'All the time']];
+    const PXH = [['picture', "On the singer's picture"], ['middle', 'Middle'], ['bottom', 'Bottom'], ['top', 'Top'], ['random', 'Random spots']];
+    function pxSync(){
+      const X = C.pix, box = q('.fdc-px-list');
+      q('.fdc-px-pal').value = X.palette || 'own';
+      q('.fdc-px-speed').value = X.speed; q('.fdc-v-pxs').textContent = (+X.speed).toFixed(2) + '×';
+      ov.querySelectorAll('.fdc-px-size button').forEach(b => b.classList.toggle('active', b.dataset.v === X.size));
+      q('.fdc-px-mirror').checked = !!X.mirror; q('.fdc-px-char').checked = !!X.character; q('.fdc-px-seed').value = X.seed;
+      q('.fdc-px-glob').hidden = !X.list.length;
+      const groups = fdPxNames();
+      box.innerHTML = '';
+      if(!window.PixelFX){ box.innerHTML = '<div class="fdc-note">Loading the pixel effects…</div>'; fdPxLoad(() => { if(ov.isConnected) pxSync(); }); return; }
+      X.list.forEach((sl, i) => {
+        const r = document.createElement('div'); r.className = 'fdc-px-row';
+        r.innerHTML = `<canvas class="fdc-px-cv" width="96" height="96"></canvas><div class="fdc-px-f">
+          <select class="rec-select fdc-px-fx">${groups.map(g => `<optgroup label="${g.name}">${g.list.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup>`).join('')}</select>
+          <div class="fdc-px-two"><select class="rec-select fdc-px-when">${PXW.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select><select class="rec-select fdc-px-where">${PXH.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>
+          <button type="button" class="fdc-px-x" title="Remove">×</button>`;
+        r.querySelector('.fdc-px-fx').value = sl.fx; r.querySelector('.fdc-px-when').value = sl.when; r.querySelector('.fdc-px-where').value = sl.where;
+        r.querySelector('.fdc-px-fx').onchange = (e) => { sl.fx = e.target.value; };
+        r.querySelector('.fdc-px-when').onchange = (e) => { sl.when = e.target.value; };
+        r.querySelector('.fdc-px-where').onchange = (e) => { sl.where = e.target.value; };
+        r.querySelector('.fdc-px-x').onclick = () => { X.list.splice(i, 1); pxSync(); };
+        box.appendChild(r);
+      });
+    }
+    // the previews play while the maker is open
+    const pxT0 = performance.now();
+    const pxAnim = () => {
+      if(!ov.isConnected) return;
+      requestAnimationFrame(pxAnim);
+      if(!window.PixelFX) return;
+      const X = C.pix, sp = Math.max(0.1, Number(X.speed) || 1);
+      ov.querySelectorAll('.fdc-px-row').forEach((r, i) => {
+        const sl = X.list[i]; if(!sl) return;
+        const cv = r.querySelector('.fdc-px-cv'), g = cv.getContext('2d'), ln = fdPxLen(sl.fx), per = ln.loop ? 1e9 : ln.d + (X.character ? 1.4 : 0.6);
+        const t = ((performance.now() - pxT0) / 1000 * sp) % per;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 96, 96);
+        fdPxDraw(g, 'mk' + i, sl.fx, t, 48, 48, X.character ? 62 : 86, { palette: X.palette, mirror: X.mirror, seed: X.seed, character: X.character });
+      });
+    };
+    requestAnimationFrame(pxAnim);
+    q('.fdc-px-add').addEventListener('click', () => { if(C.pix.list.length >= 8){ toast('Up to 8 pixel effects.', 2000); return; } const first = !C.pix.list.length; C.pix.list.push(first ? { fx: 'arcane/magic-circle-cast', when: 'turn', where: 'picture' } : { fx: 'explosions/firework-burst', when: 'big', where: 'random' }); pxSync(); });
+    q('.fdc-px-pal').addEventListener('change', (e) => { C.pix.palette = e.target.value; });
+    q('.fdc-px-speed').addEventListener('input', (e) => { C.pix.speed = +e.target.value; q('.fdc-v-pxs').textContent = (+e.target.value).toFixed(2) + '×'; });
+    q('.fdc-px-size').addEventListener('click', (e) => { const b = e.target.closest('button'); if(!b) return; C.pix.size = b.dataset.v; pxSync(); });
+    q('.fdc-px-mirror').addEventListener('change', (e) => { C.pix.mirror = e.target.checked; });
+    q('.fdc-px-char').addEventListener('change', (e) => { C.pix.character = e.target.checked; });
+    q('.fdc-px-seed').addEventListener('input', (e) => { C.pix.seed = Math.max(1, Math.min(9999, Math.round(+e.target.value) || 1)); });
+    q('.fdc-px-seed').addEventListener('keydown', (e) => e.stopPropagation());
     sync();
     q('.fdc-name').addEventListener('input', (e) => { C.name = e.target.value; });
     ov.querySelectorAll('input[type=text], textarea').forEach(i => i.addEventListener('keydown', (e) => e.stopPropagation()));
