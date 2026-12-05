@@ -24503,7 +24503,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 274;                 // ← goes up by one with every published version
+  const SD_BUILD = 275;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -42217,7 +42217,7 @@
         </div>
         <div class="fdc-sec"><div class="fdc-lbl">Overlay effects <span>(pick any)</span></div><div class="fdc-chips fdc-fx">${FDC_FX.map(([k, n]) => `<button type="button" data-v="${k}">${n}</button>`).join('')}</div>
           <div class="fdc-row"><span>Effect colour</span><input type="color" class="fdc-fxc"></div></div>
-        <div class="fdc-sec fdc-pix"><div class="fdc-lbl">Pixel effects <span>(fire, explosions, magic, weather… 244 to pick from)</span></div>
+        <div class="fdc-sec fdc-pix"><div class="fdc-lbl">Pixel effects <span>(flowers, fire, explosions, magic, weather… 254 to pick from)</span></div>
           <div class="fdc-px-list"></div>
           <button type="button" class="rec-small-btn fdc-px-add">+ Add a pixel effect</button>
           <div class="fdc-px-glob">
@@ -42311,7 +42311,7 @@
       });
     };
     requestAnimationFrame(pxAnim);
-    q('.fdc-px-add').addEventListener('click', () => { if(C.pix.list.length >= 8){ toast('Up to 8 pixel effects.', 2000); return; } const first = !C.pix.list.length; C.pix.list.push(first ? { fx: 'arcane/magic-circle-cast', when: 'turn', where: 'picture' } : { fx: 'explosions/firework-burst', when: 'big', where: 'random' }); pxSync(); });
+    q('.fdc-px-add').addEventListener('click', () => { if(C.pix.list.length >= 8){ toast('Up to 8 pixel effects.', 2000); return; } const first = !C.pix.list.length; C.pix.list.push(first ? { fx: 'bloom/flower-burst', when: 'turn', where: 'picture' } : { fx: 'bloom/heart-bloom', when: 'big', where: 'random' }); pxSync(); });
     q('.fdc-px-pal').addEventListener('change', (e) => { C.pix.palette = e.target.value; });
     q('.fdc-px-speed').addEventListener('input', (e) => { C.pix.speed = +e.target.value; q('.fdc-v-pxs').textContent = (+e.target.value).toFixed(2) + '×'; });
     q('.fdc-px-size').addEventListener('click', (e) => { const b = e.target.closest('button'); if(!b) return; C.pix.size = b.dataset.v; pxSync(); });
