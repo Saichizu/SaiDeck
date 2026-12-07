@@ -1,6 +1,6 @@
 {
-  "build": 277,
+  "build": 278,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Pixel effects inside Freedits can now be drawn softly so they blend into painted scenes (used by Snowman 2)."
+  "notes": "BandLab link: with the SaiDeck Link Chrome extension, press Send to SaiDeck in BandLab Studio and SaiDeck opens with all the project's tracks in place."
 }
