@@ -1,6 +1,6 @@
 {
-  "build": 281,
+  "build": 282,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Track Images: a new button in the Drag panel opens your saved pictures. Drag them onto tracks (rectangle or circle), and edit, rename, merge or delete them."
+  "notes": "Track Images: select one track and the pictures named like it show at the top. Click one to use it."
 }

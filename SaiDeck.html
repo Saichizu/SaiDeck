@@ -2930,6 +2930,9 @@
   .ti-sel{display:flex;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid rgba(255,255,255,.07);}
   .ti-sel[hidden]{display:none;} .ti-sel span{flex:1;font-weight:700;}
   .ti-empty{color:var(--text-dim);text-align:center;padding:18px 8px;}
+  .ti-rec{padding:9px 9px 10px;border-radius:12px;background:linear-gradient(135deg,rgba(255,95,162,.14),rgba(122,92,255,.14));border:1px solid rgba(255,120,190,.35);animation:cfPop .2s cubic-bezier(.2,.9,.3,1.2);}
+  .ti-rec .ti-grp-h{color:#ffb3d6;} .ti-rec .ti-grp-h .c{color:var(--text-dim);font-weight:600;}
+  .ti-rec .ti-none{color:var(--text-dim);font-size:11.5px;}
   .ti-ghost{position:fixed;left:0;top:0;z-index:2147483600;pointer-events:none;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:12px;object-fit:cover;
     box-shadow:0 0 0 2px rgba(255,255,255,.9),0 10px 26px rgba(0,0,0,.6);transition:border-radius .15s, scale .15s;}
   .ti-ghost.circle{border-radius:50%;} .ti-ghost.over{scale:1.2;}
@@ -12374,6 +12377,7 @@
     if(t.laneEl) t.laneEl.classList.toggle('selected', t.selected);
   }
   function updateSelectionUI(){
+    try{ tiSelChanged(); }catch(e){}   // (282: Track Images suggests pictures for one selected track)
     const n = selectedTracks().length;
     const total = tracks.length;
     const partial = n > 0 && n < total;
@@ -24591,7 +24595,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 281;                 // ← goes up by one with every published version
+  const SD_BUILD = 282;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -43028,6 +43032,7 @@
       }
     }
     out.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    TI.urls.forEach(u => URL.revokeObjectURL(u)); TI.urls = [];
     TI.list = out;
     for(const k of [...TI.sel]) if(!out.some(x => x.file === k)) TI.sel.delete(k);
     return !!dir;
@@ -43071,6 +43076,24 @@
     });
     window.addEventListener('resize', tiPlace);
   }
+  // (282) pictures named like a track: "08 JUNNY" ~ "Junny", "Junnyy 2", "junny_old"…
+  const tiKey = (n) => String(n || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/^\s*\d+[\s._-]*/, '').replace(/[^a-z0-9]+/g, '');
+  const tiSqueeze = (k) => k.replace(/(.)\1+/g, '$1');
+  function tiScore(trackName, picName){
+    const a = tiKey(trackName), b = tiKey(tiBase(picName));
+    if(!a || !b) return 0;
+    if(a === b) return 4;
+    if(tiSqueeze(a) === tiSqueeze(b)) return 3;
+    if(a.length >= 3 && b.length >= 3 && (b.startsWith(a) || a.startsWith(b))) return 2;
+    if(Math.min(a.length, b.length) >= 4 && (b.includes(a) || a.includes(b))) return 1;
+    return 0;
+  }
+  function tiSelChanged(){
+    if(!TI.el || TI.el.hidden) return;
+    const sel = selectedTracks(), t = sel.length === 1 ? sel[0] : null;
+    if(t === TI.recFor) return;
+    tiRender(true);
+  }
   function tiShowShape(){
     if(!TI.el) return;
     TI.el.querySelectorAll('.ti-shape button').forEach(b => b.classList.toggle('active', b.dataset.shape === TI.shape));
@@ -43078,30 +43101,35 @@
   }
   function tiRender(haveDir){
     const el = TI.el; if(!el) return;
-    TI.urls.forEach(u => URL.revokeObjectURL(u)); TI.urls = [];
     const box = el.querySelector('.ti-list');
     el.querySelector('.ti-n').textContent = TI.list.length ? `${TI.list.length}` : '';
     if(!haveDir){
       box.innerHTML = `<div class="ti-empty">Connect your project folder to see your saved pictures.<br><br><button type="button" class="ti-btn pri ti-con">Connect folder</button></div>`;
       box.querySelector('.ti-con').addEventListener('click', async () => { if(await tiDir(false) !== null || projectFolderHandle) tiRefresh(); });
     } else {
+      // one track selected: its pictures first
+      const one = selectedTracks(), rt = one.length === 1 ? one[0] : null; TI.recFor = rt;
+      let recEl = null;
+      if(rt){
+        const picks = TI.list.map(it => ({ it, sc: tiScore(rt.name, it.name) })).filter(x => x.sc > 0).sort((a, b) => b.sc - a.sc || a.it.name.localeCompare(b.it.name, undefined, { numeric: true }));
+        recEl = document.createElement('div'); recEl.className = 'ti-rec';
+        recEl.innerHTML = `<div class="ti-grp-h"><span></span><span class="c">${picks.length ? 'click to use · or drag' : ''}</span></div>${picks.length ? '<div class="ti-items"></div>' : '<div class="ti-none"></div>'}`;
+        recEl.querySelector('span').textContent = `For ${rt.name}`;
+        if(!picks.length) recEl.querySelector('.ti-none').textContent = `No picture named like “${rt.name}” yet. Drag any picture onto it, or rename one.`;
+        else for(const { it } of picks.slice(0, 12)) recEl.querySelector('.ti-items').appendChild(tiItem(it, true));
+      }
       const q = acctNorm(TI.q || ''), groups = new Map();
       for(const it of TI.list){ if(q && !acctNorm(it.name).includes(q)) continue; const b = tiBase(it.name); if(!groups.has(b)) groups.set(b, []); groups.get(b).push(it); }
-      if(!groups.size) box.innerHTML = `<div class="ti-empty">${TI.list.length ? 'No picture with that name.' : 'No saved pictures yet. Pictures you give your tracks are saved here automatically, or press <b>+ Add</b>.'}</div>`;
+      if(!groups.size){ box.innerHTML = `<div class="ti-empty">${TI.list.length ? 'No picture with that name.' : 'No saved pictures yet. Pictures you give your tracks are saved here automatically, or press <b>+ Add</b>.'}</div>`; if(recEl && TI.list.length) box.prepend(recEl); }
       else {
         box.innerHTML = '';
+        if(recEl) box.appendChild(recEl);
         for(const [b, items] of groups){
           const g = document.createElement('div'); g.className = 'ti-grp';
           g.innerHTML = `<div class="ti-grp-h"><span></span><span class="c">${items.length > 1 ? items.length : ''}</span><button type="button" class="ti-ren" title="Rename">✎</button></div><div class="ti-items"></div>`;
           g.querySelector('.ti-grp-h span').textContent = b; g.querySelector('.ti-ren').dataset.base = b;
           const wrap = g.querySelector('.ti-items');
-          for(const it of items){
-            const d = document.createElement('div'); d.className = 'ti-it' + (TI.sel.has(it.file) ? ' sel' : ''); d.dataset.file = it.file; d.title = it.name;
-            const u = URL.createObjectURL(it.f); TI.urls.push(u); it.url = u;
-            d.innerHTML = `<img alt="" draggable="false"><span class="ti-ck">✓</span><span class="ti-act"><button type="button" class="ed" title="Edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.33a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><button type="button" class="del" title="Delete"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button></span><span class="ti-nm"></span>`;
-            d.querySelector('img').src = u; d.querySelector('.ti-nm').textContent = it.name;
-            wrap.appendChild(d);
-          }
+          for(const it of items) wrap.appendChild(tiItem(it, false));
           box.appendChild(g);
         }
       }
@@ -43110,6 +43138,13 @@
     sb.querySelector('span').textContent = `${TI.sel.size} selected`;
     sb.querySelector('.ti-merge').hidden = TI.sel.size < 2;
     tiShowShape();
+  }
+  function tiItem(it, rec){
+            const d = document.createElement('div'); d.className = 'ti-it' + (rec ? ' rec' : TI.sel.has(it.file) ? ' sel' : ''); d.dataset.file = it.file; d.title = rec && TI.recFor ? `${it.name}: click to use on ${TI.recFor.name}` : it.name;
+            if(!it.url){ it.url = URL.createObjectURL(it.f); TI.urls.push(it.url); } const u = it.url;
+            d.innerHTML = `<img alt="" draggable="false"><span class="ti-ck">✓</span><span class="ti-act"><button type="button" class="ed" title="Edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.33a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><button type="button" class="del" title="Delete"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button></span><span class="ti-nm"></span>`;
+            d.querySelector('img').src = u; d.querySelector('.ti-nm').textContent = it.name;
+            return d;
   }
   async function tiToggle(on){
     if(on == null) on = !(TI.el && !TI.el.hidden);
@@ -43225,7 +43260,8 @@
   function tiCancel(){ const g = tiDrag; tiEnd(); if(g && g.ghost) g.ghost.remove(); tiDrag = null; }
   async function tiUp(){
     const g = tiDrag; tiEnd(); tiDrag = null; if(!g) return;
-    if(!g.moved){ if(TI.sel.has(g.file)) TI.sel.delete(g.file); else TI.sel.add(g.file); g.el.classList.toggle('sel', TI.sel.has(g.file)); tiRender(true); return; }
+    if(!g.moved && g.el.classList.contains('rec') && TI.recFor){ g.t = isLinkedChild(TI.recFor) ? linkRoot(TI.recFor) : TI.recFor; g.moved = true; }
+    else if(!g.moved){ if(TI.sel.has(g.file)) TI.sel.delete(g.file); else TI.sel.add(g.file); g.el.classList.toggle('sel', TI.sel.has(g.file)); tiRender(true); return; }
     if(g.ghost){ g.ghost.style.transition = 'opacity .25s, scale .25s'; g.ghost.style.opacity = '0'; g.ghost.style.scale = '.3'; setTimeout(() => g.ghost.remove(), 280); }
     if(!g.t) return;
     const it = TI.list.find(x => x.file === g.file); if(!it) return;
