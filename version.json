@@ -1,6 +1,6 @@
 {
-  "build": 279,
+  "build": 280,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "BandLab link: SaiDeck opens straight into the editor and reuses an open SaiDeck tab. Your projects now show a Continue card first."
+  "notes": "BandLab link: tracks come in with their BandLab effects, and each clip sits where it does in BandLab."
 }
