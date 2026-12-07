@@ -1,6 +1,6 @@
 {
-  "build": 276,
+  "build": 277,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "The custom Freedit maker no longer has the Pixel effects section. The pixel effects (including the new flowers & pretty set) stay in SaiDeck for Freedits made especially for them."
+  "notes": "Pixel effects inside Freedits can now be drawn softly so they blend into painted scenes (used by Snowman 2)."
 }

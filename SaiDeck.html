@@ -24497,7 +24497,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 276;                 // ← goes up by one with every published version
+  const SD_BUILD = 277;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -41810,7 +41810,7 @@
     return out;
   }
   function fdPxLen(id){ const P = window.PixelFX, m = P && P.effects[id]; return m ? { d: (m.meta && m.meta.duration) || 1, loop: !!(m.meta && m.meta.loop) } : { d: 1, loop: false }; }
-  // o: { palette ('own' | one of PX_PALS | a ramp), mirror, seed, character, anchor ('center' | 'origin') }; h = the effect's height in px
+  // o: { palette ('own' | one of PX_PALS | a ramp), mirror, seed, character, anchor ('center' | 'origin'), alpha, smooth, comp }; h = the effect's height in px
   function fdPxDraw(ctx, key, id, t, x, y, h, o){
     if(!window.PixelFX){ fdPxLoad(); return false; }
     const P = window.PixelFX, mod = P.effects[id]; if(!mod || !(t >= 0)) return false;
@@ -41846,7 +41846,9 @@
     // where (x, y) lands: the middle of the effect's own box, or its origin (its ground point)
     let ax = I.ox, ay = I.oy;
     if(o.anchor !== 'origin'){ const cx = I.mw / 2 - I.mox, cy = I.mh / 2 - I.moy; ax += o.mirror ? -cx : cx; ay += cy; }
-    ctx.save(); ctx.imageSmoothingEnabled = false;
+    ctx.save(); ctx.imageSmoothingEnabled = !!o.smooth;   // (o.smooth: soft scaling, so it sits in a painted scene)
+    if(o.smooth) ctx.imageSmoothingQuality = 'high';
+    if(o.comp) ctx.globalCompositeOperation = o.comp;      // (e.g. 'lighter' for light)
     if(o.alpha != null) ctx.globalAlpha *= o.alpha;
     ctx.drawImage(I.cv, x - ax * k, y - ay * k, I.w * k, I.hh * k);
     ctx.restore();
