@@ -1,6 +1,6 @@
 {
-  "build": 278,
+  "build": 279,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "BandLab link: with the SaiDeck Link Chrome extension, press Send to SaiDeck in BandLab Studio and SaiDeck opens with all the project's tracks in place."
+  "notes": "BandLab link: SaiDeck opens straight into the editor and reuses an open SaiDeck tab. Your projects now show a Continue card first."
 }

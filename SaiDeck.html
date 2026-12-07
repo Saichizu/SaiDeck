@@ -242,6 +242,7 @@
   .dash-proj.busy{opacity:.6;pointer-events:none;}
   .dash-proj b{font-size:14px;word-break:break-word;} .dash-proj i{font-style:normal;font-size:11.5px;color:rgba(241,236,255,.55);}
   .dash-pi{font-size:20px;} .dash-new{border-style:dashed;border-color:rgba(180,140,255,.5);}
+  .dash-cont{border-color:rgba(255,120,190,.65);background:linear-gradient(135deg,rgba(255,95,162,.22),rgba(122,92,255,.22));box-shadow:0 0 0 1px rgba(255,120,190,.25),0 8px 24px rgba(255,95,162,.18);} .dash-cont .dash-pi{color:#ff8ac0;} .dash-cont i{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .dash-plus{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#b48cff,#8f6bff);font:700 20px 'Inter',sans-serif;}
   .dash-wait{grid-column:1/-1;color:rgba(241,236,255,.6);font-size:13px;padding:8px 2px;}
   .dash-online{cursor:pointer;border-color:rgba(255,154,213,.4);background:linear-gradient(160deg,rgba(255,111,174,.16),rgba(23,20,40,.75) 60%);transition:transform .15s;}
@@ -9479,6 +9480,7 @@
 
   function updateSessionTitleUI(){
     projTitleEl.textContent = sessionName;
+    try{ if(sessionName && sessionName !== 'Untitled session') localStorage.setItem('sd.lastProject', sessionName); }catch(e){}   // (279: for "Continue" on the home screen)
   }
 
   function startRenameSession(){
@@ -14472,21 +14474,26 @@
     const FROM = /^https:\/\/(www\.)?bandlab\.com$/;
     let busy = false, done = false;
     window.addEventListener('message', async (e) => {
-      if(!FROM.test(e.origin) || !e.data || e.data.type !== 'saideck-import' || busy) return;
+      // (from the BandLab tab that opened us, or handed in by the SaiDeck Link extension in this tab)
+      const viaExt = e.source === window && e.origin === location.origin && e.data && e.data.via === 'saideck-link';
+      if(!(FROM.test(e.origin) || viaExt) || !e.data || e.data.type !== 'saideck-import' || busy) return;
       busy = true;
       const d = e.data, list = Array.isArray(d.tracks) ? d.tracks.filter(t => t && t.audioBuffer instanceof ArrayBuffer && t.audioBuffer.byteLength > 0) : [];
-      try{ e.source && e.source.postMessage({ type: 'saideck-received', n: list.length }, e.origin); }catch(err){}
+      const back = (m) => { try{ if(viaExt) window.postMessage(Object.assign({ via: 'saideck-page' }, m), location.origin); else if(e.source) e.source.postMessage(m, e.origin); }catch(err){} };
+      back({ type: 'saideck-received', n: list.length });
       try{
         if(!list.length){ toast('Nothing came through from BandLab.', 3500); return; }
         const name = String(d.name || 'BandLab project').slice(0, 120);
         if(tracks.length && !(await confirmLeaveSession(`bring in “${name}” from BandLab`))) return;
+        try{ if(typeof SDL !== 'undefined' && SDL.el && SDL.el.isConnected){ SDL.el.remove(); SDL.el = null; SDL.busy = false; } }catch(err){}
+        try{ editorEnter(); }catch(err){}   // (279: straight into the editor, not the home screen)
         const data = { name, tracks: list.map(t => ({ name: String(t.name || 'Track').slice(0, 80), audioBuffer: t.audioBuffer, audioMime: String(t.audioMime || 'audio/wav').slice(0, 40),
           volume: Math.max(0, Math.min(1.5, Number(t.volume) || 0.85)), muted: !!t.muted, offset: Math.max(0, Number(t.offset) || 0) })) };
         toast(`Bringing in ${list.length} tracks from BandLab…`, 2500);
         await applySessionData(data);
         done = true;
         toast(`“${name}” is in: ${list.length} tracks from BandLab.`, 4000);
-        try{ e.source && e.source.postMessage({ type: 'saideck-loaded', n: list.length }, e.origin); }catch(err){}
+        back({ type: 'saideck-loaded', n: list.length });
       }catch(err){ console.error(err); toast('Could not bring the BandLab tracks in: ' + (err && err.message || err), 6000); }
       finally { busy = false; }
     });
@@ -24527,7 +24534,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 278;                 // ← goes up by one with every published version
+  const SD_BUILD = 279;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -26219,13 +26226,18 @@
         <div class="dash-ph"><h2>Your projects</h2><span class="dash-fold" title="Connected folder">📁 ${escapeHtml(projectFolderHandle.name || 'folder')} <button type="button" class="dash-link sm" data-a="pick">change</button></span></div>
         ${all && all.length > 6 ? `<input type="search" class="dash-q" placeholder="Search projects…" value="${escapeHtml(DASH.q)}">` : ''}
         <div class="dash-grid">
+          ${(() => { // (279) carry on where you left off: the open project, or the last one you had open
+            if(tracks.length) return `<button type="button" class="dash-proj dash-cont" data-a="editor"><span class="dash-pi">▶</span><b>Continue</b><i>${escapeHtml(sessionName || 'Untitled session')}</i></button>`;
+            let last = null; try{ last = localStorage.getItem('sd.lastProject'); }catch(e){}
+            const k = last && all ? all.findIndex(it => it.name.replace(/\.trackdeck\.json$/i, '') === last) : -1;
+            return k >= 0 ? `<button type="button" class="dash-proj dash-cont" data-i="${k}"><span class="dash-pi">▶</span><b>Continue</b><i>${escapeHtml(last)}</i></button>` : '';
+          })()}
           <button type="button" class="dash-proj dash-new" data-a="new"><span class="dash-plus">+</span><b>New project</b><i>Start from an empty timeline</i></button>
           ${!all ? `<div class="dash-wait">Looking for your projects…</div>` : rows.map((it, i) => `<button type="button" class="dash-proj" data-i="${all.indexOf(it)}"><span class="dash-pi">🎵</span><b>${escapeHtml(it.name.replace(/\.trackdeck\.json$/i, ''))}</b><i>${it.mtime ? escapeHtml(fmtRelativeTime(it.mtime)) : ''}${it.loose ? ' · not in Saves' : ''}</i></button>`).join('')}
           ${all && !all.length ? `<div class="dash-wait">No saved projects yet — start a new one!</div>` : ''}
           ${all && all.length && !rows.length ? `<div class="dash-wait">No project called “${escapeHtml(DASH.q)}”.</div>` : ''}
         </div>
         <button type="button" class="dash-link" data-a="file">Open a session file from somewhere else…</button>
-        ${tracks.length ? `<button type="button" class="dash-link" data-a="editor">→ Continue “${escapeHtml(sessionName || 'Untitled session')}”</button>` : ''}
       </div>`;
     }
     D.innerHTML = `<div class="dash-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -26443,7 +26455,7 @@
   // open the dashboard when SaiDeck starts (after the folder has had its chance to reconnect by itself)
   setTimeout(() => {
     try{ sessionStorage.removeItem('sd.goOnline'); }catch(e){}
-    try{ if(localStorage.getItem('sd.dash.skip') !== '1') sdLaunch(); }catch(e){ sdLaunch(); }
+    try{ if(/[?&]from=bandlab\b/.test(location.search)) editorEnter(); else if(localStorage.getItem('sd.dash.skip') !== '1') sdLaunch(); }catch(e){ sdLaunch(); }   // (279: opened by SaiDeck Link: straight to the editor)
   }, 0);
   function chatRenderSetup(fromSettings){
     const name = chatName();
