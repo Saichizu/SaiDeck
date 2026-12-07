@@ -1,6 +1,6 @@
 {
-  "build": 280,
+  "build": 281,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "BandLab link: tracks come in with their BandLab effects, and each clip sits where it does in BandLab."
+  "notes": "Track Images: a new button in the Drag panel opens your saved pictures. Drag them onto tracks (rectangle or circle), and edit, rename, merge or delete them."
 }

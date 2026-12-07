@@ -2893,6 +2893,48 @@
     font-size:12px;color:var(--text-dim);
   }
   .shape-row{justify-content:center;gap:8px;}
+  .name-row input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);font:600 13px 'Inter',sans-serif;outline:none;}
+  .name-row input:focus{border-color:var(--accent,#e5484d);}
+  /* (281) Track Images panel */
+  .swatch-dock .sd-ti.on{color:#fff;background:rgba(255,95,162,.18);border-color:rgba(255,120,190,.55);}
+  .ti-panel{position:fixed;z-index:55;width:300px;max-height:calc(100vh - 140px);display:flex;flex-direction:column;border-radius:14px;
+    background:linear-gradient(180deg,#1d1e27,#16171e);border:1px solid #33343f;box-shadow:0 18px 50px rgba(0,0,0,.55);color:var(--text);
+    font:12.5px/1.4 'Inter',sans-serif;animation:cfPop .2s cubic-bezier(.2,.9,.3,1.2);}
+  .ti-panel[hidden]{display:none;}
+  .ti-head{display:flex;align-items:center;gap:8px;padding:12px 12px 8px;}
+  .ti-head b{font:800 14px 'Manrope',sans-serif;flex:1;} .ti-head .ti-n{color:var(--text-dim);font-weight:600;font-size:11.5px;}
+  .ti-x{all:unset;cursor:pointer;width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);}
+  .ti-x:hover{background:rgba(255,255,255,.08);color:#fff;} .ti-x svg{width:16px;height:16px;fill:currentColor;}
+  .ti-bar{display:flex;gap:6px;align-items:center;padding:0 12px 8px;flex-wrap:wrap;}
+  .ti-bar .seg{flex-shrink:0;} .ti-q{flex:1;min-width:80px;padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);font:12px 'Inter',sans-serif;outline:none;}
+  .ti-btn{all:unset;cursor:pointer;padding:6px 10px;border-radius:8px;font:700 11.5px 'Inter',sans-serif;color:var(--text);background:rgba(255,255,255,.07);white-space:nowrap;}
+  .ti-btn:hover{background:rgba(255,255,255,.13);} .ti-btn.danger{color:#ff8a8a;} .ti-btn.danger:hover{background:rgba(229,72,77,.22);color:#fff;}
+  .ti-btn.pri{background:linear-gradient(135deg,#ff5fa2,#7a5cff);color:#fff;}
+  .ti-tip{padding:0 12px 8px;color:var(--text-dim);font-size:11.5px;}
+  .ti-list{overflow:auto;padding:2px 10px 10px;display:flex;flex-direction:column;gap:10px;min-height:60px;}
+  .ti-grp-h{display:flex;align-items:center;gap:6px;margin:0 2px 5px;font-weight:700;font-size:12px;}
+  .ti-grp-h .c{color:var(--text-dim);font-weight:600;font-size:11px;} .ti-grp-h .ti-ren{all:unset;cursor:pointer;opacity:.0;color:var(--text-dim);font-size:12px;padding:0 4px;border-radius:5px;}
+  .ti-grp:hover .ti-ren{opacity:.8;} .ti-grp-h .ti-ren:hover{opacity:1;color:#fff;background:rgba(255,255,255,.08);}
+  .ti-items{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+  .ti-it{position:relative;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.04);cursor:grab;touch-action:none;outline:2px solid transparent;outline-offset:1px;}
+  .ti-it img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block;pointer-events:none;transition:border-radius .2s;}
+  .ti-panel.circle .ti-it img{border-radius:50%;}
+  .ti-it:hover{outline-color:rgba(255,255,255,.35);} .ti-it.sel{outline-color:#ff5fa2;}
+  .ti-it .ti-ck{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#ff5fa2;color:#fff;font:800 10px/16px 'Inter',sans-serif;text-align:center;display:none;box-shadow:0 2px 6px rgba(0,0,0,.4);}
+  .ti-it.sel .ti-ck{display:block;}
+  .ti-it .ti-act{position:absolute;right:2px;top:2px;display:none;gap:2px;pointer-events:none;} .ti-act button{pointer-events:auto;}
+  .ti-it:hover .ti-act{display:flex;}
+  .ti-act button{all:unset;pointer-events:auto;cursor:pointer;width:20px;height:20px;border-radius:6px;background:rgba(10,10,14,.82);display:flex;align-items:center;justify-content:center;}
+  .ti-act button svg{width:12px;height:12px;fill:#fff;} .ti-act button.del:hover{background:#e5484d;} .ti-act button.ed:hover{background:#7a5cff;}
+  .ti-it .ti-nm{position:absolute;left:0;right:0;bottom:-1px;font-size:9.5px;font-weight:700;text-align:center;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 3px;pointer-events:none;}
+  .ti-sel{display:flex;gap:6px;align-items:center;padding:9px 12px;border-top:1px solid rgba(255,255,255,.07);}
+  .ti-sel[hidden]{display:none;} .ti-sel span{flex:1;font-weight:700;}
+  .ti-empty{color:var(--text-dim);text-align:center;padding:18px 8px;}
+  .ti-ghost{position:fixed;left:0;top:0;z-index:2147483600;pointer-events:none;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:12px;object-fit:cover;
+    box-shadow:0 0 0 2px rgba(255,255,255,.9),0 10px 26px rgba(0,0,0,.6);transition:border-radius .15s, scale .15s;}
+  .ti-ghost.circle{border-radius:50%;} .ti-ghost.over{scale:1.2;}
+  .sd-ask input{width:100%;box-sizing:border-box;margin-top:10px;padding:9px 11px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--text);font:600 14px 'Inter',sans-serif;outline:none;}
+  .sd-ask .confirm-icon.del{background:linear-gradient(135deg,#e5484d,#a8323b);}
   .shape-opt{
     all:unset;cursor:pointer;
     padding:6px 12px;border-radius:7px;
@@ -5202,6 +5244,7 @@
       <div class="sd-head"><span class="sd-ttl">Drag</span><button type="button" class="sd-fold" title="Fold the dock away / back"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="sd-body">
         <button type="button" class="sd-vid"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 5h11a2 2 0 0 1 2 2v2.5l4-2.5v10l-4-2.5V17a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="currentColor"/></svg><span>From video</span></button>
+        <button type="button" class="sd-vid sd-ti" title="Your saved track pictures: drag one onto a track"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 19l4.5-6 3.5 4.5 2.5-3L19 19z" fill="currentColor"/></svg><span>Track Images</span></button>
         <div class="sd-lbl">Colours</div>
         <div class="sd-colors"></div>
         <div class="sd-lbl">Recent <label class="sd-pick-wrap" title="Pick any colour — it lands in Recent, ready to drag">+<input type="color" class="sd-pick" value="#ff7ab0"></label></div>
@@ -5264,8 +5307,12 @@
       <img id="avatarCropImg" draggable="false" alt="">
     </div>
     <div class="avatar-modal-row shape-row">
-      <button type="button" class="shape-opt" data-shape="rounded">Rounded</button>
+      <button type="button" class="shape-opt" data-shape="rounded">Rectangle</button>
       <button type="button" class="shape-opt" data-shape="circle">Circle</button>
+    </div>
+    <div class="avatar-modal-row name-row" id="avatarNameRow" hidden>
+      <span>Name</span>
+      <input type="text" id="avatarNameInput" maxlength="80" spellcheck="false" aria-label="Picture name">
     </div>
     <div class="avatar-modal-row zoom-row">
       <span>Zoom</span>
@@ -5963,6 +6010,7 @@
   const AVATAR_STAGE = 240;
   let avatarTargetTrack = null;
   let avatarModalTrack = null;
+  let avatarEditPic = null;   // (281) editing a saved picture: called with (dataUrl, shape, name) on Apply
   let avatarNaturalW = 0, avatarNaturalH = 0;
   let avatarBaseScale = 1, avatarScale = 1;
   let avatarTx = 0, avatarTy = 0;
@@ -13088,7 +13136,8 @@
   }
   function closeAvatarModal(){
     avatarModalOverlay.style.display = 'none';
-    avatarModalTrack = null;
+    avatarModalTrack = null; avatarEditPic = null;
+    const nr = $('avatarNameRow'); if(nr) nr.hidden = true;
     avatarCropImg.onload = null;
     avatarCropImg.src = '';
     const title = $('avatarModalTitle'); if(title) title.textContent = 'Crop track image';
@@ -13218,7 +13267,7 @@
         }
         if(found || free) picSaved.add(key);
       }
-      if(wrote) toast(`Saved ${wrote} track picture${wrote > 1 ? 's' : ''} to the "pictures" folder.`, 2200);
+      if(wrote){ toast(`Saved ${wrote} track picture${wrote > 1 ? 's' : ''} to the "pictures" folder.`, 2200); try{ tiRefreshSoon(); }catch(e){} }
     }catch(err){
       console.error('Could not save track pictures', err);
     }finally{
@@ -14054,6 +14103,12 @@
     if(e.target === avatarModalOverlay) closeAvatarModal();
   });
   $('avatarApplyBtn').addEventListener('click', () => {
+    if(avatarEditPic && avatarNaturalW){   // (281) a saved picture: hand the new crop back
+      const OUT = 240, cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+      cv.getContext('2d').drawImage(avatarCropImg, -avatarTx / avatarScale, -avatarTy / avatarScale, AVATAR_STAGE / avatarScale, AVATAR_STAGE / avatarScale, 0, 0, OUT, OUT);
+      const cb = avatarEditPic, nm = ($('avatarNameInput').value || '').trim(), sh = avatarShapeSel;
+      closeAvatarModal(); cb(cv.toDataURL('image/png'), sh, nm); return;
+    }
     if(!avatarModalTrack || !avatarNaturalW) { closeAvatarModal(); return; }
     const OUT = 240;
     const canvas = document.createElement('canvas');
@@ -24536,7 +24591,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 280;                 // ← goes up by one with every published version
+  const SD_BUILD = 281;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -42905,6 +42960,283 @@
   dockEl.addEventListener('pointerup', (e) => dockEnd(e, false));
   dockEl.addEventListener('pointercancel', (e) => dockEnd(e, true));
   window.addEventListener('keydown', (e) => { if(dockDrag && e.key === 'Escape'){ e.preventDefault(); dockEnd(e, true); } }, true);
+
+
+  // =====================================================================
+  // (281) Track Images: the dock's "Track Images" button opens a panel with every saved picture (the "pictures"
+  // folder in your project folder). Pick Rectangle or Circle, then drag a picture onto a track (its panel or its
+  // lane). Click pictures to select them: merge them under one name ("Junny", "Junny 2"…) or delete them (asks
+  // first). Each picture can be edited (crop, zoom, name); tracks already using it get the new version.
+  // =====================================================================
+  const TI = { el: null, shape: 'rounded', q: '', list: [], sel: new Set(), urls: [], busy: false, timer: 0 };
+  try{ TI.shape = localStorage.getItem('saideck.tiShape') === 'circle' ? 'circle' : 'rounded'; }catch(e){}
+  const tiBtn = dockEl.querySelector('.sd-ti');
+  const TI_EXT = /\.(png|jpe?g|webp|gif)$/i;
+  const tiBase = (n) => n.replace(/\s+\d+$/, '').trim() || n;
+  // a small dialog: { title, text, ok, danger, input } -> true / false, or the typed text / null
+  function sdAsk(o){
+    return new Promise(resolve => {
+      const ov = document.createElement('div'); ov.className = 'confirm-overlay';
+      ov.innerHTML = `<div class="confirm-card sd-ask" role="dialog" aria-modal="true">
+        <div class="confirm-icon${o.danger ? ' del' : ''}">${o.danger ? '<svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zM8.5 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM5 19l4.5-6 3.5 4.5 2.5-3L19 19z"/></svg>'}</div>
+        <div class="confirm-title"></div><div class="confirm-text"></div>${o.input != null ? '<input type="text" maxlength="80" spellcheck="false">' : ''}
+        <div class="confirm-actions"><button type="button" class="cf-cancel">Cancel</button><button type="button" class="cf-primary"></button></div></div>`;
+      ov.querySelector('.confirm-title').textContent = o.title || '';
+      ov.querySelector('.confirm-text').innerHTML = o.text || '';
+      const ok = ov.querySelector('.cf-primary'); ok.textContent = o.ok || 'OK';
+      if(o.danger) ok.style.background = 'linear-gradient(135deg,#e5484d,#b3313a)';
+      const inp = ov.querySelector('input'); if(inp) inp.value = o.input;
+      const done = (v) => { window.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+      const yes = () => { if(inp){ const v = inp.value.trim(); if(!v){ inp.focus(); return; } done(v); } else done(true); };
+      const onKey = (e) => { e.stopImmediatePropagation(); if(e.key === 'Escape'){ e.preventDefault(); done(inp ? null : false); } else if(e.key === 'Enter'){ e.preventDefault(); yes(); } };
+      ov.querySelector('.cf-cancel').addEventListener('click', () => done(inp ? null : false));
+      ok.addEventListener('click', yes);
+      ov.addEventListener('pointerdown', (e) => { if(e.target === ov) done(inp ? null : false); });
+      window.addEventListener('keydown', onKey, true);
+      document.body.appendChild(ov);
+      if(inp){ inp.focus(); inp.select(); } else (o.danger ? ov.querySelector('.cf-cancel') : ok).focus();
+    });
+  }
+  async function tiDir(create){
+    if(!projectFolderHandle){
+      if(pendingProjectFolderHandle || FS_ACCESS_SUPPORTED){ try{ await connectProjectFolder(); }catch(e){} }
+      if(!projectFolderHandle) return null;
+    }
+    return getPicturesDir(create);
+  }
+  async function tiExists(dir, name){ try{ await dir.getFileHandle(name); return true; }catch(e){ return false; } }
+  // "Name.png", or "Name 2.png", "Name 3.png"… (the first free one)
+  async function tiFreeName(dir, base, ext, keep){
+    base = sanitizeFileName(String(base).trim()).replace(/\.+$/, '') || 'Picture';
+    for(let i = 1; i < 500; i++){ const n = (i === 1 ? base : `${base} ${i}`) + ext; if(n === keep || !(await tiExists(dir, n))) return n; }
+    return `${base} ${Date.now()}${ext}`;
+  }
+  async function tiWrite(dir, name, blob){ const fh = await dir.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(blob); await w.close(); }
+  async function tiMove(dir, from, to){   // rename a file (copy, then remove the old one)
+    if(from === to) return;
+    const f = await (await dir.getFileHandle(from)).getFile();
+    await tiWrite(dir, to, f);
+    await dir.removeEntry(from);
+  }
+  async function tiLoad(){
+    const dir = await getPicturesDir(false);
+    const out = [];
+    if(dir){
+      for await (const [name, h] of dir.entries()){
+        if(h.kind !== 'file' || !TI_EXT.test(name)) continue;
+        try{ const f = await h.getFile(); out.push({ file: name, name: name.replace(/\.[^.]+$/, ''), f }); }catch(e){}
+      }
+    }
+    out.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+    TI.list = out;
+    for(const k of [...TI.sel]) if(!out.some(x => x.file === k)) TI.sel.delete(k);
+    return !!dir;
+  }
+  function tiRefreshSoon(){ if(!TI.el || TI.el.hidden) return; clearTimeout(TI.timer); TI.timer = setTimeout(() => tiRefresh(), 250); }
+  async function tiRefresh(){ const ok = await tiLoad(); tiRender(ok); }
+  function tiPlace(){
+    if(!TI.el) return;
+    const r = dockEl.getBoundingClientRect();   // (on the right, so the track names stay in view)
+    TI.el.style.right = '14px'; TI.el.style.left = 'auto';
+    TI.el.style.top = Math.max(60, r.top + 4) + 'px';
+  }
+  function tiBuild(){
+    const el = document.createElement('div'); el.className = 'ti-panel'; el.hidden = true; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Track images');
+    el.innerHTML = `<div class="ti-head"><b>Track images</b><span class="ti-n"></span><button type="button" class="ti-x" title="Close"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button></div>
+      <div class="ti-bar"><div class="seg ti-shape" title="The picture's shape on the track"><button type="button" data-shape="rounded">Rectangle</button><button type="button" data-shape="circle">Circle</button></div>
+        <button type="button" class="ti-btn ti-add" title="Add pictures from your computer">+ Add</button><input type="file" accept="image/*" multiple hidden></div>
+      <div class="ti-bar"><input type="search" class="ti-q" placeholder="Search names…"></div>
+      <div class="ti-tip">Drag a picture onto a track. Click pictures to select them.</div>
+      <div class="ti-list"></div>
+      <div class="ti-sel" hidden><span></span><button type="button" class="ti-btn ti-merge">Merge name…</button><button type="button" class="ti-btn danger ti-delsel">Delete</button><button type="button" class="ti-btn ti-clr" title="Clear the selection">✕</button></div>`;
+    document.body.appendChild(el); TI.el = el;
+    el.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === 'Escape') tiToggle(false); });
+    el.addEventListener('keyup', (e) => e.stopPropagation());
+    el.querySelector('.ti-x').addEventListener('click', () => tiToggle(false));
+    el.querySelectorAll('.ti-shape button').forEach(b => b.addEventListener('click', () => { TI.shape = b.dataset.shape; try{ localStorage.setItem('saideck.tiShape', TI.shape); }catch(e){} tiShowShape(); }));
+    el.querySelector('.ti-q').addEventListener('input', (e) => { TI.q = e.target.value; tiRender(true); });
+    const fi = el.querySelector('input[type=file]');
+    el.querySelector('.ti-add').addEventListener('click', () => fi.click());
+    fi.addEventListener('change', async () => { const fs = [...fi.files]; fi.value = ''; if(fs.length) await tiAdd(fs); });
+    el.querySelector('.ti-clr').addEventListener('click', () => { TI.sel.clear(); tiRender(true); });
+    el.querySelector('.ti-delsel').addEventListener('click', () => tiDelete([...TI.sel]));
+    el.querySelector('.ti-merge').addEventListener('click', () => tiMerge([...TI.sel]));
+    // pictures: click = select, drag = onto a track, the small buttons = edit / delete
+    el.querySelector('.ti-list').addEventListener('pointerdown', tiDown);
+    el.querySelector('.ti-list').addEventListener('click', (e) => {
+      const rb = e.target.closest('.ti-ren'); if(rb){ tiRenameGroup(rb.dataset.base); return; }
+      const ab = e.target.closest('.ti-act button'); if(!ab) return;
+      const it = TI.list.find(x => x.file === ab.closest('.ti-it').dataset.file); if(!it) return;
+      if(ab.classList.contains('del')) tiDelete([it.file]); else tiEdit(it);
+    });
+    window.addEventListener('resize', tiPlace);
+  }
+  function tiShowShape(){
+    if(!TI.el) return;
+    TI.el.querySelectorAll('.ti-shape button').forEach(b => b.classList.toggle('active', b.dataset.shape === TI.shape));
+    TI.el.classList.toggle('circle', TI.shape === 'circle');
+  }
+  function tiRender(haveDir){
+    const el = TI.el; if(!el) return;
+    TI.urls.forEach(u => URL.revokeObjectURL(u)); TI.urls = [];
+    const box = el.querySelector('.ti-list');
+    el.querySelector('.ti-n').textContent = TI.list.length ? `${TI.list.length}` : '';
+    if(!haveDir){
+      box.innerHTML = `<div class="ti-empty">Connect your project folder to see your saved pictures.<br><br><button type="button" class="ti-btn pri ti-con">Connect folder</button></div>`;
+      box.querySelector('.ti-con').addEventListener('click', async () => { if(await tiDir(false) !== null || projectFolderHandle) tiRefresh(); });
+    } else {
+      const q = acctNorm(TI.q || ''), groups = new Map();
+      for(const it of TI.list){ if(q && !acctNorm(it.name).includes(q)) continue; const b = tiBase(it.name); if(!groups.has(b)) groups.set(b, []); groups.get(b).push(it); }
+      if(!groups.size) box.innerHTML = `<div class="ti-empty">${TI.list.length ? 'No picture with that name.' : 'No saved pictures yet. Pictures you give your tracks are saved here automatically, or press <b>+ Add</b>.'}</div>`;
+      else {
+        box.innerHTML = '';
+        for(const [b, items] of groups){
+          const g = document.createElement('div'); g.className = 'ti-grp';
+          g.innerHTML = `<div class="ti-grp-h"><span></span><span class="c">${items.length > 1 ? items.length : ''}</span><button type="button" class="ti-ren" title="Rename">✎</button></div><div class="ti-items"></div>`;
+          g.querySelector('.ti-grp-h span').textContent = b; g.querySelector('.ti-ren').dataset.base = b;
+          const wrap = g.querySelector('.ti-items');
+          for(const it of items){
+            const d = document.createElement('div'); d.className = 'ti-it' + (TI.sel.has(it.file) ? ' sel' : ''); d.dataset.file = it.file; d.title = it.name;
+            const u = URL.createObjectURL(it.f); TI.urls.push(u); it.url = u;
+            d.innerHTML = `<img alt="" draggable="false"><span class="ti-ck">✓</span><span class="ti-act"><button type="button" class="ed" title="Edit"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75zM20.7 7.04a1 1 0 0 0 0-1.41l-2.33-2.33a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg></button><button type="button" class="del" title="Delete"><svg viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button></span><span class="ti-nm"></span>`;
+            d.querySelector('img').src = u; d.querySelector('.ti-nm').textContent = it.name;
+            wrap.appendChild(d);
+          }
+          box.appendChild(g);
+        }
+      }
+    }
+    const sb = el.querySelector('.ti-sel'); sb.hidden = !TI.sel.size;
+    sb.querySelector('span').textContent = `${TI.sel.size} selected`;
+    sb.querySelector('.ti-merge').hidden = TI.sel.size < 2;
+    tiShowShape();
+  }
+  async function tiToggle(on){
+    if(on == null) on = !(TI.el && !TI.el.hidden);
+    if(on){
+      if(!TI.el) tiBuild();
+      tiPlace(); TI.el.hidden = false; tiBtn.classList.add('on');
+      TI.el.querySelector('.ti-list').innerHTML = '<div class="ti-empty">Looking for your pictures…</div>';
+      await tiRefresh();
+    } else if(TI.el){ TI.el.hidden = true; tiBtn.classList.remove('on'); TI.urls.forEach(u => URL.revokeObjectURL(u)); TI.urls = []; }
+  }
+  tiBtn.addEventListener('click', (e) => { e.currentTarget.blur(); tiToggle(); });
+  async function tiDo(job, what){   // file work, one job at a time
+    if(TI.busy) return; TI.busy = true;
+    try{ const dir = await tiDir(true); if(!dir){ toast('Connect your project folder first.', 2600); return; } await job(dir); }
+    catch(err){ console.error(err); toast(`Couldn't ${what}: ${err && err.message || err}`, 4000); }
+    finally{ TI.busy = false; await tiRefresh(); }
+  }
+  async function tiDelete(files){
+    files = files.filter(f => TI.list.some(x => x.file === f)); if(!files.length) return;
+    const names = files.map(f => TI.list.find(x => x.file === f).name);
+    const ok = await sdAsk({ danger: true, ok: files.length > 1 ? `Delete ${files.length} pictures` : 'Delete',
+      title: files.length > 1 ? `Delete ${files.length} pictures?` : `Delete “${names[0]}”?`,
+      text: `${files.length > 1 ? `<b>${names.slice(0, 6).map(escapeHtml).join(', ')}${names.length > 6 ? '…' : ''}</b> will be removed` : 'It will be removed'} from the “pictures” folder. Tracks already using ${files.length > 1 ? 'them' : 'it'} keep their picture.` });
+    if(!ok) return;
+    await tiDo(async (dir) => { for(const f of files){ await dir.removeEntry(f); TI.sel.delete(f); } toast(files.length > 1 ? `Deleted ${files.length} pictures.` : `Deleted “${names[0]}”.`, 2000); }, 'delete');
+  }
+  async function tiMerge(files){
+    const items = files.map(f => TI.list.find(x => x.file === f)).filter(Boolean); if(items.length < 2) return;
+    // (the name most of them already have)
+    const cnt = {}; for(const it of items){ const b = tiBase(it.name); cnt[b] = (cnt[b] || 0) + 1; }
+    const guess = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    const name = await sdAsk({ title: `Merge ${items.length} pictures`, text: 'They\'ll all be named after one person: <b>Name</b>, <b>Name 2</b>, <b>Name 3</b>…', input: guess, ok: 'Merge' });
+    if(!name) return;
+    await tiDo(async (dir) => {
+      let moved = 0;
+      for(const it of items){ if(tiBase(it.name).toLowerCase() === name.toLowerCase()) continue; const ext = (it.file.match(/\.[^.]+$/) || ['.png'])[0].toLowerCase(); await tiMove(dir, it.file, await tiFreeName(dir, name, ext)); moved++; }
+      TI.sel.clear(); toast(moved ? `Merged under “${name}”.` : `They're all “${name}” already.`, 2200);
+    }, 'merge them');
+  }
+  async function tiRenameGroup(base){
+    const items = TI.list.filter(x => tiBase(x.name) === base); if(!items.length) return;
+    const name = await sdAsk({ title: `Rename “${base}”`, text: items.length > 1 ? `All ${items.length} pictures get the new name.` : '', input: base, ok: 'Rename' });
+    if(!name || name === base) return;
+    await tiDo(async (dir) => {
+      for(const it of items){ const ext = (it.file.match(/\.[^.]+$/) || ['.png'])[0].toLowerCase(); await tiMove(dir, it.file, await tiFreeName(dir, name, ext)); }
+      toast(`Renamed to “${name}”.`, 2000);
+    }, 'rename');
+  }
+  // edit: the crop window (move, zoom, shape) plus the name; tracks using the old version get the new one
+  async function tiEdit(it){
+    if(avatarModalOverlay.style.display === 'flex') return;
+    const url0 = await fileToDataUrl(it.f), sig0 = await picSig(url0);
+    openAvatarModal({ name: it.name, avatarShape: TI.shape }, url0);
+    avatarModalTrack = null;
+    const title = $('avatarModalTitle'); if(title) title.textContent = 'Edit picture';
+    $('avatarNameRow').hidden = false; $('avatarNameInput').value = it.name;
+    avatarEditPic = async (dataUrl, shape, nm) => {
+      TI.shape = shape === 'circle' ? 'circle' : 'rounded'; tiShowShape();
+      await tiDo(async (dir) => {
+        const d = dataUrlToBytes(dataUrl), name = nm || it.name;
+        const target = name === it.name && it.file.toLowerCase().endsWith('.png') ? it.file : await tiFreeName(dir, name, '.png', name === it.name ? it.name + '.png' : null);
+        await tiWrite(dir, target, new Blob([d.bytes], { type: 'image/png' }));
+        if(target !== it.file) await dir.removeEntry(it.file);
+        TI.sel.delete(it.file);
+        // tracks showing the old picture get the edited one
+        let n = 0;
+        for(const t of tracks){ if(!t.avatarDataUrl || isLinkedChild(t)) continue; if(picSame(await picSig(t.avatarDataUrl), sig0)){ setTrackAvatar(t, dataUrl, t.avatarShape || 'rounded'); n++; } }
+        if(n) scheduleHistoryCheck();
+        toast(`Saved “${target.replace(/\.[^.]+$/, '')}”${n ? ` — updated on ${n} track${n > 1 ? 's' : ''}` : ''}.`, 2400);
+      }, 'save the picture');
+    };
+  }
+  // + Add: pictures from the computer, cropped to the middle square (Edit to change the crop)
+  async function tiAdd(files){
+    await tiDo(async (dir) => {
+      let n = 0;
+      for(const f of files){
+        if(!/^image\//.test(f.type)) continue;
+        const bmp = await createImageBitmap(f).catch(() => null); if(!bmp) continue;
+        const s = Math.min(bmp.width, bmp.height), OUT = 240, cv = document.createElement('canvas'); cv.width = cv.height = OUT;
+        cv.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, OUT, OUT);
+        const blob = await new Promise(r => cv.toBlob(r, 'image/png'));
+        await tiWrite(dir, await tiFreeName(dir, f.name.replace(/\.[^.]+$/, ''), '.png'), blob); n++;
+      }
+      toast(n ? `Added ${n} picture${n > 1 ? 's' : ''}.` : 'No pictures in that.', 2000);
+    }, 'add them');
+  }
+  // click to select, drag onto a track
+  let tiDrag = null;
+  function tiDown(e){
+    const d = e.target.closest('.ti-it'); if(!d || e.button !== 0 || e.target.closest('.ti-act button')) return;
+    e.preventDefault();
+    tiDrag = { el: d, file: d.dataset.file, x0: e.clientX, y0: e.clientY, moved: false, ghost: null, t: null, pid: e.pointerId };
+    try{ d.setPointerCapture(e.pointerId); }catch(err){}
+    d.addEventListener('pointermove', tiMoveP); d.addEventListener('pointerup', tiUp); d.addEventListener('pointercancel', tiCancel);
+  }
+  function tiMoveP(e){
+    const g = tiDrag; if(!g) return;
+    if(!g.moved){ if(Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 5) return; g.moved = true;
+      const it = TI.list.find(x => x.file === g.file); g.ghost = document.createElement('img'); g.ghost.className = 'ti-ghost' + (TI.shape === 'circle' ? ' circle' : ''); g.ghost.src = it && it.url || ''; document.body.appendChild(g.ghost); document.body.classList.add('sd-dragging'); }
+    g.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    g.ghost.hidden = true; const tg = dockTargetAt(e.clientX, e.clientY); g.ghost.hidden = false;
+    g.t = tg ? (isLinkedChild(tg.t) ? linkRoot(tg.t) : tg.t) : null;
+    g.ghost.classList.toggle('over', !!g.t);
+    if(!g.t){ dockHint.hidden = true; dockTag.hidden = true; return; }
+    const r = g.t.headerEl.getBoundingClientRect(), lr = g.t.laneEl ? g.t.laneEl.getBoundingClientRect() : r;
+    Object.assign(dockHint.style, { left: r.left + 'px', top: r.top + 'px', width: Math.max(r.width, lr.right - r.left) + 'px', height: r.height + 'px' });
+    dockHint.style.setProperty('--c', '#ff5fa2'); dockHint.hidden = false;
+    dockTag.textContent = `${g.t.name}: picture (${TI.shape === 'circle' ? 'circle' : 'rectangle'})`;
+    Object.assign(dockTag.style, { left: (e.clientX + 18) + 'px', top: (e.clientY + 16) + 'px' }); dockTag.hidden = false;
+  }
+  function tiEnd(){ const d = tiDrag && tiDrag.el; if(d){ d.removeEventListener('pointermove', tiMoveP); d.removeEventListener('pointerup', tiUp); d.removeEventListener('pointercancel', tiCancel); try{ d.releasePointerCapture(tiDrag.pid); }catch(err){} } document.body.classList.remove('sd-dragging'); dockHint.hidden = true; dockTag.hidden = true; }
+  function tiCancel(){ const g = tiDrag; tiEnd(); if(g && g.ghost) g.ghost.remove(); tiDrag = null; }
+  async function tiUp(){
+    const g = tiDrag; tiEnd(); tiDrag = null; if(!g) return;
+    if(!g.moved){ if(TI.sel.has(g.file)) TI.sel.delete(g.file); else TI.sel.add(g.file); g.el.classList.toggle('sel', TI.sel.has(g.file)); tiRender(true); return; }
+    if(g.ghost){ g.ghost.style.transition = 'opacity .25s, scale .25s'; g.ghost.style.opacity = '0'; g.ghost.style.scale = '.3'; setTimeout(() => g.ghost.remove(), 280); }
+    if(!g.t) return;
+    const it = TI.list.find(x => x.file === g.file); if(!it) return;
+    try{
+      const url = await fileToDataUrl(it.f);
+      setTrackAvatar(g.t, url, TI.shape);
+      scheduleHistoryCheck();
+      g.t.headerEl.classList.remove('sd-hdr-pop'); void g.t.headerEl.offsetWidth; g.t.headerEl.classList.add('sd-hdr-pop');
+      toast(`“${it.name}” on ${g.t.name}.`, 1600);
+    }catch(err){ toast("Couldn't read that picture."); }
+  }
 
 
   // =====================================================================
