@@ -1,6 +1,6 @@
 {
-  "build": 290,
+  "build": 291,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Video: add more videos (free boxes anywhere, or inside chosen tracks behind or over the waveform, with track colour on top). New Mastering tab: brightness, contrast, saturation, warmth, glow, vignette."
+  "notes": "Portrait videos give the side panels more room (every tab fits). Double-click any slider to reset it. Long track names are shortened in the video track picker."
 }

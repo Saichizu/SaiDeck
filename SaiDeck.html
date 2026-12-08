@@ -4107,6 +4107,8 @@
   .rec-tabs::-webkit-scrollbar{display:none;}
   .rec-tab{flex:none;border:1px solid transparent;border-bottom:none;background:transparent;color:var(--text-dim);font:600 12px 'Inter',sans-serif;padding:7px 12px 8px;border-radius:7px 7px 0 0;cursor:pointer;position:relative;top:1px;}
   .rec-tab:hover{color:var(--text);}
+  .rec-tabs{overflow-x:auto;scrollbar-width:none;} .rec-tabs::-webkit-scrollbar{display:none;}
+  @container (max-width:430px){ .rec-tab{padding:7px 8px 8px;font-size:11.5px;gap:5px;} .rec-tab::before{width:6px;height:6px;} }
   .rec-tab.on{background:var(--bg-panel);color:#fff;border-color:var(--border);}
   .rec-tab.on::after{content:'';position:absolute;left:10px;right:10px;top:0;height:2px;border-radius:2px;background:var(--accent);}
   .rec-page[hidden]{display:none;}
@@ -4442,6 +4444,7 @@
   .rec-tab[data-page="video"], .rec-page[data-page="video"]{--sec:#ff8a4c;}
   .rec-tab[data-page="lyrics"], .rec-page[data-page="lyrics"]{--sec:#f5d04a;}
   .rec-tab[data-page="master"], .rec-page[data-page="master"]{--sec:#4fd1ff;}
+  input[type=range].sd-reset-pop{animation:sdResetPop .35s ease;} @keyframes sdResetPop{40%{filter:brightness(1.6) drop-shadow(0 0 6px var(--sec, #8ea1ff));}}
   .vl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
   .vl-card{border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025);overflow:hidden;} .vl-card.off{opacity:.55;}
   .vl-head{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;} .vl-head:hover{background:rgba(255,255,255,.03);}
@@ -4452,7 +4455,7 @@
   .vl-body{display:none;padding:4px 10px 10px;border-top:1px solid var(--border);} .vl-card.open .vl-body{display:block;}
   .vl-sub{font:700 11px 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);margin:10px 0 6px;} .vl-sub span{text-transform:none;letter-spacing:0;font-weight:500;}
   .vl-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
-  .vl-chip{all:unset;cursor:pointer;padding:4px 9px;border-radius:999px;font:600 11.5px 'Inter',sans-serif;color:var(--text-dim);border:1px solid var(--border);border-left:4px solid var(--c);} .vl-chip.on{background:color-mix(in srgb, var(--c) 30%, transparent);color:#fff;border-color:var(--c);}
+  .vl-chip{all:unset;cursor:pointer;box-sizing:border-box;max-width:min(170px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px;border-radius:999px;font:600 11.5px 'Inter',sans-serif;color:var(--text-dim);border:1px solid var(--border);border-left:4px solid var(--c);} .vl-chip.on{background:color-mix(in srgb, var(--c) 30%, transparent);color:#fff;border-color:var(--c);}
   .vl-num{display:flex;align-items:center;gap:6px;} .vl-num input{width:70px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 12px 'Inter',sans-serif;}
   .rec-tab{display:flex;align-items:center;gap:6px;}
   .rec-tab::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sec, var(--accent));opacity:.45;flex:none;}
@@ -21351,7 +21354,15 @@
     recPreviewWrap.style.height = Math.floor(h) + 'px';
     if(recSizeKey && recSizeKey !== p.key && recPanel.classList.contains('open')){ try{ rgMorph(ow, oh, Math.floor(w), Math.floor(h), p); }catch(e){} }
     recSizeKey = p.key;
-    recPanel.classList.remove('rec-port'); ['--dock-l', '--dock-r'].forEach(k => recPanel.style.removeProperty(k));   // (build 254: side panels keep their normal size again — recPortraitDocks is no longer used)
+    // (291) a tall video leaves room beside the preview: the side panels grow (up to 400 / 480 px) so every tab
+    // shows (Mastering too). The preview keeps its full height; landscape keeps the normal sizes.
+    { const port = p.h > p.w, total = recPanel.clientWidth, needStage = Math.ceil(availH * p.w / p.h) + 40;
+      const spare = total - needStage, base = total > 1250 ? [340, 370] : [300, 320];
+      let l = 0, r = 0;
+      if(port && spare > base[0] + base[1] + 20){ const want = [400, 480], extra = Math.min(want[0] + want[1], spare) - (base[0] + base[1]); const k2 = extra / (want[0] + want[1] - base[0] - base[1]); l = Math.round(base[0] + (want[0] - base[0]) * Math.min(1, k2)); r = Math.round(base[1] + (want[1] - base[1]) * Math.min(1, k2)); }
+      recPanel.classList.toggle('rec-port', !!r);
+      if(r){ if(Math.abs((parseFloat(recPanel.style.getPropertyValue('--dock-r')) || 0) - r) > 1){ recPanel.style.setProperty('--dock-l', l + 'px'); recPanel.style.setProperty('--dock-r', r + 'px'); } }
+      else ['--dock-l', '--dock-r'].forEach(k => recPanel.style.removeProperty(k)); }
   }
   var recSizeKey = '';
   // build 252: a tall (portrait) video leaves a lot of empty space beside it, so the left and right settings
@@ -24989,7 +25000,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 290;                 // ← goes up by one with every published version
+  const SD_BUILD = 291;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -43744,9 +43755,9 @@
       const chips = c.querySelector('.vl-chips');
       tracks.forEach((t, ti) => {
         const b = document.createElement('button'); b.type = 'button'; const tk = trackSnapKey(t); b.className = 'vl-chip' + (L.tracks.includes(tk) ? ' on' : '');
-        b.style.setProperty('--c', isHex6(t.color) ? t.color : '#888'); b.textContent = `${ti + 1}. ${t.name || 'Track'}`;
+        b.style.setProperty('--c', isHex6(t.color) ? t.color : '#888'); b.textContent = `${ti + 1}. ${t.name || 'Track'}`; b.title = `${ti + 1}. ${t.name || 'Track'}`;
         // (another video already has this track)
-        const other = VL.list.find(o => o !== L && o.mode === 'tracks' && o.tracks.includes(tk)); if(other && !L.tracks.includes(tk)) b.title = `Already in “${other.name}” — picking it here moves it`;
+        const other = VL.list.find(o => o !== L && o.mode === 'tracks' && o.tracks.includes(tk)); if(other && !L.tracks.includes(tk)) b.title += ` — already in “${other.name}” ; picking it here moves it`;
         b.addEventListener('click', () => {
           if(L.tracks.includes(tk)) L.tracks = L.tracks.filter(x => x !== tk);
           else { for(const o of VL.list) if(o !== L) o.tracks = (o.tracks || []).filter(x => x !== tk); L.tracks.push(tk); }
@@ -43785,6 +43796,19 @@
     cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
   }
 
+  // (291) double-click any slider to put it back to its default
+  document.addEventListener('dblclick', (e) => {
+    const r = e.target && e.target.closest ? e.target.closest('input[type=range]') : null; if(!r || r.disabled) return;
+    let def;
+    if(r.dataset.rec && REC_DEFAULTS[r.dataset.rec] !== undefined) def = REC_DEFAULTS[r.dataset.rec];
+    else if(r.dataset.k && r.closest('.vl-card')){ const d = vlDefaults()[r.dataset.k]; if(d !== undefined) def = r.hasAttribute('data-pct') ? d * 100 : d; }
+    else if(r.dataset.default != null) def = Number(r.dataset.default);
+    else if(r.hasAttribute('value')) def = Number(r.getAttribute('value'));
+    if(def === undefined || !isFinite(Number(def))) return;
+    e.preventDefault();
+    r.value = def; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true }));
+    r.classList.remove('sd-reset-pop'); void r.offsetWidth; r.classList.add('sd-reset-pop');
+  }, true);
   { const mr = document.getElementById('mstReset'); if(mr) mr.addEventListener('click', () => { Object.assign(recSettings, { mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0 }); saveRecSettings(); syncRecControls(); }); }
   // =====================================================================
   // (283) Saicord: a chat-video maker. Pick people (pictures from Track Images), write the messages, add GIFs and the
@@ -44228,7 +44252,7 @@
           <div class="sc-card2"><h4>Video</h4>
             <div class="sc-f"><label>Width</label><span class="sc-fixed">1080 px</span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="3840" step="10"><span class="sc-unit">px</span></div>
-            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5"><span class="sc-zv"></span></div>
+            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv"></span></div>
             <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div></div>
           <div class="sc-card2"><h4>Chat</h4>
             <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"></div>
