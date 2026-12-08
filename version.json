@@ -1,6 +1,6 @@
 {
-  "build": 288,
+  "build": 289,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: message boxes no longer show cropped when a chat opens, and there's a Home button."
+  "notes": "Saicord: drag messages by their handle to reorder the chat."
 }

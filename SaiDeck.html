@@ -2958,7 +2958,10 @@
   .sc-bpop{width:330px;max-height:none;}
   .sc-arow{display:flex;gap:7px;align-items:center;} .sc-aic{font-size:18px;} .sc-an{flex:1;} .sc-as{width:84px;}
   .sc-arow input{min-width:0;padding:7px 9px;border-radius:9px;border:1px solid var(--sc-line);background:#111217;color:#fff;font:600 13px 'Inter',sans-serif;outline:none;}
-  .sc-msgs{display:flex;flex-direction:column;gap:6px;}
+  .sc-msgs{display:flex;flex-direction:column;gap:6px;position:relative;}
+  .sc-grip{align-self:center;cursor:grab;color:#565965;margin:0 -4px 0 -4px;touch-action:none;display:flex;} .sc-grip:hover{color:#c9cbd3;} .sc-grip svg{width:16px;height:16px;}
+  .sc-msg.dragging{position:relative;z-index:3;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.55);border-color:var(--sc-acc);cursor:grabbing;transition:none;}
+  .sc-dropline{position:absolute;left:4px;right:4px;height:3px;border-radius:2px;background:var(--sc-acc);box-shadow:0 0 10px rgba(88,101,242,.8);pointer-events:none;}
   .sc-msg{display:flex;gap:10px;padding:10px;border-radius:13px;background:var(--sc-card);border:1px solid transparent;cursor:pointer;transition:border-color .12s,background .12s;} .sc-msg:hover{border-color:#30313b;} .sc-msg.now{border-color:var(--sc-acc);background:#1d1f2b;}
   .sc-mav{width:34px;height:34px;flex-shrink:0;border-radius:50%;background:#5865f2 center/cover;display:flex;align-items:center;justify-content:center;font:800 13px 'Inter',sans-serif;}
   .sc-mcol{flex:1;min-width:0;}
@@ -24688,7 +24691,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 288;                 // ← goes up by one with every published version
+  const SD_BUILD = 289;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -44052,7 +44055,7 @@
     const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
     for(const m of scSorted()){
       const r = document.createElement('div'); r.className = 'sc-msg'; r.dataset.id = m.id;
-      r.innerHTML = `<span class="sc-mav"></span><div class="sc-mcol"><div class="sc-mh"><select class="sc-who">${scPersonOpts(m.who)}</select>
+      r.innerHTML = `<span class="sc-grip" title="Drag to reorder"><svg viewBox="0 0 24 24"><path d="M9 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span><span class="sc-mav"></span><div class="sc-mcol"><div class="sc-mh"><select class="sc-who">${scPersonOpts(m.who)}</select>
           <span class="sc-clk" title="The time shown in the chat"><button type="button" data-d="-1" title="1 minute earlier">‹</button><b></b><button type="button" data-d="1" title="1 minute later">›</button></span>
           <span class="sc-k" title="${m.kind === 'media' ? 'GIF' : m.kind === 'audio' ? 'Song' : 'Message'}">${scKindIc[m.kind]}</span>
           <label class="sc-at" title="When it shows up in the video (seconds)"><input type="number" step="0.1" min="0"><span>s</span></label>
@@ -44084,9 +44087,39 @@
           body.appendChild(th);
         }
       }
-      r.addEventListener('pointerdown', (e) => { if(e.target.closest('input,select,textarea,button')) return; scStop(); SCD.t = m.at + 0.45; scFrame(); });
+      r.querySelector('.sc-grip').addEventListener('pointerdown', (e) => scDragMsg(e, r, m));
+      r.addEventListener('pointerdown', (e) => { if(e.target.closest('input,select,textarea,button,.sc-grip')) return; scStop(); SCD.t = m.at + 0.45; scFrame(); });
       box.appendChild(r);
     }
+  }
+  // (289) drag a message by its handle to a new place: the messages change places, while each place keeps its
+  // time (when it pops in) and its clock, so the video's pacing stays the same
+  function scDragMsg(e, row, m){
+    if(e.button !== 0) return; e.preventDefault(); scStop();
+    const box = row.parentElement, rows = [...box.querySelectorAll('.sc-msg')], from = rows.indexOf(row);
+    const r0 = row.getBoundingClientRect(), y0 = e.clientY, line = document.createElement('div'); line.className = 'sc-dropline'; box.appendChild(line);
+    row.classList.add('dragging'); try{ e.target.setPointerCapture(e.pointerId); }catch(err){}
+    let to = from;
+    const move = (ev) => {
+      row.style.transform = `translateY(${ev.clientY - y0}px)`;
+      const mid = r0.top + r0.height / 2 + (ev.clientY - y0); to = 0;
+      rows.forEach((x, i) => { if(x === row) return; const b = x.getBoundingClientRect(); if(mid > b.top + b.height / 2) to = i < from ? i + 1 : i; });
+      if(to > from && to < rows.length && rows.length) { /* keep */ }
+      const ref = to <= from ? rows[to] : rows[to];   // the row the line sits next to
+      const br = box.getBoundingClientRect(), rr = ref.getBoundingClientRect();
+      line.style.top = ((to > from ? rr.bottom + 3 : rr.top - 4) - br.top + box.scrollTop) + 'px';
+      line.hidden = to === from;
+    };
+    const up = () => {
+      e.target.removeEventListener('pointermove', move); e.target.removeEventListener('pointerup', up); e.target.removeEventListener('pointercancel', up);
+      line.remove(); row.classList.remove('dragging'); row.style.transform = '';
+      if(to === from) return;
+      const order = scSorted(), slots = order.map(x => ({ at: x.at, dm: x.dm }));
+      const [it] = order.splice(from, 1); order.splice(to, 0, it);
+      order.forEach((x, i) => { x.at = slots[i].at; x.dm = slots[i].dm; });
+      scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.45; scFit();
+    };
+    e.target.addEventListener('pointermove', move); e.target.addEventListener('pointerup', up); e.target.addEventListener('pointercancel', up);
   }
   function scAdd(kind){
     const c = SCD.chat, s = scSorted(), last = s[s.length - 1];
