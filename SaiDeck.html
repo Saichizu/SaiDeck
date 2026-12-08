@@ -2966,7 +2966,7 @@
   .sc-clk{display:flex;align-items:center;gap:1px;font:700 11.5px 'Inter',sans-serif;color:var(--sc-dim);} .sc-clk button{all:unset;cursor:pointer;width:16px;text-align:center;border-radius:5px;color:#6f7280;} .sc-clk button:hover{background:#2a2b33;color:#fff;}
   .sc-at{display:flex;align-items:center;gap:3px;margin-left:auto;color:var(--sc-dim);font-size:11.5px;} .sc-at input{width:58px;padding:4px 7px !important;}
   .sc-mb{display:flex;gap:8px;align-items:flex-start;margin-top:5px;}
-  .sc-msg textarea{flex:1;resize:none;overflow:hidden;padding:7px 9px;border-radius:9px;border:1px solid transparent;background:#111217;color:#fff;font:500 13.5px/1.4 'Inter',sans-serif;outline:none;min-height:20px;} .sc-msg textarea:focus{border-color:var(--sc-acc);}
+  .sc-msg textarea{field-sizing:content;min-height:36px;box-sizing:border-box;flex:1;resize:none;overflow:hidden;padding:7px 9px;border-radius:9px;border:1px solid transparent;background:#111217;color:#fff;font:500 13.5px/1.4 'Inter',sans-serif;outline:none;min-height:20px;} .sc-msg textarea:focus{border-color:var(--sc-acc);}
   .sc-thumb{all:unset;cursor:pointer;width:96px;height:64px;border-radius:9px;overflow:hidden;background:#26272f;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;} .sc-thumb canvas{display:block;} .sc-thumb:hover{box-shadow:0 0 0 2px #8ea1ff;}
   .sc-stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:16px;gap:12px;background:radial-gradient(70% 60% at 50% 35%,#1b1d2a,#0b0c10);}
   .sc-cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;} .sc-cv{border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px #2a2b33;}
@@ -24688,7 +24688,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 287;                 // ← goes up by one with every published version
+  const SD_BUILD = 288;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -43772,6 +43772,8 @@
     scShowList();
   }
   function scClose(){ scStop(); if(SCD.chat) scPut(SCD.chat).catch(() => {}); SCD.chat = null; if(SCD.el){ SCD.el.hidden = true; } document.body.classList.remove('sc-on'); if(SCD.fromLaunch){ SCD.fromLaunch = false; try{ sdLaunch(); }catch(e){} } }
+  // Home: save, leave Saicord and go to SaiDeck's start screen
+  function scHome(){ SCD.fromLaunch = false; scClose(); try{ sdLaunch(); }catch(e){} }
   function scBuild(){
     const el = document.createElement('div'); el.className = 'sc-ov'; el.hidden = true;
     document.body.appendChild(el); SCD.el = el;
@@ -43781,9 +43783,9 @@
   async function scShowList(){
     scStop(); if(SCD.chat){ await scPut(SCD.chat).catch(() => {}); SCD.chat = null; }
     const el = SCD.el;
-    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="home" title="Back">←</button><span class="sc-logo">💬</span><b class="sc-title">Saicord</b><span class="sc-sp"></span></div>
+    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="home" title="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button><span class="sc-logo">💬</span><b class="sc-title">Saicord</b><span class="sc-sp"></span></div>
       <div class="sc-home"><h2>Chat videos</h2><p>Make a chat that plays like a video: messages pop in one by one, with GIFs and your song as a voice file.</p><div class="sc-grid"><button type="button" class="sc-card sc-newc" data-a="new"><span>+</span><b>New chat</b></button><div class="sc-wait">Loading…</div></div></div>`;
-    el.querySelector('[data-a=home]').addEventListener('click', scClose);
+    el.querySelector('[data-a=home]').addEventListener('click', scHome);
     el.querySelector('[data-a=new]').addEventListener('click', async () => { const c = scNewChat(); await scPut(c); scEdit(c); });
     let list = []; try{ list = (await scGetAll()) || []; }catch(e){ console.error(e); }
     list.sort((a, b) => (b.updated || 0) - (a.updated || 0)); SCD.list = list;
@@ -43806,7 +43808,7 @@
     for(const m of SCD.media.values()){ if(m.v){ m.v.pause(); URL.revokeObjectURL(m.v.src); } }
     SCD.media.clear(); scLoadFonts();
     const el = SCD.el; SCD.tab = SCD.tab || 'msgs';
-    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="list" title="All chats"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><span class="sc-logo">💬</span><input class="sc-name" maxlength="80" spellcheck="false" aria-label="Chat name">
+    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="list" title="All chats"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><button type="button" class="sc-ib" data-a="home" title="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button><span class="sc-logo">💬</span><input class="sc-name" maxlength="80" spellcheck="false" aria-label="Chat name">
         <span class="sc-sp"></span><span class="sc-dim" title="Video size"></span><button type="button" class="sc-render"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>Render</button></div>
       <div class="sc-body"><div class="sc-side">
         <div class="sc-tabs" role="tablist"><button type="button" data-tab="msgs">Messages</button><button type="button" data-tab="people">People</button><button type="button" data-tab="set">Settings</button></div>
@@ -43832,6 +43834,7 @@
     const q = (s) => el.querySelector(s);
     const segs = (sel, val, on) => { const g = q(sel); g.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === String(val)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(b.dataset.v); }; }); };
     q('[data-a=list]').addEventListener('click', () => scShowList());
+    q('[data-a=home]').addEventListener('click', () => scHome());
     const nm = q('.sc-name'); nm.value = c.name; nm.addEventListener('input', () => { c.name = nm.value.trim() || 'Chat'; scSaveSoon(); });
     el.querySelectorAll('.sc-tabs button').forEach(b => b.addEventListener('click', () => scTab(b.dataset.tab)));
     scTab(SCD.tab);
@@ -43863,6 +43866,7 @@
     el.querySelectorAll('.sc-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     el.querySelectorAll('.sc-pane').forEach(p => p.hidden = p.dataset.pane !== t);
     el.querySelector('.sc-addbar').hidden = t !== 'msgs';
+    if(t === 'msgs') requestAnimationFrame(() => el.querySelectorAll('.sc-msg textarea').forEach(ta => ta._grow && ta._grow()));
   }
   function scFit(){
     const cv = SCD.el.querySelector('.sc-cv'), wrap = SCD.el.querySelector('.sc-cvwrap'); if(!cv) return;
@@ -44068,7 +44072,7 @@
       if(m.kind === 'audio'){ body.innerHTML = `<span class="sc-hint2">${c.audio ? '▶ ' + escapeHtml(c.audio.name) : 'No audio file yet: choose one under Audio.'}</span>`; }
       else {
         const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' ? 'Text above the GIF (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
-        const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        const grow = () => { if(!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.max(36, ta.scrollHeight + 2) + 'px'; }; ta._grow = grow;   // (not while its tab is hidden: it would measure 0)
         ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFit(); }); setTimeout(grow, 0);
         body.appendChild(ta);
         if(m.kind === 'media'){

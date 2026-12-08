@@ -1,6 +1,6 @@
 {
-  "build": 287,
+  "build": 288,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: GIF search (GIPHY) now works for everyone without a key. Press Enter to search."
+  "notes": "Saicord: message boxes no longer show cropped when a chat opens, and there's a Home button."
 }
