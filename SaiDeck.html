@@ -2895,6 +2895,61 @@
   .shape-row{justify-content:center;gap:8px;}
   .name-row input{flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:var(--text);font:600 13px 'Inter',sans-serif;outline:none;}
   .name-row input:focus{border-color:var(--accent,#e5484d);}
+
+  /* (283) Saicord */
+  .dash-sc{border-color:rgba(88,101,242,.7);background:linear-gradient(135deg,rgba(88,101,242,.28),rgba(23,20,40,.6));} .dash-sc .dash-pi{filter:drop-shadow(0 2px 6px rgba(88,101,242,.6));}
+  .sc-ov{position:fixed;inset:0;z-index:2147481500;display:flex;flex-direction:column;background:#111216;color:#e9eaee;font:13px/1.4 'Inter',sans-serif;}
+  .sc-ov[hidden]{display:none;}
+  .sc-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #24252c;background:#16171c;}
+  .sc-ib{all:unset;cursor:pointer;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;color:#c9cbd3;} .sc-ib:hover{background:#25262e;color:#fff;}
+  .sc-logo{font-size:20px;} .sc-title{font:800 17px 'Manrope',sans-serif;} .sc-sp{flex:1;}
+  .sc-name{width:min(340px,40vw);padding:7px 10px;border-radius:9px;border:1px solid transparent;background:transparent;color:#fff;font:800 16px 'Manrope',sans-serif;outline:none;}
+  .sc-name:hover{border-color:#2c2d35;} .sc-name:focus{border-color:#5865f2;background:#1d1e24;}
+  .sc-ov select,.sc-ov input[type=time],.sc-ov input[type=number]{padding:6px 8px;border-radius:8px;border:1px solid #2c2d35;background:#1d1e24;color:#e9eaee;font:600 12.5px 'Inter',sans-serif;outline:none;color-scheme:dark;}
+  .sc-render{all:unset;cursor:pointer;padding:8px 16px;border-radius:10px;font:800 13px 'Inter',sans-serif;color:#fff;background:linear-gradient(135deg,#5865f2,#8a5cff);box-shadow:0 6px 18px rgba(88,101,242,.35);} .sc-render:hover{filter:brightness(1.1);}
+  .sc-home{padding:28px clamp(16px,5vw,60px);overflow:auto;} .sc-home h2{font:800 24px 'Manrope',sans-serif;margin:0 0 4px;} .sc-home p{color:#a3a6b1;margin:0 0 18px;max-width:640px;}
+  .sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;}
+  .sc-card{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:110px;padding:14px;border-radius:14px;border:1px solid #2a2b33;background:#1a1b21;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:transform .15s,border-color .15s;}
+  .sc-card:hover{transform:translateY(-2px);border-color:#5865f2;} .sc-card b{font-size:14.5px;word-break:break-word;} .sc-card i{font-style:normal;font-size:11.5px;color:#8e919c;}
+  .sc-newc{border-style:dashed;border-color:#5865f2;justify-content:center;} .sc-newc span{width:32px;height:32px;border-radius:10px;background:#5865f2;display:flex;align-items:center;justify-content:center;font:700 22px 'Inter',sans-serif;}
+  .sc-cav{display:flex;} .sc-cav span{width:30px;height:30px;border-radius:50%;margin-right:-8px;border:2px solid #1a1b21;background:#5865f2 center/cover;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;}
+  .sc-del{all:unset;cursor:pointer;position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:7px;display:none;align-items:center;justify-content:center;font-size:13px;} .sc-card:hover .sc-del{display:flex;} .sc-del:hover{background:rgba(229,72,77,.3);}
+  .sc-wait{color:#8e919c;padding:10px 2px;grid-column:1/-1;}
+  .sc-body{flex:1;min-height:0;display:flex;}
+  .sc-side{width:min(470px,46vw);overflow:auto;padding:6px 14px 30px;border-right:1px solid #24252c;background:#14151a;}
+  .sc-side section{padding:12px 0;border-bottom:1px solid #22232a;} .sc-side h3{margin:0 0 9px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
+  .sc-hint{font-weight:600;letter-spacing:0;text-transform:none;color:#6f7280;margin-left:6px;} .sc-hint2{color:#8e919c;font-size:12px;margin-top:6px;}
+  .sc-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;} .sc-row label{color:#a3a6b1;font-weight:600;}
+  .sc-chk{display:flex;align-items:center;gap:7px;margin-top:9px;color:#c9cbd3;cursor:pointer;}
+  .sc-add{all:unset;cursor:pointer;padding:7px 11px;border-radius:9px;font:700 12px 'Inter',sans-serif;color:#fff;background:#5865f2;} .sc-add:hover{filter:brightness(1.12);}
+  .sc-add.ghost{background:#26272f;color:#d3d5dd;}
+  .sc-link{all:unset;cursor:pointer;color:#8ea1ff;font-weight:700;} .sc-link:hover{text-decoration:underline;}
+  .sc-person{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+  .sc-pfp{all:unset;cursor:pointer;width:38px;height:38px;flex-shrink:0;border-radius:50%;background:#5865f2 center/cover;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 0 0 2px #2a2b33;} .sc-pfp:hover{box-shadow:0 0 0 2px #8ea1ff;}
+  .sc-person input:not([type=color]),.sc-arow input{min-width:0;padding:7px 9px;border-radius:8px;border:1px solid #2c2d35;background:#1d1e24;color:#fff;font:600 13px 'Inter',sans-serif;outline:none;} .sc-pn{flex:1;} .sc-pt{width:62px;}
+  .sc-person input:focus,.sc-arow input:focus,.sc-msg textarea:focus{border-color:#5865f2;}
+  .sc-pc{width:30px;height:30px;padding:0;border:none;background:none;cursor:pointer;}
+  .sc-x{all:unset;cursor:pointer;width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#8e919c;font-size:12px;flex-shrink:0;} .sc-x:hover{background:rgba(229,72,77,.25);color:#fff;}
+  .sc-arow{display:flex;gap:7px;align-items:center;} .sc-aic{font-size:18px;} .sc-an{flex:1;} .sc-as{width:84px;}
+  .sc-msgs{display:flex;flex-direction:column;gap:7px;margin-bottom:10px;}
+  .sc-msg{padding:8px 9px;border-radius:11px;background:#1b1c22;border:1px solid #25262e;cursor:pointer;} .sc-msg:hover{border-color:#34353f;} .sc-msg.now{border-color:#5865f2;box-shadow:0 0 0 1px rgba(88,101,242,.4);}
+  .sc-mh{display:flex;align-items:center;gap:7px;} .sc-k{font-size:14px;} .sc-who{max-width:130px;}
+  .sc-clk{display:flex;align-items:center;gap:2px;font:700 12px 'Inter',sans-serif;color:#a3a6b1;} .sc-clk button{all:unset;cursor:pointer;width:18px;text-align:center;border-radius:5px;color:#8e919c;} .sc-clk button:hover{background:#2a2b33;color:#fff;}
+  .sc-at{display:flex;align-items:center;gap:3px;margin-left:auto;color:#8e919c;font-size:11.5px;} .sc-at input{width:62px;}
+  .sc-mb{display:flex;gap:8px;align-items:flex-start;margin-top:7px;}
+  .sc-msg textarea{flex:1;resize:none;overflow:hidden;padding:7px 9px;border-radius:8px;border:1px solid #2c2d35;background:#17181d;color:#fff;font:500 13.5px/1.4 'Inter',sans-serif;outline:none;min-height:20px;}
+  .sc-thumb{all:unset;cursor:pointer;width:96px;height:64px;border-radius:8px;overflow:hidden;background:#26272f;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;} .sc-thumb canvas{display:block;} .sc-thumb:hover{box-shadow:0 0 0 2px #8ea1ff;}
+  .sc-addbar{display:flex;gap:6px;flex-wrap:wrap;}
+  .sc-stage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:10px;background:radial-gradient(80% 70% at 50% 30%,#1c1d26,#0d0e12);}
+  .sc-cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;} .sc-cv{border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px #2a2b33;}
+  .sc-ctl{display:flex;align-items:center;gap:10px;padding:0 8px;} .sc-play{all:unset;cursor:pointer;width:38px;height:38px;border-radius:50%;background:#5865f2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;}
+  .sc-scrub{flex:1;accent-color:#5865f2;} .sc-time{font:600 12px 'JetBrains Mono',monospace;color:#a3a6b1;min-width:120px;text-align:right;}
+  .sc-pop{position:fixed;z-index:2147481600;width:320px;max-height:360px;display:flex;flex-direction:column;border-radius:13px;background:#1d1e24;border:1px solid #33343d;box-shadow:0 18px 48px rgba(0,0,0,.6);}
+  .sc-pop-h{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 6px 12px;} .sc-pop-g{overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:4px 10px;}
+  .sc-pi{all:unset;cursor:pointer;position:relative;aspect-ratio:1;border-radius:50%;background:#26272f center/cover;box-shadow:0 0 0 2px transparent;} .sc-pi:hover{box-shadow:0 0 0 2px #8ea1ff;} .sc-pi.rec{box-shadow:0 0 0 2px #ff5fa2;}
+  .sc-pi span{position:absolute;left:-4px;right:-4px;bottom:-3px;font-size:9.5px;font-weight:700;text-align:center;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sc-pop-f{display:flex;gap:6px;padding:10px;border-top:1px solid #2a2b33;}
+  @media (max-width:820px){ .sc-body{flex-direction:column-reverse;} .sc-side{width:auto;border-right:none;max-height:52vh;} .sc-stage{min-height:42vh;} }
   /* (281) Track Images panel */
   .swatch-dock .sd-ti.on{color:#fff;background:rgba(255,95,162,.18);border-color:rgba(255,120,190,.55);}
   .ti-panel{position:fixed;z-index:55;width:300px;max-height:calc(100vh - 140px);display:flex;flex-direction:column;border-radius:14px;
@@ -21065,7 +21120,7 @@
     const url = URL.createObjectURL(blob);
     const ext = st.ext || 'mp4';
     const rangeTag = st.customRange ? `_${fmtTime(st.rangeStart).replace(/[:.]/g, '-')}_to_${fmtTime(st.rangeEnd).replace(/[:.]/g, '-')}` : '';
-    const filename = sanitizeFileName(sessionName || 'session') + rangeTag + `_${RENDER_W}x${RENDER_H}` + '.' + ext;
+    const filename = sanitizeFileName(st.fileName || sessionName || 'session') + rangeTag + `_${RENDER_W}x${RENDER_H}` + '.' + ext;
 
     renderTitleText.textContent = 'Render complete';
     renderDot.style.display = 'none';
@@ -24595,7 +24650,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 282;                 // ← goes up by one with every published version
+  const SD_BUILD = 283;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -26279,7 +26334,8 @@
         <p>${pend ? `Your browser asks once each time SaiDeck opens. Reconnect <b>“${escapeHtml(pend.name || 'your folder')}”</b> to see your projects.` : 'Pick the folder where SaiDeck keeps your projects, audio and videos. Your sessions are saved in its <b>Saves</b> folder.'}</p>
         <button type="button" class="dash-btn" data-a="connect">${pend ? `Reconnect “${escapeHtml(pend.name || 'folder')}”` : 'Choose folder…'}</button>
         ${pend ? `<button type="button" class="dash-link" data-a="pick">Pick a different folder</button>` : ''}
-        <button type="button" class="dash-link" data-a="editor">Continue without a folder</button></div>`;
+        <button type="button" class="dash-link" data-a="editor">Continue without a folder</button>
+        <button type="button" class="dash-link" data-a="saicord">💬 Saicord: make a chat video</button></div>`;
     } else {
       const all = DASH.list, q = acctNorm(DASH.q);
       const rows = all ? all.filter(it => !q || acctNorm(it.name).includes(q)) : [];
@@ -26294,6 +26350,7 @@
             return k >= 0 ? `<button type="button" class="dash-proj dash-cont" data-i="${k}"><span class="dash-pi">▶</span><b>Continue</b><i>${escapeHtml(last)}</i></button>` : '';
           })()}
           <button type="button" class="dash-proj dash-new" data-a="new"><span class="dash-plus">+</span><b>New project</b><i>Start from an empty timeline</i></button>
+          <button type="button" class="dash-proj dash-sc" data-a="saicord"><span class="dash-pi">💬</span><b>Saicord</b><i>Make a chat video</i></button>
           ${!all ? `<div class="dash-wait">Looking for your projects…</div>` : rows.map((it, i) => `<button type="button" class="dash-proj" data-i="${all.indexOf(it)}"><span class="dash-pi">🎵</span><b>${escapeHtml(it.name.replace(/\.trackdeck\.json$/i, ''))}</b><i>${it.mtime ? escapeHtml(fmtRelativeTime(it.mtime)) : ''}${it.loose ? ' · not in Saves' : ''}</i></button>`).join('')}
           ${all && !all.length ? `<div class="dash-wait">No saved projects yet — start a new one!</div>` : ''}
           ${all && all.length && !rows.length ? `<div class="dash-wait">No project called “${escapeHtml(DASH.q)}”.</div>` : ''}
@@ -26329,6 +26386,7 @@
       finally{ DASH.busy = false; b.classList.remove('busy'); }
       return;
     }
+    if(a === 'saicord'){ scOpen(); return; }
     if(a === 'connect' || a === 'pick'){
       if(a === 'pick'){ pendingProjectFolderHandle = null; projectFolderHandle = null; }
       try{ await connectProjectFolder(); }catch(e){ console.error(e); }
@@ -43273,6 +43331,574 @@
       toast(`“${it.name}” on ${g.t.name}.`, 1600);
     }catch(err){ toast("Couldn't read that picture."); }
   }
+
+  // =====================================================================
+  // (283) Saicord: a chat-video maker. Pick people (pictures from Track Images), write the messages, add GIFs and the
+  // final mixed audio as a voice-file message; set when each message appears and the chat's start clock. Rendering
+  // makes an MP4 of the chat with the audio playing from when its message shows up.
+  // Saved in this browser (IndexedDB "saideck-saicord"): chats + their media.
+  // =====================================================================
+  const SCD = { el: null, db: null, list: [], chat: null, media: new Map(), pics: new Map(), t: 0, playing: false, raf: 0, audio: null, audioUrl: '', saveT: 0, lay: null, layKey: '', ver: 0, rendering: false };
+  const SC_SIZES = { '1080x1920': [1080, 1920], '1080x2340': [1080, 2340], '1080x1350': [1080, 1350] };
+  const SC_THEMES = { midnight: { bg: '#17161c', name: 'Midnight' }, dark: { bg: '#313338', name: 'Dark' }, black: { bg: '#000000', name: 'Black' } };
+  const scId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function scDb(){
+    if(SCD.db) return Promise.resolve(SCD.db);
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('saideck-saicord', 1);
+      r.onupgradeneeded = () => { const d = r.result; if(!d.objectStoreNames.contains('chats')) d.createObjectStore('chats', { keyPath: 'id' }); if(!d.objectStoreNames.contains('media')) d.createObjectStore('media', { keyPath: 'id' }); };
+      r.onsuccess = () => { SCD.db = r.result; res(SCD.db); }; r.onerror = () => rej(r.error);
+    });
+  }
+  async function scTx(store, mode, fn){ const d = await scDb(); return new Promise((res, rej) => { const tx = d.transaction(store, mode), st = tx.objectStore(store); let out; const q = fn(st); if(q) q.onsuccess = () => { out = q.result; }; tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); }); }
+  const scGetAll = () => scTx('chats', 'readonly', st => st.getAll());
+  const scPut = (c) => scTx('chats', 'readwrite', st => st.put(c));
+  const scMediaPut = (m) => scTx('media', 'readwrite', st => st.put(m));
+  const scMediaGet = (id) => scTx('media', 'readonly', st => st.get(id));
+  async function scDeleteChat(c){
+    await scTx('chats', 'readwrite', st => st.delete(c.id));
+    await scTx('media', 'readwrite', st => st.delete(IDBKeyRange.bound(c.id + ':', c.id + ':￿')));
+  }
+  function scSaveSoon(){ SCD.ver++; SCD.lay = null; if(!SCD.chat) return; SCD.chat.updated = Date.now(); clearTimeout(SCD.saveT); const c = SCD.chat; SCD.saveT = setTimeout(() => scPut(c).catch(e => console.error(e)), 500); }
+  function scNewChat(){
+    const p1 = { id: scId(), name: 'justin', color: '#f2f3f5', tag: '', pic: null }, p2 = { id: scId(), name: 'aim', color: '#f2f3f5', tag: '', pic: null };
+    return { id: scId(), name: 'New chat', start: '02:28', size: '1080x1920', fps: 30, theme: 'midnight', typing: true, people: [p1, p2],
+      msgs: [{ id: scId(), who: p1.id, kind: 'text', text: 'hey', at: 0.6, dm: 0 }, { id: scId(), who: p2.id, kind: 'text', text: 'what\'s up?', at: 2, dm: 0 }],
+      audio: null, updated: Date.now() };
+  }
+  // ---------- media: pictures, animated GIFs/WebPs (every frame), short videos ----------
+  async function scLoadMedia(id){
+    if(SCD.media.has(id)) return SCD.media.get(id);
+    const rec = await scMediaGet(id); if(!rec) return null;
+    const m = { id, type: rec.type, name: rec.name, size: rec.blob.size, ready: false };
+    SCD.media.set(id, m);
+    try{
+      if(/^video\//.test(rec.type)){
+        const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.loop = true; v.preload = 'auto'; v.src = URL.createObjectURL(rec.blob);
+        await new Promise((r, j) => { v.onloadeddata = r; v.onerror = j; setTimeout(r, 8000); });
+        Object.assign(m, { kind: 'video', v, w: v.videoWidth || 480, h: v.videoHeight || 270, dur: v.duration || 1 });
+      } else if(/^audio\//.test(rec.type)){
+        Object.assign(m, { kind: 'audio', blob: rec.blob });
+      } else if(window.ImageDecoder && /gif|webp|png/.test(rec.type)){
+        const dec = new ImageDecoder({ data: await rec.blob.arrayBuffer(), type: rec.type });
+        await dec.tracks.ready; const n = Math.min(400, dec.tracks.selectedTrack ? dec.tracks.selectedTrack.frameCount : 1);
+        const frames = []; let t = 0;
+        for(let i = 0; i < n; i++){
+          const { image } = await dec.decode({ frameIndex: i });
+          const sc = Math.min(1, 720 / Math.max(1, image.displayWidth));
+          const bmp = await createImageBitmap(image, sc < 1 ? { resizeWidth: Math.round(image.displayWidth * sc), resizeHeight: Math.round(image.displayHeight * sc), resizeQuality: 'high' } : {});
+          const d = Math.max(0.02, (image.duration || 100000) / 1e6); frames.push({ bmp, t0: t, d }); t += d; image.close();
+        }
+        dec.close();
+        Object.assign(m, { kind: frames.length > 1 ? 'anim' : 'img', frames, total: t, bmp: frames[0] && frames[0].bmp, w: frames[0].bmp.width, h: frames[0].bmp.height });
+      } else {
+        const bmp = await createImageBitmap(rec.blob);
+        Object.assign(m, { kind: 'img', bmp, w: bmp.width, h: bmp.height });
+      }
+      m.ready = true;
+    }catch(err){ console.error('Saicord media', err); m.bad = true; }
+    SCD.lay = null;
+    return m;
+  }
+  function scMediaFrame(m, x){   // what to draw for a media item x seconds after it appeared
+    if(!m || !m.ready) return null;
+    if(m.kind === 'img') return m.bmp;
+    if(m.kind === 'anim'){ const t = ((x % m.total) + m.total) % m.total; let lo = 0, hi = m.frames.length - 1; while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(m.frames[mid].t0 <= t) lo = mid; else hi = mid - 1; } return m.frames[lo].bmp; }
+    if(m.kind === 'video') return m.v;
+    return null;
+  }
+  async function scSeekVideo(m, x, exact){
+    const v = m.v, target = ((x % m.dur) + m.dur) % m.dur;
+    if(!exact){ if(SCD.playing){ if(v.paused) v.play().catch(() => {}); if(Math.abs(v.currentTime - target) > 0.25) v.currentTime = target; } else { v.pause(); if(Math.abs(v.currentTime - target) > 0.04) v.currentTime = target; } return; }
+    v.pause(); if(Math.abs(v.currentTime - target) < 0.004) return;
+    await new Promise(r => { const done = () => { v.removeEventListener('seeked', done); r(); }; v.addEventListener('seeked', done); v.currentTime = target; setTimeout(done, 1500); });
+  }
+  async function scAddMedia(file){
+    const id = SCD.chat.id + ':' + scId();
+    await scMediaPut({ id, blob: file, type: file.type || 'application/octet-stream', name: file.name || 'file' });
+    return id;
+  }
+  // profile pictures, as round-ready bitmaps
+  function scPic(p){
+    if(!p || !p.pic) return null;
+    const c = SCD.pics.get(p.id);
+    if(c && c.src === p.pic) return c.bmp;
+    if(!c || c.src !== p.pic){ const e = { src: p.pic, bmp: null }; SCD.pics.set(p.id, e); const im = new Image(); im.onload = () => { createImageBitmap(im).then(b => { e.bmp = b; SCD.lay = null; }).catch(() => {}); }; im.src = p.pic; }
+    return null;
+  }
+  async function scPicsReady(){ const c = SCD.chat; for(const p of c.people) scPic(p); for(let i = 0; i < 100; i++){ if(c.people.every(p => !p.pic || (SCD.pics.get(p.id) || {}).bmp)) return; await new Promise(r => setTimeout(r, 50)); } }
+  // ---------- timing ----------
+  const scClock = (start, dm) => { const m0 = /^(\d{1,2}):(\d{2})/.exec(start || '00:00'); let m = (m0 ? (+m0[1]) * 60 + (+m0[2]) : 0) + (dm || 0); m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const SC_AUDIO_DELAY = 0.35;   // the voice file starts this long after its message shows up
+  function scAudioMsg(){ return SCD.chat.msgs.find(m => m.kind === 'audio'); }
+  function scLength(){
+    const c = SCD.chat; let L = 1;
+    for(const m of c.msgs) L = Math.max(L, (m.at || 0) + 2.5);
+    const am = scAudioMsg(); if(am && c.audio && c.audio.dur) L = Math.max(L, am.at + SC_AUDIO_DELAY + c.audio.dur + 0.4);
+    return L;
+  }
+  function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
+  // ---------- layout (in 1080-wide units, scaled at draw time) ----------
+  const SCL = { top: 70, side: 48, av: 112, gap: 40, name: 42, stamp: 31, text: 44, lh: 1.34, grp: 50, cont: 10, mediaMaxH: 760, pillH: 168 };
+  function scWrap(ctx, text, maxW){
+    const out = [];
+    for(const para of String(text || '').split('\n')){
+      let line = '';
+      for(const word of para.split(/ +/)){
+        const t = line ? line + ' ' + word : word;
+        if(ctx.measureText(t).width <= maxW){ line = t; continue; }
+        if(line) out.push(line);
+        if(ctx.measureText(word).width > maxW){   // one word wider than the line: break it
+          let chunk = ''; for(const ch of [...word]){ if(chunk && ctx.measureText(chunk + ch).width > maxW){ out.push(chunk); chunk = ch; } else chunk += ch; }
+          line = chunk;
+        } else line = word;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  function scLayout(ctx){
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length;
+    if(SCD.lay && SCD.layKey === key) return SCD.lay;
+    const c = SCD.chat, cx = SCL.side + SCL.av + SCL.gap, cw = 1080 - cx - SCL.side, items = [];
+    let y = SCL.top, prev = null;
+    ctx.save(); ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", sans-serif`;
+    for(const m of scSorted()){
+      const head = !prev || prev.who !== m.who || prev.dm !== m.dm;   // (like Discord: same person, same minute = one group)
+      const it = { m, head, y: y + (head && prev ? SCL.grp : (prev ? SCL.cont : 0)) };
+      let h = head ? SCL.name * 1.35 : 0;
+      it.lines = m.text && m.kind !== 'audio' ? scWrap(ctx, m.text, cw) : [];
+      it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
+      if(m.kind === 'media'){
+        const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
+        if(md && md.ready && md.w){ const s = Math.min(cw * 0.92 / md.w, SCL.mediaMaxH / md.h); w = md.w * s; hh = md.h * s; }
+        it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
+      }
+      if(m.kind === 'audio'){ it.pill = { y: h + 12, w: Math.min(cw, 900), h: SCL.pillH }; h = it.pill.y + SCL.pillH; }
+      it.h = Math.max(head ? SCL.av : 0, h);
+      items.push(it); y = it.y + it.h; prev = m;
+    }
+    ctx.restore();
+    SCD.lay = { items, cx, cw }; SCD.layKey = key; return SCD.lay;
+  }
+  function scRR(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  const scEase = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+  // ---------- drawing one frame at time T ----------
+  function scDraw(ctx, T, W, H){
+    const c = SCD.chat, u = W / 1080, th = SC_THEMES[c.theme] || SC_THEMES.midnight;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+    ctx.scale(u, u);
+    const VH = H / u, lay = scLayout(ctx), byId = new Map(c.people.map(p => [p.id, p]));
+    const shown = lay.items.filter(it => it.m.at <= T);
+    const bottomPad = c.typing ? 150 : 70;
+    // scroll so the newest message stays in view, gliding over 0.3 s each time it moves
+    const target = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
+    let k = -1; for(let i = 0; i < lay.items.length; i++) if(lay.items[i].m.at <= T) k = i;
+    let scroll = target(k);
+    if(k >= 0){ const p = scEase((T - lay.items[k].m.at) / 0.3); scroll = target(k - 1) + (target(k) - target(k - 1)) * p; }
+    const am = scAudioMsg(), aStart = am ? am.at + SC_AUDIO_DELAY : Infinity, adur = c.audio && c.audio.dur || 0;
+    for(const it of shown){
+      const m = it.m, p = scEase((T - m.at) / 0.22), y = it.y - scroll + (1 - p) * 26;
+      if(y > VH || y + it.h < -40) continue;
+      ctx.globalAlpha = p;
+      const who = byId.get(m.who) || { name: '?', color: '#f2f3f5' }, cx = lay.cx;
+      if(it.head){
+        // the round picture, the name, the clock
+        const ax = SCL.side, ay = y, r = SCL.av / 2, bmp = scPic(who);
+        ctx.save(); ctx.beginPath(); ctx.arc(ax + r, ay + r, r, 0, Math.PI * 2); ctx.clip();
+        if(bmp) ctx.drawImage(bmp, ax, ay, SCL.av, SCL.av);
+        else { ctx.fillStyle = who.color && who.color !== '#f2f3f5' ? who.color : '#5865f2'; ctx.fillRect(ax, ay, SCL.av, SCL.av); ctx.fillStyle = '#fff'; ctx.font = `700 ${SCL.av * 0.42}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((who.name || '?').slice(0, 1).toUpperCase(), ax + r, ay + r + 2); }
+        ctx.restore();
+        ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+        const by = y + SCL.name * 1.02;
+        ctx.font = `700 ${SCL.name}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = who.color || '#f2f3f5'; ctx.fillText(who.name || '', cx, by);
+        let nx = cx + ctx.measureText(who.name || '').width + 18;
+        if(who.tag){ ctx.font = `600 ${SCL.stamp * 0.95}px Inter, "Segoe UI Emoji", sans-serif`; const tw = ctx.measureText(who.tag).width + 26; ctx.fillStyle = 'rgba(255,255,255,.09)'; scRR(ctx, nx, by - SCL.name * 0.82, tw, SCL.name * 1.02, 10); ctx.fill(); ctx.fillStyle = '#c9cdfb'; ctx.fillText(who.tag, nx + 13, by - 3); nx += tw + 16; }
+        ctx.font = `500 ${SCL.stamp}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = '#949ba4'; ctx.fillText(scClock(c.start, m.dm), nx, by);
+      }
+      ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#dbdee1'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      it.lines.forEach((ln, i) => ctx.fillText(ln, cx, y + it.textY + SCL.text * (1.02 + i * SCL.lh)));
+      if(it.media){
+        const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - m.at), my = y + it.media.y;
+        ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, 18); ctx.clip();
+        if(f){ try{ ctx.drawImage(f, cx, my, it.media.w, it.media.h); }catch(e){} } else { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(cx, my, it.media.w, it.media.h); }
+        ctx.restore();
+      }
+      if(it.pill){
+        // the voice-file bubble: play/pause, name, size, time, progress
+        const px = cx, py = y + it.pill.y, pw = it.pill.w, ph = it.pill.h, playing = m === am && T >= aStart && T < aStart + adur;
+        const el = m === am ? Math.max(0, Math.min(adur, T - aStart)) : 0;
+        ctx.fillStyle = '#5865f2'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+        const r = ph * 0.3, ccx = px + ph * 0.5, ccy = py + ph / 2;
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ccx, ccy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#5865f2';
+        if(playing){ const bw = r * 0.22, bh = r * 0.9; ctx.fillRect(ccx - bw * 1.6, ccy - bh / 2, bw, bh); ctx.fillRect(ccx + bw * 0.6, ccy - bh / 2, bw, bh); }
+        else { ctx.beginPath(); ctx.moveTo(ccx - r * 0.3, ccy - r * 0.45); ctx.lineTo(ccx + r * 0.5, ccy); ctx.lineTo(ccx - r * 0.3, ccy + r * 0.45); ctx.closePath(); ctx.fill(); }
+        const tx = px + ph * 0.98, right = px + pw - ph * 0.42;
+        ctx.fillStyle = '#fff'; ctx.font = `600 ${ph * 0.2}px Inter, sans-serif`; ctx.textAlign = 'left';
+        let nm = (c.audio && c.audio.name) || 'audio.wav'; const maxN = right - tx - ph * 0.9; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== ((c.audio && c.audio.name) || 'audio.wav')) nm += '…';
+        ctx.fillText(nm, tx, py + ph * 0.34);
+        ctx.font = `500 ${ph * 0.17}px Inter, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + ph * 0.56);
+        const tsec = playing || el > 0 ? el : adur, tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;
+        ctx.font = `600 ${ph * 0.19}px Inter, sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + ph * 0.48); ctx.textAlign = 'left';
+        const bx = tx, bw2 = right - tx, byy = py + ph * 0.76, frac = adur ? el / adur : 0;
+        ctx.fillStyle = 'rgba(255,255,255,.28)'; scRR(ctx, bx, byy - 4, bw2, 8, 4); ctx.fill();
+        ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - 4, Math.max(8, bw2 * frac), 8, 4); ctx.fill(); }
+        ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 11, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    // "… is typing" before the next message
+    if(c.typing){
+      const nx = lay.items.find(it => it.m.at > T);
+      if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
+        if(lead > 0.35 && T > nx.m.at - lead){
+          const who = byId.get(nx.m.who) || { name: '?' }, yb = VH - 62, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
+          for(let i = 0; i < 3; i++){ const ph = Math.sin(T * 7 - i * 0.9); ctx.fillStyle = `rgba(219,222,225,${0.45 + 0.4 * Math.max(0, ph)})`; ctx.beginPath(); ctx.arc(SCL.side + 14 + i * 26, yb - 12 - Math.max(0, ph) * 6, 8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.font = `700 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#dbdee1'; const nmw = ctx.measureText(who.name).width; ctx.fillText(who.name, SCL.side + 96, yb);
+          ctx.font = `500 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#b5bac1'; ctx.fillText(' is typing…', SCL.side + 96 + nmw, yb);
+          ctx.globalAlpha = 1;
+        } }
+    }
+    ctx.restore();
+  }
+  // ---------- the window ----------
+  function scOpen(){
+    if(!SCD.el) scBuild();
+    SCD.el.hidden = false; document.body.classList.add('sc-on');
+    scShowList();
+  }
+  function scClose(){ scStop(); if(SCD.chat) scPut(SCD.chat).catch(() => {}); SCD.chat = null; if(SCD.el){ SCD.el.hidden = true; } document.body.classList.remove('sc-on'); }
+  function scBuild(){
+    const el = document.createElement('div'); el.className = 'sc-ov'; el.hidden = true;
+    document.body.appendChild(el); SCD.el = el;
+    el.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === ' ' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){ e.preventDefault(); scToggle(); } });
+    el.addEventListener('keyup', (e) => e.stopPropagation());
+  }
+  async function scShowList(){
+    scStop(); if(SCD.chat){ await scPut(SCD.chat).catch(() => {}); SCD.chat = null; }
+    const el = SCD.el;
+    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="home" title="Back">←</button><span class="sc-logo">💬</span><b class="sc-title">Saicord</b><span class="sc-sp"></span></div>
+      <div class="sc-home"><h2>Chat videos</h2><p>Make a chat that plays like a video: messages pop in one by one, with GIFs and your song as a voice file.</p><div class="sc-grid"><button type="button" class="sc-card sc-newc" data-a="new"><span>+</span><b>New chat</b></button><div class="sc-wait">Loading…</div></div></div>`;
+    el.querySelector('[data-a=home]').addEventListener('click', scClose);
+    el.querySelector('[data-a=new]').addEventListener('click', async () => { const c = scNewChat(); await scPut(c); scEdit(c); });
+    let list = []; try{ list = (await scGetAll()) || []; }catch(e){ console.error(e); }
+    list.sort((a, b) => (b.updated || 0) - (a.updated || 0)); SCD.list = list;
+    const g = el.querySelector('.sc-grid'); g.querySelector('.sc-wait').remove();
+    for(const c of list){
+      const b = document.createElement('div'); b.className = 'sc-card'; b.tabIndex = 0;
+      b.innerHTML = `<span class="sc-cav"></span><b></b><i></i><button type="button" class="sc-del" title="Delete">🗑</button>`;
+      b.querySelector('b').textContent = c.name || 'Chat'; b.querySelector('i').textContent = `${c.msgs.length} message${c.msgs.length === 1 ? '' : 's'} · ${fmtRelativeTime(c.updated || Date.now())}`;
+      const av = b.querySelector('.sc-cav'); for(const p of c.people.slice(0, 3)){ const s = document.createElement('span'); if(p.pic) s.style.backgroundImage = `url("${p.pic}")`; else s.textContent = (p.name || '?')[0].toUpperCase(); av.appendChild(s); }
+      b.addEventListener('click', (e) => { if(e.target.closest('.sc-del')) return; scEdit(c); });
+      b.querySelector('.sc-del').addEventListener('click', async () => {
+        if(!(await sdAsk({ danger: true, title: `Delete “${c.name}”?`, text: 'The chat and its GIFs and audio are removed from this browser. This can\'t be undone.', ok: 'Delete' }))) return;
+        await scDeleteChat(c); toast(`Deleted “${c.name}”.`, 1800); scShowList();
+      });
+      g.appendChild(b);
+    }
+  }
+  function scEdit(c){
+    SCD.chat = c; SCD.t = 0; SCD.ver++; SCD.lay = null; SCD.pics.clear();
+    for(const m of SCD.media.values()){ if(m.v){ m.v.pause(); URL.revokeObjectURL(m.v.src); } }
+    SCD.media.clear();
+    const el = SCD.el;
+    el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="list" title="All chats">←</button><span class="sc-logo">💬</span><input class="sc-name" maxlength="80" spellcheck="false" aria-label="Chat name">
+        <span class="sc-sp"></span><select class="sc-size" title="Video size"><option value="1080x1920">Portrait 1080×1920</option><option value="1080x2340">TikTok 1080×2340</option><option value="1080x1350">Post 1080×1350</option></select>
+        <select class="sc-fps" title="Frames per second"><option value="30">30 fps</option><option value="60">60 fps</option></select><button type="button" class="sc-render">🎬 Render</button></div>
+      <div class="sc-body"><div class="sc-side">
+        <section><h3>Chat</h3><div class="sc-row"><label>Starts at</label><input type="time" class="sc-start"><label>Look</label><select class="sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('')}</select></div>
+          <label class="sc-chk"><input type="checkbox" class="sc-typing"> Show “is typing…” before messages</label></section>
+        <section><h3>People</h3><div class="sc-people"></div><button type="button" class="sc-add" data-add="person">+ Person</button></section>
+        <section><h3>Audio <span class="sc-hint">your final mixed song</span></h3><div class="sc-audio"></div></section>
+        <section><h3>Messages <span class="sc-hint">click one to jump there</span></h3><div class="sc-msgs"></div>
+          <div class="sc-addbar"><button type="button" class="sc-add" data-add="text">+ Message</button><button type="button" class="sc-add" data-add="media">+ GIF / picture</button><button type="button" class="sc-add" data-add="audio">+ Audio</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button></div>
+          <input type="file" class="sc-file-media" accept="image/*,video/mp4,video/webm" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden></section>
+      </div>
+      <div class="sc-stage"><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div>
+        <div class="sc-ctl"><button type="button" class="sc-play" title="Play / pause (Space)">▶</button><input type="range" class="sc-scrub" min="0" max="1000" value="0"><span class="sc-time">0:00.0</span></div></div></div>`;
+    const q = (s) => el.querySelector(s);
+    q('[data-a=list]').addEventListener('click', () => scShowList());
+    const nm = q('.sc-name'); nm.value = c.name; nm.addEventListener('input', () => { c.name = nm.value.trim() || 'Chat'; scSaveSoon(); });
+    const sz = q('.sc-size'); sz.value = c.size; sz.addEventListener('change', () => { c.size = sz.value; scSaveSoon(); scFit(); });
+    const fp = q('.sc-fps'); fp.value = String(c.fps || 30); fp.addEventListener('change', () => { c.fps = +fp.value; scSaveSoon(); });
+    const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); } });
+    const thm = q('.sc-theme'); thm.value = c.theme; thm.addEventListener('change', () => { c.theme = thm.value; scSaveSoon(); });
+    const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); });
+    q('.sc-render').addEventListener('click', scRender);
+    q('.sc-play').addEventListener('click', scToggle);
+    q('.sc-scrub').addEventListener('input', (e) => { scStop(); SCD.t = (+e.target.value / 1000) * scLength(); scFrame(); });
+    el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => scAdd(b.dataset.add)));
+    q('.sc-file-media').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f && SCD.mediaCb) SCD.mediaCb(f); });
+    q('.sc-file-audio').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f) await scSetAudio(f); });
+    q('.sc-file-pic').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f && SCD.picCb) SCD.picCb(f); });
+    scRenderPeople(); scRenderAudio(); scRenderMsgs(); scFit();
+    for(const m of c.msgs) if(m.mediaId) scLoadMedia(m.mediaId).then(() => { SCD.lay = null; scRenderMsgs(); });
+    if(c.audio && c.audio.mediaId) scAudioReady();
+    if(!SCD._rs){ SCD._rs = true; window.addEventListener('resize', () => { if(SCD.chat) scFit(); }); }
+  }
+  function scFit(){
+    const cv = SCD.el.querySelector('.sc-cv'), wrap = SCD.el.querySelector('.sc-cvwrap'); if(!cv) return;
+    const [W, H] = SC_SIZES[SCD.chat.size] || SC_SIZES['1080x1920'];
+    const r = wrap.getBoundingClientRect(), s = Math.min((r.width - 8) / W, (r.height - 8) / H);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
+    const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+    scFrame();
+  }
+  function scFrame(){
+    const cv = SCD.el && SCD.el.querySelector('.sc-cv'); if(!cv || !SCD.chat) return;
+    const ctx = cv.getContext('2d');
+    for(const m of SCD.chat.msgs){ if(m.kind === 'media'){ const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video' && m.at <= SCD.t) scSeekVideo(md, SCD.t - m.at, false); } }
+    scDraw(ctx, SCD.t, cv.width, cv.height);
+    const L = scLength();
+    SCD.el.querySelector('.sc-scrub').value = String(Math.round(SCD.t / L * 1000));
+    SCD.el.querySelector('.sc-time').textContent = `${fmtTime(SCD.t)} / ${fmtTime(L)}`;
+    // the message on screen right now gets a highlight in the list
+    let cur = null; for(const m of scSorted()) if(m.at <= SCD.t) cur = m.id;
+    SCD.el.querySelectorAll('.sc-msg').forEach(r => r.classList.toggle('now', r.dataset.id === cur));
+  }
+  // ---------- preview playback ----------
+  function scToggle(){ if(SCD.playing) scStop(); else scPlay(); }
+  function scPlay(){
+    if(!SCD.chat) return; const L = scLength(); if(SCD.t >= L - 0.05) SCD.t = 0;
+    SCD.playing = true; SCD.el.querySelector('.sc-play').textContent = '❚❚';
+    const t0 = performance.now() - SCD.t * 1000;
+    const tick = () => {
+      if(!SCD.playing) return;
+      SCD.t = (performance.now() - t0) / 1000;
+      const am = scAudioMsg(), a = SCD.audio;
+      if(a && am && SCD.chat.audio){ const x = SCD.t - am.at - SC_AUDIO_DELAY; if(x >= 0 && x < SCD.chat.audio.dur){ if(a.paused){ a.currentTime = x; a.play().catch(() => {}); } else if(Math.abs(a.currentTime - x) > 0.2) a.currentTime = x; } else if(!a.paused) a.pause(); }
+      if(SCD.t >= L){ SCD.t = L; scFrame(); scStop(); return; }
+      scFrame(); SCD.raf = requestAnimationFrame(tick);
+    };
+    SCD.raf = requestAnimationFrame(tick);
+  }
+  function scStop(){
+    SCD.playing = false; cancelAnimationFrame(SCD.raf);
+    if(SCD.audio) SCD.audio.pause();
+    for(const m of SCD.media.values()) if(m.v) m.v.pause();
+    const b = SCD.el && SCD.el.querySelector('.sc-play'); if(b) b.textContent = '▶';
+  }
+  // ---------- side panel ----------
+  function scPersonOpts(sel){ return SCD.chat.people.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${escapeHtml(p.name || '?')}</option>`).join(''); }
+  function scRenderPeople(){
+    const box = SCD.el.querySelector('.sc-people'), c = SCD.chat; box.innerHTML = '';
+    for(const p of c.people){
+      const r = document.createElement('div'); r.className = 'sc-person';
+      r.innerHTML = `<button type="button" class="sc-pfp" title="Choose a picture"></button><input class="sc-pn" maxlength="40" placeholder="Name" spellcheck="false"><input class="sc-pt" maxlength="12" placeholder="tag" title="A small tag after the name (optional)" spellcheck="false"><input type="color" class="sc-pc" title="Name colour"><button type="button" class="sc-x" title="Remove">✕</button>`;
+      const pf = r.querySelector('.sc-pfp'); if(p.pic) pf.style.backgroundImage = `url("${p.pic}")`; else pf.textContent = (p.name || '?')[0].toUpperCase();
+      pf.addEventListener('click', () => scPickPic(p, pf));
+      const n = r.querySelector('.sc-pn'); n.value = p.name; n.addEventListener('input', () => { p.name = n.value; scSaveSoon(); SCD.el.querySelectorAll(`.sc-who option[value="${p.id}"]`).forEach(o => o.textContent = p.name || '?'); scFrame(); });
+      const tg = r.querySelector('.sc-pt'); tg.value = p.tag || ''; tg.addEventListener('input', () => { p.tag = tg.value.trim(); scSaveSoon(); scFrame(); });
+      const col = r.querySelector('.sc-pc'); col.value = p.color || '#f2f3f5'; col.addEventListener('input', () => { p.color = col.value; scSaveSoon(); scFrame(); });
+      r.querySelector('.sc-x').addEventListener('click', async () => {
+        const used = c.msgs.filter(m => m.who === p.id).length;
+        if(c.people.length < 2){ toast('A chat needs at least one person.'); return; }
+        if(!(await sdAsk({ danger: true, title: `Remove ${p.name || 'this person'}?`, text: used ? `Their ${used} message${used > 1 ? 's' : ''} will be removed too.` : '', ok: 'Remove' }))) return;
+        c.people = c.people.filter(x => x !== p); c.msgs = c.msgs.filter(m => m.who !== p.id); scSaveSoon(); scRenderPeople(); scRenderMsgs(); scFrame();
+      });
+      box.appendChild(r);
+    }
+  }
+  // the profile picture: from the saved Track Images (names like the person first), or a file
+  async function scPickPic(p, anchor){
+    document.querySelectorAll('.sc-pop').forEach(x => x.remove());
+    const pop = document.createElement('div'); pop.className = 'sc-pop';
+    pop.innerHTML = `<div class="sc-pop-h"><b>Picture for ${escapeHtml(p.name || 'them')}</b><button type="button" class="sc-x">✕</button></div><div class="sc-pop-g"><div class="sc-wait">Looking for your saved pictures…</div></div><div class="sc-pop-f"><button type="button" class="sc-add" data-x="up">Upload…</button>${p.pic ? '<button type="button" class="sc-add ghost" data-x="none">No picture</button>' : ''}</div>`;
+    SCD.el.appendChild(pop);
+    const r = anchor.getBoundingClientRect(); pop.style.left = Math.min(window.innerWidth - 340, r.left) + 'px'; pop.style.top = Math.min(window.innerHeight - 380, r.bottom + 6) + 'px';
+    const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
+    const out = (e) => { if(!pop.contains(e.target)) close(); }; setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+    pop.querySelector('.sc-x').addEventListener('click', close);
+    const set = (url) => { p.pic = url; SCD.pics.delete(p.id); scSaveSoon(); scRenderPeople(); scFrame(); setTimeout(scFrame, 120); close(); };
+    pop.querySelector('[data-x=up]').addEventListener('click', () => { SCD.picCb = async (f) => { const bmp = await createImageBitmap(f).catch(() => null); if(!bmp) return; const s = Math.min(bmp.width, bmp.height), cv = document.createElement('canvas'); cv.width = cv.height = 240; cv.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 240, 240); set(cv.toDataURL('image/png')); }; SCD.el.querySelector('.sc-file-pic').click(); });
+    const nb = pop.querySelector('[data-x=none]'); if(nb) nb.addEventListener('click', () => set(null));
+    const g = pop.querySelector('.sc-pop-g');
+    let ok = false; try{ ok = await tiLoad(); }catch(e){}
+    if(!pop.isConnected) return;
+    if(!ok || !TI.list.length){ g.innerHTML = `<div class="sc-wait">${ok ? 'No saved pictures yet.' : 'Connect your project folder on the home screen to use your saved Track Images.'}</div>`; return; }
+    const items = TI.list.map(it => ({ it, sc: tiScore(p.name, it.name) })).sort((a, b) => b.sc - a.sc || a.it.name.localeCompare(b.it.name, undefined, { numeric: true }));
+    g.innerHTML = '';
+    for(const { it, sc } of items){
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-pi' + (sc > 0 ? ' rec' : ''); b.title = it.name;
+      if(!it.url){ it.url = URL.createObjectURL(it.f); TI.urls.push(it.url); }
+      b.style.backgroundImage = `url("${it.url}")`; b.innerHTML = `<span></span>`; b.querySelector('span').textContent = it.name;
+      b.addEventListener('click', async () => set(await fileToDataUrl(it.f)));
+      g.appendChild(b);
+    }
+  }
+  function scRenderAudio(){
+    const box = SCD.el.querySelector('.sc-audio'), a = SCD.chat.audio;
+    if(!a){ box.innerHTML = `<button type="button" class="sc-add" data-x="pick">Choose audio file…</button><div class="sc-hint2">It plays when its message shows up, and the video lasts until it ends.</div>`; }
+    else {
+      box.innerHTML = `<div class="sc-arow"><span class="sc-aic">🎵</span><input class="sc-an" maxlength="80" spellcheck="false" title="The file name shown in the chat"><input class="sc-as" maxlength="16" spellcheck="false" title="The size shown in the chat"></div><div class="sc-hint2"><span class="sc-adur"></span> · <button type="button" class="sc-link" data-x="pick">Replace</button> · <button type="button" class="sc-link" data-x="rm">Remove</button></div>`;
+      const n = box.querySelector('.sc-an'); n.value = a.name; n.addEventListener('input', () => { a.name = n.value; scSaveSoon(); scFrame(); });
+      const s = box.querySelector('.sc-as'); s.value = a.sizeLabel || ''; s.addEventListener('input', () => { a.sizeLabel = s.value; scSaveSoon(); scFrame(); });
+      box.querySelector('.sc-adur').textContent = a.dur ? `${fmtTime(a.dur).replace(/\.\d$/, '')} long` : 'reading…';
+      box.querySelector('[data-x=rm]').addEventListener('click', async () => { if(!(await sdAsk({ danger: true, title: 'Remove the audio?', text: 'Its message stays, without sound.', ok: 'Remove' }))) return; SCD.chat.audio = null; if(SCD.audio){ SCD.audio.pause(); SCD.audio = null; } scSaveSoon(); scRenderAudio(); scFrame(); });
+    }
+    box.querySelector('[data-x=pick]').addEventListener('click', () => SCD.el.querySelector('.sc-file-audio').click());
+  }
+  async function scSetAudio(f){
+    const id = await scAddMedia(f);
+    let dur = 0; try{ const ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 44100, 44100); dur = (await ac.decodeAudioData(await f.arrayBuffer())).duration; }catch(e){ toast("Couldn't read that audio file."); return; }
+    SCD.chat.audio = { mediaId: id, name: f.name, sizeLabel: (f.size / 1048576).toFixed(2) + ' MB', dur };
+    if(!scAudioMsg()){ const c = SCD.chat, last = scSorted().pop(); c.msgs.push({ id: scId(), who: (c.people[1] || c.people[0]).id, kind: 'audio', text: '', at: last ? +(last.at + 1.2).toFixed(2) : 0.6, dm: last ? last.dm : 0 }); }
+    scSaveSoon(); await scAudioReady(); scRenderAudio(); scRenderMsgs(); scFrame();
+  }
+  async function scAudioReady(){
+    const a = SCD.chat.audio; if(!a) return;
+    const rec = await scMediaGet(a.mediaId); if(!rec) return;
+    if(SCD.audioUrl) URL.revokeObjectURL(SCD.audioUrl);
+    SCD.audioUrl = URL.createObjectURL(rec.blob); SCD.audio = new Audio(SCD.audioUrl); SCD.audio.preload = 'auto';
+  }
+  const scKindIc = { text: '💬', media: '🖼', audio: '🎵' };
+  function scRenderMsgs(){
+    const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
+    for(const m of scSorted()){
+      const r = document.createElement('div'); r.className = 'sc-msg'; r.dataset.id = m.id;
+      r.innerHTML = `<div class="sc-mh"><span class="sc-k">${scKindIc[m.kind]}</span><select class="sc-who">${scPersonOpts(m.who)}</select>
+          <span class="sc-clk"><button type="button" data-d="-1" title="1 minute earlier">‹</button><b></b><button type="button" data-d="1" title="1 minute later">›</button></span>
+          <label class="sc-at" title="When it shows up in the video (seconds)"><input type="number" step="0.1" min="0"><span>s</span></label>
+          <button type="button" class="sc-x" title="Delete">✕</button></div>
+        <div class="sc-mb"></div>`;
+      r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm);
+      const w = r.querySelector('.sc-who'); w.addEventListener('change', () => { m.who = w.value; scSaveSoon(); scFrame(); });
+      r.querySelectorAll('.sc-clk button').forEach(b => b.addEventListener('click', () => { m.dm = (m.dm || 0) + (+b.dataset.d); r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm); scSaveSoon(); scFrame(); }));
+      const at = r.querySelector('.sc-at input'); at.value = (+m.at).toFixed(1);
+      at.addEventListener('change', () => { m.at = Math.max(0, +at.value || 0); scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.4; scFrame(); });
+      r.querySelector('.sc-x').addEventListener('click', async () => {
+        if(m.text && m.text.length > 12 || m.kind !== 'text'){ if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; }
+        c.msgs = c.msgs.filter(x => x !== m); scSaveSoon(); scRenderMsgs(); scFrame();
+      });
+      const body = r.querySelector('.sc-mb');
+      if(m.kind === 'audio'){ body.innerHTML = `<span class="sc-hint2">${c.audio ? '▶ ' + escapeHtml(c.audio.name) : 'No audio file yet: choose one under Audio.'}</span>`; }
+      else {
+        const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' ? 'Text above the GIF (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
+        const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+        ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFrame(); }); setTimeout(grow, 0);
+        body.appendChild(ta);
+        if(m.kind === 'media'){
+          const md = SCD.media.get(m.mediaId), th = document.createElement('button'); th.type = 'button'; th.className = 'sc-thumb'; th.title = 'Replace';
+          const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp));
+          if(f){ const cv = document.createElement('canvas'); cv.width = 96; cv.height = 64; const g = cv.getContext('2d'); const s = Math.max(96 / f.width, 64 / f.height); g.drawImage(f, (96 - f.width * s) / 2, (64 - f.height * s) / 2, f.width * s, f.height * s); th.appendChild(cv); }
+          else th.textContent = md && md.kind === 'video' ? '🎞' : md && md.bad ? '⚠' : '…';
+          th.addEventListener('click', () => { SCD.mediaCb = async (file) => { m.mediaId = await scAddMedia(file); await scLoadMedia(m.mediaId); scSaveSoon(); scRenderMsgs(); scFrame(); }; SCD.el.querySelector('.sc-file-media').click(); });
+          body.appendChild(th);
+        }
+      }
+      r.addEventListener('pointerdown', (e) => { if(e.target.closest('input,select,textarea,button')) return; scStop(); SCD.t = m.at + 0.45; scFrame(); });
+      box.appendChild(r);
+    }
+  }
+  function scAdd(kind){
+    const c = SCD.chat, s = scSorted(), last = s[s.length - 1];
+    // the next speaker: whoever didn't talk last
+    const nextWho = last ? (c.people.find(p => p.id !== last.who) || c.people[0]).id : c.people[0].id;
+    const base = { id: scId(), who: nextWho, at: last ? +(last.at + 1.4).toFixed(1) : 0.6, dm: last ? last.dm : 0 };
+    if(kind === 'person'){ c.people.push({ id: scId(), name: 'friend', color: '#f2f3f5', tag: '', pic: null }); scSaveSoon(); scRenderPeople(); scRenderMsgs(); return; }
+    if(kind === 'auto'){ scAutoTime(); return; }
+    if(kind === 'text'){ c.msgs.push({ ...base, kind: 'text', text: '' }); scSaveSoon(); scRenderMsgs(); SCD.t = base.at + 0.4; scFrame(); const ta = SCD.el.querySelector(`.sc-msg[data-id="${base.id}"] textarea`); if(ta){ ta.focus(); ta.scrollIntoView({ block: 'nearest' }); } return; }
+    if(kind === 'media'){ SCD.mediaCb = async (file) => { const id = await scAddMedia(file); c.msgs.push({ ...base, kind: 'media', text: '', mediaId: id }); await scLoadMedia(id); scSaveSoon(); scRenderMsgs(); SCD.t = base.at + 0.6; scFrame(); }; SCD.el.querySelector('.sc-file-media').click(); return; }
+    if(kind === 'audio'){
+      if(scAudioMsg()){ toast('The chat already has its audio message.'); return; }
+      if(!c.audio){ SCD.el.querySelector('.sc-file-audio').click(); return; }
+      c.msgs.push({ ...base, kind: 'audio', text: '' }); scSaveSoon(); scRenderMsgs(); scFrame();
+    }
+  }
+  // reading time: about 0.9 s + 0.055 s a letter (GIFs 2.2 s); after the audio, the GIF/replies keep going while it plays
+  async function scAutoTime(){
+    const s = scSorted(); if(s.length < 2) return;
+    if(!(await sdAsk({ title: 'Auto timing', text: 'Space the messages out by how long each one takes to read? The order stays the same.', ok: 'Space them out' }))) return;
+    let t = s[0].at;
+    for(let i = 0; i < s.length; i++){
+      const m = s[i]; m.at = +t.toFixed(2);
+      const read = m.kind === 'media' ? 2.2 : m.kind === 'audio' ? 2.4 : 0.9 + 0.055 * (m.text || '').length;
+      t += Math.min(4.5, read);
+    }
+    scSaveSoon(); scRenderMsgs(); scFrame();
+  }
+  // ---------- rendering the video ----------
+  async function scRender(){
+    if(SCD.rendering) return;
+    const c = SCD.chat; if(!c.msgs.length){ toast('Add some messages first.'); return; }
+    if(!offlineRenderAvailable()){ toast("This browser can't make videos — please use a recent Chrome or Edge.", 5000); return; }
+    scStop(); SCD.rendering = true;
+    const [W, H] = SC_SIZES[c.size] || SC_SIZES['1080x1920'], fps = c.fps || 30, L = scLength(), totalFrames = Math.max(1, Math.round(L * fps)), SR = 48000;
+    renderOverlay.style.zIndex = '2147482000';
+    const st = renderState = { active: true, cancelled: false, offline: true, rangeStart: 0, rangeEnd: L, customRange: false, mimeType: 'video/mp4', ext: 'mp4', fileName: c.name || 'Saicord chat' };
+    let videoEncoder = null, audioEncoder = null, failure = null;
+    try{
+      RENDER_W = W; RENDER_H = H; renderCanvas.width = W; renderCanvas.height = H; renderCanvas.parentElement.style.aspectRatio = W + '/' + H;
+      renderTitleText.textContent = `Rendering “${c.name}”…`; renderDot.style.display = ''; renderStatusText.textContent = 'Getting the GIFs and pictures ready…';
+      renderProgressFill.style.width = '0%'; renderTimeText.textContent = '00:00.0 / ' + fmtTime(L);
+      renderDownloadBtn.style.display = 'none'; renderCloseBtn.style.display = 'none'; renderCancelBtn.style.display = ''; renderCancelBtn.disabled = false;
+      renderOverlay.classList.add('open');
+      for(const m of c.msgs) if(m.mediaId) await scLoadMedia(m.mediaId);
+      await scPicsReady(); SCD.lay = null;
+      const bps = Math.round(9_000_000 * (W * H) / (1920 * 1080) * (fps >= 60 ? 1.5 : 1));
+      let vid = null; for(const cand of videoCandidates(W, H, fps, bps, 22)){ if(await probeVideoEncoder(cand)){ vid = cand; break; } }
+      if(!vid) throw new Error('no video encoder');
+      const aud = await pickAudioEncoder(vid.codecKind); if(!aud) throw new Error('no audio encoder');
+      const asMov = aud.kind === 'pcm';
+      // the sound: silence, with the song from when its message plays
+      renderStatusText.textContent = 'Mixing the audio…';
+      const oc = new OfflineAudioContext(2, Math.ceil(L * SR), SR), am = scAudioMsg();
+      if(c.audio && am){ const rec = await scMediaGet(c.audio.mediaId); if(rec){ const buf = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(am.at + SC_AUDIO_DELAY); } }
+      const mixed = await oc.startRendering();
+      if(st.cancelled) throw new Error('cancelled');
+      const videoSamples = [], audioSamples = []; let videoDesc = null, audioDesc = null, pcmChunks = null;
+      const c0 = mixed.getChannelData(0), c1 = mixed.getChannelData(1);
+      if(asMov){
+        pcmChunks = []; const BL = 4800;
+        for(let i = 0; i < mixed.length; i += BL){ const n = Math.min(BL, mixed.length - i), dv = new DataView(new ArrayBuffer(n * 4)); for(let k = 0; k < n; k++){ const l = Math.max(-1, Math.min(1, c0[i + k])), r = Math.max(-1, Math.min(1, c1[i + k])); dv.setInt16(k * 4, l < 0 ? l * 32768 : l * 32767, true); dv.setInt16(k * 4 + 2, r < 0 ? r * 32768 : r * 32767, true); } pcmChunks.push({ data: new Uint8Array(dv.buffer), ptsUs: Math.round(i * 1e6 / SR), frames: n }); }
+      } else {
+        audioEncoder = new AudioEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); audioSamples.push({ data: d, ptsUs: chunk.timestamp, durUs: chunk.duration || 0, key: true }); if(!audioDesc && meta && meta.decoderConfig && meta.decoderConfig.description) audioDesc = descBytes(meta.decoderConfig.description); }, error: (e) => { failure = e; } });
+        audioEncoder.configure(aud.config);
+        for(let i = 0; i < mixed.length; i += 4800){ const n = Math.min(4800, mixed.length - i), data = new Float32Array(n * 2); data.set(c0.subarray(i, i + n), 0); data.set(c1.subarray(i, i + n), n); const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / SR), data }); audioEncoder.encode(ad); ad.close(); }
+        await audioEncoder.flush(); if(failure) throw failure;
+      }
+      videoEncoder = new VideoEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); videoSamples.push({ data: d, ptsUs: chunk.timestamp, key: chunk.type === 'key' }); if(!videoDesc && meta && meta.decoderConfig && meta.decoderConfig.description) videoDesc = descBytes(meta.decoderConfig.description); }, error: (e) => { failure = e; } });
+      videoEncoder.configure(vid.config);
+      const ctx = renderCanvas.getContext('2d'), t0 = performance.now(), sorted = scSorted();
+      for(let n = 0; n < totalFrames; n++){
+        if(st.cancelled) throw new Error('cancelled'); if(failure) throw failure;
+        const T = n / fps;
+        for(const m of sorted){ if(m.kind !== 'media' || m.at > T) continue; const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video') await scSeekVideo(md, T - m.at, true); }
+        scDraw(ctx, T, W, H);
+        const frame = new VideoFrame(renderCanvas, { timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps) });
+        videoEncoder.encode(frame, vidEncOpts(vid, n % Math.max(1, Math.round(fps * 2)) === 0)); frame.close();
+        while(videoEncoder.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 1));
+        if(n % 5 === 0 || n === totalFrames - 1){
+          const el = (performance.now() - t0) / 1000, done = n + 1, speed = el > 0 ? (done / fps) / el : 0;
+          renderTimeText.textContent = fmtTime(done / fps) + ' / ' + fmtTime(L); renderProgressFill.style.width = Math.min(100, done / totalFrames * 100) + '%';
+          renderStatusText.textContent = `${W}×${H} · ${fps} fps · ${vid.label} · frame ${done} of ${totalFrames} · ${speed.toFixed(1)}× real-time`;
+          await yieldToUI();
+        }
+      }
+      await videoEncoder.flush(); if(failure) throw failure;
+      st.ext = asMov ? 'mov' : 'mp4';
+      const blob = Mp4.build({ mov: asMov,
+        video: { type: 'video', codec: vid.codecKind, width: W, height: H, timescale: 90000, description: videoDesc, samples: videoSamples, lastDurUs: 1e6 / fps },
+        audio: asMov ? { type: 'audio', codec: 'pcm', sampleRate: SR, channels: 2, timescale: SR, samples: pcmChunks } : { type: 'audio', codec: aud.kind, sampleRate: SR, channels: 2, timescale: SR, bitrate: 192000, description: aud.kind === 'aac' ? (audioDesc || new Uint8Array([0x11, 0x90])) : null, preSkip: 312, samples: audioSamples, lastDurUs: (audioSamples.length && audioSamples[audioSamples.length - 1].durUs) || 20000 } });
+      st.active = false; st.summary = `${vid.label} · made in ${fmtTime((performance.now() - t0) / 1000).replace(/\.\d$/, '')}`;
+      presentRenderedVideo(blob, st);
+      const close = renderCloseBtn.onclick; renderCloseBtn.onclick = () => { close && close(); renderOverlay.style.zIndex = ''; };
+    }catch(err){
+      const cancelled = st.cancelled || (err && err.message === 'cancelled');
+      if(!cancelled) console.error('Saicord render failed', err);
+      renderOverlay.classList.remove('open'); renderOverlay.style.zIndex = ''; renderState = null;
+      toast(cancelled ? 'Render cancelled.' : "The render failed in this browser — please try a recent Chrome or Edge.", cancelled ? 2000 : 5000);
+    }finally{
+      SCD.rendering = false;
+      try{ if(videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); }catch(e){}
+      try{ if(audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); }catch(e){}
+      scFit();
+    }
+  }
+
 
 
   // =====================================================================
