@@ -4441,6 +4441,19 @@
   .rec-tab[data-page="images"], .rec-page[data-page="images"]{--sec:#7bd96b;}
   .rec-tab[data-page="video"], .rec-page[data-page="video"]{--sec:#ff8a4c;}
   .rec-tab[data-page="lyrics"], .rec-page[data-page="lyrics"]{--sec:#f5d04a;}
+  .rec-tab[data-page="master"], .rec-page[data-page="master"]{--sec:#4fd1ff;}
+  .vl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  .vl-card{border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025);overflow:hidden;} .vl-card.off{opacity:.55;}
+  .vl-head{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer;} .vl-head:hover{background:rgba(255,255,255,.03);}
+  .vl-n{width:20px;height:20px;border-radius:6px;background:var(--sec,#ff8a4c);color:#111;font:800 11px 'Inter',sans-serif;display:flex;align-items:center;justify-content:center;flex:none;}
+  .vl-name{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .vl-sum{font-size:11px;color:var(--text-dim);white-space:nowrap;}
+  .vl-x{all:unset;cursor:pointer;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:11px;} .vl-x:hover{background:rgba(229,72,77,.25);color:#fff;}
+  .vl-on{transform:scale(.85);}
+  .vl-body{display:none;padding:4px 10px 10px;border-top:1px solid var(--border);} .vl-card.open .vl-body{display:block;}
+  .vl-sub{font:700 11px 'Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--text-dim);margin:10px 0 6px;} .vl-sub span{text-transform:none;letter-spacing:0;font-weight:500;}
+  .vl-chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+  .vl-chip{all:unset;cursor:pointer;padding:4px 9px;border-radius:999px;font:600 11.5px 'Inter',sans-serif;color:var(--text-dim);border:1px solid var(--border);border-left:4px solid var(--c);} .vl-chip.on{background:color-mix(in srgb, var(--c) 30%, transparent);color:#fff;border-color:var(--c);}
+  .vl-num{display:flex;align-items:center;gap:6px;} .vl-num input{width:70px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 12px 'Inter',sans-serif;}
   .rec-tab{display:flex;align-items:center;gap:6px;}
   .rec-tab::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sec, var(--accent));opacity:.45;flex:none;}
   .rec-tab.on::before{opacity:1;box-shadow:0 0 8px var(--sec, var(--accent));}
@@ -5610,7 +5623,7 @@
     </div>
   </div>
   <div class="rec-dock rec-dock-r" data-dock="r">
-    <div class="rec-tabs" role="tablist"><button type="button" class="rec-tab" role="tab" data-page="freedit">Freedit</button><button type="button" class="rec-tab" role="tab" data-page="images">Images</button><button type="button" class="rec-tab" role="tab" data-page="video">Video</button><button type="button" class="rec-tab" role="tab" data-page="lyrics">Texts</button></div>
+    <div class="rec-tabs" role="tablist"><button type="button" class="rec-tab" role="tab" data-page="freedit">Freedit</button><button type="button" class="rec-tab" role="tab" data-page="images">Images</button><button type="button" class="rec-tab" role="tab" data-page="video">Video</button><button type="button" class="rec-tab" role="tab" data-page="lyrics">Texts</button><button type="button" class="rec-tab" role="tab" data-page="master">Mastering</button></div>
     <div class="rec-panel-body">
     <div class="rec-page" data-page="freedit" role="tabpanel">
     <section class="rec-card" data-sec="beat" data-hl="frame">
@@ -5746,6 +5759,40 @@
         <div class="rec-btn-row vk-row" data-rec-row="videoKeys" data-hl="video"><button type="button" class="rec-small-btn" id="vkAddBtn" title="Save the current zoom and position as a key at the playhead">+ Key here</button><button type="button" class="rec-small-btn" id="vkPrevBtn" title="Jump to the previous key">◀</button><button type="button" class="rec-small-btn" id="vkNextBtn" title="Jump to the next key">▶</button><button type="button" class="rec-small-btn" id="vkClearBtn" title="Remove every key">Clear keys</button></div>
         <div class="vk-list" id="vkList" data-rec-row="videoKeyList" data-hl="video"></div>
         <div class="rec-hint" data-rec-row="videoHint" id="recVideoHint"></div>
+      </div>
+    </section>
+    <section class="rec-card" data-sec="morevideos" data-hl="video">
+      <button type="button" class="rec-card-head" aria-expanded="true">
+        <span class="rec-card-ico"><svg viewBox="0 0 24 24"><path d="M4 6H2v14a2 2 0 0 0 2 2h14v-2H4V6zm16-4H8a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zm-8 12.5v-9l6 4.5-6 4.5z"/></svg></span>
+        <span class="rec-card-titles"><span class="rec-card-title">More videos</span><span class="rec-card-sum">free boxes, or inside your tracks</span></span>
+        <svg class="rec-card-chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+      </button>
+      <div class="rec-card-body">
+        <div class="rec-hint" id="vlEmpty">Add as many videos or pictures as you like. <b>Free</b>: put it anywhere and any size — drag it in the preview (corner to resize). <b>Inside tracks</b>: pick tracks, and one video spans them all, showing inside the tracks behind (or over) the waveform, with their colour over it.</div>
+        <div class="vl-list" id="vlList"></div>
+        <div class="rec-btn-row"><button type="button" class="rec-small-btn" id="vlAddBtn">+ Add video / picture</button><input type="file" id="vlFileInput" accept="video/*,.mp4,.webm,.mov,.m4v,image/*" multiple hidden></div>
+      </div>
+    </section>
+    </div>
+    <div class="rec-page" data-page="master" role="tabpanel">
+    <section class="rec-card" data-sec="master" data-hl="frame">
+      <button type="button" class="rec-card-head" aria-expanded="true">
+        <span class="rec-card-ico"><svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg></span>
+        <span class="rec-card-titles"><span class="rec-card-title">Mastering</span><span class="rec-card-sum">the final look</span></span>
+        <svg class="rec-card-chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+      </button>
+      <div class="rec-card-body">
+        <label class="rec-row rec-toggle"><span>Mastering on</span><span class="switch"><input type="checkbox" data-rec="mstOn"><span class="track"></span><span class="knob"></span></span></label>
+        <div class="rec-row" title="Where the look applies"><span>Apply to</span><div class="seg seg-grid" data-rec="mstScope"><button type="button" data-value="all">Everything</button><button type="button" data-value="tracksvideo">Tracks + videos</button><button type="button" data-value="tracks">Tracks</button><button type="button" data-value="lanes">Track lanes only</button><button type="button" data-value="video">Videos only</button></div></div>
+        <div class="rec-hint" style="margin-top:-2px">“Tracks” includes their panel cells; “Track lanes only” leaves the panel and the header alone.</div>
+        <div class="rec-row rs"><span>Brightness</span><input type="range" min="-60" max="80" step="1" data-rec="mstBright"><span class="rec-val" data-rec-val="mstBright"></span></div>
+        <div class="rec-row rs"><span>Contrast</span><input type="range" min="-60" max="80" step="1" data-rec="mstContrast"><span class="rec-val" data-rec-val="mstContrast"></span></div>
+        <div class="rec-row rs"><span>Saturation</span><input type="range" min="-100" max="100" step="1" data-rec="mstSat"><span class="rec-val" data-rec-val="mstSat"></span></div>
+        <div class="rec-row rs" title="Below 0 cooler (blue), above 0 warmer (orange)"><span>Warmth</span><input type="range" min="-100" max="100" step="1" data-rec="mstWarm"><span class="rec-val" data-rec-val="mstWarm"></span></div>
+        <div class="rec-row rs" title="The bright parts give off a soft glow"><span>Glow</span><input type="range" min="0" max="100" step="1" data-rec="mstGlow"><span class="rec-val" data-rec-val="mstGlow"></span></div>
+        <div class="rec-row rs"><span>Glow size</span><input type="range" min="5" max="100" step="1" data-rec="mstGlowSize"><span class="rec-val" data-rec-val="mstGlowSize"></span></div>
+        <div class="rec-row rs" title="Darker edges"><span>Vignette</span><input type="range" min="0" max="100" step="1" data-rec="mstVig"><span class="rec-val" data-rec-val="mstVig"></span></div>
+        <div class="rec-btn-row"><button type="button" class="rec-small-btn" id="mstReset">Reset</button></div>
       </div>
     </section>
     </div>
@@ -9719,6 +9766,7 @@
       lyricTracks: lyrTracks.length > 1 ? (lyrSyncActive(), { active: lyrActive, list: lyrTracks.map(LT => ({ name: LT.name, on: LT.on !== false, style: LT.style, data: lyrSerialize(LT.lyr) || null })) }) : undefined,
       renderAudio: masterAudio ? { name: masterAudio.name, fileName: masterAudio.fileName || null, offset: recSettings.audioFileOffset || 0, use: recSettings.audioSource === 'file' }
                  : (recSettings.audioFileName ? { name: recSettings.audioFileName, offset: recSettings.audioFileOffset || 0, use: recSettings.audioSource === 'file' } : undefined),
+      videoLayers: vlSaveData(),
       video: projVideo ? { name: projVideo.name, fileName: projVideo.fileName || null, start: videoStartSec, delay: videoDelaySec || undefined, fade: videoDelaySec > 0 ? videoFadeSec : undefined, len: videoLenSec || undefined, fadeOut: videoLenSec > 0 ? videoFadeOutSec : undefined }
            : (pendingVideoInfo ? Object.assign({}, pendingVideoInfo) : undefined),
       tracks: tracks.map(t => sessionTrackEntry(t))
@@ -9933,6 +9981,7 @@
       }
       updateVideoUI();
     }
+    try{ vidMsg += await vlLoadData(data.videoLayers); }catch(e){ console.error(e); }
     toast('Loaded "' + sessionName + '"' + (missing ? ` — ${missing} track(s) couldn't be restored.` : '.') + vidMsg, vidMsg ? 5500 : undefined);
   }
 
@@ -14949,6 +14998,7 @@
     harmonyHold: 1,         // seconds a singer may dip under the threshold before its harmony ends
     harmonyWidth: 2,        // thickness of the harmony edge line (px at the timeline / 1080p)
     harmonySpeed: 0.6,      // how fast the gradient / rainbow colours flow left to right (colour bands per second)
+    mstOn: false, mstScope: 'all', mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0,   // (290) Mastering
     persistImages: true,  // keep a greyed track image on screen after the track has finished
     showRuler: true,      // time ruler
     videoSpace: false,    // leave a box for a video added later in an editor
@@ -18348,6 +18398,8 @@
   // clip was drawn in.
   function drawRenderClip(ctx, t, clipX, clipY, clipW, clipH, u, k, playheadX, now, tStart, spp, piece){
     drawRenderClipA(ctx, t, clipX, clipY, clipW, clipH, u, k, playheadX, now, tStart, spp, piece);
+    // (290) a video inside this track set to go over the waveform
+    if(VLF.byTrack.size){ const vg = VLF.byTrack.get(t); if(vg && vg.L.over){ const cr = Number(recSettings.clipRound); const rad = Math.max(0, Math.min((isFinite(cr) ? cr : CLIP_RADIUS) * u, clipH / 2, clipW / 2)); ctx.save(); roundRectPath(ctx, clipX, clipY, clipW, clipH, rad); ctx.clip(); vlInClip(ctx, t, t._clipFill, clipX, clipY, clipW, clipH); ctx.restore(); } }
     const G = fdGen();
     if(G && G.lane){
       ctx.save();
@@ -18397,6 +18449,9 @@
     if(fa < 0.999){ if(fa > 0.001){ ctx.save(); ctx.globalAlpha *= fa; ctx.fill(); ctx.restore(); } }
     else ctx.fill();
     ctx.clip();
+    t._clipFill = clipFill;
+    // (290) a video inside this track, behind the waveform, with the track's colour over it
+    if(VLF.byTrack.size){ const vg = VLF.byTrack.get(t); if(vg && !vg.L.over) vlInClip(ctx, t, clipFill, clipX, clipY, clipW, clipH); }
     // the waveform keeps the track colour unless it would vanish into the clip
     // (bright clips: a darker shade of it, like the timeline)
     t._waveInk = BC ? BC.ink : bandLab ? mixHex(t.color, '#ffffff', 0.1)
@@ -19411,7 +19466,14 @@
         }catch(e){ console.error(e); }
       }
     }
-    try{ renderFrameDrawInner(ctx, dtSec); }
+    const M0f = ctx.getTransform();
+    try{
+      renderFrameDrawInner(ctx, dtSec);
+      // (290) free videos set in front, then Mastering over the finished frame
+      ctx.setTransform(M0f); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+      if(VL.list.length){ try{ vlDrawFree(ctx, renderNowTime, 'front'); }catch(e){ console.error(e); } }
+      try{ mstApply(ctx); }catch(e){ console.error(e); }
+    }
     finally{ restoreLiteColors(); fxLiteFrame = false; }
   }
   function renderFrameDrawInner(ctx, dtSec){
@@ -19432,9 +19494,13 @@
     ctx.clearRect(0, 0, RENDER_W, RENDER_H);
     rT = renderTheme(bgBase(S));
     try{ vkFrame(pt); }catch(e){}
+    mstReset();
     try{ bgVideoPrep(pt); }catch(e){ BGV.on = false; }
     ctx.fillStyle = bgPaint();
     ctx.fillRect(0, 0, RENDER_W, RENDER_H);
+    if(BGV.on) MST.vid.push({ m: ctx.getTransform(), x: 0, y: 0, w: RENDER_W, h: RENDER_H });
+    // (290) the extra videos: the preview keeps them on time; free boxes set behind the tracks go here
+    if(VL.list.length){ if(!(renderState && renderState.active) && renderOfflineTime == null){ try{ vlSyncPreview(pt); }catch(e){} } try{ vlDrawFree(ctx, pt, 'back'); }catch(e){ console.error(e); } }
 
     // Header at the top, then the ruler just above the tracks. Header: the
     // singer list on the left, the clock on the right.
@@ -19893,6 +19959,9 @@
         if(sgF) ctx.restore();
         if(pcF) ctx.restore();
       }
+      MST.lanes.push({ m: ctx.getTransform(), x: clipX0, y: laneTop, w: RENDER_W - clipX0, h: laneH });
+      if(S.showIcons) MST.cells.push({ m: ctx.getTransform(), x: 0, y: laneTop, w: colW, h: laneH });
+      if(VLF.byTrack.size) vlInLane(ctx, t, clipX0, laneTop, RENDER_W - clipX0, laneH);
       const fdSp = fdSpans ? fdSpans(t) : null, fdNoPic = !!(fdSp && fdSp.pic === false);
       const fdNoCell = !!(fdSp && (fdSp.cell === false || (fdSp.cell == null && fdSp.pic === false)));   // (build 268: picture and panel cell separately)
       if(S.showIcons && !fdNoCell){
@@ -19982,6 +20051,8 @@
       const scOf = new Map(drawOrder.map(i => [i, jvLaneScale(rows[i], lanePos ? lanePos[i] : i, pt)]));
       drawOrder.sort((a, b) => scOf.get(a) - scOf.get(b) || a - b);
     }
+    VLF.byTrack.clear();
+    if(VL.list.length){ try{ vlFrameGroups(rows, (i) => lanePos ? laneYAt(lanePos[i]) : laneTopAt(i), laneH, clipX0, RENDER_W, pt); }catch(e){ console.error(e); } }
     drawOrder.forEach((idx) => { if(!isMoving(idx)) drawLane(idx); });
 
     // the video box: drawn like a track, so the Freedit styles' track moves
@@ -20002,6 +20073,7 @@
         vidFrameQuad = [[bx, vidY], [bx + vidW, vidY], [bx + vidW, vidY + vidH], [bx, vidY + vidH]].map(([x, y]) => { const q = F.transformPoint(new DOMPoint(x, y)); return [q.x, q.y]; });
       }catch(e){ vidFrameQuad = null; }
       if(!exporting && renderOfflineTime == null) vidBoxCur = { m: ctx.getTransform(), x: bx, y: vidY, w: vidW, h: vidH };
+      MST.vid.push({ m: ctx.getTransform(), x: bx, y: vidY, w: vidW, h: vidH });
       // The band is plain background in the real render (that's where the
       // video goes in the editor); the preview marks it with a white
       // placeholder box so it's easy to line up.
@@ -21042,6 +21114,7 @@
           offlineSimulateTrack(t, ts, T, dt);
         }
         if(recSettings.videoSpace && projVideo && (projVideo.frameSrc || projVideo.exporter)) await seekExportVideo(T);
+        if(VL.list.length) await vlSeekAll(T);
         renderFrameDraw(ctx, n === 0 ? 0 : dt);
         const tb = performance.now();
         const frame = new VideoFrame(renderCanvas, { timestamp: Math.round(n * 1e6 / fps), duration: Math.round(1e6 / fps) });
@@ -21094,7 +21167,7 @@
       finishOfflineRender(null, cancelled ? null : err);
     }finally{
       renderOfflineTime = null;
-      finishExportVideo();
+      finishExportVideo(); vlFinishExport();
       for(const s of saved){ s.t.color = s.color; s.t.trailEffect = s.trailEffect; s.t.stuckParticles = s.stuck; }
       try{ if(videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); }catch(e){}
       try{ if(audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); }catch(e){}
@@ -21148,6 +21221,7 @@
       projVideo.preview.pause();
       if(!(await prepareExportVideo())) toast("Couldn't prepare the video for rendering — its box will be left empty.", 4000);
     }
+    if(VL.list.length){ try{ await vlPrepareExport(); }catch(e){ console.error(e); } }
     clearSparkles();
     resetAftermath();
     renderParticles = [];
@@ -21404,6 +21478,7 @@
     recPanel.querySelectorAll('[data-rec-val]').forEach(el => {
       const key = el.dataset.recVal;
       if(FD_UNITS[key] != null){ el.textContent = recSettings[key] + FD_UNITS[key]; return; }
+      if(key.startsWith('mst')){ const v = Number(recSettings[key]) || 0; el.textContent = (v > 0 && /Bright|Contrast|Sat|Warm/.test(key) ? '+' : '') + v + '%'; return; }
       if(/IntroLen$/.test(key) || key === 'introLen'){ el.textContent = Number(recSettings[key]).toFixed(1) + ' s'; return; }
       if(key === 'orbitPerRow'){ el.textContent = recSettings[key] ? String(recSettings[key]) : 'no limit'; return; }
       if(key === 'beatZoom'){ el.textContent = (recSettings[key] / 100).toFixed(2).replace(/0$/, '') + '×'; return; }
@@ -22258,6 +22333,7 @@
     prepareRenderAvatars();
     renderParticles = [];
     syncRecControls();
+    try{ vlRenderUI(); }catch(e){}
     resetRecView();
     try{ rgOnOpen(); }catch(e){}
     requestAnimationFrame(sizeRecPreview);
@@ -23055,6 +23131,227 @@
     }
     if(projVideo.exporter) await seekVideoExact(projVideo.exporter, t);
   }
+
+
+  // =====================================================================
+  // (290) More videos: any number of videos / pictures on top of the main one.
+  //  · Free: its own box anywhere in the frame (x, y, w, h as parts of the frame), behind the tracks or in front.
+  //  · Inside tracks: one picture spread over the chosen tracks' rows (their combined height), seen inside each
+  //    track's clips (or whole lane), behind the waveform or over it, with the track's colour laid over it at a
+  //    chosen strength. Different groups of tracks can each have their own video.
+  // Files are kept in the project's "video" folder; the layers' settings are saved with the session.
+  // =====================================================================
+  const VL = { list: [], open: null };
+  const vlId = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  function vlDefaults(){
+    return { mode: 'free', on: true, x: 0.6, y: 0.06, w: 0.34, h: 0.2, z: 'back', opacity: 100, round: 16, fit: 'cover', zoom: 100, panX: 0, panY: 0,
+      tracks: [], area: 'clip', over: false, tint: 35, at: 0, inT: 0, loop: true };
+  }
+  async function vlAddFile(file, saved){
+    const isImg = isImageFile(file), url = URL.createObjectURL(file);
+    const L = Object.assign(vlDefaults(), saved || {}, { id: (saved && saved.id) || vlId(), name: file.name, file, url, isImage: isImg });
+    try{
+      if(isImg){ L.img = await createImageBitmap(file); L.w0 = L.img.width; L.h0 = L.img.height; L.dur = 36000; }
+      else {
+        const v = makeVideoEl(url); v.muted = true; v.loop = false;
+        await waitVideo(v, 1); if(!v.videoWidth) throw new Error('no picture');
+        L.preview = v; L.w0 = v.videoWidth; L.h0 = v.videoHeight; L.dur = v.duration || 1;
+      }
+    }catch(e){ URL.revokeObjectURL(url); toast(`Couldn't open “${file.name}” here — try an MP4 (H.264), WebM or a picture.`, 4500); return null; }
+    if(!saved){
+      // a new free box keeps the video's shape
+      const ar = L.w0 / Math.max(1, L.h0); L.h = Math.min(0.6, L.w * RENDER_W / ar / RENDER_H);
+    }
+    VL.list.push(L);
+    if(!L.fileName) writeVideoFileToProject(file).then(nm => { if(nm){ L.fileName = nm; try{ scheduleHistoryCheck(); }catch(e){} } }).catch(() => {});
+    return L;
+  }
+  function vlRemove(L){
+    VL.list = VL.list.filter(x => x !== L);
+    try{ if(L.preview){ L.preview.pause(); L.preview.removeAttribute('src'); L.preview.load(); } }catch(e){}
+    try{ if(L.frameSrc) L.frameSrc.close(); }catch(e){}
+    URL.revokeObjectURL(L.url);
+  }
+  const VL_SAVE = ['id', 'name', 'fileName', 'mode', 'on', 'x', 'y', 'w', 'h', 'z', 'opacity', 'round', 'fit', 'zoom', 'panX', 'panY', 'tracks', 'area', 'over', 'tint', 'at', 'inT', 'loop'];
+  function vlSaveData(){ return VL.list.length ? VL.list.map(L => { const o = {}; for(const k of VL_SAVE) o[k] = L[k]; return o; }) : undefined; }
+  async function vlLoadData(arr){
+    for(const L of VL.list.slice()) vlRemove(L);
+    if(!Array.isArray(arr) || !arr.length){ vlRenderUI(); return ''; }
+    const missing = [];
+    for(const s of arr){
+      let file = null;
+      if(s.fileName && projectFolderHandle){ try{ const d = await projectFolderHandle.getDirectoryHandle('video'); file = await (await d.getFileHandle(s.fileName)).getFile(); }catch(e){} }
+      if(file) await vlAddFile(file, s); else missing.push(s.name || s.fileName);
+    }
+    vlRenderUI();
+    return missing.length ? ` Couldn't find ${missing.length} of the extra videos (${missing.slice(0, 3).join(', ')}) in the project's video folder.` : '';
+  }
+  // the video's time at song time T (null = not showing)
+  function vlTime(L, T){
+    if(L.isImage) return T >= L.at ? 0 : null;
+    let t = (T - L.at) + (L.inT || 0);
+    if(T < L.at) return null;
+    if(L.loop && L.dur > 0.05){ const span = Math.max(0.05, L.dur - (L.inT || 0)); t = (L.inT || 0) + ((T - L.at) % span); }
+    else if(t > L.dur - 0.001) t = L.dur - 0.001;   // (holds its last frame)
+    return Math.max(0, t);
+  }
+  // preview: keep each video element on the right time
+  function vlSyncPreview(T){
+    for(const L of VL.list){
+      const v = L.preview; if(!v || !L.on) continue;
+      const t = vlTime(L, T);
+      if(t == null){ if(!v.paused) v.pause(); continue; }
+      if(isPlaying){ if(v.paused){ try{ v.currentTime = t; }catch(e){} v.play().catch(() => {}); } else if(Math.abs(v.currentTime - t) > 0.25){ try{ v.currentTime = t; }catch(e){} } }
+      else { if(!v.paused) v.pause(); if(Math.abs(v.currentTime - t) > 0.04 && !v.seeking){ try{ v.currentTime = t; }catch(e){} } }
+    }
+  }
+  // rendering: exact frames (WebCodecs decoder when it works, else a seeking element), like the main video
+  async function vlPrepareExport(){
+    for(const L of VL.list){
+      L._last = null; L.exportFrame = null;
+      if(L.isImage || !L.on) continue;
+      if(L.frameSrc){ L.frameSrc.close(); L.frameSrc = null; }
+      if(/\.(mp4|m4v|mov)$/i.test(L.name) || /mp4|quicktime/.test(L.file.type || '')){
+        const fs = await createMp4FrameSource(L.file);
+        if(fs){ const f = await fs.frameAt(Math.min(L.inT || 0, L.dur - 0.01)); if(f && !fs.failed){ L.frameSrc = fs; continue; } fs.close(); }
+      }
+      try{ if(!L.exporter) L.exporter = makeExportVideoEl(L.url); await waitVideo(L.exporter, 2); try{ await L.exporter.play(); }catch(e){} L.exporter.pause(); }catch(e){ L.exporter = null; }
+    }
+  }
+  async function vlSeekAll(T){
+    for(const L of VL.list){
+      if(L.isImage || !L.on) continue;
+      const t = vlTime(L, T); if(t == null) continue;
+      if(L._last != null && Math.abs(L._last - t) < 1e-4) continue;
+      L._last = t;
+      if(L.frameSrc){ const f = await L.frameSrc.frameAt(t); if(f && !L.frameSrc.failed){ L.exportFrame = f; continue; } L.frameSrc.close(); L.frameSrc = null; L.exportFrame = null; if(!L.exporter){ try{ L.exporter = makeExportVideoEl(L.url); await waitVideo(L.exporter, 2); }catch(e){ continue; } } }
+      if(L.exporter) await seekVideoExact(L.exporter, t);
+    }
+  }
+  function vlFinishExport(){ for(const L of VL.list){ if(L.frameSrc){ L.frameSrc.close(); L.frameSrc = null; } L.exportFrame = null; L._last = null; } }
+  function vlSource(L){
+    if(L.isImage) return { src: L.img, rot: 0 };
+    const exporting = !!(renderState && renderState.active) || renderOfflineTime != null;
+    if(exporting && L.frameSrc && L.exportFrame) return { src: L.exportFrame, rot: L.frameSrc.rotation || 0 };
+    const el = exporting ? (L.exporter || L.preview) : L.preview;
+    return el && el.readyState >= 2 ? { src: el, rot: 0 } : null;
+  }
+  // draw a layer's picture filling (cover) or fitting (contain) the box x,y,w,h, zoomed and moved
+  function vlDrawPic(ctx, L, x, y, w, h){
+    const S0 = vlSource(L); if(!S0 || w < 1 || h < 1) return false;
+    const { src, rot } = S0, sw = src.displayWidth || src.videoWidth || src.width || L.w0, sh = src.displayHeight || src.videoHeight || src.height || L.h0;
+    const turned = rot === 90 || rot === 270, dw = turned ? sh : sw, dh = turned ? sw : sh;
+    const base = L.fit === 'contain' ? Math.min(w / dw, h / dh) : Math.max(w / dw, h / dh), sc = base * Math.max(0.1, (L.zoom || 100) / 100);
+    const W = dw * sc, H = dh * sc, ox = (Math.max(-100, Math.min(100, L.panX || 0)) / 100) * Math.abs(W - w) / 2, oy = (Math.max(-100, Math.min(100, L.panY || 0)) / 100) * Math.abs(H - h) / 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.translate(x + w / 2 + ox, y + h / 2 + oy); if(rot) ctx.rotate(rot * Math.PI / 180);
+    try{ ctx.drawImage(src, -(turned ? H : W) / 2, -(turned ? W : H) / 2, turned ? H : W, turned ? W : H); }catch(e){}
+    ctx.restore();
+    return true;
+  }
+  // free boxes (frame space): z = 'back' (behind the tracks) or 'front'
+  function vlDrawFree(ctx, T, z){
+    for(const L of VL.list){
+      if(!L.on || L.mode !== 'free' || L.z !== z || vlTime(L, T) == null) continue;
+      const x = L.x * RENDER_W, y = L.y * RENDER_H, w = L.w * RENDER_W, h = L.h * RENDER_H, r = Math.min(w, h) / 2 * Math.min(1, (L.round || 0) / 100) * 2;
+      ctx.save(); ctx.globalAlpha *= Math.max(0, Math.min(1, (L.opacity == null ? 100 : L.opacity) / 100));
+      roundRectPath(ctx, x, y, w, h, Math.min(r, Math.min(w, h) / 2)); ctx.clip();
+      vlDrawPic(ctx, L, x, y, w, h);
+      ctx.restore();
+      MST.vid.push({ m: ctx.getTransform(), x, y, w, h });
+      L._box = { x, y, w, h };
+    }
+  }
+  // inside-tracks groups for this frame: track -> { L, rect (the union of its tracks' rows) }
+  const VLF = { byTrack: new Map() };
+  function vlFrameGroups(rowsArr, laneTopOf, laneH, x0, x1, T){
+    VLF.byTrack.clear();
+    for(const L of VL.list){
+      if(!L.on || L.mode !== 'tracks' || !L.tracks || !L.tracks.length || vlTime(L, T) == null) continue;
+      const idx = L.tracks.map(k => rowsArr.indexOf(trackFromSnapKey(k))).filter(i => i >= 0);
+      if(!idx.length) continue;
+      let y0 = Infinity, y1 = -Infinity; for(const i of idx){ const y = laneTopOf(i); y0 = Math.min(y0, y); y1 = Math.max(y1, y + laneH); }
+      const rect = { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+      for(const i of idx) if(!VLF.byTrack.has(rowsArr[i])) VLF.byTrack.set(rowsArr[i], { L, rect });
+    }
+  }
+  // inside a clip (already clipped to it): the picture, then the track colour over it at the chosen strength
+  function vlInClip(ctx, t, clipFill, x, y, w, h){
+    const g = VLF.byTrack.get(t); if(!g) return false;
+    const L = g.L;
+    ctx.save(); ctx.globalAlpha *= Math.max(0, Math.min(1, (L.opacity == null ? 100 : L.opacity) / 100));
+    vlDrawPic(ctx, L, g.rect.x, g.rect.y, g.rect.w, g.rect.h);
+    ctx.restore();
+    const k = Math.max(0, Math.min(100, L.tint == null ? 35 : L.tint)) / 100;
+    if(k > 0 && typeof clipFill === 'string'){ ctx.save(); ctx.globalAlpha *= k; ctx.fillStyle = clipFill; ctx.fillRect(x - 1, y - 1, w + 2, h + 2); ctx.restore(); }
+    return true;
+  }
+  // the whole lane (behind the clips) for groups set to "whole lane"
+  function vlInLane(ctx, t, x, y, w, h){
+    const g = VLF.byTrack.get(t); if(!g || g.L.area !== 'lane') return;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.globalAlpha *= Math.max(0, Math.min(1, (g.L.opacity == null ? 100 : g.L.opacity) / 100));
+    vlDrawPic(ctx, g.L, g.rect.x, g.rect.y, g.rect.w, g.rect.h);
+    const k = Math.max(0, Math.min(100, g.L.tint == null ? 35 : g.L.tint)) / 100;
+    if(k > 0 && isHex6(t.color)){ ctx.globalAlpha = k * 0.6; ctx.fillStyle = t.color; ctx.fillRect(x, y, w, h); }
+    ctx.restore();
+  }
+
+  // =====================================================================
+  // (290) Mastering: brightness, contrast, saturation, warmth, glow and vignette over the finished frame —
+  // all of it, or only the tracks / the tracks' lanes (not the panel or header) / the videos / tracks + videos.
+  // The frame is copied once, processed, and put back only inside the chosen parts.
+  // =====================================================================
+  const MST = { lanes: [], cells: [], vid: [], c: null, g: null, s: null, sg: null };
+  function mstReset(){ MST.lanes.length = 0; MST.cells.length = 0; MST.vid.length = 0; }
+  function mstActive(S){
+    if(!S.mstOn) return false;
+    return (S.mstBright | 0) !== 0 || (S.mstContrast | 0) !== 0 || (S.mstSat | 0) !== 0 || (S.mstWarm | 0) !== 0 || (S.mstGlow | 0) > 0 || (S.mstVig | 0) > 0;
+  }
+  function mstApply(ctx){
+    const S = recSettings; if(!mstActive(S)) return;
+    const W = ctx.canvas.width, H = ctx.canvas.height;
+    if(!MST.c || MST.c.width !== W || MST.c.height !== H){ MST.c = document.createElement('canvas'); MST.c.width = W; MST.c.height = H; MST.g = MST.c.getContext('2d'); }
+    const g = MST.g;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'copy';
+    const b = 1 + (S.mstBright || 0) / 100, c = 1 + (S.mstContrast || 0) / 100, s = 1 + (S.mstSat || 0) / 100;
+    g.filter = `brightness(${b.toFixed(3)}) contrast(${c.toFixed(3)}) saturate(${s.toFixed(3)})`;
+    g.drawImage(ctx.canvas, 0, 0);
+    g.filter = 'none'; g.globalCompositeOperation = 'source-over';
+    const warm = (S.mstWarm || 0) / 100;
+    if(warm){ g.globalCompositeOperation = 'soft-light'; g.globalAlpha = Math.min(1, Math.abs(warm) * 0.55); g.fillStyle = warm > 0 ? '#ff9a3c' : '#3c8cff'; g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    const glow = (S.mstGlow || 0) / 100;
+    if(glow > 0){
+      // the bright parts, small and blurred, added back on top
+      const k = 4, sw = Math.max(2, Math.round(W / k)), sh = Math.max(2, Math.round(H / k));
+      if(!MST.s || MST.s.width !== sw || MST.s.height !== sh){ MST.s = document.createElement('canvas'); MST.s.width = sw; MST.s.height = sh; MST.sg = MST.s.getContext('2d'); }
+      const r = Math.max(1, (Number(S.mstGlowSize) || 30) / 100 * 24 * (W / 1080));
+      MST.sg.globalCompositeOperation = 'copy'; MST.sg.filter = `brightness(0.85) contrast(1.8) blur(${(r / k).toFixed(1)}px)`;
+      MST.sg.drawImage(MST.c, 0, 0, sw, sh); MST.sg.filter = 'none';
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow * 0.85); g.drawImage(MST.s, 0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    }
+    const vig = (S.mstVig || 0) / 100;
+    if(vig > 0){ const q = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.25, W / 2, H / 2, Math.hypot(W, H) * 0.55); q.addColorStop(0, 'rgba(0,0,0,0)'); q.addColorStop(1, `rgba(0,0,0,${(vig * 0.85).toFixed(3)})`); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+    // put it back, only where it applies
+    const scope = S.mstScope || 'all', kx = W / RENDER_W, ky = H / RENDER_H;
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if(scope !== 'all'){
+      const parts = [];
+      if(scope === 'tracks' || scope === 'tracksvideo' || scope === 'lanes') parts.push(...MST.lanes);
+      if(scope === 'tracks' || scope === 'tracksvideo') parts.push(...MST.cells);
+      if(scope === 'video' || scope === 'tracksvideo') parts.push(...MST.vid);
+      if(!parts.length){ ctx.restore(); return; }
+      ctx.beginPath();
+      for(const p of parts){
+        const m = p.m, pts = [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([x, y]) => [(m.a * x + m.c * y + m.e) * (p.raw ? 1 : 1), (m.b * x + m.d * y + m.f)]);
+        ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath();
+      }
+      ctx.clip();
+    }
+    ctx.drawImage(MST.c, 0, 0);
+    ctx.restore();
+  }
+
   // A decoded frame, turned by the file's rotation, filling the box.
   // The video in its box, framed: Picture (crop to fill / whole video) sets
   // the starting size, Zoom scales from there and Move slides it about —
@@ -24493,6 +24790,7 @@
   // connected project folder (render-presets.saideck.json).
   const PRESET_KEYS = ['widthMode', 'zoom', 'trackHeight', 'fillFrame', 'gap', 'marginTop', 'marginBottom', 'bg', 'bgGrad',
     'showHeader', 'clock', 'showIcons', 'showNames', 'showImages', 'panelWidth', 'iconSize', 'headerScale', 'nameSize', 'clipRound', 'titleOn', 'titleSize', 'titleOpacity',
+    'mstOn', 'mstScope', 'mstBright', 'mstContrast', 'mstSat', 'mstWarm', 'mstGlow', 'mstGlowSize', 'mstVig',
     'persistImages', 'videoSpace', 'videoRatio', 'videoFit', 'videoScale', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherT', 'videoFeatherB', 'videoFeatherL', 'videoFeatherR', 'videoRW', 'videoRH', 'videoTrim', 'videoZoom', 'videoPanX', 'videoPanY', 'videoBg', 'videoBgDim', 'videoKeyOn', 'videoKeys',
     'dimUnplayed', 'showPlayhead', 'fps', 'quality', 'audioKbps', 'rangeMode',
     'lyricsOn', 'lyricStyle', 'lyricFont', 'lyricSize', 'lyricBounce', 'lyricPos', 'lyricNudge', 'lyricNudgeX', 'lyricSnap', 'lyricSnapTo', 'lyricBySinger', 'lyricAllTracks', 'lyricCustomGrad', 'lyricGradColors', 'lyricColor', 'lyricUpper', 'lyricBlend', 'lyricOpacity', 'vocalReorder', 'orbitOn', 'orbitX', 'orbitY', 'orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitSpin', 'orbitStyle', 'orbitHop', 'orbitHeight', 'orbitPerRow', 'orbitWhen', 'orbit3D', 'orbitTilt', 'orbitLift', 'orbitNames'];
@@ -24691,7 +24989,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 289;                 // ← goes up by one with every published version
+  const SD_BUILD = 290;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -43379,6 +43677,115 @@
     }catch(err){ toast("Couldn't read that picture."); }
   }
 
+
+  // ---------- (290) the "More videos" card ----------
+  function vlRenderUI(){
+    const box = document.getElementById('vlList'); if(!box) return;
+    const add = document.getElementById('vlEmpty'); if(add) add.hidden = VL.list.length > 0;
+    box.innerHTML = '';
+    VL.list.forEach((L, i) => {
+      const c = document.createElement('div'); c.className = 'vl-card' + (VL.open === L.id ? ' open' : '') + (L.on ? '' : ' off');
+      const pct = (v) => Math.round(v * 100);
+      c.innerHTML = `<div class="vl-head"><span class="vl-n">${i + 1}</span><b class="vl-name"></b><span class="vl-sum"></span>
+          <label class="switch vl-on" title="Show / hide"><input type="checkbox" ${L.on ? 'checked' : ''}><span class="track"></span><span class="knob"></span></label>
+          <button type="button" class="vl-x" title="Remove">✕</button></div>
+        <div class="vl-body">
+          <div class="rec-row"><span>Placement</span><div class="seg" data-k="mode"><button type="button" data-v="free">Free</button><button type="button" data-v="tracks">Inside tracks</button></div></div>
+          <div class="vl-free">
+            <div class="rec-row"><span>Layer</span><div class="seg" data-k="z"><button type="button" data-v="back">Behind the tracks</button><button type="button" data-v="front">In front</button></div></div>
+            <div class="rec-row rs"><span>Across</span><input type="range" min="-50" max="100" step="0.5" data-k="x" data-pct><span class="rec-val"></span></div>
+            <div class="rec-row rs"><span>Down</span><input type="range" min="-50" max="100" step="0.5" data-k="y" data-pct><span class="rec-val"></span></div>
+            <div class="rec-row rs"><span>Width</span><input type="range" min="2" max="150" step="0.5" data-k="w" data-pct><span class="rec-val"></span></div>
+            <div class="rec-row rs"><span>Height</span><input type="range" min="2" max="150" step="0.5" data-k="h" data-pct><span class="rec-val"></span></div>
+            <div class="rec-btn-row"><button type="button" class="rec-small-btn" data-do="shape">Keep the video's shape</button><button type="button" class="rec-small-btn" data-do="full">Fill the frame</button></div>
+            <div class="rec-row rs"><span>Round corners</span><input type="range" min="0" max="100" step="1" data-k="round"><span class="rec-val"></span></div>
+          </div>
+          <div class="vl-trk">
+            <div class="vl-sub">Which tracks <span>— the video spans them all, as one picture</span></div>
+            <div class="vl-chips"></div>
+            <div class="rec-row"><span>Shows in</span><div class="seg" data-k="area"><button type="button" data-v="clip">The clips</button><button type="button" data-v="lane">The whole lane</button></div></div>
+            <div class="rec-row"><span>Waveform</span><div class="seg" data-k="over"><button type="button" data-v="false">Over the video</button><button type="button" data-v="true">Under the video</button></div></div>
+            <div class="rec-row rs" title="How much of the track's colour stays, laid over the video"><span>Track colour</span><input type="range" min="0" max="100" step="1" data-k="tint"><span class="rec-val"></span></div>
+          </div>
+          <div class="rec-row rs"><span>Opacity</span><input type="range" min="0" max="100" step="1" data-k="opacity"><span class="rec-val"></span></div>
+          <div class="vl-sub">Framing</div>
+          <div class="rec-row"><span>Picture</span><div class="seg" data-k="fit"><button type="button" data-v="cover">Crop to fill</button><button type="button" data-v="contain">Show it all</button></div></div>
+          <div class="rec-row rs"><span>Zoom</span><input type="range" min="25" max="400" step="1" data-k="zoom"><span class="rec-val"></span></div>
+          <div class="rec-row rs"><span>Move across</span><input type="range" min="-100" max="100" step="1" data-k="panX"><span class="rec-val"></span></div>
+          <div class="rec-row rs"><span>Move up / down</span><input type="range" min="-100" max="100" step="1" data-k="panY"><span class="rec-val"></span></div>
+          <div class="vl-sub">Timing</div>
+          <div class="rec-row"><span>Starts at</span><span class="vl-num"><input type="number" min="0" step="0.1" data-k="at"> s <button type="button" class="rec-small-btn" data-do="here">At the playhead</button></span></div>
+          <div class="rec-row vl-vidonly"><span>From the video's</span><span class="vl-num"><input type="number" min="0" step="0.1" data-k="inT"> s</span></div>
+          <label class="rec-row rec-toggle vl-vidonly"><span>Loop</span><span class="switch"><input type="checkbox" data-k="loop"><span class="track"></span><span class="knob"></span></span></label>
+        </div>`;
+      c.querySelector('.vl-name').textContent = L.name;
+      c.querySelector('.vl-sum').textContent = L.mode === 'tracks' ? `inside ${L.tracks.length} track${L.tracks.length === 1 ? '' : 's'}` : (L.z === 'front' ? 'free · in front' : 'free · behind');
+      const show = () => { c.querySelector('.vl-free').hidden = L.mode !== 'free'; c.querySelector('.vl-trk').hidden = L.mode !== 'tracks'; c.querySelectorAll('.vl-vidonly').forEach(e => e.hidden = !!L.isImage); };
+      show();
+      const changed = (rebuild) => { try{ scheduleHistoryCheck(); }catch(e){} if(rebuild) vlRenderUI(); };
+      c.querySelector('.vl-head').addEventListener('click', (e) => { if(e.target.closest('.vl-on,.vl-x')) return; VL.open = VL.open === L.id ? null : L.id; vlRenderUI(); });
+      c.querySelector('.vl-on input').addEventListener('change', (e) => { L.on = e.target.checked; c.classList.toggle('off', !L.on); changed(); });
+      c.querySelector('.vl-x').addEventListener('click', async () => { if(!(await sdAsk({ danger: true, title: `Remove “${L.name}”?`, text: 'It comes off the video (the file stays in your project\'s video folder).', ok: 'Remove' }))) return; vlRemove(L); changed(true); });
+      c.querySelectorAll('.seg[data-k]').forEach(sg => {
+        const k = sg.dataset.k, cur = String(L[k]);
+        sg.querySelectorAll('button').forEach(b => { b.classList.toggle('active', b.dataset.v === cur); b.addEventListener('click', () => { L[k] = b.dataset.v === 'true' ? true : b.dataset.v === 'false' ? false : b.dataset.v; changed(true); }); });
+      });
+      c.querySelectorAll('input[type=range][data-k]').forEach(r => {
+        const k = r.dataset.k, pc = r.hasAttribute('data-pct'), val = r.parentElement.querySelector('.rec-val');
+        const txt = () => { val.textContent = pc ? Math.round(L[k] * 1000) / 10 + '%' : k === 'zoom' ? L[k] + '%' : (k === 'opacity' || k === 'tint' || k === 'round') ? L[k] + '%' : String(L[k]); };
+        r.value = pc ? L[k] * 100 : L[k]; txt();
+        r.addEventListener('input', () => { L[k] = pc ? +r.value / 100 : +r.value; txt(); changed(); });
+      });
+      c.querySelectorAll('input[type=number][data-k]').forEach(n => { const k = n.dataset.k; n.value = L[k]; n.addEventListener('change', () => { L[k] = Math.max(0, +n.value || 0); n.value = L[k]; changed(); }); });
+      const lp = c.querySelector('input[type=checkbox][data-k=loop]'); lp.checked = !!L.loop; lp.addEventListener('change', () => { L.loop = lp.checked; changed(); });
+      c.querySelector('[data-do=here]').addEventListener('click', () => { L.at = Math.round(playheadTime * 100) / 100; changed(true); });
+      c.querySelector('[data-do=shape]').addEventListener('click', () => { const ar = L.w0 / Math.max(1, L.h0); L.h = Math.max(0.02, L.w * RENDER_W / ar / RENDER_H); changed(true); });
+      c.querySelector('[data-do=full]').addEventListener('click', () => { L.x = 0; L.y = 0; L.w = 1; L.h = 1; changed(true); });
+      const chips = c.querySelector('.vl-chips');
+      tracks.forEach((t, ti) => {
+        const b = document.createElement('button'); b.type = 'button'; const tk = trackSnapKey(t); b.className = 'vl-chip' + (L.tracks.includes(tk) ? ' on' : '');
+        b.style.setProperty('--c', isHex6(t.color) ? t.color : '#888'); b.textContent = `${ti + 1}. ${t.name || 'Track'}`;
+        // (another video already has this track)
+        const other = VL.list.find(o => o !== L && o.mode === 'tracks' && o.tracks.includes(tk)); if(other && !L.tracks.includes(tk)) b.title = `Already in “${other.name}” — picking it here moves it`;
+        b.addEventListener('click', () => {
+          if(L.tracks.includes(tk)) L.tracks = L.tracks.filter(x => x !== tk);
+          else { for(const o of VL.list) if(o !== L) o.tracks = (o.tracks || []).filter(x => x !== tk); L.tracks.push(tk); }
+          changed(true);
+        });
+        chips.appendChild(b);
+      });
+      box.appendChild(c);
+    });
+  }
+  { // add button
+    const btn = document.getElementById('vlAddBtn'), fi = document.getElementById('vlFileInput');
+    if(btn && fi){
+      btn.addEventListener('click', () => fi.click());
+      fi.addEventListener('change', async () => { const fs = [...fi.files]; fi.value = ''; for(const f of fs){ const L = await vlAddFile(f); if(L) VL.open = L.id; } vlRenderUI(); try{ scheduleHistoryCheck(); }catch(e){} });
+    }
+  }
+  // free videos can be dragged in the preview (and resized from their bottom-right corner)
+  { const cv = recPreviewCanvas; let D = null;
+    const toF = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * RENDER_W, y: (e.clientY - r.top) / r.height * RENDER_H, k: r.width / RENDER_W }; };
+    const hit = (p) => { for(let i = VL.list.length - 1; i >= 0; i--){ const L = VL.list[i], b = L._box; if(!L.on || L.mode !== 'free' || !b) continue; const pad = 8 / p.k; if(p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) return { L, corner: p.x > b.x + b.w - 22 / p.k && p.y > b.y + b.h - 22 / p.k }; } return null; };
+    cv.addEventListener('pointerdown', (e) => {
+      if(e.button !== 0) return; const p = toF(e), h = hit(p); if(!h) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      D = { L: h.L, corner: h.corner, p0: p, x: h.L.x, y: h.L.y, w: h.L.w, h: h.L.h }; cv.setPointerCapture(e.pointerId);
+    }, true);
+    cv.addEventListener('pointermove', (e) => {
+      const p = toF(e);
+      if(!D){ const h = hit(p); if(h){ cv.style.cursor = h.corner ? 'nwse-resize' : 'move'; } return; }
+      e.stopImmediatePropagation();
+      const dx = (p.x - D.p0.x) / RENDER_W, dy = (p.y - D.p0.y) / RENDER_H, L = D.L;
+      if(D.corner){ L.w = Math.max(0.02, D.w + dx); L.h = e.shiftKey ? Math.max(0.02, D.h + dy) : Math.max(0.02, L.w * RENDER_W / (D.w * RENDER_W / D.h) / RENDER_H); }
+      else { L.x = D.x + dx; L.y = D.y + dy; }
+    }, true);
+    const up = (e) => { if(!D) return; e.stopImmediatePropagation(); D = null; vlRenderUI(); try{ scheduleHistoryCheck(); }catch(err){} };
+    cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
+  }
+
+  { const mr = document.getElementById('mstReset'); if(mr) mr.addEventListener('click', () => { Object.assign(recSettings, { mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0 }); saveRecSettings(); syncRecControls(); }); }
   // =====================================================================
   // (283) Saicord: a chat-video maker. Pick people (pictures from Track Images), write the messages, add GIFs and the
   // final mixed audio as a voice-file message; set when each message appears and the chat's start clock. Rendering

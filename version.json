@@ -1,6 +1,6 @@
 {
-  "build": 289,
+  "build": 290,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: drag messages by their handle to reorder the chat."
+  "notes": "Video: add more videos (free boxes anywhere, or inside chosen tracks behind or over the waveform, with track colour on top). New Mastering tab: brightness, contrast, saturation, warmth, glow, vignette."
 }
