@@ -1,6 +1,6 @@
 {
-  "build": 284,
+  "build": 285,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord on the start screen, with zoom, auto height, Nitro-style name fonts and effects, server-tag badges, GIPHY search, smaller video files and a new look."
+  "notes": "Saicord: server-tag badges now come from your badges folder (or Import badges), with colour options. Name previews no longer look stretched."
 }
