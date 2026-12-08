@@ -1,6 +1,6 @@
 {
-  "build": 283,
+  "build": 284,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "New: Saicord (on the home screen). Make Discord-style chat videos with pictures, GIFs and your song as a voice file, then render them."
+  "notes": "Saicord on the start screen, with zoom, auto height, Nitro-style name fonts and effects, server-tag badges, GIPHY search, smaller video files and a new look."
 }
