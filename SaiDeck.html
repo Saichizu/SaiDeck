@@ -24688,7 +24688,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 286;                 // ← goes up by one with every published version
+  const SD_BUILD = 287;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -44099,10 +44099,15 @@
       c.msgs.push({ ...base, kind: 'audio', text: '' }); scSaveSoon(); scRenderMsgs(); scFrame();
     }
   }
-  // (284) GIFs: search GIPHY (with your own free API key), paste a link, or upload a file
+  // (284) GIFs: search GIPHY, paste a link, or upload a file
+  // (287) SaiDeck's own GIPHY key (Saichizu's) works for everyone; a beta key allows 100 calls an hour, shared,
+  // so searches run on Enter only and results are kept for a while. Your own key, if you set one, comes first.
+  const SC_GIPHY_KEY = 'oVh3mdSrDG0IGeUEKf6nFYH0j0JLBauy';
+  const scGiphyCache = new Map();   // url -> { t, data }
   function scGifPicker(anchor, use){
     document.querySelectorAll('.sc-pop').forEach(x => x.remove());
-    let key = ''; try{ key = localStorage.getItem('saideck.giphyKey') || ''; }catch(e){}
+    let own = ''; try{ own = localStorage.getItem('saideck.giphyKey') || ''; }catch(e){}
+    let key = own || SC_GIPHY_KEY;
     const pop = document.createElement('div'); pop.className = 'sc-pop sc-gif';
     pop.innerHTML = `<div class="sc-pop-h"><b>Add a GIF</b><button type="button" class="sc-x">✕</button></div>
       <div class="sc-gtabs"><button type="button" data-g="giphy">GIPHY</button><button type="button" data-g="link">Paste link</button><button type="button" data-g="file">Upload</button></div><div class="sc-gbody"></div>`;
@@ -44127,19 +44132,25 @@
         body.querySelector('button').addEventListener('click', go); i.addEventListener('keydown', (e) => { if(e.key === 'Enter') go(); }); i.focus(); return;
       }
       if(!key){
-        body.innerHTML = `<div class="sc-gkey"><span>GIPHY search needs a free API key (one time). Make one at <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a> → Create an App → API, then paste the key here:</span><input class="sc-gq" placeholder="GIPHY API key" spellcheck="false"><button type="button" class="sc-add">Save key</button></div>`;
-        const i = body.querySelector('input'); body.querySelector('button').addEventListener('click', () => { key = i.value.trim(); if(!key) return; try{ localStorage.setItem('saideck.giphyKey', key); }catch(e){} tab('giphy'); }); i.focus(); return;
+        body.innerHTML = `<div class="sc-gkey"><span>Use your own GIPHY key instead of SaiDeck's shared one. Make one at <a href="https://developers.giphy.com/dashboard/" target="_blank" rel="noopener">developers.giphy.com</a> → Create an App → API, then paste the key here:</span><input class="sc-gq" placeholder="GIPHY API key" spellcheck="false"><button type="button" class="sc-add">Save key</button></div>`;
+        const i = body.querySelector('input'); body.querySelector('button').addEventListener('click', () => { const k = i.value.trim(); if(!k) return; key = own = k; try{ localStorage.setItem('saideck.giphyKey', k); }catch(e){} tab('giphy'); }); i.focus(); return;
       }
-      body.innerHTML = `<input class="sc-gq" placeholder="Search GIPHY" spellcheck="false"><div class="sc-ggrid"></div><span class="sc-gby">POWERED BY GIPHY</span><button type="button" class="sc-link sc-gchg">change key</button>`;
-      const qi = body.querySelector('input'), grid = body.querySelector('.sc-ggrid'); let t = 0, seq = 0;
-      body.querySelector('.sc-gchg').addEventListener('click', () => { key = ''; try{ localStorage.removeItem('saideck.giphyKey'); }catch(e){} tab('giphy'); });
+      body.innerHTML = `<input class="sc-gq" placeholder="Search GIPHY, then press Enter" spellcheck="false"><div class="sc-ggrid"></div><span class="sc-gby">POWERED BY GIPHY</span><button type="button" class="sc-link sc-gchg">${own ? 'stop using my own key' : 'use my own key'}</button>`;
+      const qi = body.querySelector('input'), grid = body.querySelector('.sc-ggrid'); let seq = 0;
+      body.querySelector('.sc-gchg').addEventListener('click', () => {
+        if(own){ own = ''; key = SC_GIPHY_KEY; try{ localStorage.removeItem('saideck.giphyKey'); }catch(e){} tab('giphy'); }
+        else { key = ''; tab('giphy'); }
+      });
       const load = async () => {
         const q = qi.value.trim(), my = ++seq;
         grid.innerHTML = '<div class="sc-wait">Loading…</div>';
         try{
-          const u = `https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${encodeURIComponent(key)}&limit=30&rating=pg-13${q ? '&q=' + encodeURIComponent(q) : ''}`;
-          const res = await fetch(u); if(res.status === 401 || res.status === 403) throw new Error('key');
-          const j = await res.json(); if(my !== seq) return;
+          const u = `https://api.giphy.com/v1/gifs/${q ? 'search' : 'trending'}?api_key=${encodeURIComponent(key)}&limit=30&rating=pg-13${q ? '&q=' + encodeURIComponent(q.toLowerCase()) : ''}`;
+          // trending is kept 30 minutes, a search 10 (each call counts towards the shared 100 an hour)
+          let j = null; const hit = scGiphyCache.get(u);
+          if(hit && Date.now() - hit.t < (q ? 600e3 : 1800e3)) j = hit.data;
+          else { const res = await fetch(u); if(res.status === 429) throw new Error('busy'); if(res.status === 401 || res.status === 403) throw new Error('key'); j = await res.json(); scGiphyCache.set(u, { t: Date.now(), data: j }); }
+          if(my !== seq) return;
           grid.innerHTML = '';
           for(const g of (j.data || [])){
             const im = g.images || {}, th = (im.fixed_width_small || im.fixed_width || {}).url, full = (im.downsized_medium || im.original || {}).url; if(!th || !full) continue;
@@ -44148,9 +44159,9 @@
             grid.appendChild(b);
           }
           if(!grid.children.length) grid.innerHTML = '<div class="sc-wait">No GIFs found.</div>';
-        }catch(err){ if(my === seq) grid.innerHTML = `<div class="sc-wait">${err.message === 'key' ? 'GIPHY didn\'t accept that key. Press “change key”.' : 'Couldn\'t reach GIPHY.'}</div>`; }
+        }catch(err){ if(my === seq) grid.innerHTML = `<div class="sc-wait">${err.message === 'busy' ? 'GIF search is busy right now (the hourly limit is used up). Try again later, or use Paste link / Upload.' : err.message === 'key' ? (own ? 'GIPHY didn\'t accept your key. Press “stop using my own key”.' : 'GIF search isn\'t available right now. Use Paste link / Upload.') : 'Couldn\'t reach GIPHY.'}</div>`; }
       };
-      qi.addEventListener('input', () => { clearTimeout(t); t = setTimeout(load, 350); }); qi.focus(); load();
+      qi.addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); load(); } }); qi.focus(); load();
     };
     pop.querySelectorAll('.sc-gtabs button').forEach(b => b.addEventListener('click', () => tab(b.dataset.g)));
     tab('giphy');

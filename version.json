@@ -1,6 +1,6 @@
 {
-  "build": 286,
+  "build": 287,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: new chats start with Saichizu and Anonymous."
+  "notes": "Saicord: GIF search (GIPHY) now works for everyone without a key. Press Enter to search."
 }
