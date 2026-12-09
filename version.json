@@ -1,6 +1,6 @@
 {
-  "build": 295,
+  "build": 296,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Trail residue now glides to a stop: falling leaves, petals, snow etc. slow down gently as they land instead of snapping onto the track, and sparkles/embers ease to a halt while they fade into their mark."
+  "notes": "Fixed trail residue jumping to the right after it stops: sparkles, embers, fire and the rest now glide to a stop and fade into their mark exactly where they stopped."
 }
