@@ -8638,7 +8638,9 @@
   // fire, comets…) fade into a mark on the spot.
   const RES_FALL = new Set(['leaves', 'petals', 'snow', 'confetti', 'swords', 'arrows', 'rockpillars', 'water']);
   const RES_BODY = new Set(['leaves', 'petals', 'snow', 'confetti', 'swords', 'arrows', 'rockpillars', 'water', 'bubbles', 'plant', 'hearts', 'notes', 'stars', 'butterflies']);
-  const RES_XFADE = 0.35;        // (s) light fading into its mark
+  const RES_XFADE = 0.35;        // (s) a piece that can't stay fading out once it has stopped
+  const RES_EASE = 0.75;         // (295) (s) gliding to a stop before it rests: its own motion slows to nothing
+  const RES_LIGHT = 0.6;         // (295) (s) light slowing down while it fades into its mark
   const RES_MAX_FALL = 4.5;      // (s) a falling piece that still hasn't landed by then settles where it is
   function trailMarkResidue(p, resPow){
     if(!(resPow > 0) || Math.random() >= Math.min(1, 0.5 * resPow)) return;
@@ -8650,8 +8652,10 @@
   function trailAlpha(p){
     let a;
     if(p.res){
-      if(p.out != null) a = 1 - (p.age - p.out) / RES_XFADE;
-      else a = p.age / p.fin;
+      if(p.kind === 'light') a = 1 - p.setT / RES_LIGHT;
+      else if(p.kind === 'fade') a = 1 - (p.setT - RES_EASE) / RES_XFADE;
+      else if(p.out != null) a = 1 - (p.age - p.out) / RES_XFADE;
+      else a = Math.min(1, p.age / p.fin);
     } else {
       const frac = p.age / p.life;
       a = frac < 0.15 ? frac / 0.15 : 1 - (frac - 0.15) / 0.85;
@@ -8683,9 +8687,9 @@
   // Has this trail element come to rest? fy = how far down its track's clip it is (0 top … 1 bottom).
   // Returns 'body' (leave it on the track exactly as it is), 'light' (fade it into a mark) or null.
   function trailSettle(p, fy){
-    if(!p.res || p.out != null) return null;
+    if(!p.res || p.out != null || p.setT != null) return null;
     if(p.restFrac != null){
-      if(fy >= p.restFrac || p.age >= RES_MAX_FALL) return 'body';
+      if(fy >= p.restFrac - 0.05 || p.age >= RES_MAX_FALL) return 'body';   // (starts slowing a touch above where it rests)
       return null;
     }
     if(p.age < p.settleAt) return null;
@@ -8706,7 +8710,7 @@
       if(look.baseY != null) look.baseY = 0;
       if(look.targetX != null){ look.targetX -= p.x; look.targetY -= p.y; }
       m.look = look;
-    } else m.fin = RES_XFADE * 1000;
+    } else m.fin = RES_LIGHT * 1000;
     t.stuckParticles.push(m);
     t._waveformDirty = true;
     return true;
@@ -9394,41 +9398,24 @@
     // running for as long as any are alive, independent of playback.
     for(let i = sparkleParticles.length-1; i >= 0; i--){
       const p = sparkleParticles[i];
-      p.age += dt;
-      if(p.age >= p.life){ sparkleParticles.splice(i,1); continue; }
-      if(p.res && p.out == null && p.track){
-        // (294) coming to rest on its track → it becomes the residue
+      if(!advanceRenderParticle(p, dt)){ sparkleParticles.splice(i, 1); continue; }
+      if(p.res && p.track && p.out == null){
+        // (294/295) coming to rest on its track: it glides to a stop, then it is the residue
         const t = p.track, idx = tracks.indexOf(t), laneH = tracks.length ? tracks[0].laneEl.offsetHeight : 0;
         if(idx >= 0 && laneH > 0){
           const top = idx * laneH + 8, h = Math.max(1, laneH - 17), fy = (p.y - top) / h;
-          const kind = trailSettle(p, fy);
-          if(kind){
-            const ok = trailLeaveResidue(t, p, kind, residueBucket(t, p.x / pxPerSecond), fy, performance.now(), perfParticles() ? 120 : 600);
-            if(ok && kind === 'body'){ sparkleParticles.splice(i, 1); continue; }
-            p.out = p.age; p.life = p.age + RES_XFADE;    // (light: fades into its mark; or no room → just fades)
+          const cap = perfParticles() ? 120 : 600;
+          if(p.setT == null){
+            const kind = trailSettle(p, fy);
+            if(kind){
+              p.setT = 0; p.kind = kind;
+              if(kind === 'light') trailLeaveResidue(t, p, kind, residueBucket(t, p.x / pxPerSecond), fy, performance.now(), cap);
+            }
+          } else if(p.kind === 'body' && p.setT >= RES_EASE){
+            if(trailLeaveResidue(t, p, 'body', residueBucket(t, p.x / pxPerSecond), fy, performance.now(), cap)){ sparkleParticles.splice(i, 1); continue; }
+            p.kind = 'fade';
           }
         }
-      }
-      if(p.out != null && RES_BODY.has(p.effect) && p.restFrac != null){ continue; }
-      p.x += p.vx*dt;
-      p.y += p.vy*dt;
-      if(NATURE_FX.has(p.effect)) stepNatureParticle(p, dt);
-      else if(p.effect === 'confetti'){ p.vy += 30*dt; p.angle += p.rotSpeed*dt; }
-      else if(p.effect === 'embers'){ p.vy -= 8*dt; p.vx *= (1 - 0.6*dt); }
-      else if(p.effect === 'bubbles'){ p.vy *= (1 - 0.15*dt); }
-      else if(p.effect === 'burning'){ p.vy -= 10*dt; p.vx *= (1 - 0.3*dt); }
-      else if(p.effect === 'plant'){ p.vx += Math.sin(p.age*4 + p.seed)*6*dt; }
-      else if(p.effect === 'swords'){ p.vy += 55*dt; p.angle += p.rotSpeed*dt; }
-      else if(p.effect === 'arrows'){ p.vy += 40*dt; }
-      else if(p.effect === 'rockpillars'){ p.vy += 90*dt; p.angle += p.rotSpeed*dt; }
-      else if(p.effect === 'fire'){ p.vy -= 9*dt; p.vx *= (1 - 0.35*dt); }
-      else if(p.effect === 'water'){ p.vy += 60*dt; }
-      else if(p.effect === 'blackhole'){
-        p.radius *= (1 - 2.4*dt);
-        p.angle += 9*dt;
-        const r = Math.max(0, p.radius);
-        p.x = p.targetX + Math.cos(p.angle)*r;
-        p.y = p.targetY + Math.sin(p.angle)*r*0.6;
       }
     }
     // While a video is rendering the timeline is hidden behind the render
@@ -18792,8 +18779,19 @@
   // video never disturbs what's animating on screen.
   let renderParticles = [];
   function advanceRenderParticle(p, dt){
-    p.age += dt;
-    if(p.age >= p.life) return false;
+    if(p.setT != null){
+      // (295) settling: the piece's own clock runs slower and slower until it stands still
+      p.setT += dt;
+      if(p.kind === 'light' && p.setT >= RES_LIGHT) return false;
+      if(p.kind === 'fade' && p.setT >= RES_EASE + RES_XFADE) return false;
+      const u = Math.min(1, p.setT / (p.kind === 'light' ? RES_LIGHT : RES_EASE));
+      dt *= (1 - u) * (1 - u);
+      if(dt <= 1e-6) return true;
+      p.age += dt;
+    } else {
+      p.age += dt;
+      if(p.age >= p.life) return false;
+    }
     p.x += p.vx*dt;
     p.y += p.vy*dt;
     if(NATURE_FX.has(p.effect)) stepNatureParticle(p, dt);
@@ -20428,21 +20426,21 @@
     for(let i = renderParticles.length - 1; i >= 0; i--){
       const p = renderParticles[i];
       if(p.gone){ renderParticles.splice(i, 1); continue; }
-      if(p.out != null && p.restFrac != null && RES_BODY.has(p.effect)){ p.age += dtSec; if(p.age >= p.life) renderParticles.splice(i, 1); continue; }
       if(!advanceRenderParticle(p, dtSec)){ renderParticles.splice(i, 1); continue; }
-      // (294) coming to rest on its track → it becomes the residue (drawn by the clip from the next frame on;
-      // the piece itself still shows this frame so there's no gap)
+      // (294/295) coming to rest on its track: it glides to a stop, then it is the residue (drawn by the clip from
+      // the next frame on; the piece itself still shows this frame so there's no gap)
       if(trailOn && p.res && p.out == null){
         const rects = clipRects.get(p.track);
         if(rects && rects.length){
           const X = p.x * k, Y = p.y * k;
           const r = rects.find(q => X >= q.x && X <= q.x + q.w) || rects[0];
-          const fy = (Y - r.y) / Math.max(1, r.h);
-          const kind = trailSettle(p, fy);
-          if(kind){
-            const ok = trailLeaveResidue(p.track, p, kind, residueBucket(p.track, viewStart + (X - clipX0) / pps), fy, now, 600);
-            if(ok && kind === 'body') p.gone = true;
-            else { p.out = p.age; p.life = p.age + RES_XFADE; }
+          const fy = (Y - r.y) / Math.max(1, r.h), bi = () => residueBucket(p.track, viewStart + (X - clipX0) / pps);
+          if(p.setT == null){
+            const kind = trailSettle(p, fy);
+            if(kind){ p.setT = 0; p.kind = kind; if(kind === 'light') trailLeaveResidue(p.track, p, kind, bi(), fy, now, 600); }
+          } else if(p.kind === 'body' && p.setT >= RES_EASE){
+            if(trailLeaveResidue(p.track, p, 'body', bi(), fy, now, 600)) p.gone = true;
+            else p.kind = 'fade';
           }
         }
       }
@@ -25071,7 +25069,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 294;                 // ← goes up by one with every published version
+  const SD_BUILD = 295;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

@@ -1,6 +1,6 @@
 {
-  "build": 294,
+  "build": 295,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Trail residue is now the trail itself: leaves, petals, snow and other falling pieces really fall onto the tracks and stay there; sparkles, embers and fire fade into marks where they settle. Trail power 0 = no residue. Residual power sets how many of the trail's pieces stay behind."
+  "notes": "Trail residue now glides to a stop: falling leaves, petals, snow etc. slow down gently as they land instead of snapping onto the track, and sparkles/embers ease to a halt while they fade into their mark."
 }
