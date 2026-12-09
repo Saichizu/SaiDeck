@@ -1,6 +1,6 @@
 {
-  "build": 303,
+  "build": 304,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Merge now joins clips: Ctrl+click two or more pieces (on one track or several) and press Merge — they become one clip. Pieces cut from the same recording join instantly; gaps between pieces become silence."
+  "notes": "Studio skin: the playhead no longer runs over the video between the tracks — it stops above the video and carries on below it."
 }

@@ -21139,7 +21139,10 @@
 
     if(SKN && S.showPlayhead && playheadInView){
       // (297) Studio skin: a plain thin white line from the ruler's knob down to the footer
-      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, 2.4 * u);
+      ctx.save();
+      // (304) not over the video between the tracks: the line stops above it and carries on below it
+      if(typeof vidSlot === 'number' && vidH > 0){ ctx.beginPath(); ctx.rect(0, 0, RENDER_W, RENDER_H); ctx.rect(0, vidY - gap, RENDER_W, vidH + gap); ctx.clip('evenodd'); }
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, 2.4 * u);
       ctx.beginPath(); ctx.moveTo(playheadX, S.showRuler ? rulerY + rulerH * 0.5 : lanesTop); ctx.lineTo(playheadX, contentBottom + 2 * u); ctx.stroke(); ctx.restore();
       hlAdd('playhead', playheadX - 9*u, lanesTop, 18*u, contentBottom - lanesTop);
     } else if(S.showPlayhead && playheadInView){
@@ -25848,7 +25851,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 303;                 // ← goes up by one with every published version
+  const SD_BUILD = 304;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
