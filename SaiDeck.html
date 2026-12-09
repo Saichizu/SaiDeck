@@ -20835,6 +20835,8 @@
       if(rulerH > 0){ withOpac(ctx, rOpac('rulerOpacity'), () => skRuler(ctx, clipX0, rulerY, waveW, rulerH, u, viewStart, pps, pt, rs, playheadX, colW, mapX)); hlAdd('ruler', 0, rulerY, RENDER_W, rulerH); }
       if(S.skinFab !== false) skFab(ctx, u, contentBottom);
       if(skFootH > 0){ skFooter(ctx, u, contentBottom, !!((renderState && renderState.active) || isPlaying || renderOfflineTime != null)); hlAdd('header', 0, contentBottom, RENDER_W, skFootH); }
+      // (298) the bottom margin under it is the footer's black too, so nothing spills out below
+      { const yB = contentBottom + skFootH; if(yB < RENDER_H){ ctx.fillStyle = SK_BG; ctx.fillRect(0, yB, RENDER_W, RENDER_H - yB + 2); } }
       ctx.restore();
     }
     if(!orbitWithCam) drawImageOrbit(ctx, u, laneCamM);

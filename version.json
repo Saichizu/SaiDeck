@@ -2,5 +2,5 @@
   "build": 298,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: sizes and icons now match the phone screenshot exactly, and the header, ruler and footer stay fixed on screen (the camera no longer zooms or crops the time readout or the snap button)."
+  "notes": "Studio skin: sizes and icons now match the phone screenshot, the header, ruler and footer stay fixed on screen (the camera no longer zooms or crops the time readout or the snap button), and the bottom margin is black like the footer so nothing spills out."
 }
