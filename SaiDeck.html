@@ -5578,6 +5578,7 @@
           <span>Studio skin</span>
           <button type="button" class="rec-small-btn skin-lock" id="skinLockBtn">🔒 Unlock</button>
           <label class="switch skin-switch" hidden><input type="checkbox" data-rec="skinOn"><span class="track"></span><span class="knob"></span></label>
+          <span class="skin-icons" hidden><button type="button" class="rec-small-btn" id="skinIconsBtn" title="Icons for the skin: SVG or PNG files (or a .zip of them), named like 'Back arrow', 'Mic purple', 'Fx label'… They can also sit in a 'skin icons' folder in your project folder.">Load icons…</button><span class="rec-unit" id="skinIconsTxt"></span><input type="file" id="skinIconsInput" accept=".svg,.png,.webp,.zip" multiple hidden></span>
           <div class="skin-pw" hidden><input type="password" placeholder="Password" autocomplete="off" spellcheck="false"><button type="button" class="rec-small-btn lit" id="skinPwBtn">OK</button></div>
         </div>
         <div class="rec-subhead">Show on screen</div>
@@ -19563,6 +19564,8 @@
     skinFooter: true, skinFab: true, skinSel: true };
   // ----- icons: each drawn in a w×h box (px), strokes in px -----
   function skIcon(ctx, name, cx, cy, w, h, col, lw){
+    // (299) your icon pack's picture, when it has this one (white ones as they are; coloured ones take the colour asked for)
+    if(skiGet(name)){ const keep = col === '#ffffff' || name === 'bars' || name === 'undo' || name === 'redo' || name === 'record'; if(skiDraw(ctx, name, cx, cy, w, h, keep ? null : 'solid', col)) return; }
     ctx.save(); ctx.translate(cx - w / 2, cy - h / 2); ctx.scale(w / 24, h / 24);
     const L = lw * 24 / w; ctx.lineWidth = L; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const P = (d, fill) => { const p = new Path2D(d); fill ? ctx.fill(p) : ctx.stroke(p); };
@@ -19589,7 +19592,7 @@
       case 'snap':   // a magnet, struck through
         P('M5.4 6.6V13a6.6 6.6 0 0 0 13.2 0V6.6M4.2 2.4h2.4M17.4 2.4h2.4');
         P('M8.4 15.6a3.6 3.6 0 0 0 7 -.6'); P('M3.4 2.6 21 21.4'); break;
-      case 'mic':    // capsule, holder, stem
+      case 'cellMic': case 'mic':    // capsule, holder, stem
         P('M8.4 5.2a3.6 3.6 0 0 1 7.2 0v7a3.6 3.6 0 0 1-7.2 0z'); P('M3.9 11.6a8.1 8.1 0 0 0 16.2 0M12 19.8v3.4'); break;
       case 'tune':   // stacked waves, widening downwards
         ctx.lineWidth = L * 0.9;
@@ -19682,10 +19685,11 @@
     const col = isHex6(t.color) ? t.color : '#b000ff';
     if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.52); ctx.fillRect(x, y, w + Math.max(1, u), h); }
     const vocal = t.icon === 'mic' || !t.icon, s = Math.min(1, h / (171 * u)), cy = y + h / 2, cx = x + 70 * u * Math.min(1, w / (141 * u));
-    if(vocal) skIcon(ctx, 'mic', cx, cy, 40 * u * s, 55 * u * s, col, 5 * u * s);
+    if(vocal) skIcon(ctx, 'cellMic', cx, cy, 40 * u * s, 55 * u * s, col, 5 * u * s);
     else { const g = 50 * u * s; ctx.save(); ctx.translate(cx - g / 2, cy - g / 2); ctx.scale(g / 24, g / 24); ctx.fillStyle = col; for(const p of getRenderIconPaths(t.icon)) ctx.fill(p.path, p.rule); ctx.restore(); }
     if(vocal && h > 60 * u){
       const bw = 50 * u * s, bh = 40 * u * s, bx = x + 20 * u * Math.min(1, w / (141 * u)), by = y + h - bh - 2 * u;
+      if(skiDraw(ctx, 'fx', bx + bw / 2, by + bh / 2, bw, bh, 'two', col)){ ctx.restore(); return; }
       skPill(ctx, bx, by, bw, bh, mixHex('#000000', col, 0.5));
       ctx.fillStyle = mixHex('#000000', col, 0.17); ctx.font = `italic 800 ${Math.round(29 * u * s)}px ${SK_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillText('Fx', bx + bw / 2 - u, by + bh / 2 + u);
@@ -19706,8 +19710,10 @@
     skPill(ctx, 20 * u, r1 - 45 * u, 510 * u, 90 * u, SK_PILL);
     skIcon(ctx, 'mic', 80 * u, r1, 33 * u, 45 * u, '#ffffff', 4.2 * u);
     ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    ctx.font = `500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('+', 175 * u, r1 + 15 * u);
-    ctx.font = `italic 500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('Fx', 200 * u, r1 + 15 * u);
+    if(!skiDraw(ctx, 'plusFx', 210 * u, r1, 74 * u, 45 * u)){
+      ctx.font = `500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('+', 175 * u, r1 + 15 * u);
+      ctx.font = `italic 500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('Fx', 200 * u, r1 + 15 * u);
+    }
     skIcon(ctx, 'tune', 334 * u, r1, 46 * u, 43 * u, '#ffffff', 3.6 * u);
     ctx.font = `600 ${Math.round(35 * u)}px ${SK_FONT}`; ctx.fillText('Pitch', 366 * u, r1 + 13 * u);
     skIcon(ctx, 'fork', 907 * u, r1, 50 * u, 50 * u, '#ffffff', 4.4 * u);
@@ -19715,7 +19721,7 @@
     skIcon(ctx, 'sliders', 70 * u, r2, 50 * u, 55 * u, '#ffffff', 4.4 * u);
     skIcon(ctx, 'undo', 222.5 * u, r2, 50 * u, 48 * u, SK_DIM, 4.4 * u);
     skIcon(ctx, 'skip', 376 * u, r2, 50 * u, 45 * u, '#ffffff', 4.4 * u);
-    ctx.fillStyle = '#f02d1c'; ctx.beginPath(); ctx.arc(W / 2, r2, 55 * u, 0, Math.PI * 2); ctx.fill();
+    if(!skiDraw(ctx, 'record', W / 2, r2, 110 * u, 110 * u)){ ctx.fillStyle = '#f02d1c'; ctx.beginPath(); ctx.arc(W / 2, r2, 55 * u, 0, Math.PI * 2); ctx.fill(); }
     if(playing) skIcon(ctx, 'pause', W / 2 + 164 * u, r2, 34.5 * u, 45 * u, '#ffffff', 4.4 * u);
     else skIcon(ctx, 'play', W / 2 + 166 * u, r2, 40 * u, 45 * u, '#ffffff', 4.4 * u);
     skIcon(ctx, 'redo', W - 222.5 * u, r2, 50 * u, 48 * u, SK_DIM, 4.4 * u);
@@ -19728,6 +19734,99 @@
     ctx.save(); ctx.fillStyle = SK_PILL; ctx.beginPath(); ctx.arc(cx, cy, 60 * u, 0, Math.PI * 2); ctx.fill();
     skIcon(ctx, 'note', cx, cy, 50 * u, 50 * u, '#ffffff', 4.4 * u); ctx.restore();
   }
+
+  // ---------- (299) Studio skin: your own icon pack ----------
+  // The skin draws the pictures from an icon pack when there is one: the project folder's "skin icons" folder,
+  // or icons loaded with "Load icons…" (kept in this browser). Each file is matched by its name; anything
+  // missing falls back to the skin's own drawn icon. Nothing of the pack is built into SaiDeck itself.
+  const SKI = { img: new Map(), loading: null, n: 0, from: '' };
+  const SKI_NAMES = { back: 'back arrow', bars: 'waveform tab', quill: 'feather tab', hex: 'hexagon settings tab', cloud: 'cloud upload', node: 'automation curve',
+    snap: 'magnet snap off', mic: 'mic bottom', cellMic: 'mic purple', cellMicG: 'mic green', fx: 'fx label', plusFx: 'plus fx', tune: 'autopitch', fork: 'tuning fork',
+    phones: 'headphones', sliders: 'mixer sliders', undo: 'undo', redo: 'redo', skip: 'skip back', record: 'record', pause: 'pause', play: 'play', metro: 'metronome', note: 'add track' };
+  const SKI_RE = /\.(svg|png|webp)$/i;
+  function skiNorm(n){ return String(n).replace(/\.[^.]+$/, '').toLowerCase().replace(/[_\-]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+  async function skiLoad(force){
+    if(SKI.loading && !force) return SKI.loading;
+    SKI.loading = (async () => {
+      const files = new Map(); let from = '';
+      try{ if(projectFolderHandle){ let d = null; for(const nm of ['skin icons', 'Skin icons', 'skin-icons', 'icons']){ try{ d = await projectFolderHandle.getDirectoryHandle(nm); break; }catch(e){} }
+        if(d){ const walk = async (dir) => { for await (const [n, h] of dir.entries()){ if(h.kind === 'file' && SKI_RE.test(n)){ const k = skiNorm(n); if(!files.has(k) || /\.svg$/i.test(n)) files.set(k, await h.getFile()); } else if(h.kind === 'directory') await walk(h); } }; await walk(d); if(files.size) from = 'your project folder'; } } }catch(e){}
+      try{ const recs = await scTx('media', 'readonly', st => st.getAll(IDBKeyRange.bound('skinicon:', 'skinicon:￿'))); for(const r of recs || []){ const k = skiNorm(r.name); if(!files.has(k)){ files.set(k, r.blob); from = from || 'this browser'; } } }catch(e){}
+      const img = new Map();
+      await Promise.all([...files].map(([k, blob]) => new Promise((res) => {
+        const url = URL.createObjectURL(blob), im = new Image();
+        im.onload = () => { try{ im._bb = skiInk(im); }catch(e){} img.set(k, im); res(); }; im.onerror = () => { URL.revokeObjectURL(url); res(); }; im.src = url;
+      })));
+      SKI.img = img; SKI.n = img.size; SKI.from = from; SKI.tint.clear();
+      try{ skinPanelSync(); }catch(e){}
+      return img.size;
+    })();
+    return SKI.loading;
+  }
+  async function skiImport(fileList){
+    let all = [];
+    for(const f of fileList){ if(/\.zip$/i.test(f.name)){ try{ const zipped = await scUnzipAny(f); all = all.concat(zipped); }catch(e){ toast("Couldn't open that zip."); } } else if(SKI_RE.test(f.name)) all.push(f); }
+    for(const f of all) await scMediaPut({ id: 'skinicon:' + skiNorm(f.name), blob: f, type: f.type || (/\.svg$/i.test(f.name) ? 'image/svg+xml' : 'image/png'), name: f.name });
+    toast(all.length ? `Loaded ${all.length} icon${all.length > 1 ? 's' : ''} for the Studio skin.` : 'No icons found in that.', 2400);
+    await skiLoad(true);
+  }
+  // a .zip of icons (svg / png), stored or deflated
+  async function scUnzipAny(file){
+    const buf = new Uint8Array(await file.arrayBuffer()), dv = new DataView(buf.buffer), out = [];
+    let e = buf.length - 22; while(e >= 0 && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if(e < 0) throw new Error('not a zip');
+    let p = dv.getUint32(e + 16, true); const n = dv.getUint16(e + 10, true);
+    for(let i = 0; i < n; i++){
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), lo = dv.getUint32(p + 42, true);
+      const name = new TextDecoder().decode(buf.subarray(p + 46, p + 46 + nl)); p += 46 + nl + xl + cl;
+      if(name.endsWith('/') || !SKI_RE.test(name) || /(^|\/)__MACOSX\//.test(name)) continue;
+      const start = lo + 30 + dv.getUint16(lo + 26, true) + dv.getUint16(lo + 28, true), raw = buf.subarray(start, start + csize);
+      let data = raw; if(method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()); else if(method !== 0) continue;
+      const base = name.split('/').pop(), ext = base.split('.').pop().toLowerCase();
+      out.push(new File([data], base, { type: ext === 'svg' ? 'image/svg+xml' : 'image/' + ext }));
+    }
+    // (an SVG and a PNG of the same icon: the SVG wins)
+    const best = new Map(); for(const f of out){ const k = skiNorm(f.name), cur = best.get(k); if(!cur || /\.svg$/i.test(f.name)) best.set(k, f); }
+    return [...best.values()];
+  }
+  // where the picture's ink really is (files often have empty space round the icon): fitted by that, not the file's edges
+  function skiInk(im){
+    const nw = im.naturalWidth || 64, nh = im.naturalHeight || 64, k = 512 / Math.max(nw, nh), W = Math.round(nw * k), H = Math.round(nh * k);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, W, H);
+    const D = g.getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for(let y = 0; y < H; y++) for(let x = 0; x < W; x++) if(D[(y * W + x) * 4 + 3] > 24){ if(x < x0) x0 = x; if(x > x1) x1 = x; if(y < y0) y0 = y; if(y > y1) y1 = y; }
+    if(x1 < 0) return null;
+    return { x: x0 / k, y: y0 / k, w: (x1 - x0 + 1) / k, h: (y1 - y0 + 1) / k, nw, nh };
+  }
+  function skiGet(key){ const nm = SKI_NAMES[key]; return nm ? SKI.img.get(nm) || null : null; }
+  // pictures in another colour (made once at the size they show): 'solid' = one colour; 'two' = the Fx badge's two shades
+  SKI.tint = new Map();
+  function skiTinted(im, w, h, mode, col){
+    const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h)), key = (im.src || '').slice(-24) + '|' + W + 'x' + H + '|' + mode + '|' + col;
+    const hit = SKI.tint.get(key); if(hit) return hit;
+    if(SKI.tint.size > 200) SKI.tint.clear();
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+    g.drawImage(im, 0, 0, W, H);
+    if(mode === 'solid'){ g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, W, H); }
+    else if(mode === 'two'){
+      // the badge's darker shade → the track colour darkened a lot, the lighter shade → half way
+      const d = g.getImageData(0, 0, W, H), D = d.data, [a0, b0, c0] = hexToRgb(mixHex('#000000', col, 0.17)), [a1, b1, c1] = hexToRgb(mixHex('#000000', col, 0.5));
+      for(let i = 0; i < D.length; i += 4){ if(!D[i + 3]) continue; const L = (D[i] + D[i + 1] + D[i + 2]) / 3, t = Math.max(0, Math.min(1, (L - 37) / (88 - 37))); D[i] = a0 + (a1 - a0) * t; D[i + 1] = b0 + (b1 - b0) * t; D[i + 2] = c0 + (c1 - c0) * t; }
+      g.putImageData(d, 0, 0);
+    }
+    SKI.tint.set(key, c); return c;
+  }
+  // draw the pack's icon fitted inside a w×h box (keeping its shape); false when the pack doesn't have it
+  function skiDraw(ctx, key, cx, cy, w, h, mode, col){
+    const im = skiGet(key); if(!im || !im.naturalWidth) return false;
+    const bb = im._bb || { x: 0, y: 0, w: im.naturalWidth, h: im.naturalHeight, nw: im.naturalWidth, nh: im.naturalHeight };
+    const r = Math.min(w / bb.w, h / bb.h), fw = bb.nw * r, fh = bb.nh * r;          // (the whole file at the scale that makes its ink fill the box)
+    const x = cx - (bb.x + bb.w / 2) * r, y = cy - (bb.y + bb.h / 2) * r;
+    const src = mode ? skiTinted(im, fw, fh, mode, col) : im;
+    ctx.drawImage(src, x, y, fw, fh);
+    return true;
+  }
+
 
   // switching the skin on puts its own layout in place (what was there before comes back when it's off)
   const SK_KEEP = Object.keys(SK_PRESET).concat(['laneBg']);
@@ -19745,6 +19844,8 @@
     const ok = SKIN.ok;
     row.querySelector('.skin-lock').hidden = ok;
     row.querySelector('.skin-switch').hidden = !ok;
+    row.querySelector('.skin-icons').hidden = !ok;
+    const it = document.getElementById('skinIconsTxt'); if(it) it.textContent = SKI.n ? `${SKI.n} icons · ${SKI.from}` : 'drawn icons';
     document.querySelectorAll('[data-skin-only]').forEach(el => { el.hidden = !(ok && recSettings.skinOn); });
   }
   function skinAskPassword(){
@@ -19810,6 +19911,7 @@
     // Header at the top, then the ruler just above the tracks. Header: the
     // singer list on the left, the clock on the right.
     const SKN = skinOn();
+    if(SKN && SKI.folder !== projectFolderHandle){ SKI.folder = projectFolderHandle; skiLoad(true); }
     const rulerH = S.showRuler ? (SKN ? SK_H.ruler : 34) * u : 0;
     const hs = Math.max(0.3, (S.headerScale || 100) / 100);
     const headerH = S.showHeader ? (SKN ? SK_H.header : 74) * u * hs : 0;
@@ -21951,6 +22053,8 @@
   { const lb = document.getElementById('skinLockBtn'), ob = document.getElementById('skinPwBtn'), row = document.getElementById('skinRow');
     if(lb) lb.addEventListener('click', skinAskPassword);
     if(ob) ob.addEventListener('click', skinSubmitPassword);
+    const ib = document.getElementById('skinIconsBtn'), ii = document.getElementById('skinIconsInput');
+    if(ib && ii){ ib.addEventListener('click', () => ii.click()); ii.addEventListener('change', async () => { if(ii.files && ii.files.length) await skiImport([...ii.files]); ii.value = ''; }); }
     if(row) row.querySelector('.skin-pw input').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); skinSubmitPassword(); } else if(e.key === 'Escape'){ row.querySelector('.skin-pw').hidden = true; } });
     skinPanelSync(); }
 
@@ -25343,7 +25447,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 298;                 // ← goes up by one with every published version
+  const SD_BUILD = 299;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

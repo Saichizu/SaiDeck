@@ -1,6 +1,6 @@
 {
-  "build": 298,
+  "build": 299,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: sizes and icons now match the phone screenshot, the header, ruler and footer stay fixed on screen (the camera no longer zooms or crops the time readout or the snap button), and the bottom margin is black like the footer so nothing spills out."
+  "notes": "Studio skin can use your own icon pack: put the icons in a 'skin icons' folder in your project folder (or use Load icons… in the Studio skin row). Each icon is fitted to its exact spot; the mic and Fx badge take each track's colour."
 }
