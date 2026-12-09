@@ -4444,6 +4444,16 @@
   .rec-tab[data-page="video"], .rec-page[data-page="video"]{--sec:#ff8a4c;}
   .rec-tab[data-page="lyrics"], .rec-page[data-page="lyrics"]{--sec:#f5d04a;}
   .rec-tab[data-page="master"], .rec-page[data-page="master"]{--sec:#4fd1ff;}
+  .forge-btn{height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#ff8a3d,#ff3d6e);border:none;box-shadow:0 4px 16px rgba(255,90,80,.35);} .forge-btn[hidden]{display:none;} .forge-btn:disabled{opacity:.6;}
+  .forge-bolt{font-size:14px;filter:drop-shadow(0 0 4px rgba(255,220,120,.8));}
+  .forge-card{position:fixed;right:16px;bottom:16px;z-index:2147482100;width:300px;padding:10px 12px 12px;border-radius:14px;background:linear-gradient(180deg,#1f1a1d,#151316);border:1px solid #3a2f35;box-shadow:0 18px 50px rgba(0,0,0,.55);color:#eee;font:12.5px/1.35 'Inter',sans-serif;animation:cfPop .2s cubic-bezier(.2,.9,.3,1.2);}
+  .forge-h{display:flex;align-items:center;gap:7px;margin-bottom:8px;} .forge-h b{flex:1;font:800 13.5px 'Manrope',sans-serif;} .forge-logo{width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ff8a3d,#ff3d6e);font-size:13px;}
+  .forge-x{all:unset;cursor:pointer;color:#9a9097;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;} .forge-x:hover{background:rgba(255,255,255,.08);color:#fff;}
+  .forge-job{padding:7px 0;border-top:1px solid rgba(255,255,255,.06);} .forge-n{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;}
+  .forge-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;} .forge-bar i{display:block;height:100%;background:linear-gradient(90deg,#ff8a3d,#ff3d6e);transition:width .4s;}
+  .forge-job.done .forge-bar i{background:#3ecf8e;} .forge-job.error .forge-bar i{background:#e5484d;width:100% !important;}
+  .forge-s{display:flex;align-items:center;gap:8px;margin-top:5px;color:#b3a9ae;font-size:11.5px;} .forge-s span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .forge-b{all:unset;cursor:pointer;padding:3px 9px;border-radius:7px;background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:11.5px;} .forge-b:hover{background:rgba(255,255,255,.16);}
   input[type=range].sd-reset-pop{animation:sdResetPop .35s ease;} @keyframes sdResetPop{40%{filter:brightness(1.6) drop-shadow(0 0 6px var(--sec, #8ea1ff));}}
   .vl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
   .vl-card{border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.025);overflow:hidden;} .vl-card.off{opacity:.55;}
@@ -5480,6 +5490,7 @@
     </div>
     <div class="rec-top-grow"></div>
     <div class="rec-top-render">
+    <button type="button" class="render-btn forge-btn" id="forgeRenderBtn" hidden title="Render in the background with SaiForge"><span class="forge-bolt">⚡</span><span>SaiForge</span></button>
     <button type="button" class="render-btn primary rec-render-btn" id="recRenderBtn"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg><span>Render video</span></button>
     <span class="rec-foot-info" id="recFootInfo"></span>
     </div>
@@ -21139,6 +21150,7 @@
           const slowest = w > d + g ? 'encoding' : (g > d ? 'handing frames to the encoder' : 'drawing');
           renderTimeText.textContent = fmtTime(done / fps) + ' / ' + fmtTime(b - a);
           renderProgressFill.style.width = Math.min(100, done / totalFrames * 100) + '%';
+          if(window.saiforge){ try{ window.saiforge.progress({ state: 'rendering', progress: done / totalFrames, frame: done, total: totalFrames, speed, eta: left, label: encLabel }); }catch(e){} }
           renderStatusText.textContent =
             `${encLabel} · frame ${done} of ${totalFrames} · ${speed.toFixed(1)}× real-time · about ${fmtTime(left).replace(/\.\d$/, '')} left\n` +
             `Per frame: drawing ${d.toFixed(0)} ms · handing to encoder ${g.toFixed(0)} ms · waiting on encoder ${w.toFixed(0)} ms — slowest part: ${slowest}`;
@@ -21239,6 +21251,7 @@
     const ext = st.ext || 'mp4';
     const rangeTag = st.customRange ? `_${fmtTime(st.rangeStart).replace(/[:.]/g, '-')}_to_${fmtTime(st.rangeEnd).replace(/[:.]/g, '-')}` : '';
     const filename = sanitizeFileName(st.fileName || sessionName || 'session') + rangeTag + `_${RENDER_W}x${RENDER_H}` + '.' + ext;
+    if(window.saiforge){ FORGE.result = true; blob.arrayBuffer().then(buf => window.saiforge.done({ name: filename, ext, data: buf })).catch(e => window.saiforge.fail(String(e))); URL.revokeObjectURL(url); return; }
 
     renderTitleText.textContent = 'Render complete';
     renderDot.style.display = 'none';
@@ -22345,12 +22358,14 @@
     renderParticles = [];
     syncRecControls();
     try{ vlRenderUI(); }catch(e){}
+    try{ forgeWatch(true); }catch(e){}
     resetRecView();
     try{ rgOnOpen(); }catch(e){}
     requestAnimationFrame(sizeRecPreview);
     if(!recPreviewRaf) recPreviewRaf = requestAnimationFrame(recPreviewStep);
   }
   function closeRecPanel(){
+    try{ forgeWatch(false); }catch(e){}
     if(!recPanel.classList.contains('open')) return;
     recPanel.classList.remove('open');
     refreshPlaybackSource();
@@ -25000,7 +25015,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 291;                 // ← goes up by one with every published version
+  const SD_BUILD = 292;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -26924,7 +26939,7 @@
   // open the dashboard when SaiDeck starts (after the folder has had its chance to reconnect by itself)
   setTimeout(() => {
     try{ sessionStorage.removeItem('sd.goOnline'); }catch(e){}
-    try{ if(/[?&]from=bandlab\b/.test(location.search)) editorEnter(); else if(localStorage.getItem('sd.dash.skip') !== '1') sdLaunch(); }catch(e){ sdLaunch(); }   // (279: opened by SaiDeck Link: straight to the editor)
+    try{ if(window.saiforge){ editorEnter(); setTimeout(forgeWorker, 300); } else if(/[?&]from=bandlab\b/.test(location.search)) editorEnter(); else if(localStorage.getItem('sd.dash.skip') !== '1') sdLaunch(); }catch(e){ sdLaunch(); }   // (279: opened by SaiDeck Link: straight to the editor)
   }, 0);
   function chatRenderSetup(fromSettings){
     const name = chatName();
@@ -43796,6 +43811,152 @@
     cv.addEventListener('pointerup', up, true); cv.addEventListener('pointercancel', up, true);
   }
 
+
+
+  // =====================================================================
+  // (292) SaiForge: the desktop helper. When it's running on this computer, Render can hand the project to it:
+  // SaiForge renders in the background (not slowed down like a hidden browser tab), converts any video to a fast
+  // format first, and saves the finished file straight into its renders folder.
+  //   · here (the browser): find it (http://127.0.0.1:47613), send the job, show its progress
+  //   · inside SaiForge (window.saiforge exists): load the job and render it, reporting back
+  // =====================================================================
+  const FORGE = { url: 'http://127.0.0.1:47613', online: false, info: null, timer: 0, jobs: new Map(), card: null };
+  async function forgeProbe(){
+    if(window.saiforge) return false;
+    try{
+      const r = await fetch(FORGE.url + '/ping', { signal: AbortSignal.timeout(900), cache: 'no-store' });
+      const j = await r.json(); FORGE.online = !!(j && j.app === 'SaiForge'); FORGE.info = j;
+    }catch(e){ FORGE.online = false; FORGE.info = null; }
+    forgeShowButton();
+    return FORGE.online;
+  }
+  function forgeShowButton(){
+    const b = document.getElementById('forgeRenderBtn'); if(!b) return;
+    b.hidden = !FORGE.online;
+    if(FORGE.online && FORGE.info){ b.title = `Render in the background with SaiForge${FORGE.info.nvenc ? ' (NVIDIA graphics card)' : ''} — saved to ${FORGE.info.outDir || 'its renders folder'}`; }
+  }
+  // look for SaiForge while the Render panel is open
+  function forgeWatch(on){ clearInterval(FORGE.timer); if(on && !window.saiforge){ forgeProbe(); FORGE.timer = setInterval(forgeProbe, 8000); } }
+  // the job: the project (as its saved file), every audio and video file it needs, and the Freedit in use
+  async function forgeBuildJob(){
+    const session = serializeSession(), files = [];
+    const used = new Set(), uniq = (nm) => { let n = sanitizeFileName(nm || 'file') || 'file', i = 1; const dot = n.lastIndexOf('.'), b = dot > 0 ? n.slice(0, dot) : n, x = dot > 0 ? n.slice(dot) : ''; while(used.has(n.toLowerCase())) n = `${b} (${++i})${x}`; used.add(n.toLowerCase()); return n; };
+    tracks.forEach((t, i) => {
+      const e = session.tracks[i]; if(!e) return;
+      let bytes = t.audioRaw, mime = t.audioMime || '';
+      if(!bytes && t.buffer){ const w = audioBufferToWav(t.buffer); bytes = w instanceof ArrayBuffer ? w : w; mime = 'audio/wav'; }
+      if(!bytes) return;
+      const ext = (t.audioFileName && t.audioFileName.includes('.')) ? t.audioFileName.split('.').pop() : (/wav/.test(mime) ? 'wav' : /mpeg|mp3/.test(mime) ? 'mp3' : /mp4|m4a|aac/.test(mime) ? 'm4a' : /ogg/.test(mime) ? 'ogg' : /flac/.test(mime) ? 'flac' : 'bin');
+      const nm = uniq(`track${i + 1}.${ext}`);
+      e.audioFileName = nm; delete e.audioDataUrl;
+      files.push({ role: 'audio', name: nm, type: mime, blob: bytes instanceof Blob ? bytes : new Blob([bytes]) });
+    });
+    if(masterAudio && session.renderAudio){
+      let f = null; try{ f = await findRenderAudio(masterAudio.name, masterAudio.fileName); }catch(e){}
+      if(!f && masterAudio.buffer){ const w = audioBufferToWav(masterAudio.buffer); f = new File([w], (masterAudio.name || 'song').replace(/\.[^.]+$/, '') + '.wav', { type: 'audio/wav' }); }
+      if(f){ const nm = uniq(f.name || masterAudio.name); session.renderAudio.fileName = nm; session.renderAudio.name = masterAudio.name; files.push({ role: 'audio', name: nm, type: f.type, blob: f }); }
+    }
+    if(projVideo && projVideo.file && session.video){ const nm = uniq(projVideo.fileName || projVideo.name); session.video.fileName = nm; files.push({ role: 'video', name: nm, type: projVideo.file.type, blob: projVideo.file }); }
+    if(session.videoLayers){ session.videoLayers.forEach((s, i) => { const L = VL.list[i]; if(!L || !L.file) return; const nm = uniq(L.fileName || L.name); s.fileName = nm; files.push({ role: 'video', name: nm, type: L.file.type, blob: L.file }); }); }
+    const freedits = [];
+    try{ const fm = recSettings.freeditMode; if(fm && FD_INSTALLED[fm]){ const all = await fdDbAll(); const rec = (all || []).find(r => r.id === fm); if(rec && rec.src) freedits.push(rec.src); } }catch(e){}
+    const manifest = { v: 1, app: 'saideck', build: SD_BUILD, name: sessionName || 'SaiDeck video', appUrl: location.href.split('#')[0].split('?')[0],
+      preset: currentRenderPreset().key, range: exportRange(), session, freedits,
+      files: files.map(f => ({ role: f.role, name: f.name, type: f.type || '', size: f.blob.size })) };
+    const json = new TextEncoder().encode(JSON.stringify(manifest)), head = new Uint8Array(4); new DataView(head.buffer).setUint32(0, json.length, true);
+    return { body: new Blob([head, json, ...files.map(f => f.blob)]), manifest };
+  }
+  async function forgeSend(){
+    if(!tracks.length){ toast('Open a project with tracks first.'); return; }
+    if(!(await forgeProbe())){ toast("SaiForge isn't running on this computer — open SaiForge, then try again.", 4200); return; }
+    const btn = document.getElementById('forgeRenderBtn'); if(btn) btn.disabled = true;
+    try{
+      const { body, manifest } = await forgeBuildJob();
+      toast(`Sending “${manifest.name}” to SaiForge (${(body.size / 1048576).toFixed(0)} MB)…`, 2500);
+      const r = await fetch(FORGE.url + '/job', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream' }, body });
+      const j = await r.json(); if(!r.ok || !j.id) throw new Error(j && j.error || ('HTTP ' + r.status));
+      FORGE.jobs.set(j.id, { id: j.id, name: manifest.name, state: 'queued', progress: 0 });
+      forgeCard(); forgePoll();
+      toast('SaiForge has it — it renders in the background. You can keep working.', 3200);
+    }catch(err){ console.error(err); toast(`Couldn't send it to SaiForge: ${err.message || err}`, 4500); }
+    finally{ if(btn) btn.disabled = false; }
+  }
+  // the little progress card (bottom right) while SaiForge works
+  let forgePollT = 0;
+  function forgePoll(){
+    clearTimeout(forgePollT);
+    const live = [...FORGE.jobs.values()].filter(j => !/done|error|cancelled/.test(j.state));
+    if(!live.length) return;
+    forgePollT = setTimeout(async () => {
+      for(const j of live){ try{ const r = await fetch(`${FORGE.url}/job/${j.id}`, { cache: 'no-store' }); if(r.ok) Object.assign(j, await r.json()); }catch(e){ j.state = 'error'; j.message = 'SaiForge stopped answering.'; } }
+      forgeCard(); forgePoll();
+    }, 1000);
+  }
+  function forgeCard(){
+    let c = FORGE.card;
+    if(!c){ c = FORGE.card = document.createElement('div'); c.className = 'forge-card'; document.body.appendChild(c); }
+    const jobs = [...FORGE.jobs.values()].slice(-4);
+    if(!jobs.length){ c.remove(); FORGE.card = null; return; }
+    c.innerHTML = `<div class="forge-h"><span class="forge-logo">⚡</span><b>SaiForge</b><button type="button" class="forge-x" title="Hide">✕</button></div>` + jobs.map(j => {
+      const pct = Math.round((j.progress || 0) * 100), st = j.state;
+      const label = st === 'done' ? 'Done — saved' : st === 'error' ? (j.message || 'Something went wrong') : st === 'cancelled' ? 'Cancelled' : st === 'preparing' ? (j.message || 'Getting ready…') : st === 'queued' ? 'Waiting its turn…' : `${pct}%${j.speed ? ` · ${j.speed.toFixed(1)}× real-time` : ''}${j.eta ? ` · about ${fmtTime(j.eta).replace(/\.\d$/, '')} left` : ''}`;
+      return `<div class="forge-job ${st}" data-id="${j.id}"><div class="forge-n"></div><div class="forge-bar"><i style="width:${st === 'done' ? 100 : pct}%"></i></div><div class="forge-s"><span></span>${st === 'done' ? '<button type="button" class="forge-b" data-do="open">Show file</button>' : /done|error|cancelled/.test(st) ? '' : '<button type="button" class="forge-b" data-do="cancel">Cancel</button>'}</div></div>`;
+    }).join('');
+    jobs.forEach(j => { const row = c.querySelector(`.forge-job[data-id="${j.id}"]`); if(!row) return; row.querySelector('.forge-n').textContent = j.name; row.querySelector('.forge-s span').textContent = j.state === 'done' && j.out ? `Done — ${j.out.split(/[\\/]/).pop()}` : (j.state === 'error' ? (j.message || 'Something went wrong') : row.querySelector('.forge-s span').textContent || ''); });
+    jobs.forEach(j => { const row = c.querySelector(`.forge-job[data-id="${j.id}"] .forge-s span`); if(row && j.state !== 'done' && j.state !== 'error'){ const pct = Math.round((j.progress || 0) * 100); row.textContent = j.state === 'cancelled' ? 'Cancelled' : j.state === 'preparing' ? (j.message || 'Getting ready…') : j.state === 'queued' ? 'Waiting its turn…' : `${pct}%${j.speed ? ` · ${j.speed.toFixed(1)}× real-time` : ''}${j.eta ? ` · about ${fmtTime(j.eta).replace(/\.\d$/, '')} left` : ''}`; } });
+    c.querySelector('.forge-x').onclick = () => { for(const [k, j] of FORGE.jobs) if(/done|error|cancelled/.test(j.state)) FORGE.jobs.delete(k); c.remove(); FORGE.card = null; };
+    c.querySelectorAll('[data-do]').forEach(b => b.onclick = async () => { const id = b.closest('.forge-job').dataset.id; try{ await fetch(`${FORGE.url}/job/${id}/${b.dataset.do}`, { method: 'POST' }); }catch(e){} if(b.dataset.do === 'cancel'){ const j = FORGE.jobs.get(id); if(j) j.state = 'cancelled'; forgeCard(); } });
+  }
+
+  // ---------- inside SaiForge: load the job and render it ----------
+  // a stand-in project folder holding the job's files (audio/, video/), so the normal loading code finds them
+  function forgeFolder(files){
+    const mkFile = (name, file) => ({ kind: 'file', name, getFile: async () => file, createWritable: async () => ({ write: async () => {}, close: async () => {}, abort: async () => {} }), isSameEntry: async (o) => o && o.name === name, queryPermission: async () => 'granted', requestPermission: async () => 'granted' });
+    const mkDir = (name) => {
+      const kids = new Map();
+      const d = { kind: 'directory', name, _kids: kids,
+        getDirectoryHandle: async (n, o) => { let k = kids.get(n); if(!k || k.kind !== 'directory'){ if(!(o && o.create) && !k) throw new DOMException('not found', 'NotFoundError'); k = mkDir(n); kids.set(n, k); } return k; },
+        getFileHandle: async (n, o) => { let k = kids.get(n); if(!k){ if(!(o && o.create)) throw new DOMException('not found', 'NotFoundError'); k = mkFile(n, new File([], n)); kids.set(n, k); } return k; },
+        removeEntry: async (n) => { kids.delete(n); },
+        entries: async function*(){ for(const [n, k] of kids) yield [n, k]; },
+        values: async function*(){ for(const k of kids.values()) yield k; },
+        keys: async function*(){ for(const n of kids.keys()) yield n; },
+        [Symbol.asyncIterator]: async function*(){ for(const [n, k] of kids) yield [n, k]; },
+        isSameEntry: async (o) => o === d, queryPermission: async () => 'granted', requestPermission: async () => 'granted', resolve: async () => null };
+      return d;
+    };
+    const root = mkDir('SaiForge job');
+    const sub = (n) => { let k = root._kids.get(n); if(!k){ k = mkDir(n); root._kids.set(n, k); } return k; };
+    for(const f of files){ const dir = sub(f.role === 'video' ? 'video' : 'audio'); dir._kids.set(f.name, mkFile(f.name, new File([f.data], f.name, { type: f.type || '' }))); }
+    return root;
+  }
+  async function forgeWorker(){
+    const F = window.saiforge;
+    window.alert = () => {}; window.confirm = () => true; window.prompt = () => null;
+    const toast0 = toast; toast = function(msg, ms){ try{ F.log(String(msg)); FORGE.lastErr = String(msg); }catch(e){} return toast0.apply(this, arguments); };
+    try{
+      const job = await F.job(); const M = job.manifest;
+      F.progress({ state: 'preparing', message: 'Loading the project…' });
+      for(const src of (M.freedits || [])){ try{ fdActivate(src); }catch(e){ F.log('Freedit: ' + e.message); } }
+      projectFolderHandle = forgeFolder(job.files); projectAudioDirHandle = null;
+      await applySessionData(M.session);
+      if(M.session.renderAudio && M.session.renderAudio.name){ try{ await restoreRenderAudio(M.session.renderAudio.name, M.session.renderAudio.fileName); }catch(e){} }
+      // (wait for pictures, videos and Freedit art to settle)
+      for(let i = 0; i < 40; i++){ await new Promise(r => setTimeout(r, 100)); if(!projVideo || projVideo.preview && projVideo.preview.readyState >= 2) break; }
+      if(M.preset){ const p = RENDER_PRESETS.find(x => x.key === M.preset); if(p){ try{ renderPresetKey = p.key; }catch(e){} } }
+      if(M.range && M.range.custom){ markIn = M.range.a; markOut = M.range.b; }
+      editorEnter();
+      openRecPanel();
+      await new Promise(r => setTimeout(r, 400));
+      F.progress({ state: 'rendering', progress: 0 });
+      FORGE.result = null;
+      await startVideoRender(M.preset ? (RENDER_PRESETS.find(x => x.key === M.preset) || currentRenderPreset()) : currentRenderPreset());
+      for(let i = 0; i < 36000 && renderState && renderState.active; i++) await new Promise(r => setTimeout(r, 200));
+      if(!FORGE.result) F.fail(FORGE.lastErr || 'The render stopped before it finished.');
+    }catch(err){ console.error(err); F.fail(err && err.message || String(err)); }
+  }
+
+  { const fb = document.getElementById('forgeRenderBtn'); if(fb) fb.addEventListener('click', (e) => { e.currentTarget.blur(); forgeSend(); }); }
   // (291) double-click any slider to put it back to its default
   document.addEventListener('dblclick', (e) => {
     const r = e.target && e.target.closest ? e.target.closest('input[type=range]') : null; if(!r || r.disabled) return;

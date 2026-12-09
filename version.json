@@ -1,6 +1,6 @@
 {
-  "build": 291,
+  "build": 292,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Portrait videos give the side panels more room (every tab fits). Double-click any slider to reset it. Long track names are shortened in the video track picker."
+  "notes": "New: SaiForge, a free helper app for Windows. With it running, Render shows a ⚡ SaiForge button that renders your video in the background (full speed, even while you use SaiDeck) and saves it to Videos\\SaiForge."
 }
