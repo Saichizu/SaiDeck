@@ -1,6 +1,6 @@
 {
-  "build": 292,
+  "build": 293,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "New: SaiForge, a free helper app for Windows. With it running, Render shows a ⚡ SaiForge button that renders your video in the background (full speed, even while you use SaiDeck) and saves it to Videos\\SaiForge."
+  "notes": "SaiForge fixes: a new render no longer waits minutes after you cancel one, the card says what it's waiting for, and SaiForge gives up quickly (with a clear message) if the page it opens is out of date."
 }
