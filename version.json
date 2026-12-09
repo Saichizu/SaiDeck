@@ -1,6 +1,6 @@
 {
-  "build": 299,
+  "build": 300,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin can use your own icon pack: put the icons in a 'skin icons' folder in your project folder (or use Load icons… in the Studio skin row). Each icon is fitted to its exact spot; the mic and Fx badge take each track's colour."
+  "notes": "Studio skin: the top (title, header, ruler) and the bottom (footer and the margin under it) are now each one solid block, so no thin line of the tracks can show through between them."
 }

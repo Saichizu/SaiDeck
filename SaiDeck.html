@@ -20932,6 +20932,10 @@
       ctx.save(); ctx.setTransform(M0);
       let R = null; try{ if(camHL) R = M0.inverse().multiply(camHL); }catch(e){ R = null; }
       const ry = rulerY + rulerH / 2, mapX = R ? ((x) => R.a * x + R.c * ry + R.e) : null;
+      // (300) one solid black block behind the whole top (title → ruler) and one behind the footer and the margin under it,
+      // so no thin line of the tracks shows where two bands meet (the preview draws at a fraction of a pixel there)
+      { const yA = titleH > 0 ? titleY : headerH > 0 ? headerY : rulerY, yB = rulerY + rulerH; if(yB > yA){ ctx.fillStyle = SK_BG; ctx.fillRect(0, Math.floor(yA), RENDER_W, Math.ceil(yB - Math.floor(yA)) + 1); } }
+      if(skFootH > 0){ ctx.fillStyle = SK_BG; ctx.fillRect(0, Math.floor(contentBottom) - 1, RENDER_W, RENDER_H - Math.floor(contentBottom) + 3); }
       if(titleH > 0){ const ta = rOpac('titleOpacity'); ctx.save(); ctx.globalAlpha *= ta; skTitle(ctx, titleY, titleH, u); ctx.restore(); hlAdd('title', 0, titleY, RENDER_W, titleH); }
       if(headerH > 0){ skHeader(ctx, headerY, headerH, u); hlAdd('header', 0, headerY, RENDER_W, headerH); }
       if(rulerH > 0){ withOpac(ctx, rOpac('rulerOpacity'), () => skRuler(ctx, clipX0, rulerY, waveW, rulerH, u, viewStart, pps, pt, rs, playheadX, colW, mapX)); hlAdd('ruler', 0, rulerY, RENDER_W, rulerH); }
@@ -25447,7 +25451,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 299;                 // ← goes up by one with every published version
+  const SD_BUILD = 300;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
