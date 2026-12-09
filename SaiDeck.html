@@ -23450,8 +23450,19 @@
   const videoWipeOn = () => recSettings.videoEnd === 'wipe';
   const VIDEO_WIPE_SEC = 0.9;
   function videoOutAt(T){
-    const end = videoEndSec(); if(!isFinite(end) || videoWipeOn()) return 0;
+    // (306) the crop's "Fade out over" works whatever "When it ends" is set to: with Fade out it fades and then the
+    // tracks close up; with Wipe away it fades while the tracks wipe over it; with None it fades and its place stays
     const fo = videoFadeOutSec > 0 ? videoFadeOutSec : 0;
+    const mode = recSettings.videoEnd;
+    if(mode !== 'fade' && mode != null && !(fo > 0)) return 0;
+    let end;
+    if(mode === 'none'){
+      if(!projVideo || projVideo.isImage) return 0;
+      const len = videoLenSec > 0 ? videoLenSec : Math.max(0, (Number(projVideo.dur) || 0) - videoStartSec);
+      if(!(len > 0.05)) return 0;
+      end = videoDelaySec + Math.max(0.05, len - VIDEO_END_LEAD);
+    } else end = videoEndSec();
+    if(!isFinite(end)) return 0;
     const f = fo > 0 ? Math.max(0, Math.min(1, (T - (end - fo)) / fo)) : (T >= end ? 1 : 0);
     return f * f * (3 - 2 * f);
   }
@@ -25851,7 +25862,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 305;                 // ← goes up by one with every published version
+  const SD_BUILD = 306;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

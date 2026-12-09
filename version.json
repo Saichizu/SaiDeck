@@ -1,6 +1,6 @@
 {
-  "build": 305,
+  "build": 306,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: the bar numbers on the ruler are smaller and less tall."
+  "notes": "Video › Crop › Fade out over works again with every 'When it ends' choice: Fade out (fades, then the tracks close up), Wipe away (fades while the tracks wipe over it) and None (fades, its place stays)."
 }
