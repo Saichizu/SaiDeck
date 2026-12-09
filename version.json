@@ -1,6 +1,6 @@
 {
-  "build": 300,
+  "build": 301,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: the top (title, header, ruler) and the bottom (footer and the margin under it) are now each one solid block, so no thin line of the tracks can show through between them."
+  "notes": "Box-select clips: drag on empty track space to pick clips on several tracks, then drag them sideways to move them in time, or up/down to move them into other tracks (locks to up/down and snaps lane by lane). Moving clips into a lane where they don't overlap merges them into that track. One Ctrl+Z undoes it."
 }
