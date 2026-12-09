@@ -1,6 +1,6 @@
 {
-  "build": 293,
+  "build": 294,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "SaiForge fixes: a new render no longer waits minutes after you cancel one, the card says what it's waiting for, and SaiForge gives up quickly (with a clear message) if the page it opens is out of date."
+  "notes": "Trail residue is now the trail itself: leaves, petals, snow and other falling pieces really fall onto the tracks and stay there; sparkles, embers and fire fade into marks where they settle. Trail power 0 = no residue. Residual power sets how many of the trail's pieces stay behind."
 }

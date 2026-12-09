@@ -7156,6 +7156,13 @@
   // with the track's own color (t.color), never a hardcoded hue, so a
   // stuck mark never clashes with the playhead/dim overlay.
   function drawStuckParticle(ctx, p, px, py, dpr, now2, sr, sg, sb){
+    if(p.look){
+      ctx.save(); ctx.translate(px, py); ctx.scale(dpr, dpr);
+      drawTrailParticle(ctx, p.look, p.look.strength !== undefined ? Math.min(1, p.look.strength) : 1);
+      ctx.restore();
+      return;
+    }
+    if(p.fin){ const f = Math.min(1, (now2 - p.spawnTs) / p.fin); if(f < 1){ ctx.globalAlpha *= f; } }
     const twinkle = 0.55 + 0.45 * Math.sin(now2 / 260 + p.seed * 7);
     const rgba = (r,g,b,a) => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
     const size = p.size * dpr;
@@ -8622,6 +8629,89 @@
     drawNatureShape(ctx, p.effect, p.x, p.y, p.size, p.angle, p.color, a, p.age, p.seed, p.double);
   }
 
+  // ---------- (294) Residue comes from the trail itself ----------
+  // Every residual mark is a trail element that came to rest: with the trail at 0 there's nothing to leave behind.
+  // Residual power = the share of trail elements that settle (100% → half of them, 200% → all).
+  // Falling things (leaves, petals, snow, confetti, swords, arrows, rocks, drops) fall until they land on the track,
+  // then stay there exactly as they landed. The rest settle where they are partway through their flight: solid
+  // things (bubbles, hearts, notes, stars, butterflies, sprouts) freeze in place; light/energy (sparkles, embers,
+  // fire, comets…) fade into a mark on the spot.
+  const RES_FALL = new Set(['leaves', 'petals', 'snow', 'confetti', 'swords', 'arrows', 'rockpillars', 'water']);
+  const RES_BODY = new Set(['leaves', 'petals', 'snow', 'confetti', 'swords', 'arrows', 'rockpillars', 'water', 'bubbles', 'plant', 'hearts', 'notes', 'stars', 'butterflies']);
+  const RES_XFADE = 0.35;        // (s) light fading into its mark
+  const RES_MAX_FALL = 4.5;      // (s) a falling piece that still hasn't landed by then settles where it is
+  function trailMarkResidue(p, resPow){
+    if(!(resPow > 0) || Math.random() >= Math.min(1, 0.5 * resPow)) return;
+    p.res = true; p.fin = Math.max(0.04, 0.15 * p.life);
+    if(RES_FALL.has(p.effect)){ p.restFrac = 0.5 + Math.random() * 0.42; p.life = Math.max(p.life, RES_MAX_FALL + 0.5); }
+    else p.settleAt = p.life * (0.45 + Math.random() * 0.2);
+  }
+  // how see-through a trail element is right now
+  function trailAlpha(p){
+    let a;
+    if(p.res){
+      if(p.out != null) a = 1 - (p.age - p.out) / RES_XFADE;
+      else a = p.age / p.fin;
+    } else {
+      const frac = p.age / p.life;
+      a = frac < 0.15 ? frac / 0.15 : 1 - (frac - 0.15) / 0.85;
+    }
+    return Math.max(0, Math.min(1, a)) * (p.strength !== undefined ? p.strength : 1);
+  }
+  function drawTrailParticle(ctx, p, a){
+    switch(p.effect){
+      case 'comet': drawCometParticle(ctx, p, a); break;
+      case 'confetti': drawConfettiParticle(ctx, p, a); break;
+      case 'bubbles': drawBubbleParticle(ctx, p, a); break;
+      case 'embers': drawEmberParticle(ctx, p, a); break;
+      case 'exploding': drawExplodingParticle(ctx, p, a); break;
+      case 'burning': drawBurningParticle(ctx, p, a); break;
+      case 'blackhole': drawBlackholeParticle(ctx, p, a); break;
+      case 'plant': drawPlantParticle(ctx, p, a); break;
+      case 'swords': drawSwordParticle(ctx, p, a); break;
+      case 'arrows': drawArrowParticle(ctx, p, a); break;
+      case 'lightning': drawLightningParticle(ctx, p, a); break;
+      case 'rockpillars': drawRockPillarParticle(ctx, p, a); break;
+      case 'wind': drawWindParticle(ctx, p, a); break;
+      case 'fire': drawFireParticle(ctx, p, a); break;
+      case 'water': drawWaterParticle(ctx, p, a); break;
+      case 'butterflies': case 'fireflies': case 'petals': case 'leaves':
+      case 'snow': case 'hearts': case 'stars': case 'notes': drawNatureParticle(ctx, p, a); break;
+      default: drawSparkleParticle(ctx, p, a);
+    }
+  }
+  // Has this trail element come to rest? fy = how far down its track's clip it is (0 top … 1 bottom).
+  // Returns 'body' (leave it on the track exactly as it is), 'light' (fade it into a mark) or null.
+  function trailSettle(p, fy){
+    if(!p.res || p.out != null) return null;
+    if(p.restFrac != null){
+      if(fy >= p.restFrac || p.age >= RES_MAX_FALL) return 'body';
+      return null;
+    }
+    if(p.age < p.settleAt) return null;
+    return RES_BODY.has(p.effect) ? 'body' : 'light';
+  }
+  // where on the track's own waveform a song time is (a fractional bucket), or null in a gap / outside the clip
+  function residueBucket(t, songTime){
+    const st = srcTimeAt(t, songTime - (t.offset || 0));
+    if(st < 0 || !t.buffer || !(t.buffer.duration > 0)) return null;
+    return Math.max(0, Math.min(1, st / t.buffer.duration)) * (t.peaks.buckets - 1);
+  }
+  // leave the mark; false when it can't (outside the clip, too many marks already)
+  function trailLeaveResidue(t, p, kind, bi, yFrac, nowMs, cap){
+    if(bi == null || t.stuckParticles.length >= cap) return false;
+    const m = { bi, yFrac: Math.max(0.04, Math.min(0.96, yFrac)), size: p.size, seed: p.seed, effect: p.effect, spawnTs: nowMs };
+    if(kind === 'body'){
+      const look = Object.assign({}, p); delete look.track; look.x = 0; look.y = 0;
+      if(look.baseY != null) look.baseY = 0;
+      if(look.targetX != null){ look.targetX -= p.x; look.targetY -= p.y; }
+      m.look = look;
+    } else m.fin = RES_XFADE * 1000;
+    t.stuckParticles.push(m);
+    t._waveformDirty = true;
+    return true;
+  }
+
   function makeTrailParticle(effect, x, y, laneTop, laneH, intensity, color){
     if(NATURE_FX.has(effect)) return makeNatureParticle(effect, x, y, laneTop, laneH, intensity);
     const clamped = Math.min(1, intensity);
@@ -8881,18 +8971,7 @@
       // how long it can hang around (fading out near the end) so a long
       // playthrough can't let this array grow forever and eat into frame
       // time — resetAftermath() still wipes everything early on pause/stop.
-      if(resPow > 0 && t.stuckParticles.length < (perfParticles() ? 120 : 600) && Math.random() < Math.min(1, intensity * 1.8) * 0.75 * resPow * (perfParticles() ? 0.4 : 1)){
-        const bi = Math.max(0, currentBi - Math.floor(Math.random() * 8));
-        t.stuckParticles.push({
-          bi,
-          yFrac: 0.12 + Math.random() * 0.76,
-          size: (1.3 + Math.random() * 2.2) * (0.5 + 0.5 * resPow),
-          seed: Math.random() * 10,
-          effect: pickTrailEffect(pool, effect),
-          spawnTs: performance.now()
-        });
-        t._waveformDirty = true;
-      }
+      // (294) the residue is no longer sprinkled here: it's what the trail particles below leave when they settle
 
       // With a harmony pool, spawn at the pool's average rate and give each
       // particle one member's effect, so the mix is by share of particles.
@@ -8908,6 +8987,7 @@
       const x = playX - (2 + Math.random() * 9);
       const sp = makeTrailParticle(pe, x, y, laneTop, laneH, intensity, t.color);
       sp.track = t;
+      if(t.stuckParticles.length < (perfParticles() ? 120 : 600)) trailMarkResidue(sp, resPow);
       sparkleParticles.push(sp);
     });
     const maxP = perfParticles() ? 180 : 600;
@@ -9288,31 +9368,9 @@
       }
       ctx.clip();
       for(const p of list){
-        const frac = p.age / p.life;
-        let alpha = frac < 0.15 ? frac/0.15 : 1 - (frac-0.15)/0.85;
-        alpha = Math.max(0, Math.min(1, alpha));
-        const a = alpha * (p.strength !== undefined ? p.strength : 1);
+        const a = trailAlpha(p);
         if(a <= 0.02) continue;
-        switch(p.effect){
-          case 'comet': drawCometParticle(ctx, p, a); break;
-          case 'confetti': drawConfettiParticle(ctx, p, a); break;
-          case 'bubbles': drawBubbleParticle(ctx, p, a); break;
-          case 'embers': drawEmberParticle(ctx, p, a); break;
-          case 'exploding': drawExplodingParticle(ctx, p, a); break;
-          case 'burning': drawBurningParticle(ctx, p, a); break;
-          case 'blackhole': drawBlackholeParticle(ctx, p, a); break;
-          case 'plant': drawPlantParticle(ctx, p, a); break;
-          case 'swords': drawSwordParticle(ctx, p, a); break;
-          case 'arrows': drawArrowParticle(ctx, p, a); break;
-          case 'lightning': drawLightningParticle(ctx, p, a); break;
-          case 'rockpillars': drawRockPillarParticle(ctx, p, a); break;
-          case 'wind': drawWindParticle(ctx, p, a); break;
-          case 'fire': drawFireParticle(ctx, p, a); break;
-          case 'water': drawWaterParticle(ctx, p, a); break;
-          case 'butterflies': case 'fireflies': case 'petals': case 'leaves':
-          case 'snow': case 'hearts': case 'stars': case 'notes': drawNatureParticle(ctx, p, a); break;
-          default: drawSparkleParticle(ctx, p, a);
-        }
+        drawTrailParticle(ctx, p, a);
       }
       ctx.restore();
     }
@@ -9338,6 +9396,20 @@
       const p = sparkleParticles[i];
       p.age += dt;
       if(p.age >= p.life){ sparkleParticles.splice(i,1); continue; }
+      if(p.res && p.out == null && p.track){
+        // (294) coming to rest on its track → it becomes the residue
+        const t = p.track, idx = tracks.indexOf(t), laneH = tracks.length ? tracks[0].laneEl.offsetHeight : 0;
+        if(idx >= 0 && laneH > 0){
+          const top = idx * laneH + 8, h = Math.max(1, laneH - 17), fy = (p.y - top) / h;
+          const kind = trailSettle(p, fy);
+          if(kind){
+            const ok = trailLeaveResidue(t, p, kind, residueBucket(t, p.x / pxPerSecond), fy, performance.now(), perfParticles() ? 120 : 600);
+            if(ok && kind === 'body'){ sparkleParticles.splice(i, 1); continue; }
+            p.out = p.age; p.life = p.age + RES_XFADE;    // (light: fades into its mark; or no room → just fades)
+          }
+        }
+      }
+      if(p.out != null && RES_BODY.has(p.effect) && p.restFrac != null){ continue; }
       p.x += p.vx*dt;
       p.y += p.vy*dt;
       if(NATURE_FX.has(p.effect)) stepNatureParticle(p, dt);
@@ -9376,7 +9448,7 @@
     // Trail changes only happen near the playhead (glow / marks of the last
     // few seconds), so only that strip is repainted; tracks scrolled out of
     // view wait until they're scrolled back in.
-    const backPx = (Math.max(GLOW_MAX_AGE_MS, STUCK_MAX_AGE_MS) / 1000) * pxPerSecond + 40;
+    const backPx = (Math.max(GLOW_MAX_AGE_MS, STUCK_MAX_AGE_MS) / 1000 + RES_MAX_FALL) * pxPerSecond + 120;
     const playX = playheadVisualX == null ? playheadTime * pxPerSecond : playheadVisualX;
     for(const t of tracks){
       if(t._waveformDirty && !offscreen){
@@ -18745,31 +18817,9 @@
     return true;
   }
   function drawRenderParticle(ctx, p){
-    const frac = p.age / p.life;
-    let alpha = frac < 0.15 ? frac/0.15 : 1 - (frac-0.15)/0.85;
-    alpha = Math.max(0, Math.min(1, alpha));
-    const a = alpha * (p.strength !== undefined ? p.strength : 1);
+    const a = trailAlpha(p);
     if(a <= 0.02) return;
-    switch(p.effect){
-      case 'comet': drawCometParticle(ctx, p, a); break;
-      case 'confetti': drawConfettiParticle(ctx, p, a); break;
-      case 'bubbles': drawBubbleParticle(ctx, p, a); break;
-      case 'embers': drawEmberParticle(ctx, p, a); break;
-      case 'exploding': drawExplodingParticle(ctx, p, a); break;
-      case 'burning': drawBurningParticle(ctx, p, a); break;
-      case 'blackhole': drawBlackholeParticle(ctx, p, a); break;
-      case 'plant': drawPlantParticle(ctx, p, a); break;
-      case 'swords': drawSwordParticle(ctx, p, a); break;
-      case 'arrows': drawArrowParticle(ctx, p, a); break;
-      case 'lightning': drawLightningParticle(ctx, p, a); break;
-      case 'rockpillars': drawRockPillarParticle(ctx, p, a); break;
-      case 'wind': drawWindParticle(ctx, p, a); break;
-      case 'fire': drawFireParticle(ctx, p, a); break;
-      case 'water': drawWaterParticle(ctx, p, a); break;
-      case 'butterflies': case 'fireflies': case 'petals': case 'leaves':
-      case 'snow': case 'hearts': case 'stars': case 'notes': drawNatureParticle(ctx, p, a); break;
-      default: drawSparkleParticle(ctx, p, a);
-    }
+    drawTrailParticle(ctx, p, a);
   }
   // Same spawn rules as the live spawnSparkles() (same chance per frame,
   // same position within the lane), but done in the on-screen app's own
@@ -18799,6 +18849,7 @@
       const x = vX - (2 + Math.random() * 9);
       const rp = makeTrailParticle(pe, x, y, vTop, vH, intensity, t.color);
       rp.track = t;
+      if(t.stuckParticles.length < 600) trailMarkResidue(rp, residualPowerOf(t));
       renderParticles.push(rp);
     }
     if(renderParticles.length > 900) renderParticles.splice(0, renderParticles.length - 900);
@@ -20375,7 +20426,26 @@
     // each one clipped to its own track's clip so it never spills into the
     // tracks around it.
     for(let i = renderParticles.length - 1; i >= 0; i--){
-      if(!advanceRenderParticle(renderParticles[i], dtSec)) renderParticles.splice(i, 1);
+      const p = renderParticles[i];
+      if(p.gone){ renderParticles.splice(i, 1); continue; }
+      if(p.out != null && p.restFrac != null && RES_BODY.has(p.effect)){ p.age += dtSec; if(p.age >= p.life) renderParticles.splice(i, 1); continue; }
+      if(!advanceRenderParticle(p, dtSec)){ renderParticles.splice(i, 1); continue; }
+      // (294) coming to rest on its track → it becomes the residue (drawn by the clip from the next frame on;
+      // the piece itself still shows this frame so there's no gap)
+      if(trailOn && p.res && p.out == null){
+        const rects = clipRects.get(p.track);
+        if(rects && rects.length){
+          const X = p.x * k, Y = p.y * k;
+          const r = rects.find(q => X >= q.x && X <= q.x + q.w) || rects[0];
+          const fy = (Y - r.y) / Math.max(1, r.h);
+          const kind = trailSettle(p, fy);
+          if(kind){
+            const ok = trailLeaveResidue(p.track, p, kind, residueBucket(p.track, viewStart + (X - clipX0) / pps), fy, now, 600);
+            if(ok && kind === 'body') p.gone = true;
+            else { p.out = p.age; p.life = p.age + RES_XFADE; }
+          }
+        }
+      }
     }
     if(!trailOn) renderParticles.length = 0;
     const byTrack = new Map();
@@ -20789,21 +20859,7 @@
     }
     ts.lastDamageBi = currentBi;
     if(intensity < 0.035) return;
-    if(resPow > 0 && ts.stuck.length < 600){
-      const perTick = Math.min(1, Math.min(1, intensity * 1.8) * 0.75 * resPow);
-      const expected = perTick * dt * 60;
-      let n = Math.floor(expected) + (Math.random() < expected % 1 ? 1 : 0);
-      while(n-- > 0 && ts.stuck.length < 600){
-        ts.stuck.push({
-          bi: Math.max(0, currentBi - Math.floor(Math.random() * 8)),
-          yFrac: 0.12 + Math.random() * 0.76,
-          size: (1.3 + Math.random() * 2.2) * (0.5 + 0.5 * resPow),
-          seed: Math.random() * 10,
-          effect: pickTrailEffect(harmonyEffectPool(t, T), effect),
-          spawnTs: T * 1000
-        });
-      }
-    }
+    // (294) residue: left by the render's own trail particles as they settle (renderFrameDraw)
   }
 
   // Fast yield to the event loop so the page stays responsive between frames.
@@ -25015,7 +25071,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 293;                 // ← goes up by one with every published version
+  const SD_BUILD = 294;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
