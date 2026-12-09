@@ -20054,11 +20054,11 @@
     const xL = Math.max(0, M(x0)), tA = viewStart - 2 * bar, tB = viewStart + (W / Math.max(0.0001, Math.abs(M(x0 + 100) - M(x0)) / 100)) / pps + 2 * bar;
     ctx.save(); ctx.beginPath(); ctx.rect(xL, y, W - xL, h); ctx.clip();
     ctx.strokeStyle = '#5a5a5e'; ctx.lineWidth = Math.max(1, 1.7 * U); ctx.fillStyle = SK_GREY;
-    ctx.font = `400 ${Math.round(26 * U)}px ${SK_FONT}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    ctx.font = `400 ${Math.round(21 * U)}px ${SK_FONT}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';   // (305) smaller, and drawn a bit squat below
     for(let j = Math.floor(tA / sub); j <= Math.ceil(tB / sub); j++){
       const t = j * sub, x = M(x0 + (t - viewStart) * pps);
       if(x < xL - 60 * U || x > W + 2) continue;
-      if(j % 4 === 0){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.stroke(); if(t >= 0) ctx.fillText(String(Math.round(t / bar) + 1), x + 7 * U, y + 9 * U); }
+      if(j % 4 === 0){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.stroke(); if(t >= 0){ ctx.save(); ctx.translate(x + 6 * U, y + 10 * U); ctx.scale(1, 0.86); ctx.fillText(String(Math.round(t / bar) + 1), 0, 0); ctx.restore(); } }
       else { ctx.beginPath(); ctx.moveTo(x, y + h - 16 * U); ctx.lineTo(x, y + h); ctx.stroke(); }
     }
     ctx.restore();
@@ -25851,7 +25851,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 304;                 // ← goes up by one with every published version
+  const SD_BUILD = 305;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

@@ -1,6 +1,6 @@
 {
-  "build": 304,
+  "build": 305,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: the playhead no longer runs over the video between the tracks — it stops above the video and carries on below it."
+  "notes": "Studio skin: the bar numbers on the ruler are smaller and less tall."
 }
