@@ -1,6 +1,6 @@
 {
-  "build": 296,
+  "build": 297,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Fixed trail residue jumping to the right after it stops: sparkles, embers, fire and the rest now glide to a stop and fade into their mark exactly where they stopped."
+  "notes": "New hidden Studio skin (Render › Timeline › Studio skin, unlocked with a password): a phone recording studio's look, with header, ruler, slim left panel, tinted clips, footer with the transport, and the playhead fixed in the middle while the tracks scroll. Title, Header, Ruler, Track icons, Footer and the add button can each be switched off."
 }

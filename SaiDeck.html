@@ -5112,6 +5112,13 @@
 .vk-chip b{font-weight:600;color:#ffd36b}.vk-chip.on{border-color:#ffd36b;background:rgba(255,211,107,.15)}
 .vk-chip button{border:0;background:rgba(255,255,255,.1);color:inherit;width:18px;height:18px;border-radius:50%;cursor:pointer;line-height:1;padding:0}
 .vk-chip button:hover{background:#e8263a}.vk-empty{font-size:12px;opacity:.6}
+  /* (297) Studio skin row */
+  .skin-row{ flex-wrap: wrap; gap: 8px; }
+  .skin-row .skin-pw{ display: flex; gap: 6px; width: 100%; }
+  .skin-row .skin-pw[hidden]{ display: none; }
+  .skin-row .skin-pw input{ flex: 1; min-width: 0; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.14); background: rgba(0,0,0,.25); color: inherit; font: inherit; }
+  .skin-row .skin-pw input.bad{ border-color: #e5484d; animation: skinShake .3s; }
+  @keyframes skinShake{ 25%{ transform: translateX(-4px); } 75%{ transform: translateX(4px); } }
 </style>
 
 <div class="app" style="--sidebar-w:250px;--lane-h:92px;">
@@ -5567,10 +5574,19 @@
         <div class="rec-row rs" data-rec-row="zoom" data-hl="clips ruler"><span>Zoom</span><input type="range" min="20" max="600" step="5" data-rec="zoom"><span class="rec-val" data-rec-val="zoom"></span></div>
         <div class="rec-btn-row" data-rec-row="zoomMatch" data-hl="clips ruler"><button type="button" class="rec-small-btn" id="recMatchZoomBtn">Match the timeline's zoom</button></div>
         <div class="rec-hint">The view always follows the playhead and keeps it centred.</div>
+        <div class="rec-row skin-row" id="skinRow" data-hl="frame" title="A hidden look: a phone recording studio's screen (header, ruler, left panel, footer), with the playhead staying in the middle while the tracks scroll">
+          <span>Studio skin</span>
+          <button type="button" class="rec-small-btn skin-lock" id="skinLockBtn">🔒 Unlock</button>
+          <label class="switch skin-switch" hidden><input type="checkbox" data-rec="skinOn"><span class="track"></span><span class="knob"></span></label>
+          <div class="skin-pw" hidden><input type="password" placeholder="Password" autocomplete="off" spellcheck="false"><button type="button" class="rec-small-btn lit" id="skinPwBtn">OK</button></div>
+        </div>
         <div class="rec-subhead">Show on screen</div>
         <div class="rec-chips">
           <label class="rec-row rec-toggle rec-chip" style="--chip:#c56bff" data-hl="title" title="A band above the header with the SaiDeck logo"><span>Title</span><span class="switch"><input type="checkbox" data-rec="titleOn"><span class="track"></span><span class="knob"></span></span></label>
           <label class="rec-row rec-toggle rec-chip" style="--chip:#5aa9ff" data-hl="header" title="The header at the top: the singers and the clock"><span>Header</span><span class="switch"><input type="checkbox" data-rec="showHeader"><span class="track"></span><span class="knob"></span></span></label>
+          <label class="rec-row rec-toggle rec-chip" style="--chip:#ee2b1c" data-hl="header" data-skin-only hidden title="Studio skin: the footer at the bottom, with the tool pill and the transport buttons"><span>Footer</span><span class="switch"><input type="checkbox" data-rec="skinFooter"><span class="track"></span><span class="knob"></span></span></label>
+          <label class="rec-row rec-toggle rec-chip" style="--chip:#8a8a8f" data-hl="header" data-skin-only hidden title="Studio skin: the round add-a-track button floating above the footer"><span>Add button</span><span class="switch"><input type="checkbox" data-rec="skinFab"><span class="track"></span><span class="knob"></span></span></label>
+          <label class="rec-row rec-toggle rec-chip" style="--chip:#00c47a" data-hl="lanes" data-skin-only hidden title="Studio skin: the first track looks selected (its lane tinted in its colour)"><span>First track selected</span><span class="switch"><input type="checkbox" data-rec="skinSel"><span class="track"></span><span class="knob"></span></span></label>
           <label class="rec-row rec-toggle rec-chip" style="--chip:#35d0b8" data-hl="ruler" title="The time ruler above the tracks. On: the left icon panel starts at the ruler. Off: the left icon panel runs the full height of the frame (through the top safe margin too). Either way it runs down through the bottom margin to the frame's edge."><span>Timeline ruler</span><span class="switch"><input type="checkbox" data-rec="showRuler"><span class="track"></span><span class="knob"></span></span></label>
           <label class="rec-row rec-toggle rec-chip" style="--chip:#ffb547" data-hl="column"><span>Track icons</span><span class="switch"><input type="checkbox" data-rec="showIcons"><span class="track"></span><span class="knob"></span></span></label>
           <label class="rec-row rec-toggle rec-chip" style="--chip:#ff7ab6" data-hl="names"><span>Track names</span><span class="switch"><input type="checkbox" data-rec="showNames"><span class="track"></span><span class="knob"></span></span></label>
@@ -14952,6 +14968,12 @@
     bg: '#08080a',
     bgGrad: '',           // a gradient template instead of the plain colour ('' = plain)
     showHeader: true,
+    skinOn: false,        // (297) Studio skin (needs the password)
+    skinFooter: true,     // its footer (tool pill + transport)
+    skinFab: true,        // its round add-a-track button over the footer
+    skinSel: true,        // the first track shown selected (highlighted lane)
+    skinBpm: 120,         // tempo for its bar numbers
+    skinPrev: null,
     titleOn: false,       // Title band above the header: the SaiDeck logo
     titleSize: 100,       // %
     titleOpacity: 100,    // %
@@ -15313,6 +15335,7 @@
     BGV.pat = g.createPattern(BGV.c, 'repeat'); BGV.on = !!BGV.pat;
   }
   function bgPaint(){
+    if(skinOn()) return SK_BG;
     if(BGV.on) return BGV.pat;
     const S = recSettings, G = bgGradOf(S);
     if(!G) return S.bg;
@@ -15380,6 +15403,7 @@
   var rClipBaseAlpha = null;   // (inside a see-through clip: the alpha the track image is drawn with)
   function drawRenderTrackCell(ctx, t, x, y, w, h, u, iconSize, harm){ withOpac(ctx, rOpac('panelOpacity'), () => drawRenderTrackCell0(ctx, t, x, y, w, h, u, iconSize, harm)); }
   function drawRenderTrackCell0(ctx, t, x, y, w, h, u, iconSize, harm){
+    if(skinOn()) return skCell(ctx, t, x, y, w, h, u, recSettings.skinSel !== false && tracks[0] === t);
     ctx.save();
     ctx.fillStyle = rT.cell;
     ctx.fillRect(x, y, w, h);
@@ -15535,6 +15559,7 @@
     sdEmblemImg();
   }catch(e){}
   function drawRenderHeader(ctx, y0, h, u, hs, pt, rs){
+    if(skinOn()) return skHeader(ctx, y0, h, u);
     const S = recSettings;
     ctx.save();
     ctx.fillStyle = rT.ov(.03);
@@ -15647,6 +15672,7 @@
   // Time ruler above the tracks, on the same time → x mapping as the lanes.
   function drawRenderRuler(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW){ withOpac(ctx, rOpac('rulerOpacity'), () => drawRenderRuler0(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW)); }
   function drawRenderRuler0(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW){
+    if(skinOn()) return skRuler(ctx, x0, y0, w, h, u, viewStart, pps, Math.max(rs, renderNowTime), rs, playheadX, colW);
     ctx.save();
     ctx.fillStyle = rT.ruler;
     ctx.fillRect(0, y0, RENDER_W, h);
@@ -18515,7 +18541,8 @@
     ctx.save();
     roundRectPath(ctx, clipX, clipY, clipW, clipH, radius);
     const bandLab = brightClips && isHex6(t.color), BC = bandLab && contrastClips ? bandColors(t.color) : null;
-    const clipFill = BC ? BC.body : bandLab ? mixHex(rT.dark ? '#14171b' : rT.lane, t.color, 0.48) : rT.clipFill(t.color, rT.dark ? 0.2 : 0.24);
+    const skC = skinOn() && isHex6(t.color);
+    const clipFill = skC ? mixHex('#000000', t.color, 0.5) : BC ? BC.body : bandLab ? mixHex(rT.dark ? '#14171b' : rT.lane, t.color, 0.48) : rT.clipFill(t.color, rT.dark ? 0.2 : 0.24);
     ctx.fillStyle = clipFill;
     const bare = FR.bare || 0, fa = (1 - 0.6 * (FR.glass || 0)) * (1 - bare);   // (Frieren: glassy, the land behind; bare in a fight)
     if(fa < 0.999){ if(fa > 0.001){ ctx.save(); ctx.globalAlpha *= fa; ctx.fill(); ctx.restore(); } }
@@ -18526,7 +18553,7 @@
     if(VLF.byTrack.size){ const vg = VLF.byTrack.get(t); if(vg && !vg.L.over) vlInClip(ctx, t, clipFill, clipX, clipY, clipW, clipH); }
     // the waveform keeps the track colour unless it would vanish into the clip
     // (bright clips: a darker shade of it, like the timeline)
-    t._waveInk = BC ? BC.ink : bandLab ? mixHex(t.color, '#ffffff', 0.1)
+    t._waveInk = skC ? t.color : BC ? BC.ink : bandLab ? mixHex(t.color, '#ffffff', 0.1)
       : rT.dark ? null : inkOn(t.color, clipFill.charAt(0) === '#' ? clipFill : rT.lane, 1.9);
 
     // Waveform (live dispMaxs/dispMins, so aftermath scarring shows too).
@@ -19515,6 +19542,197 @@
     for(const [c, x, y] of FDM.strips) ctx.drawImage(c, x, y);
     ctx.restore();
   }
+  // ---------- (297) Studio skin: the layout and motion of a phone recording studio ----------
+  // A hidden look, unlocked with a password. The frame gets a phone studio's dark screen: a title on top, a
+  // header with a back button, a three-tab switcher and an upload button; a ruler with the time readout; a slim
+  // left panel with each track's icon (and an Fx badge on vocals); clips as rounded blocks tinted in the track's
+  // colour with the waveform in full colour; the playhead fixed in the middle while the tracks scroll under it;
+  // and a footer with the tool pill and the transport buttons. Title, Header, Ruler, Track icons and Footer can
+  // each be switched off in the render panel. All icons are simple shapes drawn here.
+  const SKIN = { ok: (() => { try{ return localStorage.getItem('sd.skin.ok') === '1'; }catch(e){ return false; } })() };
+  function skinOn(){ return !!(recSettings.skinOn && SKIN.ok); }
+  function skinUnlock(pw){
+    const norm = (s) => String(s || '').trim().toLowerCase().replace(/[\s“”"']+/g, ' ').trim();
+    if(norm(pw) !== 'say cheese') return false;
+    SKIN.ok = true; try{ localStorage.setItem('sd.skin.ok', '1'); }catch(e){}
+    return true;
+  }
+  const SK_BG = '#000000', SK_PILL = '#1c1c1f', SK_GREY = '#8a8a8f', SK_DIM = '#4a4a4f';
+  const SK_H = { title: 86, header: 118, ruler: 64, footer: 330 };   // (px at 1080)
+  const skFooterH = (u) => (skinOn() && recSettings.skinFooter !== false) ? SK_H.footer * u : 0;
+  // the skin's own settings when it's switched on (everything can still be changed after)
+  const SK_PRESET = { widthMode: 'zoom', follow: true, center: true, zoom: 220, trackHeight: 176, gap: 10, fillFrame: false, panelWidth: 140,
+    clipRound: 12, showHeader: true, titleOn: true, showRuler: true, showIcons: true, showNames: false, showPlayhead: true, dimUnplayed: false, skinFooter: true, skinFab: true, skinSel: true };
+  // ----- icons: drawn on a 24-unit grid, stroked -----
+  function skIcon(ctx, name, cx, cy, size, col, lwK){
+    const s = size / 24;
+    ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(s, s);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2 * (lwK || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const P = (d, fill) => { const p = new Path2D(d); fill ? ctx.fill(p) : ctx.stroke(p); };
+    switch(name){
+      case 'back': P('M13.5 4.5a7.5 7.5 0 1 1 0 15'); P('M13 12H3.5M7 8.5 3.5 12 7 15.5'); break;
+      case 'bars': for(const [x, h] of [[4, 5], [8, 10], [12, 16], [16, 10], [20, 5]]){ ctx.beginPath(); ctx.moveTo(x, 12 - h / 2); ctx.lineTo(x, 12 + h / 2); ctx.stroke(); } break;
+      case 'quill': P('M20 3.5C13 4 7.5 9 6.5 17l-2 3.5'); P('M20 3.5c.5 6-3 11.5-10.5 13.5'); P('M9 12.5l4.5-.5'); break;
+      case 'hex': P('M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z'); ctx.beginPath(); ctx.arc(12, 12, 3.2, 0, Math.PI * 2); ctx.stroke(); break;
+      case 'cloud': P('M7 18.5h-.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.5 8.2a4.3 4.3 0 0 1 .3 8.6'); P('M12 20.5v-8M8.8 15.5 12 12.3l3.2 3.2'); break;
+      case 'node': P('M4 18c4 0 4-12 8-12s4 12 8 12'); ctx.beginPath(); ctx.arc(4, 18, 2, 0, 7); ctx.arc(20, 18, 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(12, 6, 2, 0, 7); ctx.fill(); break;
+      case 'magnet': P('M6 4v8a6 6 0 0 0 12 0V4'); P('M6 8h3M15 8h3'); P('M4 3l16 18'); break;
+      case 'mic': P('M9 4.5a3 3 0 0 1 6 0v6.5a3 3 0 0 1-6 0z'); P('M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5'); break;
+      case 'tune': P('M4 19c3-1 5-3 6-6M4 15c3-.5 5.5-2.5 7-6M4 11c3 0 5.5-1.5 7.5-5.5M14 19h6M15.5 15H20M17 11h3'); break;
+      case 'wand': P('M5 19 15 9M13 5.5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM18.5 12l.6-1.2 1.2-.6-1.2-.6-.6-1.2-.6 1.2-1.2.6 1.2.6z'); P('M4 4l16 16'); break;
+      case 'phones': P('M4 15v-3a8 8 0 0 1 16 0v3'); P('M4 14.5h3v6H5.5A1.5 1.5 0 0 1 4 19zM20 14.5h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z'); break;
+      case 'sliders': P('M4 6h16M4 12h16M4 18h16'); for(const [x, y] of [[15, 6], [8, 12], [13, 18]]){ ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fillStyle = SK_BG; ctx.fill(); ctx.stroke(); } break;
+      case 'undo': P('M9 8H15a5 5 0 0 1 0 10h-4'); P('M9 4.5 5.5 8 9 11.5'); ctx.save(); ctx.translate(0, 0); ctx.restore(); break;
+      case 'redo': P('M15 8H9a5 5 0 0 0 0 10h4'); P('M15 4.5 18.5 8 15 11.5'); break;
+      case 'skip': ctx.lineWidth *= 1.2; P('M5.5 5v14'); P('M19 5 8.5 12 19 19z', true); break;
+      case 'play': P('M7 4.5 19.5 12 7 19.5z', true); break;
+      case 'pause': ctx.lineWidth = 4; P('M8.5 5v14M15.5 5v14'); break;
+      case 'metro': P('M9 3.5h6l4 17H5z'); P('M12 16 17 6'); ctx.beginPath(); ctx.arc(12, 16, 1.4, 0, 7); ctx.fill(); break;
+      case 'note': P('M15 18.5V8.5l5-1.5'); ctx.beginPath(); ctx.arc(12.5, 18.5, 2.5, 0, 7); ctx.stroke(); P('M5 6.5h6M8 3.5v6'); break;
+    }
+    ctx.restore();
+  }
+  function skPill(ctx, x, y, w, h, fill){ roundRectPath(ctx, x, y, w, h, h / 2); ctx.fillStyle = fill; ctx.fill(); }
+  // ----- title (the project's name, where a phone app keeps its own logo) -----
+  function skTitle(ctx, y, h, u){
+    const name = String(sessionName || 'Untitled session').replace(/\.(json|saideck)$/i, '');
+    ctx.save(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = Math.round(h * 0.46); ctx.font = `700 ${fs}px "Segoe UI", Inter, system-ui, sans-serif`;
+    const maxW = RENDER_W * 0.7; while(fs > 12 && ctx.measureText(name).width > maxW){ fs -= 2; ctx.font = `700 ${fs}px "Segoe UI", Inter, system-ui, sans-serif`; }
+    ctx.fillText(name, RENDER_W / 2, y + h * 0.56);
+    ctx.restore();
+  }
+  // ----- header: back · tab switcher · upload -----
+  function skHeader(ctx, y, h, u){
+    const cy = y + h / 2, ic = 52 * u * (h / (SK_H.header * u));
+    const k = h / (SK_H.header * u);
+    ctx.save();
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
+    skIcon(ctx, 'back', 80 * u, cy, ic, '#ffffff', 1.05);
+    skIcon(ctx, 'cloud', RENDER_W - 78 * u, cy, ic * 1.05, '#ffffff', 1.05);
+    const pw = 434 * u * k, ph = 90 * u * k, px = RENDER_W / 2 - pw / 2, py = cy - ph / 2;
+    skPill(ctx, px, py, pw, ph, SK_PILL);
+    const sw = pw / 3, inset = 7 * u * k;
+    skPill(ctx, px + inset, py + inset, sw * 1.03 - inset, ph - inset * 2, '#ffffff');
+    skIcon(ctx, 'bars', px + sw * 0.52, cy, ic * 0.95, '#000000', 1.15);
+    skIcon(ctx, 'quill', px + sw * 1.5, cy, ic * 0.95, '#ffffff');
+    skIcon(ctx, 'hex', px + sw * 2.47, cy, ic * 0.95, '#ffffff');
+    ctx.restore();
+  }
+  // ----- ruler: time readout on the left, bar ticks, chips, the playhead's knob -----
+  function skRuler(ctx, x0, y, w, h, u, viewStart, pps, pt, rs, playheadX, colW){
+    ctx.save();
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
+    // ticks: a numbered line every bar (4 beats of the song's tempo, or every 2 s), small ticks between
+    const bpm = Number(recSettings.skinBpm) > 0 ? Number(recSettings.skinBpm) : 120, bar = 240 / bpm, sub = bar / 4;
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, y, w, h); ctx.clip();
+    const tA = viewStart, tB = viewStart + w / pps, j0 = Math.floor(tA / sub), j1 = Math.ceil(tB / sub);
+    ctx.strokeStyle = SK_GREY; ctx.lineWidth = Math.max(1, 1.6 * u); ctx.fillStyle = SK_GREY;
+    ctx.font = `500 ${Math.round(22 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    for(let j = j0; j <= j1; j++){
+      const t = j * sub, x = x0 + (t - viewStart) * pps;
+      if(j % 4 === 0){
+        ctx.beginPath(); ctx.moveTo(x, y + h * 0.08); ctx.lineTo(x, y + h); ctx.stroke();
+        if(t >= 0) ctx.fillText(String(Math.round(t / bar) + 1), x + 6 * u, y + h * 0.1);
+      } else { ctx.beginPath(); ctx.moveTo(x, y + h * 0.78); ctx.lineTo(x, y + h); ctx.stroke(); }
+    }
+    ctx.restore();
+    // the time readout
+    const T = Math.max(0, recSettings.clock === 'song' ? pt : pt - rs), m = Math.floor(T / 60), s = Math.floor(T % 60), d = Math.floor((T * 10) % 10);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    ctx.font = `500 ${Math.round(30 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.fillStyle = '#ffffff';
+    const main = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; ctx.fillText(main, 18 * u, y + h / 2);
+    const mw = ctx.measureText(main).width; ctx.fillStyle = SK_GREY; ctx.fillText('.' + d, 18 * u + mw, y + h / 2);
+    // chips: automation (by the readout) and snap (at the right)
+    const chH = 48 * u, chW = 80 * u;
+    { const tw = 18 * u + mw + ctx.measureText('.' + d).width + 14 * u, cx0 = Math.max(colW + 8 * u, tw, 152 * u); skPill(ctx, cx0, y + h / 2 - chH / 2, chW, chH, '#38383c'); skIcon(ctx, 'node', cx0 + chW / 2, y + h / 2, 30 * u, '#ffffff', 1.2); }
+    skPill(ctx, RENDER_W - chW - 12 * u, y + h / 2 - chH / 2, chW, chH, '#26262a'); skIcon(ctx, 'magnet', RENDER_W - chW / 2 - 12 * u, y + h / 2, 30 * u, '#ffffff', 1.2);
+    // the playhead's knob
+    if(recSettings.showPlayhead){ ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(playheadX, y + h - 4 * u, 9 * u, 0, Math.PI * 2); ctx.fill(); }
+    ctx.restore();
+  }
+  // ----- the left panel: the track's icon (and Fx on vocals) -----
+  function skCell(ctx, t, x, y, w, h, u, sel){
+    ctx.save();
+    const col = isHex6(t.color) ? t.color : '#b000ff';
+    if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.32); ctx.fillRect(x, y, w, h); }
+    const vocal = t.icon === 'mic', ic = Math.min(62 * u, h * 0.42);
+    const cy = y + h * (vocal ? 0.47 : 0.5), cx = x + w * 0.55;
+    if(vocal || !t.icon) skIcon(ctx, 'mic', cx, cy, ic, col, 1.25);
+    else { const g = ic * 0.9; ctx.save(); ctx.translate(cx - g / 2, cy - g / 2); ctx.scale(g / 24, g / 24); ctx.fillStyle = col; for(const p of getRenderIconPaths(t.icon)) ctx.fill(p.path, p.rule); ctx.restore(); }
+    if(vocal){
+      const bw = 54 * u, bh = 42 * u, bx = x + 22 * u, by = Math.min(y + h - bh - 6 * u, cy + ic * 0.62);
+      skPill(ctx, bx, by, bw, bh, mixHex('#000000', col, 0.42));
+      ctx.fillStyle = mixHex('#000000', col, 0.16); ctx.font = `italic 800 ${Math.round(30 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Fx', bx + bw / 2, by + bh / 2 + u);
+    }
+    if(recSettings.showNames && t.name){
+      ctx.fillStyle = SK_GREY; ctx.font = `600 ${Math.round(18 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      let nm = String(t.name); while(nm.length > 3 && ctx.measureText(nm).width > w - 10 * u) nm = nm.slice(0, -2) + '…';
+      ctx.fillText(nm, x + w / 2, y + 6 * u);
+    }
+    ctx.restore();
+  }
+  // ----- the footer: the tool pill and the transport -----
+  function skFooter(ctx, u, yTop, playing){
+    const W = RENDER_W, h = SK_H.footer * u, y = yTop;
+    ctx.save();
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
+    const r1 = y + 70 * u, ic = 50 * u;
+    skPill(ctx, 22 * u, r1 - 45 * u, 508 * u, 90 * u, SK_PILL);
+    skIcon(ctx, 'mic', 88 * u, r1, ic, '#ffffff', 1.15);
+    ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+    ctx.font = `italic 600 ${Math.round(42 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.fillText('+Fx', 212 * u, r1);
+    skIcon(ctx, 'tune', 330 * u, r1, ic * 0.95, '#ffffff', 1.1);
+    ctx.font = `600 ${Math.round(32 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.fillText('Pitch', 366 * u, r1 + u);
+    skIcon(ctx, 'wand', W - 190 * u, r1, ic * 1.1, '#ffffff', 1.1);
+    skIcon(ctx, 'phones', W - 66 * u, r1, ic * 1.15, '#ffffff', 1.1);
+    const r2 = y + 228 * u, X = (f) => W * f;
+    skIcon(ctx, 'sliders', X(0.065), r2, ic * 1.1, '#ffffff', 1.15);
+    skIcon(ctx, 'undo', X(0.205), r2, ic * 1.05, SK_DIM, 1.1);
+    skIcon(ctx, 'skip', X(0.348), r2, ic, '#ffffff', 1.1);
+    ctx.fillStyle = '#ee2b1c'; ctx.beginPath(); ctx.arc(X(0.5), r2, 56 * u, 0, Math.PI * 2); ctx.fill();
+    skIcon(ctx, playing ? 'pause' : 'play', X(0.652), r2, ic * 1.05, '#ffffff', 1.1);
+    skIcon(ctx, 'redo', X(0.795), r2, ic * 1.05, SK_DIM, 1.1);
+    skIcon(ctx, 'metro', X(0.935), r2, ic * 1.1, '#ffffff', 1.1);
+    ctx.restore();
+  }
+  // the round add-a-track button floating above the footer
+  function skFab(ctx, u, yTop){
+    const r = 60 * u, cx = RENDER_W - 100 * u, cy = yTop - 26 * u - r;
+    ctx.save(); ctx.fillStyle = SK_PILL; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    skIcon(ctx, 'note', cx, cy, 56 * u, '#ffffff', 1.15); ctx.restore();
+  }
+
+  // switching the skin on puts its own layout in place (what was there before comes back when it's off)
+  const SK_KEEP = Object.keys(SK_PRESET).concat(['laneBg']);
+  function skinToggled(on){
+    if(on){
+      const prev = {}; for(const k of SK_KEEP) prev[k] = recSettings[k];
+      recSettings.skinPrev = prev;
+      Object.assign(recSettings, SK_PRESET, { laneBg: true });
+    } else if(recSettings.skinPrev && typeof recSettings.skinPrev === 'object'){
+      Object.assign(recSettings, recSettings.skinPrev); recSettings.skinPrev = null;
+    }
+  }
+  function skinPanelSync(){
+    const row = document.getElementById('skinRow'); if(!row) return;
+    const ok = SKIN.ok;
+    row.querySelector('.skin-lock').hidden = ok;
+    row.querySelector('.skin-switch').hidden = !ok;
+    document.querySelectorAll('[data-skin-only]').forEach(el => { el.hidden = !(ok && recSettings.skinOn); });
+  }
+  function skinAskPassword(){
+    const row = document.getElementById('skinRow'); if(!row) return;
+    const box = row.querySelector('.skin-pw'); box.hidden = false;
+    const inp = box.querySelector('input'); inp.value = ''; inp.classList.remove('bad'); inp.focus();
+  }
+  function skinSubmitPassword(){
+    const row = document.getElementById('skinRow'); const box = row.querySelector('.skin-pw'), inp = box.querySelector('input');
+    if(skinUnlock(inp.value)){ box.hidden = true; recSettings.skinOn = true; skinToggled(true); saveRecSettings(); syncRecControls(); skinPanelSync(); try{ toast('Studio skin unlocked'); }catch(e){} }
+    else { inp.classList.add('bad'); inp.select(); }
+  }
+
   function renderFrameDraw(ctx, dtSec){
     fxLiteFrame = smoothPreview && !(renderState && renderState.active) && renderOfflineTime == null;
     if(fxLiteFrame){ liteSavedColors = tracks.map(t => [t, t.color]); for(const t of tracks) t.color = SMOOTH_COLOR; }
@@ -19566,11 +19784,12 @@
 
     // Header at the top, then the ruler just above the tracks. Header: the
     // singer list on the left, the clock on the right.
-    const rulerH = S.showRuler ? 34 * u : 0;
+    const SKN = skinOn();
+    const rulerH = S.showRuler ? (SKN ? SK_H.ruler : 34) * u : 0;
     const hs = Math.max(0.3, (S.headerScale || 100) / 100);
-    const headerH = S.showHeader ? 74 * u * hs : 0;
+    const headerH = S.showHeader ? (SKN ? SK_H.header : 74) * u * hs : 0;
     // Title band above the header (the SaiDeck logo)
-    const titleH = S.titleOn ? 120 * u * Math.max(0.4, Math.min(2.5, (Number(S.titleSize) || 100) / 100)) : 0;
+    const titleH = S.titleOn ? (SKN ? SK_H.title : 120) * u * Math.max(0.4, Math.min(2.5, (Number(S.titleSize) || 100) / 100)) : 0;
     // Video space: a box of the chosen ratio at the top / bottom of the
     // frame or in a gap between two tracks. Width = videoSize % of the
     // frame, never taller than 85% of it.
@@ -19579,6 +19798,7 @@
     // Safe margins: bands at the top / bottom left as plain background.
     let mT = Math.max(0, (S.marginTop || 0) * u), mB = Math.max(0, (S.marginBottom || 0) * u);
     if(mT + mB > RENDER_H * 0.7){ const k2 = RENDER_H * 0.7 / (mT + mB); mT *= k2; mB *= k2; }
+    const skFootH = skFooterH(u); mB += skFootH;      // (297) the Studio skin's footer sits above the bottom margin
     const contentBottom = RENDER_H - mB;
     const contentH = contentBottom - mT;
     let vidW = 0, vidH = 0, vidSlot = null;
@@ -19676,6 +19896,7 @@
       pps = Math.max(1, S.zoom * u);
       const span = waveW / pps;
       if(!S.follow) viewStart = Math.max(0, rs);
+      else if(SKN) viewStart = pt - (RENDER_W / 2 - clipX0) / pps;     // (297) the playhead stays in the middle of the screen, even at the very start
       else if(S.center) viewStart = Math.max(0, pt - span/2);
       else {
         let v = recView.start;
@@ -19792,7 +20013,7 @@
     const fdTitleScene = !!(S.beatOn && S.freeditMode && S.freeditMode !== 'beat') && topStick && titleH > 0;
     if(fdTitleScene) fdTitleGrab(ctx, M0, titleY, titleH); else FDM.title = null;
     if(S.showHeader && !topStick){ drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH); }
-    const drawTitle = () => { if(titleH > 0){ const ta = rOpac('titleOpacity'); if(ta > 0.001){ ctx.save(); ctx.globalAlpha *= ta; drawSaiDeckLogo(ctx, RENDER_W / 2, titleY + titleH / 2, titleH * 0.62, pt); ctx.restore(); } hlAdd('title', 0, titleY, RENDER_W, titleH); } };
+    const drawTitle = () => { if(titleH > 0){ const ta = rOpac('titleOpacity'); if(ta > 0.001){ ctx.save(); ctx.globalAlpha *= ta; if(SKN) skTitle(ctx, titleY, titleH, u); else drawSaiDeckLogo(ctx, RENDER_W / 2, titleY + titleH / 2, titleH * 0.62, pt); ctx.restore(); } hlAdd('title', 0, titleY, RENDER_W, titleH); } };
     if(!topStick) drawTitle();
 
     const dvHide0 = davidActive() ? dvClimaxEnv(pt) : 0;
@@ -19806,7 +20027,7 @@
       if(!(S.videoNoStrip && S.videoSpace && vidH > 0) || (davidActive() || saichizuActive() || !!(fdGen() && fdGen().lanes))) return [[pTop, pBot]];
       return [[pTop, Math.min(pBot, vidY)], [Math.max(pTop, vidY + vidH), pBot]];
     };
-    if(S.showIcons && !stickOn && dvHide0 < 0.99){
+    if(S.showIcons && !stickOn && dvHide0 < 0.99 && !SKN){
       // The column's own background behind the cells, plus its edge.
       for(const [yA, yB] of stripSpans()){
         if(yB - yA < 1) continue;
@@ -20011,7 +20232,7 @@
       if(!viewIsSplit(t) && recSettings.laneBg === true){
         const pcF = panelClip();
         const sgF = sgClipLane(t, laneTop), szF = szClipLane(t, laneTop);
-        ctx.fillStyle = rT.lane;
+        ctx.fillStyle = SKN ? (S.skinSel !== false && t === rows[0] && isHex6(t.color) ? mixHex('#000000', t.color, 0.32) : 'rgba(0,0,0,0)') : rT.lane;
         // (Frieren's journey: the lanes go glassy so the land shows through)
         const ga = 1 - (1 - frGlass) * (1 - (FR.bare || 0));
         if(ga > 0){ ctx.save(); ctx.globalAlpha *= 1 - ga; }
@@ -20392,7 +20613,12 @@
     }
     ctx.restore();
 
-    if(S.showPlayhead && playheadInView){
+    if(SKN && S.showPlayhead && playheadInView){
+      // (297) Studio skin: a plain thin white line from the ruler's knob down to the footer
+      ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, 2.4 * u);
+      ctx.beginPath(); ctx.moveTo(playheadX, S.showRuler ? rulerY + rulerH - 4 * u : lanesTop); ctx.lineTo(playheadX, contentBottom); ctx.stroke(); ctx.restore();
+      hlAdd('playhead', playheadX - 9*u, lanesTop, 18*u, contentBottom - lanesTop);
+    } else if(S.showPlayhead && playheadInView){
       if(typeof vidSlot === 'number' && vidH > 0){
         ctx.save();
         ctx.beginPath();
@@ -20573,6 +20799,12 @@
       if(FDM.title){ const [c, x, y] = FDM.title; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, x, y); ctx.restore(); }
       else { ctx.fillStyle = bgPaint(); ctx.fillRect(0, titleY, RENDER_W, titleH); }
       drawTitle();
+    }
+    if(SKN && (skFootH > 0 || S.skinFab !== false)){
+      ctx.save(); ctx.setTransform(M0);
+      if(S.skinFab !== false) skFab(ctx, u, contentBottom);
+      if(skFootH > 0){ skFooter(ctx, u, contentBottom, !!((renderState && renderState.active) || isPlaying || renderOfflineTime != null)); hlAdd('header', 0, contentBottom, RENDER_W, skFootH); }
+      ctx.restore();
     }
     if(!orbitWithCam) drawImageOrbit(ctx, u, laneCamM);
     drawJunnyyMid(ctx, pt, u);               // Freedit · Junnyy: grade + lights (under the lyrics)
@@ -21535,6 +21767,7 @@
     }
   }
   function syncRecControls(){
+    try{ skinPanelSync(); }catch(e){}
     try{ fdcEditSync(); }catch(e){}
     try{ buildTrackColorList(); }catch(e){}
     try{ buildLaneKeyList(); }catch(e){}
@@ -21662,6 +21895,7 @@
         if(key === 'videoBg' && el.checked) recSettings.videoSpace = true;    // (a background video needs the video on)
         if(key === 'videoKeyOn'){ try{ if(el.checked && !vkList().length) vkPut(currentPlayheadTime(), { z: Number(recSettings.videoZoom) || 100, x: Number(recSettings.videoPanX) || 0, y: Number(recSettings.videoPanY) || 0 }); VK.applied = null; vkRenderList(); }catch(e){} }
         if(key === 'videoSpace' && !el.checked) recSettings.videoBg = false;      // (latching on starts dead-centre on the lane)
+        if(key === 'skinOn') skinToggled(el.checked);
         saveRecSettings(); syncRecControls();
       });
     } else if(el.type === 'number'){
@@ -21680,6 +21914,12 @@
     }
   }
   recPanel.querySelectorAll('[data-rec]').forEach(bindRecEl);
+  // (297) Studio skin: the lock and the password box
+  { const lb = document.getElementById('skinLockBtn'), ob = document.getElementById('skinPwBtn'), row = document.getElementById('skinRow');
+    if(lb) lb.addEventListener('click', skinAskPassword);
+    if(ob) ob.addEventListener('click', skinSubmitPassword);
+    if(row) row.querySelector('.skin-pw input').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); skinSubmitPassword(); } else if(e.key === 'Escape'){ row.querySelector('.skin-pw').hidden = true; } });
+    skinPanelSync(); }
 
 
   // ----- Beat zoom controls: tempo (type / tap / detect), start & stop -----
@@ -24870,7 +25110,7 @@
   // Built-in presets live in the app; everyone else's are saved into their
   // connected project folder (render-presets.saideck.json).
   const PRESET_KEYS = ['widthMode', 'zoom', 'trackHeight', 'fillFrame', 'gap', 'marginTop', 'marginBottom', 'bg', 'bgGrad',
-    'showHeader', 'clock', 'showIcons', 'showNames', 'showImages', 'panelWidth', 'iconSize', 'headerScale', 'nameSize', 'clipRound', 'titleOn', 'titleSize', 'titleOpacity',
+    'showHeader', 'skinOn', 'skinFooter', 'skinFab', 'skinSel', 'skinBpm', 'clock', 'showIcons', 'showNames', 'showImages', 'panelWidth', 'iconSize', 'headerScale', 'nameSize', 'clipRound', 'titleOn', 'titleSize', 'titleOpacity',
     'mstOn', 'mstScope', 'mstBright', 'mstContrast', 'mstSat', 'mstWarm', 'mstGlow', 'mstGlowSize', 'mstVig',
     'persistImages', 'videoSpace', 'videoRatio', 'videoFit', 'videoScale', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherT', 'videoFeatherB', 'videoFeatherL', 'videoFeatherR', 'videoRW', 'videoRH', 'videoTrim', 'videoZoom', 'videoPanX', 'videoPanY', 'videoBg', 'videoBgDim', 'videoKeyOn', 'videoKeys',
     'dimUnplayed', 'showPlayhead', 'fps', 'quality', 'audioKbps', 'rangeMode',
@@ -25070,7 +25310,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 296;                 // ← goes up by one with every published version
+  const SD_BUILD = 297;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
