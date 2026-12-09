@@ -15559,7 +15559,6 @@
     sdEmblemImg();
   }catch(e){}
   function drawRenderHeader(ctx, y0, h, u, hs, pt, rs){
-    if(skinOn()) return skHeader(ctx, y0, h, u);
     const S = recSettings;
     ctx.save();
     ctx.fillStyle = rT.ov(.03);
@@ -15672,7 +15671,6 @@
   // Time ruler above the tracks, on the same time → x mapping as the lanes.
   function drawRenderRuler(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW){ withOpac(ctx, rOpac('rulerOpacity'), () => drawRenderRuler0(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW)); }
   function drawRenderRuler0(ctx, x0, y0, w, h, u, viewStart, pps, rs, playheadX, playheadInView, colW){
-    if(skinOn()) return skRuler(ctx, x0, y0, w, h, u, viewStart, pps, Math.max(rs, renderNowTime), rs, playheadX, colW);
     ctx.save();
     ctx.fillStyle = rT.ruler;
     ctx.fillRect(0, y0, RENDER_W, h);
@@ -19542,13 +19540,12 @@
     for(const [c, x, y] of FDM.strips) ctx.drawImage(c, x, y);
     ctx.restore();
   }
-  // ---------- (297) Studio skin: the layout and motion of a phone recording studio ----------
-  // A hidden look, unlocked with a password. The frame gets a phone studio's dark screen: a title on top, a
-  // header with a back button, a three-tab switcher and an upload button; a ruler with the time readout; a slim
-  // left panel with each track's icon (and an Fx badge on vocals); clips as rounded blocks tinted in the track's
-  // colour with the waveform in full colour; the playhead fixed in the middle while the tracks scroll under it;
-  // and a footer with the tool pill and the transport buttons. Title, Header, Ruler, Track icons and Footer can
-  // each be switched off in the render panel. All icons are simple shapes drawn here.
+  // ---------- (297/298) Studio skin: the layout and motion of a phone recording studio ----------
+  // A hidden look, unlocked with a password. Sizes and places are taken from a phone screenshot (1080 wide):
+  // title band 118 · header 126 · ruler 66 · tracks 171 tall, 11 apart, left panel 141 · footer 352 from the bottom.
+  // The title, header, ruler and footer are screen chrome: they're drawn last, fixed to the frame (the camera
+  // never zooms or crops them); the ruler's ticks and knob still follow the tracks under the camera.
+  // All icons are simple shapes drawn here; the title band shows the project's name.
   const SKIN = { ok: (() => { try{ return localStorage.getItem('sd.skin.ok') === '1'; }catch(e){ return false; } })() };
   function skinOn(){ return !!(recSettings.skinOn && SKIN.ok); }
   function skinUnlock(pw){
@@ -19557,151 +19554,179 @@
     SKIN.ok = true; try{ localStorage.setItem('sd.skin.ok', '1'); }catch(e){}
     return true;
   }
-  const SK_BG = '#000000', SK_PILL = '#1c1c1f', SK_GREY = '#8a8a8f', SK_DIM = '#4a4a4f';
-  const SK_H = { title: 86, header: 118, ruler: 64, footer: 330 };   // (px at 1080)
+  const SK_BG = '#000000', SK_PILL = '#1c1e22', SK_CHIP = '#3a3a3c', SK_GREY = '#8e8e93', SK_DIM = '#4c4c50';
+  const SK_H = { title: 118, header: 126, ruler: 66, footer: 352 };   // (px at 1080)
+  const SK_FONT = '"SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif';
   const skFooterH = (u) => (skinOn() && recSettings.skinFooter !== false) ? SK_H.footer * u : 0;
-  // the skin's own settings when it's switched on (everything can still be changed after)
-  const SK_PRESET = { widthMode: 'zoom', follow: true, center: true, zoom: 220, trackHeight: 176, gap: 10, fillFrame: false, panelWidth: 140,
-    clipRound: 12, showHeader: true, titleOn: true, showRuler: true, showIcons: true, showNames: false, showPlayhead: true, dimUnplayed: false, skinFooter: true, skinFab: true, skinSel: true };
-  // ----- icons: drawn on a 24-unit grid, stroked -----
-  function skIcon(ctx, name, cx, cy, size, col, lwK){
-    const s = size / 24;
-    ctx.save(); ctx.translate(cx - size / 2, cy - size / 2); ctx.scale(s, s);
-    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2 * (lwK || 1); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const SK_PRESET = { widthMode: 'zoom', follow: true, center: true, zoom: 220, trackHeight: 171, gap: 11, fillFrame: false, panelWidth: 141,
+    clipRound: 13, showHeader: true, titleOn: true, titleSize: 100, headerScale: 100, showRuler: true, showIcons: true, showNames: false, showPlayhead: true, dimUnplayed: false,
+    skinFooter: true, skinFab: true, skinSel: true };
+  // ----- icons: each drawn in a w×h box (px), strokes in px -----
+  function skIcon(ctx, name, cx, cy, w, h, col, lw){
+    ctx.save(); ctx.translate(cx - w / 2, cy - h / 2); ctx.scale(w / 24, h / 24);
+    const L = lw * 24 / w; ctx.lineWidth = L; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const P = (d, fill) => { const p = new Path2D(d); fill ? ctx.fill(p) : ctx.stroke(p); };
+    const dot = (x, y, r, fill) => { ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); if(fill) ctx.fill(); else { ctx.fillStyle = SK_BG; ctx.fill(); ctx.stroke(); ctx.fillStyle = col; } };
     switch(name){
-      case 'back': P('M13.5 4.5a7.5 7.5 0 1 1 0 15'); P('M13 12H3.5M7 8.5 3.5 12 7 15.5'); break;
-      case 'bars': for(const [x, h] of [[4, 5], [8, 10], [12, 16], [16, 10], [20, 5]]){ ctx.beginPath(); ctx.moveTo(x, 12 - h / 2); ctx.lineTo(x, 12 + h / 2); ctx.stroke(); } break;
-      case 'quill': P('M20 3.5C13 4 7.5 9 6.5 17l-2 3.5'); P('M20 3.5c.5 6-3 11.5-10.5 13.5'); P('M9 12.5l4.5-.5'); break;
-      case 'hex': P('M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z'); ctx.beginPath(); ctx.arc(12, 12, 3.2, 0, Math.PI * 2); ctx.stroke(); break;
-      case 'cloud': P('M7 18.5h-.5a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 17.5 8.2a4.3 4.3 0 0 1 .3 8.6'); P('M12 20.5v-8M8.8 15.5 12 12.3l3.2 3.2'); break;
-      case 'node': P('M4 18c4 0 4-12 8-12s4 12 8 12'); ctx.beginPath(); ctx.arc(4, 18, 2, 0, 7); ctx.arc(20, 18, 2, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(12, 6, 2, 0, 7); ctx.fill(); break;
-      case 'magnet': P('M6 4v8a6 6 0 0 0 12 0V4'); P('M6 8h3M15 8h3'); P('M4 3l16 18'); break;
-      case 'mic': P('M9 4.5a3 3 0 0 1 6 0v6.5a3 3 0 0 1-6 0z'); P('M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v3.5'); break;
-      case 'tune': P('M4 19c3-1 5-3 6-6M4 15c3-.5 5.5-2.5 7-6M4 11c3 0 5.5-1.5 7.5-5.5M14 19h6M15.5 15H20M17 11h3'); break;
-      case 'wand': P('M5 19 15 9M13 5.5l1-2 1 2 2 1-2 1-1 2-1-2-2-1zM18.5 12l.6-1.2 1.2-.6-1.2-.6-.6-1.2-.6 1.2-1.2.6 1.2.6z'); P('M4 4l16 16'); break;
-      case 'phones': P('M4 15v-3a8 8 0 0 1 16 0v3'); P('M4 14.5h3v6H5.5A1.5 1.5 0 0 1 4 19zM20 14.5h-3v6h1.5a1.5 1.5 0 0 0 1.5-1.5z'); break;
-      case 'sliders': P('M4 6h16M4 12h16M4 18h16'); for(const [x, y] of [[15, 6], [8, 12], [13, 18]]){ ctx.beginPath(); ctx.arc(x, y, 2.4, 0, 7); ctx.fillStyle = SK_BG; ctx.fill(); ctx.stroke(); } break;
-      case 'undo': P('M9 8H15a5 5 0 0 1 0 10h-4'); P('M9 4.5 5.5 8 9 11.5'); ctx.save(); ctx.translate(0, 0); ctx.restore(); break;
-      case 'redo': P('M15 8H9a5 5 0 0 0 0 10h4'); P('M15 4.5 18.5 8 15 11.5'); break;
-      case 'skip': ctx.lineWidth *= 1.2; P('M5.5 5v14'); P('M19 5 8.5 12 19 19z', true); break;
-      case 'play': P('M7 4.5 19.5 12 7 19.5z', true); break;
-      case 'pause': ctx.lineWidth = 4; P('M8.5 5v14M15.5 5v14'); break;
-      case 'metro': P('M9 3.5h6l4 17H5z'); P('M12 16 17 6'); ctx.beginPath(); ctx.arc(12, 16, 1.4, 0, 7); ctx.fill(); break;
-      case 'note': P('M15 18.5V8.5l5-1.5'); ctx.beginPath(); ctx.arc(12.5, 18.5, 2.5, 0, 7); ctx.stroke(); P('M5 6.5h6M8 3.5v6'); break;
+      case 'back':   // an arrow going out through an open circle
+        ctx.beginPath(); ctx.arc(12.6, 12, 10.2, -Math.PI * 0.47, Math.PI * 0.47); ctx.stroke();
+        P('M16.5 12H2.2M7.2 6.9 2.2 12l5 5.1'); break;
+      case 'bars':   // six bars of a waveform
+        ctx.lineCap = 'butt';
+        [[2.2, 0.3], [6.5, 0.6], [10.6, 0.4], [14.6, 1], [18.6, 0.62], [22.6, 0.38]].forEach(([x, k]) => { ctx.beginPath(); ctx.moveTo(x, 12 - 11.5 * k); ctx.lineTo(x, 12 + 11.5 * k); ctx.stroke(); });
+        break;
+      case 'quill':  // a feather with its quill
+        P('M22.6 1.6C13.4 1.4 6.2 6.6 5.8 15.6l-.2 2.3 2.2.2c8.8-.6 14.6-7.6 14.8-16.5z');
+        P('M5.6 17.9 1.6 22.4M5.8 17.6 15.4 7.4M9.2 13.7l6.4.2');
+        break;
+      case 'hex':    // a nut: hexagon with a hole
+        P('M12 1.3l10 5.6v10.2l-10 5.6-10-5.6V6.9z'); ctx.beginPath(); ctx.arc(12, 12, 3.4, 0, Math.PI * 2); ctx.stroke(); break;
+      case 'cloud':  // cloud with an up arrow
+        P('M8.2 21.6H6.4a5.3 5.3 0 0 1-.4-10.6A7.6 7.6 0 0 1 20.4 9a5.9 5.9 0 0 1-1.6 12.6h-3');
+        P('M12 23.4V12.6M8 16.6l4-4 4 4'); break;
+      case 'node':   // automation: two points joined, with stubs
+        P('M1.6 18.6h4.6M17.8 5.4h4.6M9.1 16.2l6.2-8.4'); dot(7.6, 18.2, 3.1); dot(16.6, 5.8, 3.1); break;
+      case 'snap':   // a magnet, struck through
+        P('M5.4 6.6V13a6.6 6.6 0 0 0 13.2 0V6.6M4.2 2.4h2.4M17.4 2.4h2.4');
+        P('M8.4 15.6a3.6 3.6 0 0 0 7 -.6'); P('M3.4 2.6 21 21.4'); break;
+      case 'mic':    // capsule, holder, stem
+        P('M8.4 5.2a3.6 3.6 0 0 1 7.2 0v7a3.6 3.6 0 0 1-7.2 0z'); P('M3.9 11.6a8.1 8.1 0 0 0 16.2 0M12 19.8v3.4'); break;
+      case 'tune':   // stacked waves, widening downwards
+        ctx.lineWidth = L * 0.9;
+        P('M10.4 2.6c1.4.6 2.8-.2 4.2-1.2'); P('M6.6 8.6c3 .5 5.8-.5 8.6-2.4'); P('M3.4 14.2c4.4.6 8.6-.6 12.6-3.4'); P('M1.4 20.6c5.6.6 11-.8 16.4-4.4'); break;
+      case 'fork': {  // a tuning fork lying corner to corner, with its sound on both sides
+        ctx.beginPath(); ctx.moveTo(14.9, 3.7); ctx.lineTo(8.5, 10.1); ctx.arc(11.2, 12.8, 3.8, Math.PI * 1.25, Math.PI * 0.25, true); ctx.lineTo(20.3, 9.1); ctx.stroke();
+        P('M8.5 15.5 2.2 21.8');
+        ctx.beginPath(); ctx.arc(14.7, 9.3, 9.6, Math.PI * 1.09, Math.PI * 1.41); ctx.stroke();
+        ctx.beginPath(); ctx.arc(14.7, 9.3, 9.6, Math.PI * 0.09, Math.PI * 0.41); ctx.stroke(); break; }
+      case 'phones':
+        P('M2.6 16.4V12a9.4 9.4 0 0 1 18.8 0v4.4'); P('M2.6 14.2h4.4v8.2H4.8a2.2 2.2 0 0 1-2.2-2.2zM21.4 14.2H17v8.2h2.2a2.2 2.2 0 0 0 2.2-2.2z'); break;
+      case 'sliders':
+        P('M10.4 3.4h12.2M1.4 12h7.6M14.4 12h4.2M21.2 12h1.4M1.4 20.6h4.4M11.2 20.6h11.4');
+        dot(6.6, 3.4, 2.6); dot(11.7, 12, 2.6); dot(8.5, 20.6, 2.6); P('M1.4 3.4h2.6'); break;
+      case 'undo': P('M7.6 3.4 2.6 8.4l5 5M2.6 8.4h12.6a6.2 6.2 0 0 1 0 12.4h-2.2'); break;
+      case 'redo': P('M16.4 3.4l5 5-5 5M21.4 8.4H8.8a6.2 6.2 0 0 0 0 12.4H11'); break;
+      case 'skip':
+        roundRectPath(ctx, 2.4, 2, 4.4, 20, 1.6); ctx.fill();
+        P('M21.4 3.6v16.8a1 1 0 0 1-1.6.8L9.6 12.8a1 1 0 0 1 0-1.6L19.8 2.8a1 1 0 0 1 1.6.8z', true); break;
+      case 'play': P('M5.5 3.2v17.6a1 1 0 0 0 1.5.9l14.6-8.8a1 1 0 0 0 0-1.8L7 2.3a1 1 0 0 0-1.5.9z', true); break;
+      case 'pause': roundRectPath(ctx, 1.6, 1, 8.2, 22, 2); ctx.fill(); roundRectPath(ctx, 14.2, 1, 8.2, 22, 2); ctx.fill(); break;
+      case 'metro':   // a metronome: a rounded triangle, the arm swinging out through its side
+        P('M7.2 10.8 1.9 19.6Q1 21.4 3 21.4H21Q23 21.4 22.1 19.6L14.4 4Q13.2 1.8 12 4L10.3 7.6');
+        P('M3.2 3.4l10.4 11.2'); dot(13.6, 14.6, 2.6); break;
+      case 'note': P('M1.6 6.4h8.8M6 2v8.8'); P('M15.4 19.2V4.4h7'); ctx.beginPath(); ctx.arc(12.4, 19.6, 3.2, 0, Math.PI * 2); ctx.stroke(); break;
     }
     ctx.restore();
   }
   function skPill(ctx, x, y, w, h, fill){ roundRectPath(ctx, x, y, w, h, h / 2); ctx.fillStyle = fill; ctx.fill(); }
-  // ----- title (the project's name, where a phone app keeps its own logo) -----
+  // ----- title band: the project's name -----
   function skTitle(ctx, y, h, u){
     const name = String(sessionName || 'Untitled session').replace(/\.(json|saideck)$/i, '');
-    ctx.save(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let fs = Math.round(h * 0.46); ctx.font = `700 ${fs}px "Segoe UI", Inter, system-ui, sans-serif`;
-    const maxW = RENDER_W * 0.7; while(fs > 12 && ctx.measureText(name).width > maxW){ fs -= 2; ctx.font = `700 ${fs}px "Segoe UI", Inter, system-ui, sans-serif`; }
-    ctx.fillText(name, RENDER_W / 2, y + h * 0.56);
+    const k = h / (SK_H.title * u);
+    ctx.save(); ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let fs = Math.round(40 * u * k); ctx.font = `700 ${fs}px ${SK_FONT}`;
+    const maxW = RENDER_W * 0.62; while(fs > 12 && ctx.measureText(name).width > maxW){ fs -= 2; ctx.font = `700 ${fs}px ${SK_FONT}`; }
+    ctx.fillText(name, RENDER_W / 2, y + 59 * u * k);
     ctx.restore();
   }
   // ----- header: back · tab switcher · upload -----
   function skHeader(ctx, y, h, u){
-    const cy = y + h / 2, ic = 52 * u * (h / (SK_H.header * u));
-    const k = h / (SK_H.header * u);
+    const k = h / (SK_H.header * u), cy = y + 63 * u * k, U = u * k, W = RENDER_W, mid = W / 2;
     ctx.save();
-    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
-    skIcon(ctx, 'back', 80 * u, cy, ic, '#ffffff', 1.05);
-    skIcon(ctx, 'cloud', RENDER_W - 78 * u, cy, ic * 1.05, '#ffffff', 1.05);
-    const pw = 434 * u * k, ph = 90 * u * k, px = RENDER_W / 2 - pw / 2, py = cy - ph / 2;
-    skPill(ctx, px, py, pw, ph, SK_PILL);
-    const sw = pw / 3, inset = 7 * u * k;
-    skPill(ctx, px + inset, py + inset, sw * 1.03 - inset, ph - inset * 2, '#ffffff');
-    skIcon(ctx, 'bars', px + sw * 0.52, cy, ic * 0.95, '#000000', 1.15);
-    skIcon(ctx, 'quill', px + sw * 1.5, cy, ic * 0.95, '#ffffff');
-    skIcon(ctx, 'hex', px + sw * 2.47, cy, ic * 0.95, '#ffffff');
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
+    skIcon(ctx, 'back', 81 * U, cy, 49 * U, 50 * U, '#ffffff', 5 * U);
+    skIcon(ctx, 'cloud', W - 81 * U, cy - U, 55 * U, 46 * U, '#ffffff', 4.6 * U);
+    skPill(ctx, mid - 216.5 * U, cy - 44 * U, 433 * U, 88 * U, SK_PILL);
+    skPill(ctx, mid - 144 * U - 67 * U, cy - 40 * U, 134 * U, 80 * U, '#ffffff');
+    skIcon(ctx, 'bars', mid - 144 * U, cy, 52 * U, 44 * U, '#000000', 4.2 * U);
+    skIcon(ctx, 'quill', mid, cy, 50 * U, 52 * U, '#ffffff', 4.4 * U);
+    skIcon(ctx, 'hex', mid + 144 * U, cy, 50 * U, 56 * U, '#ffffff', 4.6 * U);
     ctx.restore();
   }
-  // ----- ruler: time readout on the left, bar ticks, chips, the playhead's knob -----
-  function skRuler(ctx, x0, y, w, h, u, viewStart, pps, pt, rs, playheadX, colW){
+  // ----- ruler: time readout · curve chip · bar numbers and ticks · snap chip · the playhead's knob -----
+  // mapX turns a time-line x (under the camera) into the frame's x, so the ticks stay lined up with the tracks
+  function skRuler(ctx, x0, y, w, h, u, viewStart, pps, pt, rs, playheadX, colW, mapX){
+    const M = mapX || ((x) => x), W = RENDER_W, k = h / (SK_H.ruler * u), U = u * k;
     ctx.save();
-    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
-    // ticks: a numbered line every bar (4 beats of the song's tempo, or every 2 s), small ticks between
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
     const bpm = Number(recSettings.skinBpm) > 0 ? Number(recSettings.skinBpm) : 120, bar = 240 / bpm, sub = bar / 4;
-    ctx.save(); ctx.beginPath(); ctx.rect(x0, y, w, h); ctx.clip();
-    const tA = viewStart, tB = viewStart + w / pps, j0 = Math.floor(tA / sub), j1 = Math.ceil(tB / sub);
-    ctx.strokeStyle = SK_GREY; ctx.lineWidth = Math.max(1, 1.6 * u); ctx.fillStyle = SK_GREY;
-    ctx.font = `500 ${Math.round(22 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
-    for(let j = j0; j <= j1; j++){
-      const t = j * sub, x = x0 + (t - viewStart) * pps;
-      if(j % 4 === 0){
-        ctx.beginPath(); ctx.moveTo(x, y + h * 0.08); ctx.lineTo(x, y + h); ctx.stroke();
-        if(t >= 0) ctx.fillText(String(Math.round(t / bar) + 1), x + 6 * u, y + h * 0.1);
-      } else { ctx.beginPath(); ctx.moveTo(x, y + h * 0.78); ctx.lineTo(x, y + h); ctx.stroke(); }
+    const xL = Math.max(0, M(x0)), tA = viewStart - 2 * bar, tB = viewStart + (W / Math.max(0.0001, Math.abs(M(x0 + 100) - M(x0)) / 100)) / pps + 2 * bar;
+    ctx.save(); ctx.beginPath(); ctx.rect(xL, y, W - xL, h); ctx.clip();
+    ctx.strokeStyle = '#5a5a5e'; ctx.lineWidth = Math.max(1, 1.7 * U); ctx.fillStyle = SK_GREY;
+    ctx.font = `400 ${Math.round(26 * U)}px ${SK_FONT}`; ctx.textBaseline = 'top'; ctx.textAlign = 'left';
+    for(let j = Math.floor(tA / sub); j <= Math.ceil(tB / sub); j++){
+      const t = j * sub, x = M(x0 + (t - viewStart) * pps);
+      if(x < xL - 60 * U || x > W + 2) continue;
+      if(j % 4 === 0){ ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + h); ctx.stroke(); if(t >= 0) ctx.fillText(String(Math.round(t / bar) + 1), x + 7 * U, y + 9 * U); }
+      else { ctx.beginPath(); ctx.moveTo(x, y + h - 16 * U); ctx.lineTo(x, y + h); ctx.stroke(); }
     }
     ctx.restore();
-    // the time readout
+    // the time readout (over the left panel)
     const T = Math.max(0, recSettings.clock === 'song' ? pt : pt - rs), m = Math.floor(T / 60), s = Math.floor(T % 60), d = Math.floor((T * 10) % 10);
-    ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
-    ctx.font = `500 ${Math.round(30 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.fillStyle = '#ffffff';
-    const main = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`; ctx.fillText(main, 18 * u, y + h / 2);
-    const mw = ctx.measureText(main).width; ctx.fillStyle = SK_GREY; ctx.fillText('.' + d, 18 * u + mw, y + h / 2);
-    // chips: automation (by the readout) and snap (at the right)
-    const chH = 48 * u, chW = 80 * u;
-    { const tw = 18 * u + mw + ctx.measureText('.' + d).width + 14 * u, cx0 = Math.max(colW + 8 * u, tw, 152 * u); skPill(ctx, cx0, y + h / 2 - chH / 2, chW, chH, '#38383c'); skIcon(ctx, 'node', cx0 + chW / 2, y + h / 2, 30 * u, '#ffffff', 1.2); }
-    skPill(ctx, RENDER_W - chW - 12 * u, y + h / 2 - chH / 2, chW, chH, '#26262a'); skIcon(ctx, 'magnet', RENDER_W - chW / 2 - 12 * u, y + h / 2, 30 * u, '#ffffff', 1.2);
-    // the playhead's knob
-    if(recSettings.showPlayhead){ ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(playheadX, y + h - 4 * u, 9 * u, 0, Math.PI * 2); ctx.fill(); }
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `400 ${Math.round(28 * U)}px ${SK_FONT}`;
+    const main = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, ty = y + 29 * U;
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, Math.max(colW, 150 * U), h);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(main, 18.5 * U, ty);
+    const mw = ctx.measureText(main).width; ctx.fillStyle = SK_GREY; ctx.fillText('.' + d, 18.5 * U + mw, ty);
+    // the chips
+    const cx0 = Math.max(151 * U, 18.5 * U + mw + ctx.measureText('.' + d).width + 12 * U);
+    skPill(ctx, cx0, y + 3 * U, 96 * U, 50 * U, SK_CHIP); skIcon(ctx, 'node', cx0 + 48 * U, y + 28 * U, 38 * U, 30 * U, '#ffffff', 3.6 * U);
+    skPill(ctx, W - 114 * U, y + 3 * U, 104 * U, 54 * U, SK_PILL); skIcon(ctx, 'snap', W - 62 * U, y + 30 * U, 34 * U, 36 * U, '#ffffff', 3.6 * U);
+    if(recSettings.showPlayhead){ const px = M(playheadX); ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 1.2 * U, y + 50 * U, 2.4 * U, h - 50 * U); ctx.beginPath(); ctx.arc(px, y + 56 * U, 8 * U, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
   // ----- the left panel: the track's icon (and Fx on vocals) -----
   function skCell(ctx, t, x, y, w, h, u, sel){
     ctx.save();
     const col = isHex6(t.color) ? t.color : '#b000ff';
-    if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.32); ctx.fillRect(x, y, w, h); }
-    const vocal = t.icon === 'mic', ic = Math.min(62 * u, h * 0.42);
-    const cy = y + h * (vocal ? 0.47 : 0.5), cx = x + w * 0.55;
-    if(vocal || !t.icon) skIcon(ctx, 'mic', cx, cy, ic, col, 1.25);
-    else { const g = ic * 0.9; ctx.save(); ctx.translate(cx - g / 2, cy - g / 2); ctx.scale(g / 24, g / 24); ctx.fillStyle = col; for(const p of getRenderIconPaths(t.icon)) ctx.fill(p.path, p.rule); ctx.restore(); }
-    if(vocal){
-      const bw = 54 * u, bh = 42 * u, bx = x + 22 * u, by = Math.min(y + h - bh - 6 * u, cy + ic * 0.62);
-      skPill(ctx, bx, by, bw, bh, mixHex('#000000', col, 0.42));
-      ctx.fillStyle = mixHex('#000000', col, 0.16); ctx.font = `italic 800 ${Math.round(30 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('Fx', bx + bw / 2, by + bh / 2 + u);
+    if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.52); ctx.fillRect(x, y, w + Math.max(1, u), h); }
+    const vocal = t.icon === 'mic' || !t.icon, s = Math.min(1, h / (171 * u)), cy = y + h / 2, cx = x + 70 * u * Math.min(1, w / (141 * u));
+    if(vocal) skIcon(ctx, 'mic', cx, cy, 40 * u * s, 55 * u * s, col, 5 * u * s);
+    else { const g = 50 * u * s; ctx.save(); ctx.translate(cx - g / 2, cy - g / 2); ctx.scale(g / 24, g / 24); ctx.fillStyle = col; for(const p of getRenderIconPaths(t.icon)) ctx.fill(p.path, p.rule); ctx.restore(); }
+    if(vocal && h > 60 * u){
+      const bw = 50 * u * s, bh = 40 * u * s, bx = x + 20 * u * Math.min(1, w / (141 * u)), by = y + h - bh - 2 * u;
+      skPill(ctx, bx, by, bw, bh, mixHex('#000000', col, 0.5));
+      ctx.fillStyle = mixHex('#000000', col, 0.17); ctx.font = `italic 800 ${Math.round(29 * u * s)}px ${SK_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('Fx', bx + bw / 2 - u, by + bh / 2 + u);
     }
     if(recSettings.showNames && t.name){
-      ctx.fillStyle = SK_GREY; ctx.font = `600 ${Math.round(18 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillStyle = SK_GREY; ctx.font = `600 ${Math.round(18 * u)}px ${SK_FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
       let nm = String(t.name); while(nm.length > 3 && ctx.measureText(nm).width > w - 10 * u) nm = nm.slice(0, -2) + '…';
       ctx.fillText(nm, x + w / 2, y + 6 * u);
     }
     ctx.restore();
   }
-  // ----- the footer: the tool pill and the transport -----
+  // ----- the footer (yTop = its top; it's 352 tall at 1080) -----
   function skFooter(ctx, u, yTop, playing){
-    const W = RENDER_W, h = SK_H.footer * u, y = yTop;
+    const W = RENDER_W, y = yTop, h = SK_H.footer * u;
     ctx.save();
     ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
-    const r1 = y + 70 * u, ic = 50 * u;
-    skPill(ctx, 22 * u, r1 - 45 * u, 508 * u, 90 * u, SK_PILL);
-    skIcon(ctx, 'mic', 88 * u, r1, ic, '#ffffff', 1.15);
-    ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
-    ctx.font = `italic 600 ${Math.round(42 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.fillText('+Fx', 212 * u, r1);
-    skIcon(ctx, 'tune', 330 * u, r1, ic * 0.95, '#ffffff', 1.1);
-    ctx.font = `600 ${Math.round(32 * u)}px "Segoe UI", Inter, system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.fillText('Pitch', 366 * u, r1 + u);
-    skIcon(ctx, 'wand', W - 190 * u, r1, ic * 1.1, '#ffffff', 1.1);
-    skIcon(ctx, 'phones', W - 66 * u, r1, ic * 1.15, '#ffffff', 1.1);
-    const r2 = y + 228 * u, X = (f) => W * f;
-    skIcon(ctx, 'sliders', X(0.065), r2, ic * 1.1, '#ffffff', 1.15);
-    skIcon(ctx, 'undo', X(0.205), r2, ic * 1.05, SK_DIM, 1.1);
-    skIcon(ctx, 'skip', X(0.348), r2, ic, '#ffffff', 1.1);
-    ctx.fillStyle = '#ee2b1c'; ctx.beginPath(); ctx.arc(X(0.5), r2, 56 * u, 0, Math.PI * 2); ctx.fill();
-    skIcon(ctx, playing ? 'pause' : 'play', X(0.652), r2, ic * 1.05, '#ffffff', 1.1);
-    skIcon(ctx, 'redo', X(0.795), r2, ic * 1.05, SK_DIM, 1.1);
-    skIcon(ctx, 'metro', X(0.935), r2, ic * 1.1, '#ffffff', 1.1);
+    const r1 = y + 58 * u, r2 = y + 195 * u;
+    skPill(ctx, 20 * u, r1 - 45 * u, 510 * u, 90 * u, SK_PILL);
+    skIcon(ctx, 'mic', 80 * u, r1, 33 * u, 45 * u, '#ffffff', 4.2 * u);
+    ctx.fillStyle = '#ffffff'; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.font = `500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('+', 175 * u, r1 + 15 * u);
+    ctx.font = `italic 500 ${Math.round(42 * u)}px ${SK_FONT}`; ctx.fillText('Fx', 200 * u, r1 + 15 * u);
+    skIcon(ctx, 'tune', 334 * u, r1, 46 * u, 43 * u, '#ffffff', 3.6 * u);
+    ctx.font = `600 ${Math.round(35 * u)}px ${SK_FONT}`; ctx.fillText('Pitch', 366 * u, r1 + 13 * u);
+    skIcon(ctx, 'fork', 907 * u, r1, 50 * u, 50 * u, '#ffffff', 4.4 * u);
+    skIcon(ctx, 'phones', W - 61 * u, r1, 50 * u, 52 * u, '#ffffff', 4.4 * u);
+    skIcon(ctx, 'sliders', 70 * u, r2, 50 * u, 55 * u, '#ffffff', 4.4 * u);
+    skIcon(ctx, 'undo', 222.5 * u, r2, 50 * u, 48 * u, SK_DIM, 4.4 * u);
+    skIcon(ctx, 'skip', 376 * u, r2, 50 * u, 45 * u, '#ffffff', 4.4 * u);
+    ctx.fillStyle = '#f02d1c'; ctx.beginPath(); ctx.arc(W / 2, r2, 55 * u, 0, Math.PI * 2); ctx.fill();
+    if(playing) skIcon(ctx, 'pause', W / 2 + 164 * u, r2, 34.5 * u, 45 * u, '#ffffff', 4.4 * u);
+    else skIcon(ctx, 'play', W / 2 + 166 * u, r2, 40 * u, 45 * u, '#ffffff', 4.4 * u);
+    skIcon(ctx, 'redo', W - 222.5 * u, r2, 50 * u, 48 * u, SK_DIM, 4.4 * u);
+    skIcon(ctx, 'metro', W - 71 * u, r2, 50 * u, 49 * u, '#ffffff', 4.4 * u);
     ctx.restore();
   }
-  // the round add-a-track button floating above the footer
-  function skFab(ctx, u, yTop){
-    const r = 60 * u, cx = RENDER_W - 100 * u, cy = yTop - 26 * u - r;
-    ctx.save(); ctx.fillStyle = SK_PILL; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    skIcon(ctx, 'note', cx, cy, 56 * u, '#ffffff', 1.15); ctx.restore();
+  // the round add-a-track button over the footer (its centre 460 above the bottom at 1080)
+  function skFab(ctx, u, yFooter){
+    const cx = RENDER_W - 101 * u, cy = yFooter - 108 * u;
+    ctx.save(); ctx.fillStyle = SK_PILL; ctx.beginPath(); ctx.arc(cx, cy, 60 * u, 0, Math.PI * 2); ctx.fill();
+    skIcon(ctx, 'note', cx, cy, 50 * u, 50 * u, '#ffffff', 4.4 * u); ctx.restore();
   }
 
   // switching the skin on puts its own layout in place (what was there before comes back when it's off)
@@ -20012,9 +20037,9 @@
     if(fdMarg) fdMarginGrab(ctx, M0, mT, contentBottom, mBpaint);
     const fdTitleScene = !!(S.beatOn && S.freeditMode && S.freeditMode !== 'beat') && topStick && titleH > 0;
     if(fdTitleScene) fdTitleGrab(ctx, M0, titleY, titleH); else FDM.title = null;
-    if(S.showHeader && !topStick){ drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH); }
+    if(S.showHeader && !topStick && !SKN){ drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH); }
     const drawTitle = () => { if(titleH > 0){ const ta = rOpac('titleOpacity'); if(ta > 0.001){ ctx.save(); ctx.globalAlpha *= ta; if(SKN) skTitle(ctx, titleY, titleH, u); else drawSaiDeckLogo(ctx, RENDER_W / 2, titleY + titleH / 2, titleH * 0.62, pt); ctx.restore(); } hlAdd('title', 0, titleY, RENDER_W, titleH); } };
-    if(!topStick) drawTitle();
+    if(!topStick && !SKN) drawTitle();
 
     const dvHide0 = davidActive() ? dvClimaxEnv(pt) : 0;
     // the stretches the track-icon strip runs down (it can leave the video's band clear)
@@ -20039,7 +20064,7 @@
         });
       }
     }
-    if(S.showRuler && !topStick && dvHide0 < 0.99){ drawRenderRuler(ctx, clipX0, rulerY, waveW, rulerH, u, viewStart, pps, rs, playheadX, playheadInView, colW); hlAdd('ruler', 0, rulerY, RENDER_W, rulerH); }
+    if(S.showRuler && !topStick && dvHide0 < 0.99 && !SKN){ drawRenderRuler(ctx, clipX0, rulerY, waveW, rulerH, u, viewStart, pps, rs, playheadX, playheadInView, colW); hlAdd('ruler', 0, rulerY, RENDER_W, rulerH); }
     if(S.showIcons) hlAdd('column', 0, topH, colW, contentBottom - topH);
     const harmOn = S.harmonyGlow && !fxLiteFrame;
     const drawOrder = rows.map((t, i) => i);
@@ -20596,7 +20621,7 @@
         ctx.restore();
       }
     }
-    if(topStick && S.showRuler && dvHide < 0.99){
+    if(topStick && S.showRuler && dvHide < 0.99 && !SKN){
       ctx.save();
       ctx.translate(0, rulerDy);
       // (cover everything above it too, up to where the header sits)
@@ -20616,7 +20641,7 @@
     if(SKN && S.showPlayhead && playheadInView){
       // (297) Studio skin: a plain thin white line from the ruler's knob down to the footer
       ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.5, 2.4 * u);
-      ctx.beginPath(); ctx.moveTo(playheadX, S.showRuler ? rulerY + rulerH - 4 * u : lanesTop); ctx.lineTo(playheadX, contentBottom); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(playheadX, S.showRuler ? rulerY + rulerH * 0.5 : lanesTop); ctx.lineTo(playheadX, contentBottom + 2 * u); ctx.stroke(); ctx.restore();
       hlAdd('playhead', playheadX - 9*u, lanesTop, 18*u, contentBottom - lanesTop);
     } else if(S.showPlayhead && playheadInView){
       if(typeof vidSlot === 'number' && vidH > 0){
@@ -20790,18 +20815,24 @@
       }
     }
     drawDavidSlice(ctx, pt, u);              // David: the occasional slice through the tracks at the playhead
-    if(topStick && S.showHeader){
+    if(topStick && S.showHeader && !SKN){
       ctx.fillStyle = bgPaint(); ctx.fillRect(0, headerY, RENDER_W, headerH);
       if(!S.showRuler){ ctx.fillRect(0, mT, RENDER_W, headerY - mT); }
       drawRenderHeader(ctx, headerY, headerH, u, hs, pt, rs); hlAdd('header', 0, headerY, RENDER_W, headerH);
     }
-    if(topStick && titleH > 0){
+    if(topStick && titleH > 0 && !SKN){
       if(FDM.title){ const [c, x, y] = FDM.title; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(c, x, y); ctx.restore(); }
       else { ctx.fillStyle = bgPaint(); ctx.fillRect(0, titleY, RENDER_W, titleH); }
       drawTitle();
     }
-    if(SKN && (skFootH > 0 || S.skinFab !== false)){
+    if(SKN){
+      // (298) the skin's screen chrome, fixed to the frame (after the camera: never zoomed or cropped)
       ctx.save(); ctx.setTransform(M0);
+      let R = null; try{ if(camHL) R = M0.inverse().multiply(camHL); }catch(e){ R = null; }
+      const ry = rulerY + rulerH / 2, mapX = R ? ((x) => R.a * x + R.c * ry + R.e) : null;
+      if(titleH > 0){ const ta = rOpac('titleOpacity'); ctx.save(); ctx.globalAlpha *= ta; skTitle(ctx, titleY, titleH, u); ctx.restore(); hlAdd('title', 0, titleY, RENDER_W, titleH); }
+      if(headerH > 0){ skHeader(ctx, headerY, headerH, u); hlAdd('header', 0, headerY, RENDER_W, headerH); }
+      if(rulerH > 0){ withOpac(ctx, rOpac('rulerOpacity'), () => skRuler(ctx, clipX0, rulerY, waveW, rulerH, u, viewStart, pps, pt, rs, playheadX, colW, mapX)); hlAdd('ruler', 0, rulerY, RENDER_W, rulerH); }
       if(S.skinFab !== false) skFab(ctx, u, contentBottom);
       if(skFootH > 0){ skFooter(ctx, u, contentBottom, !!((renderState && renderState.active) || isPlaying || renderOfflineTime != null)); hlAdd('header', 0, contentBottom, RENDER_W, skFootH); }
       ctx.restore();
@@ -25310,7 +25341,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 297;                 // ← goes up by one with every published version
+  const SD_BUILD = 298;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
