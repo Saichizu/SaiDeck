@@ -11021,7 +11021,7 @@
     }
     const group = groupFor(t); // a selected track drags the whole selection
     clipDrag = {
-      t, group, el: t.clipEl, moved: false,
+      t, group, el: t.clipEl, moved: false, _x0: e.clientX, _y0: e.clientY, _pid: e.pointerId,
       starts: group.map(g => g.offset || 0),
       startX: localXFromPointer(e, timelineInner.getBoundingClientRect())
     };
@@ -11178,7 +11178,7 @@
     const others = segsOf(t).filter(x => x !== g).map(x => ({ s: x.s, e: x.e, songA: off + x.s + x.d }));
     const songStart = off + g.s + g.d;
     pieceDrag = {
-      t, g, len, moved: false, others, songStart0: songStart, startD: g.d,
+      t, g, len, moved: false, others, songStart0: songStart, startD: g.d, _x0: e.clientX, _y0: e.clientY, _pid: e.pointerId,
       // Snap points for the piece's start: butting against any other piece.
       snaps: others.flatMap(o => [o.songA + (o.e - o.s), o.songA - len]),
       keySongs: t.keys.map(k => [k, off + k.time, k.time >= g.s + g.d - 1e-6 && k.time < g.s + g.d + len - 1e-6]),
@@ -12301,6 +12301,7 @@
   // the picked pieces outlined on the timeline
   function csRender(dy){
     for(const b of CS.boxes) b.remove(); CS.boxes = [];
+    try{ csBarUpdate(); }catch(e){}
     if(!CS.sel.size) { document.body.classList.remove('cs-has'); return; }
     document.body.classList.add('cs-has');
     const L = lanes.getBoundingClientRect();
@@ -12357,7 +12358,6 @@
       el.remove();
       if(!B.moved){ if(!add && CS.sel.size) csClear(); return; }
       clearPieceSelection();
-      csSyncTrackSel();
       const n = csCount();
       if(n) toast(`${n} clip${n === 1 ? '' : 's'} picked — drag one sideways to move them in time, or up/down to move them into other tracks. Esc lets go.`, 3200);
     };
@@ -12372,9 +12372,11 @@
     const lt = localXFromPointer(e, clipEl.getBoundingClientRect()) / pxPerSecond, g = segAtLocal(t, lt);
     if(!g || !CS.sel.get(t).has(g)){ csClear(); return; }
     e.preventDefault(); e.stopPropagation();
-    const R = timelineInner.getBoundingClientRect();
+    csBeginDrag(t, clipEl, e.clientX, e.clientY, e.pointerId, null);
+  }, true);
+  function csBeginDrag(t, clipEl, x0, y0, pointerId, axis){
     const d = CS.drag = {
-      x0: e.clientX, y0: e.clientY, axis: null, k: 0, dt: 0, i0: tracks.indexOf(t),
+      x0, y0, axis: null, k: 0, dt: 0, i0: tracks.indexOf(t),
       base: new Map([...CS.sel].map(([tr]) => [tr, {
         offset: tr.offset || 0,
         segs: segsOf(tr).map(x => ({ g: x, s: x.s, e: x.e, d: x.d, song: (tr.offset || 0) + x.s + x.d })),
@@ -12384,15 +12386,12 @@
     };
     const idxs = [...CS.sel.keys()].map(x => tracks.indexOf(x)), minI = Math.min(...idxs), maxI = Math.max(...idxs);
     const step = csLaneStep();
-    try{ clipEl.setPointerCapture(e.pointerId); }catch(err){}
+    const setAxis = (ax) => { d.axis = ax; document.body.classList.add('clip-dragging', ax === 'y' ? 'cs-drag-y' : 'cs-drag-x'); closeKeyPopover(); closeColorPopover(); };
+    if(axis) setAxis(axis);
+    try{ clipEl.setPointerCapture(pointerId); }catch(err){}
     const move = (ev) => {
       const dx = ev.clientX - d.x0, dy = ev.clientY - d.y0;
-      if(!d.axis){
-        if(Math.hypot(dx, dy) < 6) return;
-        d.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
-        document.body.classList.add('clip-dragging', d.axis === 'y' ? 'cs-drag-y' : 'cs-drag-x');
-        closeKeyPopover(); closeColorPopover();
-      }
+      if(!d.axis){ if(Math.hypot(dx, dy) < 6) return; setAxis(Math.abs(dy) > Math.abs(dx) ? 'y' : 'x'); }
       if(d.axis === 'x'){
         let dt = dx / pxPerSecond; dt = Math.round(dt * 1000) / 1000;
         d.dt = dt; csApplyShift(d, dt);
@@ -12400,7 +12399,7 @@
       } else {
         // up/down: whole lanes only, never sideways
         const k = Math.max(-minI, Math.min(tracks.length - maxI, Math.round(dy / step)));
-        if(k !== d.k){ d.k = k; csRender(k * step); }
+        if(k !== d.k || !CS.boxes.some(b => b.classList.contains('ghost'))){ d.k = k; csRender(k * step); }
         const to = d.i0 + k;
         showDragBadge(ev, k === 0 ? 'same track' : (to >= tracks.length ? 'new track' : '→ ' + tracks[to].name), `${csCount()} clip${csCount() === 1 ? '' : 's'} · ${Math.abs(k)} lane${Math.abs(k) === 1 ? '' : 's'} ${k < 0 ? 'up' : 'down'}`);
       }
@@ -12415,9 +12414,28 @@
         for(const tr of list){ sortKeys(tr); normalizeSegs(tr); dropEarlyKeys(tr); layoutClip(tr); }
         commitTrackOffsets(list); scheduleHistoryCheck(0); csRender();
       } else if(d.axis === 'y' && d.k){ await csMoveToTracks(d.k); }
-      else csRender();
+      else { if(d.single) csClear(); else csRender(); }
     };
     clipEl.addEventListener('pointermove', move); clipEl.addEventListener('pointerup', up); clipEl.addEventListener('pointercancel', up);
+    return d;
+  }
+  // (302) a single clip pulled up/down (nothing picked first): its usual drag hasn't moved yet (that needs 4px
+  // sideways), so it's handed over to the up/down move for just that piece
+  window.addEventListener('pointermove', (e) => {
+    if(CS.drag || CS.busy) return;
+    const od = (typeof clipDrag !== 'undefined' && clipDrag) ? ['clip', clipDrag] : (typeof pieceDrag !== 'undefined' && pieceDrag) ? ['piece', pieceDrag] : null;
+    if(!od || od[1].moved || !od[1]._y0) return;
+    const dx = e.clientX - od[1]._x0, dy = e.clientY - od[1]._y0;
+    if(Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx) * 1.3) return;
+    const [kind, d0] = od, t = d0.t, el = d0.el;
+    let g = kind === 'piece' ? d0.g : null;
+    if(!g){ const lt = (d0._x0 - t.clipEl.getBoundingClientRect().left) / pxPerSecond; g = segAtLocal(t, lt) || segsOf(t)[0]; }
+    // let go of the usual drag without it doing anything
+    if(kind === 'clip'){ clipDrag = null; el.removeEventListener('pointermove', onClipDragMove); el.removeEventListener('pointerup', onClipDragEnd); el.removeEventListener('pointercancel', onClipDragEnd); }
+    else { pieceDrag = null; el.removeEventListener('pointermove', onPieceDragMove); el.removeEventListener('pointerup', onPieceDragEnd); el.removeEventListener('pointercancel', onPieceDragEnd); }
+    CS.sel = new Map([[t, new Set([g])]]);
+    const d = csBeginDrag(t, t.clipEl, d0._x0, d0._y0, d0._pid, 'y'); d.single = true;
+    csRender(); 
   }, true);
   // sideways: every picked piece moves by dt (whole tracks just shift; picked pieces of a track move inside it,
   // replacing whatever unpicked piece of that track they land on)
@@ -12466,7 +12484,7 @@
     csRender();
   }
   // up/down by k lanes: each picked piece goes into the track k lanes away (a new track below the last one)
-  async function csMoveToTracks(k){
+  async function csMoveToTracks(k, into){   // into = a track: merge every picked clip into it instead (overlaps are mixed)
     if(renderState && renderState.active){ toast("Can't move clips while a video is rendering."); csRender(); return; }
     CS.busy = true;
     ensureCtx();
@@ -12476,21 +12494,21 @@
     const n0 = tracks.length, idx = new Map(tracks.map((t, i) => [t, i]));
     // what arrives where (from the state right now)
     const incoming = new Map();   // target index → [{ S, g, A, B }]
-    for(const [S, set] of CS.sel){ if(!idx.has(S)) continue; const j = idx.get(S) + k;
+    for(const [S, set] of CS.sel){ if(!idx.has(S) || S === into) continue; const j = into ? idx.get(into) : idx.get(S) + k;
       for(const g of set){ const [A, B] = csPieceSong(S, g); if(!incoming.has(j)) incoming.set(j, []); incoming.get(j).push({ S, g, A, B }); } }
-    toast(`Moving ${csCount()} clip${csCount() === 1 ? '' : 's'}…`, 1600);
+    toast(`${into ? 'Merging' : 'Moving'} ${csCount()} clip${csCount() === 1 ? '' : 's'}…`, 1600);
     try{
       if(wasPlaying) stopPlayback(false);
       const vol = (t) => t.volume;
       const sr = audioCtx.sampleRate, Ctor = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       const plans = [];   // { j, X (existing target or null), parts:[{t, segs:[{s,e,A}], gain}] , look }
-      const leaving = (t) => CS.sel.get(t) || new Set();
+      const leaving = (t) => (t === into ? null : CS.sel.get(t)) || new Set();
       for(const [j, arr] of [...incoming].sort((a, b) => a[0] - b[0])){
         const X = j < n0 ? tracks[j] : null, arrivals = arr;
         // the target's own pieces that stay, cut where the arriving pieces land on them
         let own = [];
         if(X) for(const g of segsOf(X)){ if(leaving(X).has(g)) continue; const [A] = csPieceSong(X, g); own.push({ s: g.s, e: g.e, A }); }
-        for(const m of arrivals){
+        for(const m of (into ? [] : arrivals)){
           const next = [];
           for(const p of own){ const pa = p.A, pb = p.A + (p.e - p.s);
             if(pb <= m.A + 1e-6 || pa >= m.B - 1e-6){ next.push(p); continue; }
@@ -12532,6 +12550,7 @@
         // its pieces: exactly where the sound is (gaps stay gaps)
         const segs = []; for(const p of P.parts) for(const q of p.segs) segs.push({ s: Math.round((q.A - a) * 1e6) / 1e6, e: Math.round((q.A - a + (q.e - q.s)) * 1e6) / 1e6, d: 0 });
         segs.sort((x, y) => x.s - y.s);
+        if(into){ const m = []; for(const q of segs){ const l = m[m.length - 1]; if(l && q.s <= l.e + 1e-4){ l.e = Math.max(l.e, q.e); } else m.push(Object.assign({}, q)); } segs.splice(0, segs.length, ...m); }
         nt.segs = segs; normalizeSegs(nt);
         built.push({ P, nt, a, b });
       }
@@ -12572,7 +12591,7 @@
       if(typeof Quest !== 'undefined' && Quest.changed) Quest.changed();
       if(wasPlaying){ playheadTime = playAt; startPlayback(); }
       scheduleHistoryCheck(0);
-      toast(`Moved into ${built.map(x => '“' + x.nt.name + '”').join(', ')}${gone.length ? ` (${gone.length} empty track${gone.length === 1 ? '' : 's'} removed)` : ''}. Ctrl+Z puts it back.`, 3200);
+      toast(`${into ? 'Merged' : 'Moved'} into ${built.map(x => '“' + x.nt.name + '”').join(', ')}${gone.length ? ` (${gone.length} empty track${gone.length === 1 ? '' : 's'} removed)` : ''}. Ctrl+Z puts it back.`, 3200);
     }catch(err){
       console.error(err);
       toast("Couldn't move those clips: " + (err.message || err), 4200);
@@ -12580,6 +12599,52 @@
       historySuspended = false; scheduleHistoryCheck(0);
       CS.busy = false; csRender();
     }
+  }
+  // Ctrl+click (⌘ on Mac) a clip: pick / unpick that clip (on any track)
+  lanes.addEventListener('click', (e) => {
+    if(e.button !== 0 || !(e.ctrlKey || e.metaKey) || e.shiftKey || CS.busy) return;
+    const clipEl = e.target.closest('.clip'); if(!clipEl || e.target.closest('.key-handle')) return;
+    const t = tracks.find(x => x.clipEl === clipEl); if(!t) return;
+    e.preventDefault(); e.stopPropagation();
+    const lt = localXFromPointer(e, clipEl.getBoundingClientRect()) / pxPerSecond, g = segAtLocal(t, lt); if(!g) return;
+    if(!CS.sel.has(t)) CS.sel.set(t, new Set());
+    const set = CS.sel.get(t); if(set.has(g)) set.delete(g); else set.add(g);
+    if(!set.size) CS.sel.delete(t);
+    clearPieceSelection();
+    csRender();
+  }, true);
+  // the bar for picked clips
+  let csBarEl = null;
+  function csBarUpdate(){
+    if(!csBarEl){
+      csBarEl = document.createElement('div'); csBarEl.className = 'key-bar cs-bar'; csBarEl.hidden = true;
+      csBarEl.setAttribute('role', 'toolbar'); csBarEl.setAttribute('aria-label', 'Picked clips');
+      csBarEl.innerHTML = `<span class="kb-n"></span>
+        <button type="button" data-c="merge" title="Put every picked clip into the topmost picked track's lane (where they overlap, their sound is mixed)"><svg viewBox="0 0 24 24"><path d="M17 20.4 18.4 19l-4-4H11v2h2.6zM7 3 2 8h4v6c0 2.8 2.2 5 5 5h0v-2h0a3 3 0 0 1-3-3V8h4zm10.6 0-1.4 1.4L18.8 7H14v2h4.8l-2.6 2.6 1.4 1.4L22.6 8z"/></svg>Merge clips into one track</button>
+        <span class="kb-sep"></span>
+        <button type="button" data-c="clear" class="kb-x" title="Let go of the picked clips (Esc)" aria-label="Let go of the picked clips"><svg viewBox="0 0 24 24"><path d="M18.3 5.71 12 12.01l-6.3-6.3-1.41 1.41 6.3 6.3-6.3 6.3 1.41 1.41 6.3-6.3 6.3 6.3 1.41-1.41-6.3-6.3 6.3-6.3z"/></svg></button>`;
+      document.body.appendChild(csBarEl);
+      csBarEl.addEventListener('pointerdown', (e) => e.stopPropagation());
+      csBarEl.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-c]'); if(!b || b.disabled) return;
+        if(b.dataset.c === 'clear') csClear();
+        else if(b.dataset.c === 'merge') csMergePicked();
+      });
+    }
+    const n = csCount(), nt = [...CS.sel.keys()].filter(t => tracks.includes(t)).length;
+    csBarEl.hidden = !n || !!CS.drag;
+    if(!n) return;
+    csBarEl.querySelector('.kb-n').textContent = `${n} clip${n === 1 ? '' : 's'} picked${nt > 1 ? ' on ' + nt + ' tracks' : ''}`;
+    const mb = csBarEl.querySelector('[data-c=merge]'); mb.disabled = nt < 2; mb.title = nt < 2 ? 'Pick clips on at least two tracks to merge them' : "Put every picked clip into the topmost picked track's lane (where they overlap, their sound is mixed)";
+    const tb = document.querySelector('.track-bar:not([hidden])'), r = (document.getElementById('scroller') || document.body).getBoundingClientRect();
+    csBarEl.style.left = (r.left + r.width / 2) + 'px';
+    csBarEl.style.top = Math.max(8, (tb ? tb.getBoundingClientRect().top - 52 : Math.min(window.innerHeight, r.bottom) - 112)) + 'px';
+  }
+  async function csMergePicked(){
+    const ts = [...CS.sel.keys()].filter(t => tracks.includes(t));
+    if(ts.length < 2) return;
+    const into = ts.reduce((a, b) => tracks.indexOf(a) < tracks.indexOf(b) ? a : b);
+    await csMoveToTracks(0, into);
   }
   document.addEventListener('keydown', (e) => {
     if(e.key === 'Escape' && CS.sel.size && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')){ csClear(); }
@@ -25757,7 +25822,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 301;                 // ← goes up by one with every published version
+  const SD_BUILD = 302;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
