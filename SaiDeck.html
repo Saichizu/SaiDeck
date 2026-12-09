@@ -12496,6 +12496,7 @@
     const incoming = new Map();   // target index → [{ S, g, A, B }]
     for(const [S, set] of CS.sel){ if(!idx.has(S) || S === into) continue; const j = into ? idx.get(into) : idx.get(S) + k;
       for(const g of set){ const [A, B] = csPieceSong(S, g); if(!incoming.has(j)) incoming.set(j, []); incoming.get(j).push({ S, g, A, B }); } }
+    if(into && idx.has(into) && !incoming.has(idx.get(into))) incoming.set(idx.get(into), []);
     toast(`${into ? 'Merging' : 'Moving'} ${csCount()} clip${csCount() === 1 ? '' : 's'}…`, 1600);
     try{
       if(wasPlaying) stopPlayback(false);
@@ -12550,7 +12551,12 @@
         // its pieces: exactly where the sound is (gaps stay gaps)
         const segs = []; for(const p of P.parts) for(const q of p.segs) segs.push({ s: Math.round((q.A - a) * 1e6) / 1e6, e: Math.round((q.A - a + (q.e - q.s)) * 1e6) / 1e6, d: 0 });
         segs.sort((x, y) => x.s - y.s);
-        if(into){ const m = []; for(const q of segs){ const l = m[m.length - 1]; if(l && q.s <= l.e + 1e-4){ l.e = Math.max(l.e, q.e); } else m.push(Object.assign({}, q)); } segs.splice(0, segs.length, ...m); }
+        if(into){
+          // (303) the picked clips become one clip, from the first one's start to the last one's end (gaps = silence)
+          const pk = [...(CS.sel.get(into) || [])].map(g => csPieceSong(into, g)).concat(P.arrivals.map(m => [m.A, m.B]));
+          if(pk.length){ const sa = Math.min(...pk.map(x => x[0])) - a, sb = Math.max(...pk.map(x => x[1])) - a; segs.push({ s: Math.round(sa * 1e6) / 1e6, e: Math.round(sb * 1e6) / 1e6, d: 0 }); segs.sort((x, y) => x.s - y.s); }
+          const m = []; for(const q of segs){ const l = m[m.length - 1]; if(l && q.s < l.e - 1e-4){ l.e = Math.max(l.e, q.e); } else m.push(Object.assign({}, q)); } segs.splice(0, segs.length, ...m);   // (only overlapping pieces become one; ones that just touch stay separate)
+        }
         nt.segs = segs; normalizeSegs(nt);
         built.push({ P, nt, a, b });
       }
@@ -12635,14 +12641,34 @@
     csBarEl.hidden = !n || !!CS.drag;
     if(!n) return;
     csBarEl.querySelector('.kb-n').textContent = `${n} clip${n === 1 ? '' : 's'} picked${nt > 1 ? ' on ' + nt + ' tracks' : ''}`;
-    const mb = csBarEl.querySelector('[data-c=merge]'); mb.disabled = nt < 2; mb.title = nt < 2 ? 'Pick clips on at least two tracks to merge them' : "Put every picked clip into the topmost picked track's lane (where they overlap, their sound is mixed)";
+    const mb = csBarEl.querySelector('[data-c=merge]'); mb.disabled = n < 2;
+    mb.lastChild.textContent = nt > 1 ? 'Merge clips into one track' : 'Merge into one clip';
+    mb.title = n < 2 ? 'Pick at least two clips to merge them' : nt > 1 ? "Put every picked clip into the topmost picked track and join them into one clip there (where they overlap, their sound is mixed)" : 'Join the picked pieces into one clip (any gaps between them become silence)';
     const tb = document.querySelector('.track-bar:not([hidden])'), r = (document.getElementById('scroller') || document.body).getBoundingClientRect();
     csBarEl.style.left = (r.left + r.width / 2) + 'px';
     csBarEl.style.top = Math.max(8, (tb ? tb.getBoundingClientRect().top - 52 : Math.min(window.innerHeight, r.bottom) - 112)) + 'px';
   }
+  // pieces of one track that sit right after each other in its recording (no gap, same timing) join without any
+  // re-rendering: they simply become one piece again
+  function csJoinQuick(t){
+    const set = CS.sel.get(t); if(!set || set.size < 2) return false;
+    const ps = [...set].sort((x, y) => (x.s + x.d) - (y.s + y.d));
+    for(let i = 1; i < ps.length; i++){
+      const p = ps[i - 1], q = ps[i];
+      if(Math.abs(q.d - p.d) > 0.002 || Math.abs(q.s - p.e) > 0.02 || Math.abs((q.s + q.d) - (p.e + p.d)) > 0.02) return false;
+    }
+    const g = { s: ps[0].s, e: ps[ps.length - 1].e, d: ps[0].d };
+    t.segs = segsOf(t).filter(x => !set.has(x)).concat([g]).sort((x, y) => (x.s + x.d) - (y.s + y.d));
+    normalizeSegs(t); layoutClip(t);
+    CS.sel.clear(); csRender(); relayout();
+    scheduleHistoryCheck(0);
+    toast(`Joined ${ps.length} pieces of “${t.name}” into one clip. Ctrl+Z splits them again.`, 2600);
+    return true;
+  }
   async function csMergePicked(){
     const ts = [...CS.sel.keys()].filter(t => tracks.includes(t));
-    if(ts.length < 2) return;
+    if(!ts.length || csCount() < 2) return;
+    if(ts.length === 1 && csJoinQuick(ts[0])) return;
     const into = ts.reduce((a, b) => tracks.indexOf(a) < tracks.indexOf(b) ? a : b);
     await csMoveToTracks(0, into);
   }
@@ -25822,7 +25848,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 302;                 // ← goes up by one with every published version
+  const SD_BUILD = 303;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

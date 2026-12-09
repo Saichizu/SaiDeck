@@ -1,6 +1,6 @@
 {
-  "build": 302,
+  "build": 303,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Ctrl+click clips to pick them (on any tracks), then press Merge clips into one track. You can also drag any single clip straight up or down into another track — no need to pick it first."
+  "notes": "Merge now joins clips: Ctrl+click two or more pieces (on one track or several) and press Merge — they become one clip. Pieces cut from the same recording join instantly; gaps between pieces become silence."
 }
