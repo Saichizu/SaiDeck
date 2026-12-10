@@ -25912,7 +25912,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 320;                 // ← goes up by one with every published version
+  const SD_BUILD = 321;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45129,7 +45129,8 @@
         dec.close();
         Object.assign(m, { kind: frames.length > 1 ? 'anim' : 'img', frames, total: t, bmp: frames[0] && frames[0].bmp, w: frames[0].bmp.width, h: frames[0].bmp.height });
       } else {
-        const bmp = await createImageBitmap(rec.blob);
+        let bmp = await createImageBitmap(rec.blob);
+        if(bmp.width > 1600){ const k = 1600 / bmp.width, b2 = await createImageBitmap(bmp, { resizeWidth: 1600, resizeHeight: Math.round(bmp.height * k), resizeQuality: 'high' }); bmp.close(); bmp = b2; }   // (321) phone photos are huge
         Object.assign(m, { kind: 'img', bmp, w: bmp.width, h: bmp.height });
       }
       m.ready = true;
@@ -45152,7 +45153,8 @@
   }
   async function scAddMedia(file){
     const id = SCD.chat.id + ':' + scId();
-    await scMediaPut({ id, blob: file, type: file.type || 'application/octet-stream', name: file.name || 'file' });
+    const ext = ((file.name || '').match(/\.(\w+)$/) || [])[1] || '', guess = { mov: 'video/quicktime', mkv: 'video/webm', mp4: 'video/mp4', webm: 'video/webm', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif' }[ext.toLowerCase()];
+    await scMediaPut({ id, blob: file, type: file.type || guess || 'application/octet-stream', name: file.name || 'file' });
     return id;
   }
   // profile pictures, as round-ready bitmaps
@@ -45574,8 +45576,8 @@
             <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
-        <div class="sc-addbar"><button type="button" class="sc-add" data-add="text"><b>+</b> Message</button><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
-        <input type="file" class="sc-file-media" accept="image/*,video/mp4,video/webm" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
+        <div class="sc-addbar"><button type="button" class="sc-add" data-add="text"><b>+</b> Message</button><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
+        <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
           <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· the whole chat</span></div><div class="sc-edwrap"><div class="sc-edin"><canvas class="sc-ed" title="Click a message to edit its text · right-click to react"></canvas><div class="sc-edmark" hidden></div></div></div></div>
@@ -45921,7 +45923,7 @@
       const body = r.querySelector('.sc-mb');
       if(m.kind === 'audio'){ body.innerHTML = `<span class="sc-hint2">${c.audio ? '▶ ' + escapeHtml(c.audio.name) : 'No audio file yet: choose one under Audio.'}</span>`; }
       else {
-        const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' ? 'Text above the GIF (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
+        const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' ? 'Text above it (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
         const grow = () => { if(!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.max(36, ta.scrollHeight + 2) + 'px'; }; ta._grow = grow;   // (not while its tab is hidden: it would measure 0)
         ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFit(); }); setTimeout(grow, 0);
         body.appendChild(ta);
@@ -46023,6 +46025,12 @@
     if(kind === 'auto'){ scAutoTime(); return; }
     if(kind === 'instant'){ SCD.chat.instant = !SCD.chat.instant; scSaveSoon(); scInstUi(); SCD.t = SCD.chat.instant ? 0 : SCD.t; scRenderMsgs(); scFit(); toast(SCD.chat.instant ? 'Instant: every message shows at once.' : 'Back to the timings.'); return; }
     if(kind === 'text'){ c.msgs.push({ ...base, kind: 'text', text: '' }); scSaveSoon(); scRenderMsgs(); SCD.t = base.at + 0.4; scFrame(); const ta = SCD.el.querySelector(`.sc-msg[data-id="${base.id}"] textarea`); if(ta){ ta.focus(); ta.scrollIntoView({ block: 'nearest' }); } return; }
+    if(kind === 'file'){   // (321) a photo or a video straight from the computer
+      SCD.mediaCb = async (file) => { if(!/^(image|video)\//.test(file.type) && !/\.(mov|mkv|mp4|webm|jpe?g|png|webp|gif|avif|bmp)$/i.test(file.name)){ toast('Pick a picture or a video.'); return; }
+        const id = await scAddMedia(file); c.msgs.push({ ...base, kind: 'media', text: '', mediaId: id }); const md = await scLoadMedia(id);
+        if(md && md.bad) toast("That file couldn't be opened. Try an MP4 or a JPG/PNG.", 4000);
+        scSaveSoon(); scRenderMsgs(); SCD.t = base.at + 0.6; scFit(); };
+      SCD.el.querySelector('.sc-file-media').click(); return; }
     if(kind === 'media'){ scGifPicker(SCD.el.querySelector('[data-add=media]'), async (file) => { const id = await scAddMedia(file); c.msgs.push({ ...base, kind: 'media', text: '', mediaId: id }); await scLoadMedia(id); scSaveSoon(); scRenderMsgs(); SCD.t = base.at + 0.6; scFit(); }); return; }
     if(kind === 'audio'){
       if(scAudioMsg()){ toast('The chat already has its audio message.'); return; }

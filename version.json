@@ -1,6 +1,6 @@
 {
-  "build": 320,
+  "build": 321,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: messages taller than the video (manual height) show from the top and scroll down while they're read; the typing note no longer overlaps text; reactions sized like the app; Auto timing has Super fast."
+  "notes": "Saicord: + Photo / Video button puts pictures and video clips (MP4, WebM, MOV) from your computer into the chat, not just GIFs."
 }
