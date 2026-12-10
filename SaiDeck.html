@@ -2967,7 +2967,7 @@
   .sc-addbar .sc-add{padding-left:10px;padding-right:10px;font-size:12.5px;}
   .sc-comp{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:5px 5px 5px 6px;border-radius:12px;background:#1e1f24;border:1px solid rgba(255,255,255,.08);}
   .sc-comp:focus-within{border-color:rgba(88,101,242,.6);}
-  .sc-cav{flex:none;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:none;background-size:cover;background-position:center;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.08);transition:transform .12s;} .sc-cav:hover{transform:scale(1.07);}
+  .sc-compav{flex:none;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:none;background-size:cover;background-position:center;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.08);transition:transform .12s;} .sc-compav:hover{transform:scale(1.07);}
   .sc-cin{flex:1;min-width:0;background:none;border:none;outline:none;color:#dbdee1;font:500 14px Inter,sans-serif;padding:6px 2px;} .sc-cin::placeholder{color:#6d717b;}
   .sc-csend{flex:none;width:34px;height:30px;border:none;border-radius:9px;background:var(--sc-acc);cursor:pointer;display:flex;align-items:center;justify-content:center;} .sc-csend svg{width:16px;height:16px;fill:#fff;} .sc-csend:hover{filter:brightness(1.12);}
   .sc-addbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--sc-line);background:var(--sc-panel);} .sc-addbar[hidden]{display:none;}
@@ -25920,7 +25920,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 324;                 // ← goes up by one with every published version
+  const SD_BUILD = 325;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45594,7 +45594,7 @@
             <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
-        <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-cav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
+        <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
@@ -45670,7 +45670,7 @@
     q('.sc-scrub').addEventListener('input', (e) => { scStop(); SCD.t = (+e.target.value / 1000) * scLength(); scFrame(); });
     el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => scAdd(b.dataset.add)));
     { // (324) type and press Enter, like a real chat
-      const cin = q('.sc-cin'), cav = q('.sc-cav');
+      const cin = q('.sc-cin'), cav = q('.sc-compav');
       const who = () => { let p = c.people.find(x => x.id === SCD.compWho); if(!p){ p = c.people[0]; SCD.compWho = p && p.id; } return p; };
       const show = () => { const p = who(); if(!p) return; cav.style.backgroundImage = p.pic ? `url("${p.pic}")` : 'none'; cav.style.backgroundColor = p.pic ? 'transparent' : (p.color && p.color !== '#f2f3f5' ? p.color : '#5865f2'); cav.textContent = p.pic ? '' : (p.name || '?')[0].toUpperCase(); cin.placeholder = `Message as ${p.name || '?'}…`; cin.title = 'Enter sends it · Tab switches who is sending'; };
       const cycle = (d) => { const i = Math.max(0, c.people.findIndex(x => x.id === (who() || {}).id)), n = c.people.length; SCD.compWho = c.people[(i + d + n) % n].id; show(); };

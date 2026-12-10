@@ -1,6 +1,6 @@
 {
-  "build": 324,
+  "build": 325,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: type messages in a chat box and press Enter (Tab or the picture switches who's sending); right-click a message's picture to switch its sender."
+  "notes": "Saicord: the chat list's profile pictures are round again (they were squashed)."
 }
