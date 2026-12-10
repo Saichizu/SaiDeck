@@ -1,6 +1,6 @@
 {
-  "build": 323,
+  "build": 324,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: width and height sliders for each photo, video or GIF (cropped to fit, never squashed), and sliders for the video's own width and height in Settings."
+  "notes": "Saicord: type messages in a chat box and press Enter (Tab or the picture switches who's sending); right-click a message's picture to switch its sender."
 }

@@ -2964,6 +2964,12 @@
   .sc-hint{font-weight:600;letter-spacing:0;text-transform:none;color:#6f7280;margin-left:6px;} .sc-hint2{color:var(--sc-dim);font-size:12px;margin-top:8px;}
   .sc-add{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;font:700 12.5px 'Inter',sans-serif;color:#fff;background:var(--sc-acc);transition:filter .12s;} .sc-add:hover{filter:brightness(1.12);}
   .sc-add b{font-size:15px;line-height:1;} .sc-add.alt{background:#2a2c38;} .sc-add.ghost{background:transparent;color:#c9cbd3;box-shadow:inset 0 0 0 1px #2c2d36;margin-left:auto;} .sc-add.ghost + .sc-add.ghost{margin-left:0;} .sc-add.ghost.on{background:var(--sc-acc);color:#fff;box-shadow:none;} .sc-sfxf.off{opacity:.45;} .sc-sfxb{background:#2a2c38;border:none;color:#dbdee1;border-radius:7px;padding:5px 11px;cursor:pointer;font:600 12px Inter,sans-serif;flex:none;} .sc-sfxb:hover{background:#353849;} .sc-add.wide{width:100%;box-sizing:border-box;justify-content:center;}
+  .sc-addbar .sc-add{padding-left:10px;padding-right:10px;font-size:12.5px;}
+  .sc-comp{flex:1 1 100%;display:flex;align-items:center;gap:8px;padding:5px 5px 5px 6px;border-radius:12px;background:#1e1f24;border:1px solid rgba(255,255,255,.08);}
+  .sc-comp:focus-within{border-color:rgba(88,101,242,.6);}
+  .sc-cav{flex:none;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;border:none;background-size:cover;background-position:center;color:#fff;font:700 13px Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 2px rgba(255,255,255,.08);transition:transform .12s;} .sc-cav:hover{transform:scale(1.07);}
+  .sc-cin{flex:1;min-width:0;background:none;border:none;outline:none;color:#dbdee1;font:500 14px Inter,sans-serif;padding:6px 2px;} .sc-cin::placeholder{color:#6d717b;}
+  .sc-csend{flex:none;width:34px;height:30px;border:none;border-radius:9px;background:var(--sc-acc);cursor:pointer;display:flex;align-items:center;justify-content:center;} .sc-csend svg{width:16px;height:16px;fill:#fff;} .sc-csend:hover{filter:brightness(1.12);}
   .sc-addbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--sc-line);background:var(--sc-panel);} .sc-addbar[hidden]{display:none;}
   .sc-link{all:unset;cursor:pointer;color:#8ea1ff;font-weight:700;} .sc-link:hover{text-decoration:underline;}
   .sc-x{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--sc-dim);font-size:12px;flex-shrink:0;} .sc-x:hover{background:rgba(229,72,77,.25);color:#fff;}
@@ -25914,7 +25920,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 323;                 // ← goes up by one with every published version
+  const SD_BUILD = 324;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45588,7 +45594,7 @@
             <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
-        <div class="sc-addbar"><button type="button" class="sc-add" data-add="text"><b>+</b> Message</button><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
+        <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-cav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
@@ -45663,6 +45669,27 @@
     q('.sc-play').addEventListener('click', scToggle);
     q('.sc-scrub').addEventListener('input', (e) => { scStop(); SCD.t = (+e.target.value / 1000) * scLength(); scFrame(); });
     el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => scAdd(b.dataset.add)));
+    { // (324) type and press Enter, like a real chat
+      const cin = q('.sc-cin'), cav = q('.sc-cav');
+      const who = () => { let p = c.people.find(x => x.id === SCD.compWho); if(!p){ p = c.people[0]; SCD.compWho = p && p.id; } return p; };
+      const show = () => { const p = who(); if(!p) return; cav.style.backgroundImage = p.pic ? `url("${p.pic}")` : 'none'; cav.style.backgroundColor = p.pic ? 'transparent' : (p.color && p.color !== '#f2f3f5' ? p.color : '#5865f2'); cav.textContent = p.pic ? '' : (p.name || '?')[0].toUpperCase(); cin.placeholder = `Message as ${p.name || '?'}…`; cin.title = 'Enter sends it · Tab switches who is sending'; };
+      const cycle = (d) => { const i = Math.max(0, c.people.findIndex(x => x.id === (who() || {}).id)), n = c.people.length; SCD.compWho = c.people[(i + d + n) % n].id; show(); };
+      SCD.compShow = show;
+      cav.addEventListener('click', () => { cycle(1); cin.focus(); });
+      cav.addEventListener('contextmenu', (e) => { e.preventDefault(); cycle(-1); cin.focus(); });
+      const send = () => {
+        const t = cin.value.trim(); if(!t){ cin.focus(); return; } const p = who(); if(!p) return;
+        const s2 = scSorted(), last = s2[s2.length - 1];
+        const m = { id: scId(), who: p.id, at: last ? +(last.at + 1.4).toFixed(1) : 0.6, dm: last ? last.dm : 0, kind: 'text', text: t };
+        c.msgs.push(m); cin.value = ''; scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.4; scFit();
+        const row = el.querySelector(`.sc-msg[data-id="${m.id}"]`); if(row) row.scrollIntoView({ block: 'nearest' });
+        cin.focus();
+      };
+      cin.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); send(); } else if(e.key === 'Tab'){ e.preventDefault(); cycle(e.shiftKey ? -1 : 1); } });
+      cin.addEventListener('keyup', (e) => e.stopPropagation());
+      q('.sc-csend').addEventListener('click', send);
+      show();
+    }
     q('.sc-file-media').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f && SCD.mediaCb) SCD.mediaCb(f); });
     q('.sc-file-audio').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f) await scSetAudio(f); });
     q('.sc-file-pic').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if(f && SCD.picCb) SCD.picCb(f); });
@@ -45778,6 +45805,7 @@
   // ---------- side panel ----------
   function scPersonOpts(sel){ return SCD.chat.people.map(p => `<option value="${p.id}"${p.id === sel ? ' selected' : ''}>${escapeHtml(p.name || '?')}</option>`).join(''); }
   function scRenderPeople(){
+    try{ SCD.compShow && SCD.compShow(); }catch(e){}
     const box = SCD.el.querySelector('.sc-people'), c = SCD.chat; box.innerHTML = ''; SCD.pDraws = [];
     for(const p of c.people){
       const r = document.createElement('div'); r.className = 'sc-person';
@@ -45912,6 +45940,7 @@
   const scKindIc = { text: '💬', media: '🖼', audio: '🎵' };
   function scRenderMsgs(){
     const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
+    try{ SCD.compShow && SCD.compShow(); }catch(e){}
     for(const m of scSorted()){
       const r = document.createElement('div'); r.className = 'sc-msg'; r.dataset.id = m.id;
       r.innerHTML = `<span class="sc-grip" title="Drag to reorder"><svg viewBox="0 0 24 24"><path d="M9 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span><span class="sc-mav"></span><div class="sc-mcol"><div class="sc-mh"><select class="sc-who">${scPersonOpts(m.who)}</select>
@@ -45923,6 +45952,8 @@
       const av = r.querySelector('.sc-mav'), setAv = () => { const p = c.people.find(x => x.id === m.who); av.style.backgroundImage = p && p.pic ? `url("${p.pic}")` : ''; av.textContent = p && !p.pic ? (p.name || '?')[0].toUpperCase() : ''; }; setAv();
       r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm);
       const w = r.querySelector('.sc-who'); w.addEventListener('change', () => { m.who = w.value; setAv(); scSaveSoon(); scFit(); });
+      av.title = 'Right-click to switch who sent it';
+      av.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(x => x.id === m.who)); m.who = c.people[(i + 1) % n].id; w.value = m.who; setAv(); scSaveSoon(); SCD.t = m.at + 0.45; scFit(); });   // (324)
       { // (307) reply to an earlier message
         const rs = r.querySelector('.sc-rep'), list = scSorted(), mine = list.indexOf(m);
         const lbl = (x) => { const p = c.people.find(pp => pp.id === x.who); const t = x.kind === 'media' ? (x.text || 'GIF') : x.kind === 'audio' ? 'song' : (x.text || '…'); return (p ? p.name : '?') + ': ' + t.replace(/\s+/g, ' ').slice(0, 34); };
