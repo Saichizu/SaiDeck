@@ -1,6 +1,6 @@
 {
-  "build": 312,
+  "build": 313,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the editing preview's highlight box now fits the playing message exactly (it was shifted and too loose)."
+  "notes": "Saicord: Instant button (every message at once), a pop sound as each message arrives with its own volume, and the editing preview lets you type into messages and right-click to react (no highlight box)."
 }
