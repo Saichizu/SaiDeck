@@ -1,6 +1,6 @@
 {
-  "build": 321,
+  "build": 322,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: + Photo / Video button puts pictures and video clips (MP4, WebM, MOV) from your computer into the chat, not just GIFs."
+  "notes": "Saicord: + Photo / Video adds pictures and video clips from your computer, and each one can be set to a shape (Original, 1:1, 4:5, 3:4, 9:16, 4:3, 16:9, 21:9), cropped to fit."
 }

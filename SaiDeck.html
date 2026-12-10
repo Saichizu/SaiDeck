@@ -2996,6 +2996,7 @@
   .sc-wrow{flex-wrap:wrap;} .sc-wsel button{padding-left:9px;padding-right:9px;} .sc-wcus{display:flex;align-items:center;gap:8px;width:100%;padding-left:94px;} .sc-wcus[hidden]{display:none;} .sc-w{width:96px;}
   .sc-mf{display:flex;align-items:center;gap:6px;margin-top:6px;}
   .sc-mf .sc-rep{flex:1;min-width:0;max-width:none;height:26px;padding:0 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;text-overflow:ellipsis;}
+  .sc-mf .sc-ratio{flex:none;width:118px;height:26px;padding:0 6px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;cursor:pointer;} .sc-mf .sc-ratio.on{color:#ffd88a;background:rgba(255,200,90,.1);border-color:rgba(255,200,90,.35);} .sc-ratio option{background:#1e1f22;color:#dbdee1;}
   .sc-mf .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.38);}
   .sc-mf .sc-rc-add{flex:none;height:26px;}
   .sc-reacts[hidden]{display:none;}
@@ -25912,7 +25913,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 321;                 // ← goes up by one with every published version
+  const SD_BUILD = 322;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45176,6 +45177,9 @@
   const scReactN = (r) => Math.max(1, Math.min(scReactMax(), Math.round(+r.n) || 1));
   function scReactBump(x){ if(x.n >= scReactMax()){ x.n = scReactMax(); toast(`Only ${scReactMax()} ${scReactMax() === 1 ? 'person is' : 'people are'} in this chat.`); return false; } x.n++; return true; }
   const scInstant = () => !!(SCD.chat && SCD.chat.instant);
+  // (322) picture/video shapes
+  const SC_RATIOS = [['', 'Original'], ['1:1', '1:1 square'], ['4:5', '4:5 portrait'], ['3:4', '3:4'], ['9:16', '9:16 tall'], ['4:3', '4:3'], ['16:9', '16:9 wide'], ['21:9', '21:9 cinema']];
+  const scRatio = (r) => { const m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(r || ''); return m ? +m[1] / +m[2] : 0; };
   const scAt = (m) => scInstant() ? -10 : (m.at || 0);
   const scAudioAt = (am) => (scInstant() ? 0 : (am.at || 0)) + SC_AUDIO_DELAY;
   // (313) the "message arrived" sound: a short, soft two-note pop (made here, works live and in the render)
@@ -45259,7 +45263,8 @@
       it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
       if(m.kind === 'media'){
         const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
-        if(md && md.ready && md.w){ const s = Math.min(cw * 0.92 / md.w, SCL.mediaMaxH / md.h); w = md.w * s; hh = md.h * s; }
+        const ar = scRatio(m.ratio) || (md && md.ready && md.w ? md.w / md.h : 0);   // (322) a set ratio crops it to fit
+        if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
         it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
       }
       if(m.kind === 'audio'){ it.pill = { y: h + 12, w: Math.min(cw, 900), h: SCL.pillH }; h = it.pill.y + SCL.pillH; }
@@ -45428,7 +45433,10 @@
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
         if(md && md.kind === 'anim') dyn.push('g' + m.id + ':' + md.frames.indexOf(md.frames.find(fr => fr.bmp === f))); else if(md && md.kind === 'video') dyn.push('v' + m.id + ':' + T.toFixed(3));
         ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, 18); ctx.clip();
-        if(f){ try{ ctx.drawImage(f, cx, my, it.media.w, it.media.h); }catch(e){} } else { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(cx, my, it.media.w, it.media.h); }
+        if(f){ try{
+          const fw = f.videoWidth || f.width, fh = f.videoHeight || f.height, ar = it.media.w / it.media.h;
+          let sw = fw, sh = fh; if(fw / fh > ar) sw = fh * ar; else sh = fw / ar;   // (322) cover: crop the middle to the box's shape
+          ctx.drawImage(f, (fw - sw) / 2, (fh - sh) / 2, sw, sh, cx, my, it.media.w, it.media.h); }catch(e){} } else { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(cx, my, it.media.w, it.media.h); }
         ctx.restore();
       }
       if(it.pill){
@@ -45932,6 +45940,12 @@
           const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp));
           if(f){ const cv = document.createElement('canvas'); cv.width = 96; cv.height = 64; const g = cv.getContext('2d'); const s = Math.max(96 / f.width, 64 / f.height); g.drawImage(f, (96 - f.width * s) / 2, (64 - f.height * s) / 2, f.width * s, f.height * s); th.appendChild(cv); }
           else th.textContent = md && md.kind === 'video' ? '🎞' : md && md.bad ? '⚠' : '…';
+          { // (322) the shape it shows in
+            const foot = r.querySelector('.sc-mf'), sel = document.createElement('select'); sel.className = 'sc-ratio'; sel.title = 'Shape: crops the picture or video to fit';
+            sel.innerHTML = SC_RATIOS.map(([v, l]) => `<option value="${v}"${(m.ratio || '') === v ? ' selected' : ''}>${v ? '▭ ' + l : '▭ Original shape'}</option>`).join('');
+            sel.addEventListener('change', () => { m.ratio = sel.value || undefined; sel.classList.toggle('on', !!sel.value); scSaveSoon(); SCD.t = m.at + 0.6; scFit(); });
+            sel.classList.toggle('on', !!m.ratio); foot.insertBefore(sel, foot.firstChild);
+          }
           th.addEventListener('click', () => scGifPicker(th, async (file) => { m.mediaId = await scAddMedia(file); await scLoadMedia(m.mediaId); scSaveSoon(); scRenderMsgs(); scFit(); }));
           body.appendChild(th);
         }
