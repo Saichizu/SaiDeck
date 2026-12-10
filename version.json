@@ -1,6 +1,6 @@
 {
-  "build": 322,
+  "build": 323,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: + Photo / Video adds pictures and video clips from your computer, and each one can be set to a shape (Original, 1:1, 4:5, 3:4, 9:16, 4:3, 16:9, 21:9), cropped to fit."
+  "notes": "Saicord: width and height sliders for each photo, video or GIF (cropped to fit, never squashed), and sliders for the video's own width and height in Settings."
 }

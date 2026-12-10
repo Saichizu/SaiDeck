@@ -2954,7 +2954,7 @@
   .sc-card2 h4{margin:0 0 12px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
   .sc-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;} .sc-f > label{width:84px;flex-shrink:0;color:#a3a6b1;font-weight:600;}
   .sc-fixed{font:600 12.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-unit{color:var(--sc-dim);} .sc-h{width:84px;} .sc-h:disabled{opacity:.55;}
-  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx{flex:1;accent-color:var(--sc-acc);} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0f1014;border:1px solid var(--sc-line);}
   .sc-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:700 12px 'Inter',sans-serif;color:var(--sc-dim);} .sc-seg button:hover{color:#fff;}
   .sc-seg button.on{background:var(--sc-acc);color:#fff;} .sc-seg i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.3);}
@@ -2996,6 +2996,7 @@
   .sc-wrow{flex-wrap:wrap;} .sc-wsel button{padding-left:9px;padding-right:9px;} .sc-wcus{display:flex;align-items:center;gap:8px;width:100%;padding-left:94px;} .sc-wcus[hidden]{display:none;} .sc-w{width:96px;}
   .sc-mf{display:flex;align-items:center;gap:6px;margin-top:6px;}
   .sc-mf .sc-rep{flex:1;min-width:0;max-width:none;height:26px;padding:0 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;text-overflow:ellipsis;}
+  .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
   .sc-mf .sc-ratio{flex:none;width:118px;height:26px;padding:0 6px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;cursor:pointer;} .sc-mf .sc-ratio.on{color:#ffd88a;background:rgba(255,200,90,.1);border-color:rgba(255,200,90,.35);} .sc-ratio option{background:#1e1f22;color:#dbdee1;}
   .sc-mf .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.38);}
   .sc-mf .sc-rc-add{flex:none;height:26px;}
@@ -25913,7 +25914,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 322;                 // ← goes up by one with every published version
+  const SD_BUILD = 323;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45265,6 +45266,7 @@
         const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
         const ar = scRatio(m.ratio) || (md && md.ready && md.w ? md.w / md.h : 0);   // (322) a set ratio crops it to fit
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
+        { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
         it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
       }
       if(m.kind === 'audio'){ it.pill = { y: h + 12, w: Math.min(cw, 900), h: SCL.pillH }; h = it.pill.y + SCL.pillH; }
@@ -45569,7 +45571,9 @@
           <div class="sc-card2"><h4>Video</h4>
             <div class="sc-f sc-wrow"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="720">720p</button><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button><button type="button" data-v="1440">1440p</button><button type="button" data-v="custom">Custom</button></div>
               <span class="sc-wcus" hidden><input type="number" class="sc-w" min="480" max="2160" step="2" title="Width in pixels (480–2160)"><span class="sc-unit">px wide</span></span></div>
+            <div class="sc-f"><label></label><input type="range" class="sc-wsl" min="480" max="2160" step="2" title="Drag to set the width"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
+            <div class="sc-f"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height (switches to Manual)"><span class="sc-hslv"></span></div>
             <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv"></span></div>
             <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv"></span></div>
             <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv"></span></div>
@@ -45616,13 +45620,19 @@
     el.querySelectorAll('.sc-tabs button').forEach(b => b.addEventListener('click', () => scTab(b.dataset.tab)));
     scTab(SCD.tab);
     const hIn = q('.sc-h'); hIn.value = c.h || 1920;
-    const showH = () => { hIn.disabled = c.hMode !== 'manual'; if(c.hMode !== 'manual') hIn.value = scDims()[1]; };
+    const hSl = q('.sc-hsl'), hSlV = q('.sc-hslv');
+    const showH = () => { hIn.disabled = c.hMode !== 'manual'; if(c.hMode !== 'manual') hIn.value = scDims()[1]; hSl.value = hIn.value; hSlV.textContent = hIn.value; hSl.classList.toggle('auto', c.hMode !== 'manual'); };
+    hSl.addEventListener('input', () => {   // (323) dragging the height slider = Manual height
+      if(c.hMode !== 'manual'){ c.hMode = 'manual'; q('.sc-hmode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'manual')); }
+      c.h = +hSl.value; hIn.value = c.h; hIn.disabled = false; hSlV.textContent = c.h; hSl.classList.remove('auto'); scSaveSoon(); scFit(); });
     segs('.sc-hmode', c.hMode, (v) => { c.hMode = v; if(v === 'manual') c.h = scDims()[1]; scSaveSoon(); showH(); scFit(); }); showH();
     hIn.addEventListener('change', () => { c.h = Math.max(480, Math.min(3840, Math.round(+hIn.value || 1920))); hIn.value = c.h; scSaveSoon(); scFit(); });
     { // (307) the video's width: presets or your own
       const wIn = q('.sc-w'), PRE = ['720', '1080', '1284', '1440'];
       const cur = () => String(scW());
-      const show = () => { const v = cur(), isPre = PRE.includes(v) && c.wCustom !== true; q('.sc-wsel').querySelectorAll('button').forEach(b => b.classList.toggle('on', isPre ? b.dataset.v === v : b.dataset.v === 'custom')); wIn.value = v; q('.sc-wcus').hidden = isPre; };
+      const wSl = q('.sc-wsl'), wSlV = q('.sc-wslv');
+      const show = () => { const v = cur(), isPre = PRE.includes(v) && c.wCustom !== true; q('.sc-wsel').querySelectorAll('button').forEach(b => b.classList.toggle('on', isPre ? b.dataset.v === v : b.dataset.v === 'custom')); wIn.value = v; q('.sc-wcus').hidden = isPre; wSl.value = v; wSlV.textContent = v; };
+      wSl.addEventListener('input', () => { const v = Math.round(+wSl.value / 2) * 2; c.w = v; c.wCustom = !PRE.includes(String(v)); scSaveSoon(); show(); showH(); scFit(); });   // (323)
       q('.sc-wsel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         if(b.dataset.v === 'custom'){ c.wCustom = true; show(); wIn.focus(); wIn.select(); return; }
         c.wCustom = false; c.w = +b.dataset.v; scSaveSoon(); show(); showH(); scFit();
@@ -45676,7 +45686,7 @@
     cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
     const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
     const d = SCD.el.querySelector('.sc-dim'); if(d) d.textContent = `${W} × ${H}${SCD.chat.hMode === 'manual' ? '' : ' · auto'}`;
-    const hIn = SCD.el.querySelector('.sc-h'); if(hIn && SCD.chat.hMode !== 'manual') hIn.value = H;
+    const hIn = SCD.el.querySelector('.sc-h'); if(hIn && SCD.chat.hMode !== 'manual') hIn.value = H; if(SCD.chat.hMode !== 'manual'){ const hs = SCD.el.querySelector('.sc-hsl'), hv = SCD.el.querySelector('.sc-hslv'); if(hs) hs.value = H; if(hv) hv.textContent = H; }
     SCD.edKey = null;
     scFrame();
   }
@@ -45943,8 +45953,18 @@
           { // (322) the shape it shows in
             const foot = r.querySelector('.sc-mf'), sel = document.createElement('select'); sel.className = 'sc-ratio'; sel.title = 'Shape: crops the picture or video to fit';
             sel.innerHTML = SC_RATIOS.map(([v, l]) => `<option value="${v}"${(m.ratio || '') === v ? ' selected' : ''}>${v ? '▭ ' + l : '▭ Original shape'}</option>`).join('');
-            sel.addEventListener('change', () => { m.ratio = sel.value || undefined; sel.classList.toggle('on', !!sel.value); scSaveSoon(); SCD.t = m.at + 0.6; scFit(); });
+            sel.addEventListener('change', () => { m.ratio = sel.value || undefined; m.mh = undefined; const hs = r.querySelector('.sc-mszh'); if(hs){ hs.value = 100; r.querySelector('.sc-mszhv').textContent = '100%'; } sel.classList.toggle('on', !!sel.value); scSaveSoon(); SCD.t = m.at + 0.6; scFit(); });
             sel.classList.toggle('on', !!m.ratio); foot.insertBefore(sel, foot.firstChild);
+          }
+          { // (323) width and height sliders (height stretches the box; the picture is cropped to fit, never squashed)
+            const sz = document.createElement('div'); sz.className = 'sc-msz';
+            sz.innerHTML = `<label title="Width">↔</label><input type="range" class="sc-mszw" min="20" max="100" step="1"><b class="sc-mszwv"></b><label title="Height">↕</label><input type="range" class="sc-mszh" min="30" max="250" step="1"><b class="sc-mszhv"></b><button type="button" class="sc-mszr" title="Back to the normal size">Reset</button>`;
+            const mw = sz.querySelector('.sc-mszw'), mh = sz.querySelector('.sc-mszh'), upd = () => { mw.value = m.mw || 100; mh.value = m.mh || 100; sz.querySelector('.sc-mszwv').textContent = mw.value + '%'; sz.querySelector('.sc-mszhv').textContent = mh.value + '%'; };
+            const go = () => { scSaveSoon(); SCD.t = Math.max(SCD.t, m.at + 0.6); scFit(); };
+            mw.addEventListener('input', () => { m.mw = +mw.value === 100 ? undefined : +mw.value; upd(); go(); });
+            mh.addEventListener('input', () => { m.mh = +mh.value === 100 ? undefined : +mh.value; upd(); go(); });
+            sz.querySelector('.sc-mszr').addEventListener('click', () => { m.mw = m.mh = undefined; upd(); go(); });
+            upd(); body.after(sz);
           }
           th.addEventListener('click', () => scGifPicker(th, async (file) => { m.mediaId = await scAddMedia(file); await scLoadMedia(m.mediaId); scSaveSoon(); scRenderMsgs(); scFit(); }));
           body.appendChild(th);
