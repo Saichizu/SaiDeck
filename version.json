@@ -1,6 +1,6 @@
 {
-  "build": 316,
+  "build": 317,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Home screen: install the SaiDeck Link Chrome extension right from SaiDeck (it saves into your SaiDeck folder), with a step-by-step how-to; shows when it's installed or has an update."
+  "notes": "The Install SaiDeck Extension button is now at the top right of the home screen (Where to?), and shows a tick once it's installed."
 }

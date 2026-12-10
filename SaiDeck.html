@@ -253,7 +253,12 @@
   .dash-tag{font:600 11px 'Inter',sans-serif;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:rgba(241,236,255,.7);} .dash-tag.ok{background:rgba(62,211,154,.15);color:#7ff0c2;} .dash-tag.up{background:rgba(255,200,90,.16);color:#ffd88a;}
   .dash-exta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;} .dash-exta .dash-btn{align-self:auto;}
   @media (max-width:640px){.dash-ext{flex-wrap:wrap;} .dash-exta{flex-direction:row;align-items:center;width:100%;justify-content:space-between;}}
-  .sdl-ov{z-index:2147481800;} .sdl-tut{width:min(560px,94vw);max-width:none;text-align:left;}
+  .sdx-ext{position:absolute;top:clamp(14px,2.6vh,26px);right:clamp(14px,2vw,28px);z-index:3;display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;border:1px solid rgba(255,154,213,.45);background:linear-gradient(135deg,rgba(255,111,174,.28),rgba(143,107,255,.28));color:#fff;font:700 13px 'Inter',sans-serif;cursor:pointer;box-shadow:0 8px 26px rgba(255,95,162,.25);backdrop-filter:blur(8px);transition:transform .15s,filter .15s;animation:sdlUp .6s .2s cubic-bezier(.2,.8,.3,1) backwards;}
+  .sdx-ext:hover{transform:translateY(-1px);filter:brightness(1.12);} .sdx-ext img{width:26px;height:26px;border-radius:7px;}
+  .sdx-ext em{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:#3ed39a;color:#0d2a1f;}
+  .sdx-ext.ok{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:none;font-weight:600;color:rgba(241,236,255,.85);} .sdx-ext.up em{background:#ffc85a;color:#3a2600;}
+  @media (max-width:760px){ .sdx-ext span{display:none;} .sdx-ext{padding:6px;} }
+  .sdl-tut{width:min(560px,94vw);max-width:none;text-align:left;}
   .sdl-hd{display:flex;align-items:center;gap:14px;margin-bottom:6px;} .sdl-hd img{width:46px;height:46px;border-radius:11px;} .sdl-sub{font-size:12.5px;opacity:.7;margin-top:3px;}
   .sdl-note{background:rgba(255,200,90,.12);border:1px solid rgba(255,200,90,.3);border-radius:10px;padding:9px 12px;font-size:13px;margin:8px 0;}
   .sdl-steps{margin:10px 0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.5;} .sdl-steps li::marker{font-weight:800;color:#c9b6ff;}
@@ -25904,7 +25909,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 316;                 // ← goes up by one with every published version
+  const SD_BUILD = 317;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -27555,6 +27560,14 @@
   const sdlNewer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for(let i = 0; i < 3; i++){ if((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
   const sdlB64 = (b) => Uint8Array.from(atob(b), c => c.charCodeAt(0));
   async function sdlFiles(){ return JSON.parse(await new Response(new Blob([sdlB64(SDL_PACK)]).stream().pipeThrough(new DecompressionStream('gzip'))).text()); }
+  // (317) the button at the top right of the home screen ("Where to?")
+  function sdlTopBtn(){
+    const v = sdlInstalled(), old = v && sdlNewer(SDL_VER, v);
+    const t = !v ? 'Install SaiDeck Extension' : old ? 'Update SaiDeck Extension' : 'SaiDeck Extension';
+    const tip = !v ? 'SaiDeck Link: send BandLab Studio projects straight into SaiDeck' : old ? `Version ${SDL_VER} is ready (you have ${v})` : `Installed (v${v}). Click for how to reinstall or update.`;
+    return `<button type="button" class="sdx-ext${v && !old ? ' ok' : ''}${old ? ' up' : ''}" data-sdl="${v && !old ? 'help' : 'install'}" title="${escapeHtml(tip)}"><img src="${SDL_ICON}" alt=""><span>${t}</span>${v && !old ? '<em>✓</em>' : old ? '<em>↑</em>' : ''}</button>`;
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.sdx-ext'); if(!b) return; e.preventDefault(); e.stopPropagation(); if(b.dataset.sdl === 'help') sdlTutorial(false); else sdlInstall(); }, true);
   function sdlCard(){
     const v = sdlInstalled(), old = v && sdlNewer(SDL_VER, v);
     const tag = !v ? '<span class="dash-tag">Chrome extension</span>' : old ? `<span class="dash-tag up">Update ready · ${escapeHtml(v)} → ${SDL_VER}</span>` : `<span class="dash-tag ok">✓ Installed · v${escapeHtml(v)}</span>`;
@@ -27571,7 +27584,7 @@
       if(!(await sdAsk({ title: 'Connect your SaiDeck folder first', text: 'The extension’s folder is saved inside your SaiDeck folder, so Chrome can load it from there.', ok: 'Choose folder…' }))) return;
       try{ await connectProjectFolder(); }catch(e){ console.error(e); }
       if(!projectFolderHandle) return;
-      try{ dashRender(); dashLoadList(); }catch(e){}
+      try{ if(DASH.el && !DASH.el.hidden){ dashRender(); dashLoadList(); } }catch(e){}
     }
     try{
       if(projectFolderHandle.requestPermission && (await projectFolderHandle.requestPermission({ mode: 'readwrite' })) !== 'granted'){ toast('SaiDeck needs permission to write to your folder.'); return; }
@@ -27609,6 +27622,7 @@
     window.addEventListener('keydown', onKey, true); document.body.appendChild(ov);
   }
   // the extension marks the page a moment after it loads: refresh the home screen's card when it does
+  try{ new MutationObserver(() => { document.querySelectorAll('.sdx-ext').forEach(b => { const t = document.createElement('div'); t.innerHTML = sdlTopBtn(); b.replaceWith(t.firstElementChild); }); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-saideck-link'] }); }catch(e){}
   try{ new MutationObserver(() => { if(DASH.el && !DASH.el.hidden){ const c = DASH.el.querySelector('.dash-ext'); if(c){ const t = document.createElement('div'); t.innerHTML = sdlCard(); c.replaceWith(t.firstElementChild); DASH.el.querySelectorAll('.dash-ext [data-a]').forEach(b => b.addEventListener('click', () => dashAct(b))); } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-saideck-link'] }); }catch(e){}
 
   // ===================== The dashboard (build 197) =====================
@@ -27683,7 +27697,6 @@
         <div class="dash-top"><button type="button" class="dash-back" data-a="back" title="Home">←</button><span class="dash-logo"></span><span class="dash-name">SaiDeck Studio</span><span class="dash-sp"></span>${sdUpdClone()}${dashMe()}</div>
         <div class="dash-cols">
           ${main}
-          ${fs ? sdlCard() : ''}
         </div>
         <div class="dash-foot">Build ${SD_BUILD}</div>
       </div>`;
@@ -39479,7 +39492,7 @@
     try{ lgPause(); }catch(e){}
         const L = document.createElement('div'); L.className = 'sd-launch'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-label', 'SaiDeck — choose Studio, Lounge or Saicord');
     const online = (() => { try{ const now = Date.now() + (PRES.offset || 0); return Object.values(PRES.list || {}).filter(p => p && p.x !== false && typeof p.t === 'number' && now - p.t < 150000).length; }catch(e){ return 0; } })();
-    L.innerHTML = `<div class="sdl-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+    L.innerHTML = `<div class="sdl-bg" aria-hidden="true"><i></i><i></i><i></i></div>${sdlTopBtn()}
       <div class="sdl-in">
         <div class="sdl-head"><span class="dash-logo"></span><b>SaiDeck</b><span class="sdl-hi">Where to?</span></div>
         <div class="sdl-wins three">
