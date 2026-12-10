@@ -1,6 +1,6 @@
 {
-  "build": 317,
+  "build": 318,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "The Install SaiDeck Extension button is now at the top right of the home screen (Where to?), and shows a tick once it's installed."
+  "notes": "Install SaiDeck Extension: shows a spinner and progress while it works, ignores extra clicks (no more piles of pop-ups), and reconnects your folder with one click."
 }

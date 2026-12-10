@@ -254,6 +254,9 @@
   .dash-exta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;} .dash-exta .dash-btn{align-self:auto;}
   @media (max-width:640px){.dash-ext{flex-wrap:wrap;} .dash-exta{flex-direction:row;align-items:center;width:100%;justify-content:space-between;}}
   .sdx-ext{position:absolute;top:clamp(14px,2.6vh,26px);right:clamp(14px,2vw,28px);z-index:3;display:inline-flex;align-items:center;gap:9px;padding:7px 14px 7px 7px;border-radius:999px;border:1px solid rgba(255,154,213,.45);background:linear-gradient(135deg,rgba(255,111,174,.28),rgba(143,107,255,.28));color:#fff;font:700 13px 'Inter',sans-serif;cursor:pointer;box-shadow:0 8px 26px rgba(255,95,162,.25);backdrop-filter:blur(8px);transition:transform .15s,filter .15s;animation:sdlUp .6s .2s cubic-bezier(.2,.8,.3,1) backwards;}
+  .sdx-ext.busy, .dash-ext .busy{cursor:progress;filter:saturate(.7);pointer-events:none;}
+  .sdx-ext.busy img{animation:sdxSpin 1s linear infinite;} .sdx-ext.busy::after{content:'';width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sdxSpin .7s linear infinite;}
+  @keyframes sdxSpin{to{transform:rotate(360deg);}}
   .sdx-ext:hover{transform:translateY(-1px);filter:brightness(1.12);} .sdx-ext img{width:26px;height:26px;border-radius:7px;}
   .sdx-ext em{font-style:normal;width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:#3ed39a;color:#0d2a1f;}
   .sdx-ext.ok{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);box-shadow:none;font-weight:600;color:rgba(241,236,255,.85);} .sdx-ext.up em{background:#ffc85a;color:#3a2600;}
@@ -25909,7 +25912,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 317;                 // ← goes up by one with every published version
+  const SD_BUILD = 318;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -27578,8 +27581,26 @@
       <p>Send a project from <b>BandLab Studio</b> straight into SaiDeck: every track in place, no exporting them one by one.</p></div>
       <div class="dash-exta">${btn}<button type="button" class="dash-link sm" data-a="sdlhelp">How to install</button></div></div>`;
   }
+  // (318) one install at a time, with the button showing it's working
+  let sdlBusy = false;
+  function sdlBusyUi(on, label){
+    document.querySelectorAll('.sdx-ext, .dash-ext [data-a=sdl]').forEach(b => {
+      b.classList.toggle('busy', on); b.disabled = on;
+      const sp = b.querySelector('span') || b;
+      if(on){ if(b.dataset.lbl == null) b.dataset.lbl = sp.textContent; sp.textContent = label || 'Installing…'; }
+      else if(b.dataset.lbl != null){ sp.textContent = b.dataset.lbl; delete b.dataset.lbl; }
+    });
+  }
   async function sdlInstall(){
+    if(sdlBusy) return;
+    sdlBusy = true;
+    try{ await sdlInstallRun(); } finally { sdlBusy = false; sdlBusyUi(false); }
+  }
+  async function sdlInstallRun(){
     if(!FS_ACCESS_SUPPORTED){ toast('Installing needs Chrome or Edge on a computer.'); return; }
+    sdlBusyUi(true, 'Getting ready…');
+    // a folder from last time that only needs this click to reconnect
+    if(!projectFolderHandle && pendingProjectFolderHandle){ try{ if(await pendingProjectFolderHandle.requestPermission({ mode: 'readwrite' }) === 'granted'){ projectFolderHandle = pendingProjectFolderHandle; pendingProjectFolderHandle = null; try{ updateProjectFolderUI(); }catch(e){} } }catch(e){} }
     if(!projectFolderHandle){
       if(!(await sdAsk({ title: 'Connect your SaiDeck folder first', text: 'The extension’s folder is saved inside your SaiDeck folder, so Chrome can load it from there.', ok: 'Choose folder…' }))) return;
       try{ await connectProjectFolder(); }catch(e){ console.error(e); }
@@ -27588,15 +27609,18 @@
     }
     try{
       if(projectFolderHandle.requestPermission && (await projectFolderHandle.requestPermission({ mode: 'readwrite' })) !== 'granted'){ toast('SaiDeck needs permission to write to your folder.'); return; }
+      sdlBusyUi(true, 'Installing…');
       const files = await sdlFiles();
       const top = await projectFolderHandle.getDirectoryHandle(SDL_DIR, { create: true }), dir = await top.getDirectoryHandle(SDL_SUB, { create: true });
-      for(const [name, b64] of Object.entries(files)){ const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(sdlB64(b64)); await w.close(); }
+      const ents = Object.entries(files); let k = 0;
+      for(const [name, b64] of ents){ sdlBusyUi(true, `Installing… ${Math.round(++k / ents.length * 100)}%`); const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(sdlB64(b64)); await w.close(); }
       sdlTutorial(!!sdlInstalled());
     }catch(err){ console.error(err); toast('Could not save the extension into your folder: ' + (err && err.message || err), 5000); }
   }
   function sdlTutorial(updating){
     const edge = /\bEdg\//.test(navigator.userAgent), page = edge ? 'edge://extensions' : 'chrome://extensions', br = edge ? 'Edge' : 'Chrome';
     const path = `${projectFolderHandle ? projectFolderHandle.name : 'your SaiDeck folder'} › ${SDL_DIR} › ${SDL_SUB}`;
+    document.querySelectorAll('.sdl-ov').forEach(x => x.remove());   // (318) never two at once
     const ov = document.createElement('div'); ov.className = 'confirm-overlay sdl-ov';
     ov.innerHTML = `<div class="confirm-card sdl-tut" role="dialog" aria-modal="true">
       <div class="sdl-hd"><img src="${SDL_ICON}" alt=""><div><div class="confirm-title">${updating ? 'SaiDeck Link updated' : 'Install SaiDeck Link'}</div><div class="sdl-sub">${projectFolderHandle ? `The extension’s folder is saved in your SaiDeck folder (v${SDL_VER}).` : 'First press <b>Install</b> on the home screen to save the extension’s folder.'}</div></div></div>
