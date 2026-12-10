@@ -1,6 +1,6 @@
 {
-  "build": 310,
+  "build": 311,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the React button works (its emoji picker was opening behind the Saicord window)."
+  "notes": "Saicord: reactions use Twemoji pictures (in the video, the editor and the emoji picker)."
 }
