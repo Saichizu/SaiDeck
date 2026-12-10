@@ -1,6 +1,6 @@
 {
-  "build": 325,
+  "build": 326,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the chat list's profile pictures are round again (they were squashed)."
+  "notes": "Saicord: no more red outline around the message box and other inputs while typing."
 }

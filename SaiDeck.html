@@ -2921,6 +2921,9 @@
 
   /* (283/284) Saicord */
   .dash-sc{border-color:rgba(88,101,242,.7);background:linear-gradient(135deg,rgba(88,101,242,.28),rgba(23,20,40,.6));} .dash-sc .dash-pi{filter:drop-shadow(0 2px 6px rgba(88,101,242,.6));}
+  /* (326) no red focus ring in Saicord: boxes show focus with their own soft border instead */
+  .sc-ov input:focus-visible, .sc-ov textarea:focus-visible, .sc-ov select:focus-visible{outline:none;}
+  .sc-gq:focus{border-color:rgba(88,101,242,.6);}
   .sc-ov{--sc-acc:#5865f2;--sc-bg:#0e0f13;--sc-panel:#15161b;--sc-card:#1b1c22;--sc-line:#26272f;--sc-dim:#8b8e99;position:fixed;inset:0;z-index:2147481500;display:flex;flex-direction:column;background:var(--sc-bg);color:#e9eaee;font:13px/1.4 'Inter',sans-serif;}
   .sc-ov[hidden]{display:none;}
   .sc-ov svg{width:18px;height:18px;fill:currentColor;flex-shrink:0;}
@@ -25920,7 +25923,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 325;                 // ← goes up by one with every published version
+  const SD_BUILD = 326;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
