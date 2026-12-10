@@ -1,6 +1,6 @@
 {
-  "build": 306,
+  "build": 307,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Video › Crop › Fade out over works again with every 'When it ends' choice: Fade out (fades, then the tracks close up), Wipe away (fades while the tracks wipe over it) and None (fades, its place stays)."
+  "notes": "Saicord: sizes match the phone app, replies (with the curved line, @name and quote; replies to the first person are highlighted), reactions under messages, Text size / Name size sliders, video width presets (720p, 1080p, 1284p, 1440p or custom), and dragging a message now slides the others out of the way."
 }

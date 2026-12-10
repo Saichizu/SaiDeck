@@ -2960,6 +2960,17 @@
   .sc-arow input{min-width:0;padding:7px 9px;border-radius:9px;border:1px solid var(--sc-line);background:#111217;color:#fff;font:600 13px 'Inter',sans-serif;outline:none;}
   .sc-msgs{display:flex;flex-direction:column;gap:6px;position:relative;}
   .sc-grip{align-self:center;cursor:grab;color:#565965;margin:0 -4px 0 -4px;touch-action:none;display:flex;} .sc-grip:hover{color:#c9cbd3;} .sc-grip svg{width:16px;height:16px;}
+  .sc-reacts{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px;}
+  .sc-rc{display:inline-flex;align-items:center;gap:1px;padding:1px 3px 1px 7px;border-radius:9px;background:#2b2d31;border:1px solid transparent;font-size:12.5px;color:#b5bac1;}
+  .sc-rc.mine{background:rgba(88,101,242,.2);border-color:#5865f2;color:#dee0fc;}
+  .sc-rc .e{font-weight:400;font-size:15px;margin-right:3px;} .sc-rc .n{min-width:12px;text-align:center;}
+  .sc-rc button{background:none;border:none;color:inherit;opacity:.65;cursor:pointer;padding:0 3px;font-size:12px;} .sc-rc button:hover{opacity:1;}
+  .sc-rc-add{background:none;border:1px dashed rgba(255,255,255,.16);color:#80848e;border-radius:9px;font-size:11.5px;padding:2px 8px;cursor:pointer;} .sc-rc-add:hover{color:#dbdee1;border-color:rgba(255,255,255,.3);}
+  .sc-emo{position:fixed;z-index:9000;width:320px;max-height:320px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;background:#232428;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.55);}
+  .sc-emo input{padding:6px 9px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:#1e1f22;color:#dbdee1;font:inherit;}
+  .sc-emo .g{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;overflow:auto;} .sc-emo .g button{font-size:21px;background:none;border:none;border-radius:7px;padding:3px;cursor:pointer;} .sc-emo .g button:hover{background:rgba(255,255,255,.08);}
+  .sc-msg.sc-shift{transition:transform .16s cubic-bezier(.2,.8,.2,1);}
+  .sc-rep{max-width:92px;min-width:0;flex:0 1 auto;font-size:11.5px;padding:2px 4px;border-radius:7px;background:transparent;border:1px solid transparent;color:#80848e;cursor:pointer;} .sc-rep:hover{border-color:rgba(255,255,255,.12);} .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.16);border-color:rgba(88,101,242,.4);}
   .sc-msg.dragging{position:relative;z-index:3;opacity:.92;box-shadow:0 14px 34px rgba(0,0,0,.55);border-color:var(--sc-acc);cursor:grabbing;transition:none;}
   .sc-dropline{position:absolute;left:4px;right:4px;height:3px;border-radius:2px;background:var(--sc-acc);box-shadow:0 0 10px rgba(88,101,242,.8);pointer-events:none;}
   .sc-msg{display:flex;gap:10px;padding:10px;border-radius:13px;background:var(--sc-card);border:1px solid transparent;cursor:pointer;transition:border-color .12s,background .12s;} .sc-msg:hover{border-color:#30313b;} .sc-msg.now{border-color:var(--sc-acc);background:#1d1f2b;}
@@ -25862,7 +25873,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 306;                 // ← goes up by one with every published version
+  const SD_BUILD = 307;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45028,7 +45039,16 @@
   }
   function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
   // ---------- layout (in 1080-wide units, scaled at draw time) ----------
-  const SCL = { top: 70, side: 48, av: 112, gap: 40, name: 42, stamp: 31, text: 44, lh: 1.34, grp: 50, cont: 10, mediaMaxH: 760, pillH: 168 };
+  // (307) sizes taken from a phone screenshot at 1080 wide; Text size / Name size (per chat) scale the type
+  const SCL0 = { top: 56, side: 40, av: 101, gap: 31, name: 33, stamp: 26, text: 31, lh: 1.36, grp: 58, cont: 8, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 50 };
+  const SCL = Object.assign({}, SCL0);
+  function scScale(){
+    const c = SCD.chat || {}, tk = Math.max(0.5, Math.min(2, c.textK || 1)), nk = Math.max(0.5, Math.min(2, c.nameK || 1));
+    SCL.text = SCL0.text * tk; SCL.repText = SCL0.repText * tk; SCL.react = SCL0.react * tk;
+    SCL.name = SCL0.name * nk; SCL.stamp = SCL0.stamp * nk; SCL.repName = SCL0.repName * nk; SCL.repAv = SCL0.repAv * nk; SCL.rep = SCL0.rep * Math.max(1, nk * 0.9 + 0.1);
+  }
+  // the message a message replies to (an earlier one that still exists), or null
+  function scReplyOf(m){ if(!m || !m.reply) return null; const r = SCD.chat.msgs.find(x => x.id === m.reply); return r && r !== m ? r : null; }
   function scWrap(ctx, text, maxW){
     const out = [];
     for(const para of String(text || '').split('\n')){
@@ -45048,16 +45068,20 @@
   }
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom;
+    scScale();
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name;
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
     let y = SCL.top, prev = null;
     ctx.save(); ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", sans-serif`;
     for(const m of scSorted()){
-      const head = !prev || prev.who !== m.who || prev.dm !== m.dm;   // (like Discord: same person, same minute = one group)
+      const rp = scReplyOf(m);
+      const head = !prev || prev.who !== m.who || prev.dm !== m.dm || !!rp;   // (like Discord: same person, same minute = one group; a reply always starts one)
       const it = { m, head, y: y + (head && prev ? SCL.grp : (prev ? SCL.cont : 0)) };
-      let h = head ? SCL.name * 1.35 : 0;
+      if(rp){ it.rep = rp; it.hl = c.hlReplies !== false && c.people[0] && rp.who === c.people[0].id && m.who !== c.people[0].id; }
+      const h0 = rp ? SCL.rep : 0; it.h0 = h0;
+      let h = h0 + (head ? SCL.name * 1.6 : 0);
       it.lines = m.text && m.kind !== 'audio' ? scWrap(ctx, m.text, cw) : [];
       it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
       if(m.kind === 'media'){
@@ -45066,19 +45090,30 @@
         it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
       }
       if(m.kind === 'audio'){ it.pill = { y: h + 12, w: Math.min(cw, 900), h: SCL.pillH }; h = it.pill.y + SCL.pillH; }
-      it.h = Math.max(head ? SCL.av : 0, h);
+      // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
+      const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
+      if(rx.length){
+        const ph = SCL.react, pad = ph * 0.28, es = ph * 0.6, gp = 9; let x = 0, row = 0; const pills = [];
+        ctx.save(); ctx.font = `600 ${ph * 0.5}px Inter, "Segoe UI", sans-serif`;
+        rx.forEach((r, i) => { const w = pad + es + ph * 0.18 + ctx.measureText(String(r.n)).width + pad; if(x && x + w > cw){ x = 0; row++; } pills.push({ r, i, x, row, w }); x += w + gp; });
+        ctx.restore();
+        it.react = { y: h + 12, pills, ph }; h = it.react.y + (pills[pills.length - 1].row + 1) * (ph + 9) - 9;
+      }
+      it.h = Math.max(head ? h0 + SCL.av : 0, h);
       items.push(it); y = it.y + it.h; prev = m;
     }
     ctx.restore();
     SCD.lay = { items, cx, cw, end: y }; SCD.layKey = key; return SCD.lay;
   }
-  // the video's size: always 1080 wide; tall enough for the whole chat (auto) or a set height
+  // the video's size: (307) 1080 wide by default, or the chat's own width (the layout scales with it, so it looks the
+  // same, just sharper or lighter); tall enough for the whole chat (auto) or a set height
+  const scW = () => { const w = Math.round(+(SCD.chat && SCD.chat.w) || 1080); const v = Math.max(480, Math.min(2160, w)); return v + (v & 1); };
   const scBottomPad = () => SCD.chat.typing ? 150 : 80;
   function scDims(){
-    const c = SCD.chat, z = Math.max(0.4, Math.min(2.5, c.zoom || 1));
-    let H = c.hMode === 'manual' ? (+c.h || 1920) : Math.ceil((scLayout().end + scBottomPad()) * z);
-    H = Math.max(480, Math.min(3840, H)); H += H & 1;
-    return [1080, H];
+    const c = SCD.chat, z = Math.max(0.4, Math.min(2.5, c.zoom || 1)), W = scW();
+    let H = c.hMode === 'manual' ? (+c.h || Math.round(1920 * W / 1080)) : Math.ceil((scLayout().end + scBottomPad()) * z * W / 1080);
+    H = Math.max(480, Math.min(4096, H)); H += H & 1;
+    return [W, H];
   }
   // a display name in its font and effect; returns its width
   function scName(ctx, p, x, y, T){
@@ -45107,12 +45142,13 @@
     return w;
   }
   // the server-tag chip: badge icon + tag
-  function scChip(ctx, p, x, baseY){
+  function scChip(ctx, p, x, baseY, k){
+    k = k || 1;
     const b = p.badge && p.badge.img ? (scBadgeBmp(p) || 'wait') : null, tag = (p.tag || '').trim();
     if(!b && !tag) return 0;
     // (Discord's proportions: the chip ~1.4× the name's size, centred on its letters; the badge fills ~70 % of it; the tag is small)
-    const h = SCL.name * 1.36, ic = h * 0.7, pad = h * 0.16, mid = baseY - SCL.name * 0.36;
-    ctx.font = `600 ${SCL.name * 0.66}px Inter, "Segoe UI", "Segoe UI Symbol", sans-serif`;
+    const h = SCL.name * 1.36 * k, ic = h * 0.7, pad = h * 0.16, mid = baseY - SCL.name * 0.36 * k;
+    ctx.font = `600 ${SCL.name * 0.66 * k}px Inter, "Segoe UI", "Segoe UI Symbol", sans-serif`;
     const tw = tag ? ctx.measureText(tag).width : 0, w = pad * 2 + (b ? ic : 0) + (b && tag ? pad * 0.45 : 0) + tw, top = mid - h / 2;
     ctx.fillStyle = 'rgba(255,255,255,.085)'; scRR(ctx, x, top, w, h, h * 0.2); ctx.fill();
     let cx = x + pad;
@@ -45125,6 +45161,7 @@
   // ---------- drawing one frame at time T ----------
   function scDraw(ctx, T, W, H){
     const c = SCD.chat, u = W / scVW(), th = SC_THEMES[c.theme] || SC_THEMES.midnight;
+    scScale();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
     ctx.scale(u, u);
@@ -45143,16 +45180,36 @@
       if(y > VH || y + it.h < -40) continue;
       if(p < 1) dyn.push('a' + m.id + ':' + p.toFixed(3));
       ctx.globalAlpha = p;
-      const who = byId.get(m.who) || { name: '?', color: '#f2f3f5' }, cx = lay.cx;
+      const who = byId.get(m.who) || { name: '?', color: '#f2f3f5' }, cx = lay.cx, y0 = y + (it.h0 || 0);
+      // (307) a reply to you: the soft gold band with its bar on the left
+      if(it.hl){ ctx.fillStyle = 'rgba(240,178,50,.085)'; ctx.fillRect(0, y - 14, scVW(), it.h + 26); ctx.fillStyle = '#f0b232'; ctx.fillRect(0, y - 14, 5, it.h + 26); }
+      // (307) the message it replies to: a curved line from the picture, a small picture, @name, tag, one line of what they said
+      if(it.rep){
+        const rm = it.rep, rw = byId.get(rm.who) || { name: '?', color: '#f2f3f5' }, ry = y + SCL.rep * 0.4, axc = SCL.side + SCL.av / 2, R = 16;
+        ctx.save(); ctx.strokeStyle = '#4e5058'; ctx.lineWidth = 3.6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(axc, y0 - 8); ctx.lineTo(axc, ry + R); ctx.arcTo(axc, ry, axc + R, ry, R); ctx.lineTo(cx - 10, ry); ctx.stroke(); ctx.restore();
+        const ra = SCL.repAv, rbmp = scPic(rw);
+        ctx.save(); ctx.beginPath(); ctx.arc(cx + ra / 2, ry, ra / 2, 0, Math.PI * 2); ctx.clip();
+        if(rbmp) ctx.drawImage(rbmp, cx, ry - ra / 2, ra, ra); else { ctx.fillStyle = rw.color && rw.color !== '#f2f3f5' ? rw.color : '#5865f2'; ctx.fillRect(cx, ry - ra / 2, ra, ra); }
+        ctx.restore();
+        let rx = cx + ra + 12; const rb = ry + SCL.repName * 0.36;
+        ctx.font = `600 ${SCL.repName}px "${scFontOf(rw).fam}", Inter, "Segoe UI", sans-serif`; ctx.fillStyle = rw.color || '#f2f3f5'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        const at = '@' + (rw.name || '?'); ctx.fillText(at, rx, rb); rx += ctx.measureText(at).width + 12;
+        const chw2 = scChip(ctx, rw, rx, rb, SCL.repName / SCL.name); if(chw2) rx += chw2 + 12;
+        let q = rm.kind === 'audio' ? ((c.audio && c.audio.name) || 'audio') : (rm.text || '').replace(/\s+/g, ' ').trim();
+        const italic = !q && rm.kind === 'media'; if(italic) q = 'Click to see attachment';
+        ctx.font = `${italic ? 'italic ' : ''}500 ${SCL.repText}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#b5bac1';
+        const maxW = scVW() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
+      }
       if(it.head){
         // the round picture, the name, the clock
-        const ax = SCL.side, ay = y, r = SCL.av / 2, bmp = scPic(who);
+        const ax = SCL.side, ay = y0, r = SCL.av / 2, bmp = scPic(who);
         ctx.save(); ctx.beginPath(); ctx.arc(ax + r, ay + r, r, 0, Math.PI * 2); ctx.clip();
         if(bmp) ctx.drawImage(bmp, ax, ay, SCL.av, SCL.av);
         else { ctx.fillStyle = who.color && who.color !== '#f2f3f5' ? who.color : '#5865f2'; ctx.fillRect(ax, ay, SCL.av, SCL.av); ctx.fillStyle = '#fff'; ctx.font = `700 ${SCL.av * 0.42}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((who.name || '?').slice(0, 1).toUpperCase(), ax + r, ay + r + 2); }
         ctx.restore();
         ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-        const by = y + SCL.name * 1.02;
+        const by = y0 + SCL.name * 1.2;
         let nx = cx + scName(ctx, who, cx, by, T) + 16;
         if(who.fx === 'prism') dyn.push('pr' + Math.round(T * 15));
         const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 16;
@@ -45189,6 +45246,23 @@
         ctx.fillStyle = 'rgba(255,255,255,.28)'; scRR(ctx, bx, byy - 4, bw2, 8, 4); ctx.fill();
         ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - 4, Math.max(8, bw2 * frac), 8, 4); ctx.fill(); }
         ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 11, 0, Math.PI * 2); ctx.fill();
+      }
+      if(it.react){
+        const ph = it.react.ph, pad = ph * 0.28, es = ph * 0.6, ry0 = y + it.react.y;
+        for(const P of it.react.pills){
+          const r = P.r, t0 = m.at + (r.d != null ? +r.d : 0.9 + P.i * 0.35); if(T < t0) continue;
+          const k2 = scEase((T - t0) / 0.2), pop = k2 < 1 ? 0.6 + 0.4 * k2 + Math.sin(k2 * Math.PI) * 0.12 : 1; if(k2 < 1) dyn.push('r' + m.id + P.i + ':' + k2.toFixed(3));
+          const px = cx + P.x, py = ry0 + P.row * (ph + 9);
+          ctx.save(); ctx.globalAlpha = p * Math.min(1, k2 * 1.6); ctx.translate(px + P.w / 2, py + ph / 2); ctx.scale(pop, pop); ctx.translate(-(px + P.w / 2), -(py + ph / 2));
+          ctx.fillStyle = r.mine ? 'rgba(88,101,242,.22)' : '#2b2d31'; scRR(ctx, px, py, P.w, ph, ph * 0.3); ctx.fill();
+          if(r.mine){ ctx.strokeStyle = '#5865f2'; ctx.lineWidth = 2.4; scRR(ctx, px + 1.2, py + 1.2, P.w - 2.4, ph - 2.4, ph * 0.3); ctx.stroke(); }
+          ctx.font = `${es}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
+          ctx.fillText(r.e, px + pad, py + ph / 2 + ph * 0.03);
+          ctx.font = `600 ${ph * 0.5}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = r.mine ? '#dee0fc' : '#b5bac1';
+          ctx.fillText(String(r.n), px + pad + es + ph * 0.18, py + ph / 2 + ph * 0.02);
+          ctx.restore();
+        }
+        ctx.textBaseline = 'alphabetic';
       }
       ctx.globalAlpha = 1;
     }
@@ -45261,14 +45335,17 @@
         <div class="sc-pane" data-pane="people"><div class="sc-people"></div><button type="button" class="sc-add wide" data-add="person">+ Add person</button></div>
         <div class="sc-pane" data-pane="set">
           <div class="sc-card2"><h4>Video</h4>
-            <div class="sc-f"><label>Width</label><span class="sc-fixed">1080 px</span></div>
-            <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="3840" step="10"><span class="sc-unit">px</span></div>
+            <div class="sc-f"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="720">720p</button><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button><button type="button" data-v="1440">1440p</button><button type="button" data-v="custom">Custom</button></div><input type="number" class="sc-w" min="480" max="2160" step="2" title="Width in pixels (480–2160)"><span class="sc-unit">px</span></div>
+            <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
             <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv"></span></div>
+            <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv"></span></div>
+            <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv"></span></div>
             <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div></div>
           <div class="sc-card2"><h4>Chat</h4>
             <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"></div>
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
-            <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label></div>
+            <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
+            <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label></div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
         <div class="sc-addbar"><button type="button" class="sc-add" data-add="text"><b>+</b> Message</button><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button></div>
@@ -45287,12 +45364,28 @@
     const showH = () => { hIn.disabled = c.hMode !== 'manual'; if(c.hMode !== 'manual') hIn.value = scDims()[1]; };
     segs('.sc-hmode', c.hMode, (v) => { c.hMode = v; if(v === 'manual') c.h = scDims()[1]; scSaveSoon(); showH(); scFit(); }); showH();
     hIn.addEventListener('change', () => { c.h = Math.max(480, Math.min(3840, Math.round(+hIn.value || 1920))); hIn.value = c.h; scSaveSoon(); scFit(); });
+    { // (307) the video's width: presets or your own
+      const wIn = q('.sc-w'), PRE = ['720', '1080', '1284', '1440'];
+      const cur = () => String(scW());
+      const show = () => { const v = cur(), isPre = PRE.includes(v) && c.wCustom !== true; q('.sc-wsel').querySelectorAll('button').forEach(b => b.classList.toggle('on', isPre ? b.dataset.v === v : b.dataset.v === 'custom')); wIn.value = v; wIn.disabled = isPre; };
+      q('.sc-wsel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        if(b.dataset.v === 'custom'){ c.wCustom = true; show(); wIn.focus(); wIn.select(); return; }
+        c.wCustom = false; c.w = +b.dataset.v; scSaveSoon(); show(); showH(); scFit();
+      }));
+      wIn.addEventListener('change', () => { c.wCustom = true; c.w = Math.max(480, Math.min(2160, Math.round(+wIn.value || 1080))); c.w += c.w & 1; scSaveSoon(); show(); showH(); scFit(); });
+      show();
+    }
     const zm = q('.sc-zoom'), zv = q('.sc-zv'); zm.value = Math.round((c.zoom || 1) * 100); zv.textContent = zm.value + '%';
     zm.addEventListener('input', () => { c.zoom = +zm.value / 100; zv.textContent = zm.value + '%'; scSaveSoon(); showH(); scFit(); });
     segs('.sc-fps', c.fps || 30, (v) => { c.fps = +v; scSaveSoon(); });
     segs('.sc-theme', c.theme, (v) => { c.theme = v; scSaveSoon(); scFrame(); });
     const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); scFrame(); } });
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
+    const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
+    for(const [cls, key] of [['tk', 'textK'], ['nk', 'nameK']]){
+      const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'); sl.value = Math.round((c[key] || 1) * 100); vv.textContent = sl.value + '%';
+      sl.addEventListener('input', () => { c[key] = +sl.value / 100; vv.textContent = sl.value + '%'; scSaveSoon(); showH(); scFit(); });
+    }
     q('.sc-render').addEventListener('click', scRender);
     q('.sc-play').addEventListener('click', scToggle);
     q('.sc-scrub').addEventListener('input', (e) => { scStop(); SCD.t = (+e.target.value / 1000) * scLength(); scFrame(); });
@@ -45500,12 +45593,21 @@
       r.innerHTML = `<span class="sc-grip" title="Drag to reorder"><svg viewBox="0 0 24 24"><path d="M9 5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM9 16a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm6 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg></span><span class="sc-mav"></span><div class="sc-mcol"><div class="sc-mh"><select class="sc-who">${scPersonOpts(m.who)}</select>
           <span class="sc-clk" title="The time shown in the chat"><button type="button" data-d="-1" title="1 minute earlier">‹</button><b></b><button type="button" data-d="1" title="1 minute later">›</button></span>
           <span class="sc-k" title="${m.kind === 'media' ? 'GIF' : m.kind === 'audio' ? 'Song' : 'Message'}">${scKindIc[m.kind]}</span>
+          <select class="sc-rep" title="Reply to an earlier message"></select>
           <label class="sc-at" title="When it shows up in the video (seconds)"><input type="number" step="0.1" min="0"><span>s</span></label>
           <button type="button" class="sc-x" title="Delete">✕</button></div>
         <div class="sc-mb"></div></div>`;
       const av = r.querySelector('.sc-mav'), setAv = () => { const p = c.people.find(x => x.id === m.who); av.style.backgroundImage = p && p.pic ? `url("${p.pic}")` : ''; av.textContent = p && !p.pic ? (p.name || '?')[0].toUpperCase() : ''; }; setAv();
       r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm);
       const w = r.querySelector('.sc-who'); w.addEventListener('change', () => { m.who = w.value; setAv(); scSaveSoon(); scFit(); });
+      { // (307) reply to an earlier message
+        const rs = r.querySelector('.sc-rep'), list = scSorted(), mine = list.indexOf(m);
+        const lbl = (x) => { const p = c.people.find(pp => pp.id === x.who); const t = x.kind === 'media' ? (x.text || 'GIF') : x.kind === 'audio' ? 'song' : (x.text || '…'); return (p ? p.name : '?') + ': ' + t.replace(/\s+/g, ' ').slice(0, 34); };
+        rs.innerHTML = '<option value="">↩ No reply</option>' + list.slice(0, Math.max(0, mine)).reverse().map(x => `<option value="${x.id}">↩ ${escapeHtml(lbl(x))}</option>`).join('');
+        rs.value = m.reply && list.some(x => x.id === m.reply) ? m.reply : '';
+        rs.classList.toggle('on', !!rs.value);
+        rs.addEventListener('change', () => { m.reply = rs.value || null; rs.classList.toggle('on', !!rs.value); scSaveSoon(); SCD.t = m.at + 0.45; scFit(); });
+      }
       r.querySelectorAll('.sc-clk button').forEach(b => b.addEventListener('click', () => { m.dm = (m.dm || 0) + (+b.dataset.d); r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm); scSaveSoon(); scFrame(); }));
       const at = r.querySelector('.sc-at input'); at.value = (+m.at).toFixed(1);
       at.addEventListener('change', () => { m.at = Math.max(0, +at.value || 0); scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.4; scFrame(); });
@@ -45529,6 +45631,25 @@
           body.appendChild(th);
         }
       }
+      { // (307) reactions
+        const row = document.createElement('div'); row.className = 'sc-reacts';
+        const draw = () => {
+          row.innerHTML = '';
+          (m.reacts || []).forEach((x, i) => {
+            const ch = document.createElement('span'); ch.className = 'sc-rc' + (x.mine ? ' mine' : '');
+            ch.innerHTML = `<b class="e"></b><button type="button" data-a="-" title="One fewer">−</button><b class="n"></b><button type="button" data-a="+" title="One more">+</button><button type="button" data-a="mine" title="Your reaction (shows highlighted)">${x.mine ? '★' : '☆'}</button><button type="button" data-a="x" title="Remove">✕</button>`;
+            ch.querySelector('.e').textContent = x.e; ch.querySelector('.n').textContent = x.n;
+            ch.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if(!b) return;
+              if(b.dataset.a === '+') x.n++; else if(b.dataset.a === '-') x.n = Math.max(1, x.n - 1); else if(b.dataset.a === 'mine') x.mine = !x.mine; else m.reacts.splice(i, 1);
+              scSaveSoon(); draw(); SCD.t = m.at + 3; scFit(); });
+            row.appendChild(ch);
+          });
+          const add = document.createElement('button'); add.type = 'button'; add.className = 'sc-rc-add'; add.textContent = '＋ React'; add.title = 'Add a reaction';
+          add.addEventListener('click', () => scEmoPick(add, (e) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === e); if(ex) ex.n++; else m.reacts.push({ e, n: 1 }); scSaveSoon(); draw(); SCD.t = m.at + 3; scFit(); }));
+          row.appendChild(add);
+        };
+        draw(); r.querySelector('.sc-mcol').appendChild(row);
+      }
       r.querySelector('.sc-grip').addEventListener('pointerdown', (e) => scDragMsg(e, r, m));
       r.addEventListener('pointerdown', (e) => { if(e.target.closest('input,select,textarea,button,.sc-grip')) return; scStop(); SCD.t = m.at + 0.45; scFrame(); });
       box.appendChild(r);
@@ -45536,25 +45657,50 @@
   }
   // (289) drag a message by its handle to a new place: the messages change places, while each place keeps its
   // time (when it pops in) and its clock, so the video's pacing stays the same
+  let scEmoEl = null;
+  function scEmoPick(anchor, use){
+    if(scEmoEl){ scEmoEl.remove(); scEmoEl = null; return; }
+    const el = scEmoEl = document.createElement('div'); el.className = 'sc-emo';
+    const QUICK = ['😂','😭','💀','❤️','🔥','👍','😍','🥺','😳','🙏','👀','✨','😆','🤣','😮','😢','😡','💯','🎉','🤔','😎','🥰','🫡','🗿'];
+    el.innerHTML = `<input type="search" placeholder="Search emojis…"><div class="g"></div>`;
+    document.body.appendChild(el);
+    const r = anchor.getBoundingClientRect(); el.style.left = Math.min(window.innerWidth - 330, r.left) + 'px'; el.style.top = Math.min(window.innerHeight - 330, r.bottom + 6) + 'px';
+    const g = el.querySelector('.g'), q = el.querySelector('input'), L = (typeof emoList === 'function') ? emoList() : [];
+    const show = (arr) => { g.innerHTML = arr.map(e => `<button type="button" data-e="${e}">${e}</button>`).join(''); };
+    show(QUICK.concat(L.length ? L.flat().slice(0, 160).map(x => x.e).filter(e => !QUICK.includes(e)) : []));
+    q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); if(!t) return show(QUICK); const out = []; for(const gr of L) for(const x of gr) if(t.split(/\s+/).every(w => x.n.includes(w))) out.push(x.e); show(out.slice(0, 200)); });
+    q.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === 'Escape'){ el.remove(); scEmoEl = null; } if(e.key === 'Enter'){ const f = g.querySelector('[data-e]'); if(f) f.click(); } });
+    g.addEventListener('click', (e) => { const b = e.target.closest('[data-e]'); if(!b) return; el.remove(); scEmoEl = null; use(b.dataset.e); });
+    setTimeout(() => { const off = (e) => { if(!el.contains(e.target) && e.target !== anchor){ el.remove(); if(scEmoEl === el) scEmoEl = null; document.removeEventListener('pointerdown', off, true); } }; document.addEventListener('pointerdown', off, true); }, 0);
+    q.focus();
+  }
   function scDragMsg(e, row, m){
     if(e.button !== 0) return; e.preventDefault(); scStop();
     const box = row.parentElement, rows = [...box.querySelectorAll('.sc-msg')], from = rows.indexOf(row);
-    const r0 = row.getBoundingClientRect(), y0 = e.clientY, line = document.createElement('div'); line.className = 'sc-dropline'; box.appendChild(line);
+    const rects = rows.map(x => x.getBoundingClientRect()), r0 = rects[from], y0 = e.clientY;
+    // (307) the others slide aside by the dragged message's height (plus the gap) to show where it will land
+    const gapPx = rows.length > 1 ? Math.max(0, (from < rows.length - 1 ? rects[from + 1].top - r0.bottom : r0.top - rects[from - 1].bottom)) : 6;
+    const shift = r0.height + gapPx, sy0 = box.scrollTop;
+    rows.forEach(x => { if(x !== row) x.classList.add('sc-shift'); });
     row.classList.add('dragging'); try{ e.target.setPointerCapture(e.pointerId); }catch(err){}
     let to = from;
     const move = (ev) => {
-      row.style.transform = `translateY(${ev.clientY - y0}px)`;
-      const mid = r0.top + r0.height / 2 + (ev.clientY - y0); to = 0;
-      rows.forEach((x, i) => { if(x === row) return; const b = x.getBoundingClientRect(); if(mid > b.top + b.height / 2) to = i < from ? i + 1 : i; });
-      if(to > from && to < rows.length && rows.length) { /* keep */ }
-      const ref = to <= from ? rows[to] : rows[to];   // the row the line sits next to
-      const br = box.getBoundingClientRect(), rr = ref.getBoundingClientRect();
-      line.style.top = ((to > from ? rr.bottom + 3 : rr.top - 4) - br.top + box.scrollTop) + 'px';
-      line.hidden = to === from;
+      const dy = ev.clientY - y0 + (box.scrollTop - sy0);
+      row.style.transform = `translateY(${dy}px)`;
+      const mid = r0.top + r0.height / 2 + dy;
+      to = from;
+      for(let i = 0; i < rows.length; i++){ if(i === from) continue; const b = rects[i], c = b.top + b.height / 2; if(i < from && mid < c) { to = i; break; } if(i > from && mid > c) to = i; }
+      rows.forEach((x, i) => {
+        if(i === from) return;
+        let t = 0; if(from < to && i > from && i <= to) t = -shift; else if(to < from && i >= to && i < from) t = shift;
+        x.style.transform = t ? `translateY(${t}px)` : '';
+      });
+      // keep it in view near the list's edges
+      const br = box.getBoundingClientRect(); if(ev.clientY < br.top + 30) box.scrollTop -= 12; else if(ev.clientY > br.bottom - 30) box.scrollTop += 12;
     };
     const up = () => {
       e.target.removeEventListener('pointermove', move); e.target.removeEventListener('pointerup', up); e.target.removeEventListener('pointercancel', up);
-      line.remove(); row.classList.remove('dragging'); row.style.transform = '';
+      rows.forEach(x => { x.classList.remove('sc-shift'); x.style.transform = ''; }); row.classList.remove('dragging');
       if(to === from) return;
       const order = scSorted(), slots = order.map(x => ({ at: x.at, dm: x.dm }));
       const [it] = order.splice(from, 1); order.splice(to, 0, it);
