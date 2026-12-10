@@ -1,6 +1,6 @@
 {
-  "build": 319,
+  "build": 320,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: reaction counts above 1 roll up from 1 instead of appearing at once, and a reaction can't count more people than the chat has."
+  "notes": "Saicord: messages taller than the video (manual height) show from the top and scroll down while they're read; the typing note no longer overlaps text; reactions sized like the app; Auto timing has Super fast."
 }
