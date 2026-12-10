@@ -1,6 +1,6 @@
 {
-  "build": 307,
+  "build": 308,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: sizes match the phone app, replies (with the curved line, @name and quote; replies to the first person are highlighted), reactions under messages, Text size / Name size sliders, video width presets (720p, 1080p, 1284p, 1440p or custom), and dragging a message now slides the others out of the way."
+  "notes": "Saicord: sizes match the phone app, replies (curved line, @name, quote; replies to the first person are highlighted), reactions sized and spaced like the app, Text size / Name size sliders, video width presets (720p, 1080p, 1284p, 1440p or custom), and dragging a message slides the others out of the way."
 }

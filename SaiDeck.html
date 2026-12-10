@@ -25873,7 +25873,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 307;                 // ← goes up by one with every published version
+  const SD_BUILD = 308;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45040,7 +45040,7 @@
   function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
   // ---------- layout (in 1080-wide units, scaled at draw time) ----------
   // (307) sizes taken from a phone screenshot at 1080 wide; Text size / Name size (per chat) scale the type
-  const SCL0 = { top: 56, side: 40, av: 101, gap: 31, name: 33, stamp: 26, text: 31, lh: 1.36, grp: 58, cont: 8, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 50 };
+  const SCL0 = { top: 56, side: 40, av: 101, gap: 31, name: 33, stamp: 26, text: 31, lh: 1.36, grp: 58, cont: 8, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 74 };
   const SCL = Object.assign({}, SCL0);
   function scScale(){
     const c = SCD.chat || {}, tk = Math.max(0.5, Math.min(2, c.textK || 1)), nk = Math.max(0.5, Math.min(2, c.nameK || 1));
@@ -45093,11 +45093,12 @@
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
       const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
       if(rx.length){
-        const ph = SCL.react, pad = ph * 0.28, es = ph * 0.6, gp = 9; let x = 0, row = 0; const pills = [];
+        const ph = SCL.react, pad = ph * 0.19, es = ph * 0.6, gec = ph * 0.19, padR = ph * 0.23, gp = 12; let x = 0, row = 0; const pills = [];   // (308) the phone app's proportions
         ctx.save(); ctx.font = `600 ${ph * 0.5}px Inter, "Segoe UI", sans-serif`;
-        rx.forEach((r, i) => { const w = pad + es + ph * 0.18 + ctx.measureText(String(r.n)).width + pad; if(x && x + w > cw){ x = 0; row++; } pills.push({ r, i, x, row, w }); x += w + gp; });
+        const ewOf = (e) => { ctx.save(); ctx.font = `${es}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; const v = ctx.measureText(e).width; ctx.restore(); return v || es; };
+        rx.forEach((r, i) => { const ew = ewOf(r.e), w = pad + ew + gec + ctx.measureText(String(r.n)).width + padR; if(x && x + w > cw){ x = 0; row++; } pills.push({ r, i, x, row, w, ew }); x += w + gp; });
         ctx.restore();
-        it.react = { y: h + 12, pills, ph }; h = it.react.y + (pills[pills.length - 1].row + 1) * (ph + 9) - 9;
+        it.react = { y: h + 14, pills, ph }; h = it.react.y + (pills[pills.length - 1].row + 1) * (ph + 12) - 12;
       }
       it.h = Math.max(head ? h0 + SCL.av : 0, h);
       items.push(it); y = it.y + it.h; prev = m;
@@ -45248,18 +45249,18 @@
         ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 11, 0, Math.PI * 2); ctx.fill();
       }
       if(it.react){
-        const ph = it.react.ph, pad = ph * 0.28, es = ph * 0.6, ry0 = y + it.react.y;
+        const ph = it.react.ph, pad = ph * 0.19, es = ph * 0.6, gec = ph * 0.19, ry0 = y + it.react.y;
         for(const P of it.react.pills){
           const r = P.r, t0 = m.at + (r.d != null ? +r.d : 0.9 + P.i * 0.35); if(T < t0) continue;
           const k2 = scEase((T - t0) / 0.2), pop = k2 < 1 ? 0.6 + 0.4 * k2 + Math.sin(k2 * Math.PI) * 0.12 : 1; if(k2 < 1) dyn.push('r' + m.id + P.i + ':' + k2.toFixed(3));
-          const px = cx + P.x, py = ry0 + P.row * (ph + 9);
+          const px = cx + P.x, py = ry0 + P.row * (ph + 12);
           ctx.save(); ctx.globalAlpha = p * Math.min(1, k2 * 1.6); ctx.translate(px + P.w / 2, py + ph / 2); ctx.scale(pop, pop); ctx.translate(-(px + P.w / 2), -(py + ph / 2));
-          ctx.fillStyle = r.mine ? 'rgba(88,101,242,.22)' : '#2b2d31'; scRR(ctx, px, py, P.w, ph, ph * 0.3); ctx.fill();
-          if(r.mine){ ctx.strokeStyle = '#5865f2'; ctx.lineWidth = 2.4; scRR(ctx, px + 1.2, py + 1.2, P.w - 2.4, ph - 2.4, ph * 0.3); ctx.stroke(); }
+          ctx.fillStyle = r.mine ? '#2c3068' : '#2b2d31'; scRR(ctx, px, py, P.w, ph, ph * 0.21); ctx.fill();
+          if(r.mine){ ctx.strokeStyle = '#5865f2'; ctx.lineWidth = ph * 0.04; scRR(ctx, px + ph * 0.02, py + ph * 0.02, P.w - ph * 0.04, ph - ph * 0.04, ph * 0.2); ctx.stroke(); }
           ctx.font = `${es}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
-          ctx.fillText(r.e, px + pad, py + ph / 2 + ph * 0.03);
+          ctx.fillText(r.e, px + pad, py + ph / 2 + ph * 0.04);
           ctx.font = `600 ${ph * 0.5}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = r.mine ? '#dee0fc' : '#b5bac1';
-          ctx.fillText(String(r.n), px + pad + es + ph * 0.18, py + ph / 2 + ph * 0.02);
+          ctx.fillText(String(r.n), px + pad + (P.ew || es) + gec, py + ph / 2 + ph * 0.03);
           ctx.restore();
         }
         ctx.textBaseline = 'alphabetic';
