@@ -1,6 +1,6 @@
 {
-  "build": 314,
+  "build": 315,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: separate Sent (first person) and Received message sounds, in four styles (Pop, Chime, Bubble, Blip), each message a slightly different take."
+  "notes": "Saicord: Auto timing asks Default or Fast (Fast brings the messages in about twice as quick)."
 }

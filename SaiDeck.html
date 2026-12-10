@@ -25889,7 +25889,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 314;                 // ← goes up by one with every published version
+  const SD_BUILD = 315;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45953,15 +45953,28 @@
   }
   async function scAutoTime(){
     const s = scSorted(); if(s.length < 2) return;
-    if(!(await sdAsk({ title: 'Auto timing', text: 'Space the messages out by how long each one takes to read? The order stays the same.', ok: 'Space them out' }))) return;
+    // (315) Default or Fast pacing
+    const pace = await new Promise(resolve => {
+      const ov = document.createElement('div'); ov.className = 'confirm-overlay'; ov.style.zIndex = '2147481800';
+      ov.innerHTML = `<div class="confirm-card sd-ask" role="dialog" aria-modal="true"><div class="confirm-title">Auto timing</div>
+        <div class="confirm-text">Space the messages out by how long each one takes to read? The order stays the same.<br><b>Default</b>: a comfortable reading pace. <b>Fast</b>: messages come in quicker, like a busy chat.</div>
+        <div class="confirm-actions"><button type="button" class="cf-cancel" data-v="">Cancel</button><button type="button" data-v="fast">Fast</button><button type="button" class="cf-primary" data-v="default">Default</button></div></div>`;
+      const done = (v) => { window.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+      const onKey = (ev) => { ev.stopImmediatePropagation(); if(ev.key === 'Escape'){ ev.preventDefault(); done(''); } else if(ev.key === 'Enter'){ ev.preventDefault(); done('default'); } };
+      ov.addEventListener('click', (ev) => { const b = ev.target.closest('button[data-v]'); if(b) done(b.dataset.v); else if(ev.target === ov) done(''); });
+      window.addEventListener('keydown', onKey, true); document.body.appendChild(ov); ov.querySelector('.cf-primary').focus();
+    });
+    if(!pace) return;
+    const fast = pace === 'fast';
     SCD.chat.instant = false; scInstUi();
     let t = s[0].at;
     for(let i = 0; i < s.length; i++){
       const m = s[i]; m.at = +t.toFixed(2);
-      const read = m.kind === 'media' ? 2.2 : m.kind === 'audio' ? 2.4 : 0.9 + 0.055 * (m.text || '').length;
-      t += Math.min(4.5, read);
+      const read = fast ? (m.kind === 'media' ? 1.2 : m.kind === 'audio' ? 1.4 : 0.45 + 0.028 * (m.text || '').length)
+                        : (m.kind === 'media' ? 2.2 : m.kind === 'audio' ? 2.4 : 0.9 + 0.055 * (m.text || '').length);
+      t += Math.min(fast ? 2.4 : 4.5, read);
     }
-    scSaveSoon(); scRenderMsgs(); scFrame();
+    scSaveSoon(); scRenderMsgs(); scFrame(); toast(fast ? 'Spaced out — fast.' : 'Spaced out.');
   }
   // ---------- rendering the video ----------
   async function scRender(){
