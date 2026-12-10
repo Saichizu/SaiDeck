@@ -1,6 +1,6 @@
 {
-  "build": 313,
+  "build": 314,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Instant button (every message at once), a pop sound as each message arrives with its own volume, and the editing preview lets you type into messages and right-click to react (no highlight box)."
+  "notes": "Saicord: separate Sent (first person) and Received message sounds, in four styles (Pop, Chime, Bubble, Blip), each message a slightly different take."
 }

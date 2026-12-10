@@ -2940,7 +2940,7 @@
   .sc-sw input:checked + span{background:var(--sc-acc);} .sc-sw input:checked + span::after{left:19px;}
   .sc-hint{font-weight:600;letter-spacing:0;text-transform:none;color:#6f7280;margin-left:6px;} .sc-hint2{color:var(--sc-dim);font-size:12px;margin-top:8px;}
   .sc-add{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:10px;font:700 12.5px 'Inter',sans-serif;color:#fff;background:var(--sc-acc);transition:filter .12s;} .sc-add:hover{filter:brightness(1.12);}
-  .sc-add b{font-size:15px;line-height:1;} .sc-add.alt{background:#2a2c38;} .sc-add.ghost{background:transparent;color:#c9cbd3;box-shadow:inset 0 0 0 1px #2c2d36;margin-left:auto;} .sc-add.ghost + .sc-add.ghost{margin-left:0;} .sc-add.ghost.on{background:var(--sc-acc);color:#fff;box-shadow:none;} .sc-sfxf.off{opacity:.45;} .sc-sfxt{background:#2a2c38;border:none;color:#dbdee1;border-radius:7px;width:28px;height:24px;cursor:pointer;font-size:11px;flex:none;} .sc-add.wide{width:100%;box-sizing:border-box;justify-content:center;}
+  .sc-add b{font-size:15px;line-height:1;} .sc-add.alt{background:#2a2c38;} .sc-add.ghost{background:transparent;color:#c9cbd3;box-shadow:inset 0 0 0 1px #2c2d36;margin-left:auto;} .sc-add.ghost + .sc-add.ghost{margin-left:0;} .sc-add.ghost.on{background:var(--sc-acc);color:#fff;box-shadow:none;} .sc-sfxf.off{opacity:.45;} .sc-sfxb{background:#2a2c38;border:none;color:#dbdee1;border-radius:7px;padding:5px 11px;cursor:pointer;font:600 12px Inter,sans-serif;flex:none;} .sc-sfxb:hover{background:#353849;} .sc-add.wide{width:100%;box-sizing:border-box;justify-content:center;}
   .sc-addbar{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--sc-line);background:var(--sc-panel);} .sc-addbar[hidden]{display:none;}
   .sc-link{all:unset;cursor:pointer;color:#8ea1ff;font-weight:700;} .sc-link:hover{text-decoration:underline;}
   .sc-x{all:unset;cursor:pointer;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--sc-dim);font-size:12px;flex-shrink:0;} .sc-x:hover{background:rgba(229,72,77,.25);color:#fff;}
@@ -25889,7 +25889,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 313;                 // ← goes up by one with every published version
+  const SD_BUILD = 314;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45052,19 +45052,31 @@
   const scAt = (m) => scInstant() ? -10 : (m.at || 0);
   const scAudioAt = (am) => (scInstant() ? 0 : (am.at || 0)) + SC_AUDIO_DELAY;
   // (313) the "message arrived" sound: a short, soft two-note pop (made here, works live and in the render)
-  function scSfx(ac, dest, when, vol){
+  // (314) sounds: "sent" for the first person in the People list, "received" for everyone else, in a few styles;
+  // each message plays a slightly different take (pitch and timing nudged by its id) so a run of them doesn't sound copy-pasted
+  const SC_SFX = {
+    pop:    { name: 'Pop',    recv: [[740, 660, 0, .16, .32, 'sine'], [1175, 1110, .055, .2, .26, 'sine']],                 sent: [[1320, 880, 0, .1, .24, 'sine']] },
+    chime:  { name: 'Chime',  recv: [[1046, 1046, 0, .38, .3, 'triangle'], [1568, 1568, .075, .48, .24, 'triangle']],      sent: [[1568, 1480, 0, .2, .24, 'triangle'], [2093, 2093, .04, .16, .1, 'sine']] },
+    bubble: { name: 'Bubble', recv: [[380, 900, 0, .1, .36, 'sine'], [520, 1250, .075, .09, .26, 'sine']],                  sent: [[620, 1450, 0, .075, .3, 'sine']] },
+    blip:   { name: 'Blip',   recv: [[880, 880, 0, .06, .17, 'square'], [1320, 1320, .07, .08, .15, 'square']],             sent: [[1320, 1100, 0, .05, .15, 'square']] },
+  };
+  const scHashS = (str) => { let h = 2166136261; for(let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+  const scSfxKind = (m) => (SCD.chat.people[0] && m.who === SCD.chat.people[0].id) ? 'sent' : 'recv';
+  function scSfx(ac, dest, when, vol, kind, seed){
     if(!(vol > 0)) return;
+    const st = SC_SFX[SCD.chat && SCD.chat.sfxStyle] || SC_SFX.pop, notes = st[kind === 'sent' ? 'sent' : 'recv'];
+    const h = seed == null ? 0.5 : scHashS(String(seed)), h2 = seed == null ? 0.5 : scHashS(seed + 'x');
+    const pk = 1 + (h - 0.5) * 0.09, tk = 1 + (h2 - 0.5) * 0.3, ak = 0.9 + h2 * 0.2;   // up to ±4.5% pitch, ±15% spacing, ±10% loudness
     const g = ac.createGain(); g.connect(dest);
-    const note = (f0, f1, t, len, a) => {
-      const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine';
-      o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len * 0.6);
-      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(a * vol, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    for(const [f0, f1, dt, len, a, type] of notes){
+      const t = when + dt * tk, o = ac.createOscillator(), e = ac.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f0 * pk, t); o.frequency.exponentialRampToValueAtTime(f1 * pk, t + len * 0.6);
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(a * ak * vol, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(e); e.connect(g); o.start(t); o.stop(t + len + 0.02);
-    };
-    note(740, 660, when, 0.16, 0.32); note(1175, 1110, when + 0.055, 0.2, 0.26);
+    }
   }
   const scSfxVol = () => { const v = SCD.chat && SCD.chat.sfxVol; return v == null ? 0.5 : Math.max(0, Math.min(1, +v)); };
-  function scSfxNow(){ try{ const ac = SCD.actx || (SCD.actx = new (window.AudioContext || window.webkitAudioContext)()); if(ac.state === 'suspended') ac.resume(); scSfx(ac, ac.destination, ac.currentTime + 0.01, scSfxVol()); }catch(e){} }
+  function scSfxNow(kind, seed){ try{ const ac = SCD.actx || (SCD.actx = new (window.AudioContext || window.webkitAudioContext)()); if(ac.state === 'suspended') ac.resume(); scSfx(ac, ac.destination, ac.currentTime + 0.01, scSfxVol(), kind, seed); }catch(e){} }
   function scLength(){
     const c = SCD.chat; let L = 1;
     if(scInstant()) L = 3; else for(const m of c.msgs) L = Math.max(L, (m.at || 0) + 2.5);
@@ -45405,7 +45417,9 @@
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
             <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
             <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
-            <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Pop sound</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv"></span><button type="button" class="sc-sfxt" title="Hear it">▶</button></div></div>
+            <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv"></span></div>
+            <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
+            <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
         <div class="sc-addbar"><button type="button" class="sc-add" data-add="text"><b>+</b> Message</button><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
@@ -45464,8 +45478,10 @@
     { const sl = q('.sc-sfx'), vv = q('.sc-sfxv'), upd = () => { vv.textContent = sl.value === '0' ? 'off' : sl.value + '%'; };
       sl.value = Math.round(scSfxVol() * 100); upd();
       sl.addEventListener('input', () => { c.sfxVol = +sl.value / 100; upd(); scSaveSoon(); });
-      sl.addEventListener('change', () => scSfxNow());
-      q('.sc-sfxt').addEventListener('click', () => scSfxNow());
+      sl.addEventListener('change', () => scSfxNow('recv'));
+      q('.sc-sfxt').addEventListener('click', () => scSfxNow('recv'));
+      q('.sc-sfxs').addEventListener('click', () => scSfxNow('sent'));
+      segs('.sc-sfxst', c.sfxStyle || 'pop', (v) => { c.sfxStyle = v; scSaveSoon(); scSfxNow('recv'); setTimeout(() => scSfxNow('sent'), 450); });
       scInstUi(); }
     for(const [cls, key] of [['tk', 'textK'], ['nk', 'nameK']]){
       const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'); sl.value = Math.round((c[key] || 1) * 100); vv.textContent = sl.value + '%';
@@ -45572,7 +45588,7 @@
     const tick = () => {
       if(!SCD.playing) return;
       SCD.t = (performance.now() - t0) / 1000;
-      if(!scInstant() && SCD.t - lastT < 0.5){ for(const m of SCD.chat.msgs){ const a = m.at || 0; if(a > lastT && a <= SCD.t){ scSfxNow(); break; } } }   // (313) a pop as each message lands
+      if(!scInstant() && SCD.t - lastT < 0.5){ for(const m of SCD.chat.msgs){ const a = m.at || 0; if(a > lastT && a <= SCD.t) scSfxNow(scSfxKind(m), m.id); } }   // (313) a pop as each message lands
       lastT = SCD.t;
       const am = scAudioMsg(), a = SCD.audio;
       if(a && am && SCD.chat.audio){ const x = SCD.t - scAudioAt(am); if(x >= 0 && x < SCD.chat.audio.dur){ if(a.paused){ a.currentTime = x; a.play().catch(() => {}); } else if(Math.abs(a.currentTime - x) > 0.2) a.currentTime = x; } else if(!a.paused) a.pause(); }
@@ -45977,7 +45993,7 @@
       renderStatusText.textContent = 'Mixing the audio…';
       const oc = new OfflineAudioContext(2, Math.ceil(L * SR), SR), am = scAudioMsg();
       if(c.audio && am){ const rec = await scMediaGet(c.audio.mediaId); if(rec){ const buf = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am)); } }
-      if(!scInstant()) for(const m of c.msgs){ if((m.at || 0) < L - 0.1) scSfx(oc, oc.destination, Math.max(0, m.at || 0), scSfxVol()); }   // (313) the arrival pops
+      if(!scInstant()) for(const m of c.msgs){ if((m.at || 0) < L - 0.1) scSfx(oc, oc.destination, Math.max(0, m.at || 0), scSfxVol(), scSfxKind(m), m.id); }   // (313) the arrival pops
       const mixed = await oc.startRendering();
       if(st.cancelled) throw new Error('cancelled');
       const videoSamples = [], audioSamples = []; let videoDesc = null, audioDesc = null, pcmChunks = null;
