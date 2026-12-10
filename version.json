@@ -1,6 +1,6 @@
 {
-  "build": 308,
+  "build": 309,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: sizes match the phone app, replies (curved line, @name, quote; replies to the first person are highlighted), reactions sized and spaced like the app, Text size / Name size sliders, video width presets (720p, 1080p, 1284p, 1440p or custom), and dragging a message slides the others out of the way."
+  "notes": "Saicord: two previews side by side (left: the whole chat for editing, click a message to jump to it; right: the playable preview), and the editor fits the new options (reply picker on its own row, width presets and size sliders tidied)."
 }
