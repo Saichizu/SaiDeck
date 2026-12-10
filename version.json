@@ -1,6 +1,6 @@
 {
-  "build": 326,
+  "build": 327,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: no more red outline around the message box and other inputs while typing."
+  "notes": "Saicord: the 'is typing' dots move smoothly (they were stepping 8 times a second)."
 }

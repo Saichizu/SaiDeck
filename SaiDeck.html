@@ -25923,7 +25923,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 326;                 // ← goes up by one with every published version
+  const SD_BUILD = 327;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45516,8 +45516,10 @@
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
             ctx.fillStyle = g; ctx.fillRect(0, yb - 78, scVW(), 32); ctx.fillStyle = th.bg; ctx.fillRect(0, yb - 46, scVW(), VH - yb + 46); }
-          const Tq = Math.round(T * 8) / 8; dyn.push('ty' + nx.m.id + ':' + Tq + ':' + a.toFixed(2));
-          for(let i = 0; i < 3; i++){ const ph = Math.sin(Tq * 7 - i * 0.9); ctx.fillStyle = `rgba(219,222,225,${0.45 + 0.4 * Math.max(0, ph)})`; ctx.beginPath(); ctx.arc(SCL.side + 14 + i * 26, yb - 12 - Math.max(0, ph) * 6, 8, 0, Math.PI * 2); ctx.fill(); }
+          // (327) every frame, with a soft wave (it used to step 8 times a second, which looked choppy)
+          dyn.push('ty' + nx.m.id + ':' + T.toFixed(3) + ':' + a.toFixed(2));
+          for(let i = 0; i < 3; i++){ const w = (1 - Math.cos(T * 2 * Math.PI / 1.25 - i * 0.75)) / 2, ph = w * w * (3 - 2 * w);
+            ctx.fillStyle = `rgba(219,222,225,${0.4 + 0.5 * ph})`; ctx.beginPath(); ctx.arc(SCL.side + 14 + i * 26, yb - 12 - ph * 6, 8, 0, Math.PI * 2); ctx.fill(); }
           ctx.font = `700 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#dbdee1'; const nmw = ctx.measureText(who.name).width; ctx.fillText(who.name, SCL.side + 96, yb);
           ctx.font = `500 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#b5bac1'; ctx.fillText(' is typing…', SCL.side + 96 + nmw, yb);
           ctx.globalAlpha = 1;
