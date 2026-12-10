@@ -1,6 +1,6 @@
 {
-  "build": 309,
+  "build": 310,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: two previews side by side (left: the whole chat for editing, click a message to jump to it; right: the playable preview), and the editor fits the new options (reply picker on its own row, width presets and size sliders tidied)."
+  "notes": "Saicord: the React button works (its emoji picker was opening behind the Saicord window)."
 }
