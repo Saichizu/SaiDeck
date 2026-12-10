@@ -1,6 +1,6 @@
 {
-  "build": 311,
+  "build": 312,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: reactions use Twemoji pictures (in the video, the editor and the emoji picker)."
+  "notes": "Saicord: the editing preview's highlight box now fits the playing message exactly (it was shifted and too loose)."
 }

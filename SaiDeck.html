@@ -25888,7 +25888,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 311;                 // ← goes up by one with every published version
+  const SD_BUILD = 312;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45399,7 +45399,7 @@
     const q = (s) => el.querySelector(s);
     q('.sc-ed').addEventListener('click', (e) => {
       const cv = e.currentTarget, r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k;
-      const it = scLayout().items.find(x => yy >= x.y - 12 && yy < x.y + x.h + 12); if(!it) return;
+      const L2 = scLayout().items; let it = null; L2.forEach((x, i) => { const pv = L2[i - 1]; if(!pv || yy >= (pv.y + pv.h + x.y) / 2) it = x; }); if(!it) return;   // (312) the same halves as the highlight
       scStop(); SCD.t = it.m.at + 0.45; scFrame();
       if(SCD.tab !== 'msgs') scTab('msgs');
       const row = el.querySelector(`.sc-msg[data-id="${it.m.id}"]`); if(row){ row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 700); }
@@ -45477,7 +45477,7 @@
     const key = SCD.ver + ':' + cssW + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom;
     if(SCD.edKey === key) return; SCD.edKey = key;
     const lay = scLayout(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cssW * dpr), u = W / scVW();
-    const H = Math.max(8, Math.min(30000, Math.ceil((lay.end + 40) * u)));
+    const H = Math.max(8, Math.min(30000, Math.ceil((lay.end + 80) * u)));   // (312) = the bottom pad, so it isn't scrolled at all
     cv.width = W; cv.height = H; cv.style.width = cssW + 'px'; cv.style.height = Math.round(H / dpr) + 'px';
     const typ = SCD.chat.typing; SCD.chat.typing = false;
     try{ scDraw(cv.getContext('2d'), 1e9, W, H); } finally { SCD.chat.typing = typ; }
@@ -45487,7 +45487,11 @@
     const mk = SCD.el.querySelector('.sc-edmark'), cv = SCD.el.querySelector('.sc-ed'), wrap = SCD.el.querySelector('.sc-edwrap'); if(!mk || !cv) return;
     const lay = scLayout(), it = lay.items.find(x => x.m.id === curId);
     if(!it){ mk.hidden = true; return; }
-    const k = (parseFloat(cv.style.width) || 1) / scVW(), top = (it.y - 10) * k, h = (it.h + 20) * k;
+    // (312) exactly the message's own part: halfway to its neighbours (or its gold band, for a highlighted reply)
+    const i = lay.items.indexOf(it), pv = lay.items[i - 1], nx = lay.items[i + 1];
+    let y1 = pv ? (pv.y + pv.h + it.y) / 2 : Math.max(0, it.y - 10), y2 = nx ? (it.y + it.h + nx.y) / 2 : it.y + it.h + 10;
+    if(it.hl){ y1 = Math.min(y1, it.y - 14); y2 = Math.max(y2, it.y + it.h + 12); }
+    const k = (parseFloat(cv.style.width) || 1) / scVW(), top = y1 * k, h = (y2 - y1) * k;
     mk.hidden = false; mk.style.top = top + 'px'; mk.style.height = h + 'px';
     if(SCD.edCur !== curId){ SCD.edCur = curId; if(top < wrap.scrollTop || top + h > wrap.scrollTop + wrap.clientHeight) wrap.scrollTo({ top: Math.max(0, top - wrap.clientHeight * 0.3), behavior: SCD.playing ? 'auto' : 'smooth' }); }
   }
