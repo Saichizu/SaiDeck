@@ -1,6 +1,6 @@
 {
-  "build": 364,
+  "build": 365,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the black at the top and bottom has its own height slider too, separate from the top & bottom margin."
+  "notes": "Saicord: separate Top margin and Bottom margin sliders again."
 }
