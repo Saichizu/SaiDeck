@@ -1,6 +1,6 @@
 {
-  "build": 347,
+  "build": 348,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: typing in the editing preview uses its own cursor that sits exactly on the letters (click to place, drag or Shift+arrows to select, up/down by line); the control ring opens on right-click only; right-clicking a profile picture switches who sent it."
+  "notes": "Saicord: the message, video and song pop-ups can be dragged out of the way by their title bar, and the backdrop behind them is lighter."
 }

@@ -3018,6 +3018,9 @@
   .sc-atrim{margin-top:10px;} .sc-awave{width:100%;height:54px;display:block;cursor:ew-resize;touch-action:none;}
   .sc-arow2{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#8b8e99;flex-wrap:wrap;} .sc-arow2 input{width:70px;padding:5px 7px;border-radius:7px;border:1px solid #2c2d36;background:#111217;color:#fff;font:600 12px Inter,sans-serif;} .sc-alen{margin-left:auto;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-vtb{flex:none;height:26px;padding:0 9px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);color:#a9adb8;font:600 12px Inter,sans-serif;cursor:pointer;} .sc-vtb:hover{color:#fff;} .sc-vtb.on{color:#c9cdff;border-color:rgba(88,101,242,.6);background:rgba(88,101,242,.14);}
+  .sc-draghandle{cursor:grab;user-select:none;} .sc-moving .sc-draghandle{cursor:grabbing;} .sc-moving{box-shadow:0 26px 70px rgba(0,0,0,.7) !important;}
+  .scv-ov{background:rgba(5,6,9,.28) !important;backdrop-filter:none !important;}
+  .scv .confirm-title::after, .sc-mpop-h b::after{content:'⠿';margin-left:8px;color:#5a5d68;font-weight:400;}
   .scv-ov{z-index:2147482500;--sc-acc:#5865f2;--sc-dim:#8b8e99;--sc-line:#26272f;} .scv{width:min(560px,94vw);max-width:none;max-height:94vh;overflow:auto;text-align:left;}
   .scv .sc-sw{font:600 13px Inter,sans-serif;color:#c9cbd3;flex:none;} .scv .cf-primary{background:#5865f2;border-color:#5865f2;}
   .scv-stage{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:8px 0 14px;} .scv-stage video{width:100%;height:100%;object-fit:contain;display:block;}
@@ -25992,7 +25995,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 347;                 // ← goes up by one with every published version
+  const SD_BUILD = 348;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45528,6 +45531,7 @@
       <div class="confirm-actions"><button type="button" class="scv-sync sca-reset">Whole song</button><button type="button" class="cf-primary sca-ok">Done</button></div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), cv = q('.sca-cv'), D = a.dur;
+    scDraggable(q('.sca'), q('.confirm-title'), 'song');
     const V = { v0: 0, v1: D, ph: scAuFrom(), playing: false, raf: 0, au: SCD.audioUrl ? new Audio(SCD.audioUrl) : null, pk: null };
     const fit = () => { const L = scAuLen(), pad = Math.max(0.5, L * 0.12); V.v0 = Math.max(0, scAuFrom() - pad); V.v1 = Math.min(D, scAuTo() + pad); };
     fit();
@@ -45581,7 +45585,7 @@
     const done = () => { stop(); window.removeEventListener('keydown', onKey, true); ov.remove(); scRenderMsgs(); scFit(); };
     const onKey = (e) => { if(e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Escape') return; e.stopImmediatePropagation(); if(e.key === ' '){ e.preventDefault(); V.playing ? stop() : play(); } else if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); done(); } };
     window.addEventListener('keydown', onKey, true);
-    q('.sca-ok').addEventListener('click', done); ov.addEventListener('click', (e) => { if(e.target === ov) done(); });
+    q('.sca-ok').addEventListener('click', done); ov.addEventListener('pointerdown', (e) => { ov._downOnBg = e.target === ov; }); ov.addEventListener('click', (e) => { if(e.target === ov && ov._downOnBg) done(); });
     requestAnimationFrame(draw);
   }
   function scRenderAudioQuiet(){ try{ SCD.t = scAudioAt(scAudioMsg()) + 0.3; scFrame(); }catch(e){} }
@@ -45629,6 +45633,7 @@
       <div class="confirm-actions"><button type="button" class="scv-sync"${hasSong ? '' : ' disabled'} title="Listen to the video's sound and line it up with the song">Sync to song</button><button type="button" class="cf-primary scv-ok">Done</button></div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), v = q('video'); v.src = md.v.src;
+    scDraggable(q('.scv'), q('.confirm-title'), 'vid');
     const st = q('.scv-st'), stn = q('.scv-stn'), len = q('.scv-len'), tc = q('.scv-tc');
     // (342) playback inside the dialog: what the chat shows over a stretch of time, with the song
     const PB = { p: 0, playing: false, raf: 0, au: SCD.audioUrl ? new Audio(SCD.audioUrl) : null };
@@ -45680,7 +45685,7 @@
     const done = () => { stopPB(); window.removeEventListener('keydown', onKey, true); ov.remove(); scRenderMsgs(); };
     const onKey = (e) => { if(e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.key !== 'Escape') return; e.stopImmediatePropagation(); if(e.key === ' '){ e.preventDefault(); PB.playing ? stopPB() : playPB(); return; } if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); done(); } };
     window.addEventListener('keydown', onKey, true);
-    q('.scv-ok').addEventListener('click', done); ov.addEventListener('click', (e) => { if(e.target === ov) done(); });
+    q('.scv-ok').addEventListener('click', done); ov.addEventListener('pointerdown', (e) => { ov._downOnBg = e.target === ov; }); ov.addEventListener('click', (e) => { if(e.target === ov && ov._downOnBg) done(); });
     v.addEventListener('loadeddata', show, { once: true }); show();
   }
   function scRR(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -46180,6 +46185,20 @@
     try{ scDraw(cv.getContext('2d'), 1e9, W, H); } finally { SCD.chat.typing = typ; SCD.noBars = false; }
     SCD.edCur = null; scTimeGutter();
   }
+  // (348) pop-ups can be dragged out of the way by their title bar (they remember where you left them this session)
+  function scDraggable(card, handle, key){
+    handle.classList.add('sc-draghandle'); handle.title = handle.title || 'Drag to move';
+    const pos = (SCD.popPos = SCD.popPos || {}), apply = (x, y) => { const r = card.getBoundingClientRect(), bx = r.left - (pos[key] ? pos[key].x : 0), by = r.top - (pos[key] ? pos[key].y : 0);
+      x = Math.max(-bx + 8 - r.width + 120, Math.min(innerWidth - bx - 120, x)); y = Math.max(-by + 4, Math.min(innerHeight - by - 40, y)); card.style.translate = `${x}px ${y}px`; pos[key] = { x, y }; };
+    if(key && pos[key]) requestAnimationFrame(() => { card.style.translate = `${pos[key].x}px ${pos[key].y}px`; });
+    handle.addEventListener('pointerdown', (e) => {
+      if(e.button !== 0 || e.target.closest('button, input, select, textarea, a')) return; e.preventDefault();
+      const sx = e.clientX, sy = e.clientY, p0 = pos[key] || { x: 0, y: 0 }; handle.setPointerCapture(e.pointerId); card.classList.add('sc-moving');
+      const mv = (ev) => apply(p0.x + ev.clientX - sx, p0.y + ev.clientY - sy);
+      const up = () => { handle.removeEventListener('pointermove', mv); handle.removeEventListener('pointerup', up); handle.removeEventListener('pointercancel', up); card.classList.remove('sc-moving'); };
+      handle.addEventListener('pointermove', mv); handle.addEventListener('pointerup', up); handle.addEventListener('pointercancel', up);
+    });
+  }
   // (343) dragging a message in the editing preview: a line shows where it will land
   function scEdDragStart(it){
     const host = SCD.el.querySelector('.sc-edin'); let ln = host.querySelector('.sc-dropln'); if(!ln){ ln = document.createElement('div'); ln.className = 'sc-dropln'; host.appendChild(ln); }
@@ -46240,6 +46259,7 @@
     SCD.el.appendChild(pop);
     pop.style.left = Math.max(8, Math.min(innerWidth - 470, x + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - 200, y - 40)) + 'px';
     pop.querySelector('.sc-mpop-x').addEventListener('click', scClosePop);
+    scDraggable(pop, pop.querySelector('.sc-mpop-h'), 'msg');
     scPopFill(focus);
     const away = (e) => { if(!pop.contains(e.target) && !e.target.closest('.sc-emo, .confirm-overlay, .sc-gif, .sc-ring')) scClosePop(); };
     setTimeout(() => document.addEventListener('pointerdown', away, true), 0); pop._away = away;
