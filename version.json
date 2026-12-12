@@ -1,6 +1,6 @@
 {
-  "build": 340,
+  "build": 341,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: video messages get a Timing dialog like SaiDeck's crop: start point with frame nudges, length, loop or freeze, play from the message or locked to the song, Sync to song (lines the clip's sound up with the song), and the video's own sound with volume."
+  "notes": "Saicord: the song's settings live in its own message (name, size, replace, remove, length), the song can be cut to a range on a waveform (drag the ends or the middle, or type the times), and the song card's text is lighter like the app."
 }

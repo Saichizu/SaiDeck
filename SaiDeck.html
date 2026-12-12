@@ -3014,6 +3014,9 @@
   .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
   .sc-auname{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;}
   .sc-tfont{flex:1;min-width:0;}
+  .sc-msg .sc-audio{margin-top:8px;padding:10px;border-radius:10px;background:#141519;border:1px solid #26272f;} .sc-msg .sc-audio .sc-arow input{min-width:0;}
+  .sc-atrim{margin-top:10px;} .sc-awave{width:100%;height:54px;display:block;cursor:ew-resize;touch-action:none;}
+  .sc-arow2{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#8b8e99;flex-wrap:wrap;} .sc-arow2 input{width:70px;padding:5px 7px;border-radius:7px;border:1px solid #2c2d36;background:#111217;color:#fff;font:600 12px Inter,sans-serif;} .sc-alen{margin-left:auto;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-vtb{flex:none;height:26px;padding:0 9px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);color:#a9adb8;font:600 12px Inter,sans-serif;cursor:pointer;} .sc-vtb:hover{color:#fff;} .sc-vtb.on{color:#c9cdff;border-color:rgba(88,101,242,.6);background:rgba(88,101,242,.14);}
   .scv-ov{z-index:2147482500;--sc-acc:#5865f2;--sc-dim:#8b8e99;--sc-line:#26272f;} .scv{width:min(560px,94vw);max-width:none;text-align:left;}
   .scv .sc-sw{font:600 13px Inter,sans-serif;color:#c9cbd3;flex:none;} .scv .cf-primary{background:#5865f2;border-color:#5865f2;}
@@ -25956,7 +25959,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 340;                 // ← goes up by one with every published version
+  const SD_BUILD = 341;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45300,6 +45303,10 @@
   const SC_RATIOS = [['', 'Original'], ['1:1', '1:1 square'], ['4:5', '4:5 portrait'], ['3:4', '3:4'], ['9:16', '9:16 tall'], ['4:3', '4:3'], ['16:9', '16:9 wide'], ['21:9', '21:9 cinema']];
   const scRatio = (r) => { const m = /^(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(r || ''); return m ? +m[1] / +m[2] : 0; };
   const scAt = (m) => scInstant() ? -10 : (m.at || 0);
+  // (341) the song can be cut to a range: it plays from a.from to a.to (seconds in the file)
+  const scAuFrom = () => { const a = SCD.chat && SCD.chat.audio; if(!a || !a.dur) return 0; return Math.max(0, Math.min(a.dur - 0.1, +a.from || 0)); };
+  const scAuTo = () => { const a = SCD.chat && SCD.chat.audio; if(!a || !a.dur) return 0; return +a.to > 0 ? Math.max(scAuFrom() + 0.1, Math.min(a.dur, +a.to)) : a.dur; };
+  const scAuLen = () => Math.max(0, scAuTo() - scAuFrom());
   const scAudioAt = (am) => (scInstant() ? 0 : (am.at || 0)) + SC_AUDIO_DELAY;
   // (313) the "message arrived" sound: a short, soft two-note pop (made here, works live and in the render)
   // (314) sounds: "sent" for the first person in the People list, "received" for everyone else, in a few styles;
@@ -45330,7 +45337,7 @@
   function scLength(){
     const c = SCD.chat; let L = 1;
     if(scInstant()) L = 3; else for(const m of c.msgs) L = Math.max(L, (m.at || 0) + 2.5);
-    const am = scAudioMsg(); if(am && c.audio && c.audio.dur) L = Math.max(L, scAudioAt(am) + c.audio.dur + 0.4);
+    const am = scAudioMsg(); if(am && c.audio && c.audio.dur) L = Math.max(L, scAudioAt(am) + scAuLen() + 0.4);
     return L;
   }
   function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
@@ -45595,7 +45602,7 @@
       } else { const p = scEase((T - a) / 0.3); scroll = target(k - 1) + (target(k) - target(k - 1)) * p; }
     }
     scroll = Math.round(scroll * u) / u; dyn.push('s' + scroll + ':' + shown.length);
-    const am = scAudioMsg(), aStart = am ? scAudioAt(am) : Infinity, adur = c.audio && c.audio.dur || 0;
+    const am = scAudioMsg(), aStart = am ? scAudioAt(am) : Infinity, adur = scAuLen();
     for(const it of shown){
       const m = it.m, mAt = scAt(m), p = scEase((T - mAt) / 0.22), y = it.y - scroll + (1 - p) * 26;
       if(y > VH || y + it.h < -40) continue;
@@ -45685,12 +45692,12 @@
           ctx.beginPath(); ctx.moveTo((P1[0] + P3[0]) / 2, (P1[1] + P3[1]) / 2); ctx.arcTo(P1[0], P1[1], P2[0], P2[1], cr); ctx.arcTo(P2[0], P2[1], P3[0], P3[1], cr); ctx.arcTo(P3[0], P3[1], P1[0], P1[1], cr); ctx.closePath(); ctx.fill(); ctx.restore(); }
         const tx = px + 122 * kk, right = px + pw - 39 * kk, txtC = playing ? '#ffffff' : '#a5a4a8', TF = scTF(), gF = TF.gg;
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.font = `500 ${(gF ? 25.4 : 22.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
+        ctx.font = `400 ${(gF ? 25.5 : 22.2) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
         const full = (c.audio && c.audio.name) || 'audio.wav'; let nm = full; const maxN = right - tx - 80 * kk; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== full) nm += '…';
         ctx.fillText(nm, tx, py + 34.7 * kk);
-        ctx.font = `500 ${(gF ? 22.9 : 19.4) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a5a4a8'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 66.9 * kk);
+        ctx.font = `400 ${(gF ? 23.3 : 19.7) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a5a4a8'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 66.9 * kk);
         const tsec = playing ? Math.max(0, Math.ceil(adur - el)) : Math.round(adur), tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;   // counts down while it plays
-        ctx.font = `500 ${(gF ? 24.6 : 23.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing && px + fw >= right - ctx.measureText(tt).width * 0.5 ? '#fff' : '#a7a6aa'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 69.5 * kk);   // (white once the fill reaches it) ctx.textAlign = 'left';
+        ctx.font = `400 ${(gF ? 24.2 : 22.6) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing && px + fw >= right - ctx.measureText(tt).width * 0.5 ? '#fff' : '#a7a6aa'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 69.5 * kk);   // (white once the fill reaches it) ctx.textAlign = 'left';
         const bx = tx, bw2 = Math.max(10, px + pw - 103 * kk - tx), bh2 = 9.3 * kk, byy = py + 93.6 * kk, frac = adur && playing ? el / adur : 0;
         dyn.push('au' + playing + tt + Math.round(bw2 * frac * u));
         ctx.fillStyle = '#4e4f57'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill();
@@ -45856,7 +45863,6 @@
             <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
             <div class="sc-f sc-sfxf"><label>Preview</label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div>
           </div>
-          <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
         <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
@@ -46073,7 +46079,7 @@
       if(!scInstant() && SCD.t - lastT < 0.5){ for(const m of SCD.chat.msgs){ const a = m.at || 0; if(a > lastT && a <= SCD.t) scSfxNow(scSfxKind(m), m.id); } }   // (313) a pop as each message lands
       lastT = SCD.t;
       const am = scAudioMsg(), a = SCD.audio;
-      if(a && am && SCD.chat.audio){ const x = SCD.t - scAudioAt(am); if(x >= 0 && x < SCD.chat.audio.dur){ if(a.paused){ a.currentTime = x; a.play().catch(() => {}); } else if(Math.abs(a.currentTime - x) > 0.2) a.currentTime = x; } else if(!a.paused) a.pause(); }
+      if(a && am && SCD.chat.audio){ const x = SCD.t - scAudioAt(am), f0 = scAuFrom(); if(x >= 0 && x < scAuLen()){ if(a.paused){ a.currentTime = f0 + x; a.play().catch(() => {}); } else if(Math.abs(a.currentTime - (f0 + x)) > 0.2) a.currentTime = f0 + x; } else if(!a.paused) a.pause(); }
       if(SCD.t >= L){ SCD.t = L; scFrame(); scStop(); return; }
       scFrame(); SCD.raf = requestAnimationFrame(tick);
     };
@@ -46196,14 +46202,45 @@
     }
   }
   function scRenderAudio(){
-    const box = SCD.el.querySelector('.sc-audio'), a = SCD.chat.audio;
-    if(!a){ box.innerHTML = `<button type="button" class="sc-add" data-x="pick">Choose audio file…</button><div class="sc-hint2">It plays when its message shows up, and the video lasts until it ends.</div>`; }
+    const box = SCD.el && SCD.el.querySelector('.sc-audio'), a = SCD.chat && SCD.chat.audio; if(!box) return;
+    if(!a){ box.innerHTML = `<button type="button" class="sc-add" data-x="pick">Choose audio file…</button><div class="sc-hint2">It plays when this message shows up, and the video lasts until it ends.</div>`; }
     else {
       box.innerHTML = `<div class="sc-arow"><span class="sc-aic">🎵</span><input class="sc-an" maxlength="80" spellcheck="false" title="The file name shown in the chat"><input class="sc-as" maxlength="16" spellcheck="false" title="The size shown in the chat"></div><div class="sc-hint2"><span class="sc-adur"></span> · <button type="button" class="sc-link" data-x="pick">Replace</button> · <button type="button" class="sc-link" data-x="rm">Remove</button></div>`;
       const n = box.querySelector('.sc-an'); n.value = a.name; n.addEventListener('input', () => { a.name = n.value; scSaveSoon(); scFrame(); });
       const s = box.querySelector('.sc-as'); s.value = a.sizeLabel || ''; s.addEventListener('input', () => { a.sizeLabel = s.value; scSaveSoon(); scFrame(); });
       box.querySelector('.sc-adur').textContent = a.dur ? `${fmtTime(a.dur).replace(/\.\d$/, '')} long` : 'reading…';
-      box.querySelector('[data-x=rm]').addEventListener('click', async () => { if(!(await sdAsk({ danger: true, title: 'Remove the audio?', text: 'Its message stays, without sound.', ok: 'Remove' }))) return; SCD.chat.audio = null; if(SCD.audio){ SCD.audio.pause(); SCD.audio = null; } scSaveSoon(); scRenderAudio(); scFrame(); });
+      // (341) cut it to a range: drag the ends (or the middle) on the waveform, or type the times
+      const tr = document.createElement('div'); tr.className = 'sc-atrim';
+      tr.innerHTML = `<canvas class="sc-awave" title="Drag the ends to cut the song · drag the middle to move the range"></canvas>
+        <div class="sc-arow2"><label>From</label><input type="number" class="sc-afrom" min="0" step="0.01"><label>To</label><input type="number" class="sc-ato" min="0" step="0.01"><span class="sc-alen"></span><button type="button" class="sc-link sc-areset">Whole song</button></div>`;
+      box.appendChild(tr);
+      const cv = tr.querySelector('.sc-awave'), fIn = tr.querySelector('.sc-afrom'), tIn = tr.querySelector('.sc-ato');
+      const changed = () => { scSaveSoon(); SCD.t = scAudioAt(scAudioMsg()) + 0.3; scFrame(); fill(); };
+      const fill = () => { fIn.value = scAuFrom().toFixed(2); tIn.value = scAuTo().toFixed(2); tr.querySelector('.sc-alen').textContent = `${fmtTime(scAuLen()).replace(/\.\d$/, '')} of ${fmtTime(a.dur).replace(/\.\d$/, '')}`; draw(); };
+      const draw = () => {
+        const W = cv.clientWidth || 300, H = 54, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+        g.clearRect(0, 0, W, H); const pk = SCD.auPeaks && SCD.auPeaks.id === a.mediaId ? SCD.auPeaks.p : null, D = a.dur || 1;
+        const x0 = scAuFrom() / D * W, x1 = scAuTo() / D * W;
+        g.fillStyle = '#16171b'; scRR(g, 0, 0, W, H, 8); g.fill();
+        const n = Math.floor(W / 3);
+        for(let i = 0; i < n; i++){ const x = i * 3 + 1, v = pk ? pk[Math.floor(i / n * pk.length)] : 0.15, h = Math.max(2, v * (H - 10)); g.fillStyle = x >= x0 && x <= x1 ? '#8c96ff' : '#3a3c46'; g.fillRect(x, (H - h) / 2, 2, h); }
+        g.fillStyle = 'rgba(88,101,242,.16)'; g.fillRect(x0, 0, x1 - x0, H);
+        g.fillStyle = '#5865f2'; scRR(g, x0 - 2, 0, 5, H, 2); g.fill(); scRR(g, x1 - 3, 0, 5, H, 2); g.fill();
+      };
+      if(!(SCD.auPeaks && SCD.auPeaks.id === a.mediaId)){ (async () => { try{ const rec = await scMediaGet(a.mediaId); const ac = new OfflineAudioContext(1, 44100, 44100), b = await ac.decodeAudioData(await rec.blob.arrayBuffer()); const d = b.getChannelData(0), N = 600, p = new Float32Array(N), step = Math.floor(d.length / N); let mx = 0; for(let i = 0; i < N; i++){ let m2 = 0; for(let k = i * step; k < (i + 1) * step; k += 4){ const v = Math.abs(d[k]); if(v > m2) m2 = v; } p[i] = m2; if(m2 > mx) mx = m2; } for(let i = 0; i < N; i++) p[i] /= mx || 1; SCD.auPeaks = { id: a.mediaId, p }; draw(); }catch(e){} })(); }
+      let drag = null;
+      cv.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(), D = a.dur, t = (e.clientX - r.left) / r.width * D, px = (e.clientX - r.left), x0 = scAuFrom() / D * r.width, x1 = scAuTo() / D * r.width;
+        drag = Math.abs(px - x0) < 10 ? 'from' : Math.abs(px - x1) < 10 ? 'to' : (px > x0 && px < x1) ? { mid: t - scAuFrom(), len: scAuLen() } : (Math.abs(px - x0) < Math.abs(px - x1) ? 'from' : 'to');
+        cv.setPointerCapture(e.pointerId); move(e); });
+      const move = (e) => { if(!drag) return; const r = cv.getBoundingClientRect(), D = a.dur, t = Math.max(0, Math.min(D, (e.clientX - r.left) / r.width * D));
+        if(drag === 'from'){ a.from = Math.min(t, scAuTo() - 0.1); } else if(drag === 'to'){ a.to = Math.max(t, scAuFrom() + 0.1); } else { const f = Math.max(0, Math.min(D - drag.len, t - drag.mid)); a.from = f; a.to = f + drag.len; }
+        if(a.to >= D - 0.005) a.to = 0; fill(); };
+      cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', () => { if(drag){ drag = null; changed(); } });
+      fIn.addEventListener('change', () => { a.from = Math.max(0, Math.min(scAuTo() - 0.1, +fIn.value || 0)); changed(); });
+      tIn.addEventListener('change', () => { const v = +tIn.value; a.to = v >= a.dur - 0.005 ? 0 : Math.max(scAuFrom() + 0.1, Math.min(a.dur, v)); changed(); });
+      tr.querySelector('.sc-areset').addEventListener('click', () => { a.from = 0; a.to = 0; changed(); });
+      requestAnimationFrame(fill);
+      box.querySelector('[data-x=rm]').addEventListener('click', async () => { if(!(await sdAsk({ danger: true, title: 'Remove the audio?', text: 'Its message stays, without sound.', ok: 'Remove' }))) return; SCD.chat.audio = null; if(SCD.audio){ SCD.audio.pause(); SCD.audio = null; } scSaveSoon(); scRenderMsgs(); scFrame(); });
     }
     box.querySelector('[data-x=pick]').addEventListener('click', () => SCD.el.querySelector('.sc-file-audio').click());
   }
@@ -46253,20 +46290,20 @@
         c.msgs = c.msgs.filter(x => x !== m); scSaveSoon(); scRenderMsgs(); scFrame();
       });
       const body = r.querySelector('.sc-mb');
-      if(m.kind === 'audio' && !c.audio){ body.innerHTML = `<span class="sc-hint2">No audio file yet: choose one under Audio.</span>`; }
+      if(m.kind === 'audio' && !c.audio){ body.innerHTML = `<div class="sc-audio"></div>`; setTimeout(scRenderAudio, 0); }
       else {
         const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' || m.kind === 'audio' ? 'Text above it (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
         const grow = () => { if(!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.max(36, ta.scrollHeight + 2) + 'px'; }; ta._grow = grow;   // (not while its tab is hidden: it would measure 0)
         ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFit(); }); setTimeout(grow, 0);
         body.appendChild(ta);
-        if(m.kind === 'audio'){ const h2 = document.createElement('span'); h2.className = 'sc-hint2 sc-auname'; h2.textContent = '▶ ' + c.audio.name; body.appendChild(h2);
+        if(m.kind === 'audio'){
           // (339) the card's length
           const sz = document.createElement('div'); sz.className = 'sc-msz';
           sz.innerHTML = `<label title="Length of the song card">↔ Length</label><input type="range" class="sc-mszw" min="40" max="160" step="1"><b class="sc-mszwv"></b><button type="button" class="sc-mszr" title="Back to the app's length">Reset</button>`;
           const sl = sz.querySelector('.sc-mszw'), vv = sz.querySelector('.sc-mszwv'), upd = () => { sl.value = m.aw || 100; vv.textContent = sl.value + '%'; };
           sl.addEventListener('input', () => { m.aw = +sl.value === 100 ? undefined : +sl.value; upd(); scSaveSoon(); SCD.t = Math.max(SCD.t, m.at + 0.6); scFit(); });
           sz.querySelector('.sc-mszr').addEventListener('click', () => { m.aw = undefined; upd(); scSaveSoon(); scFit(); });
-          upd(); setTimeout(() => body.after(sz), 0);
+          upd(); setTimeout(() => { body.after(sz); const ab = document.createElement('div'); ab.className = 'sc-audio'; sz.before(ab); scRenderAudio(); }, 0);   // (341) the song's own settings live here
         }
         if(m.kind === 'media'){
           const md = SCD.media.get(m.mediaId), th = document.createElement('button'); th.type = 'button'; th.className = 'sc-thumb'; th.title = 'Replace';
@@ -46538,7 +46575,7 @@
       // the sound: silence, with the song from when its message plays
       renderStatusText.textContent = 'Mixing the audio…';
       const oc = new OfflineAudioContext(2, Math.ceil(L * SR), SR), am = scAudioMsg();
-      if(c.audio && am){ const rec = await scMediaGet(c.audio.mediaId); if(rec){ const buf = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am)); } }
+      if(c.audio && am){ const rec = await scMediaGet(c.audio.mediaId); if(rec){ const buf = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am), scAuFrom(), scAuLen()); } }
       for(const m of c.msgs){   // (340) video messages with their sound on
         if(m.kind !== 'media' || !m.vsnd) continue; const md = SCD.media.get(m.mediaId); if(!md || md.kind !== 'video') continue;
         try{ const rec = await scMediaGet(md.id); const vb = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const W = scVidWin(m, md);
