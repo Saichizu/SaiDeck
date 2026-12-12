@@ -25943,7 +25943,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 338;                 // ← goes up by one with every published version
+  const SD_BUILD = 339;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45365,7 +45365,7 @@
         { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
         it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
       }
-      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.min(cw, 760 * kk), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
+      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.max(300 * kk, Math.min(cw, 760 * kk * Math.max(0.4, Math.min(1.6, (+m.aw || 100) / 100)))), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (339) its own length slider   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
       const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
       if(rx.length){
@@ -45666,6 +45666,7 @@
           dyn.push('ty' + nx.m.id + ':' + T.toFixed(3) + ':' + a.toFixed(2));
           for(let i = 0; i < 3; i++){ const w = (1 - Math.cos(T * 2 * Math.PI / 1.25 - i * 0.75)) / 2, ph = w * w * (3 - 2 * w);
             ctx.fillStyle = `rgba(219,222,225,${0.4 + 0.5 * ph})`; ctx.beginPath(); ctx.arc(SCL.side + 14 + i * 26, yb - 12 - ph * 6, 8, 0, Math.PI * 2); ctx.fill(); }
+          ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (339) reset: something drawn before could leave it right-aligned, and the name landed on the dots
           ctx.font = `700 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#dbdee1'; const nmw = ctx.measureText(who.name).width; ctx.fillText(who.name, SCL.side + 96, yb);
           ctx.font = `500 ${SCL.stamp}px Inter, sans-serif`; ctx.fillStyle = '#b5bac1'; ctx.fillText(' is typing…', SCL.side + 96 + nmw, yb);
           ctx.globalAlpha = 1;
@@ -46160,7 +46161,15 @@
         const grow = () => { if(!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.max(36, ta.scrollHeight + 2) + 'px'; }; ta._grow = grow;   // (not while its tab is hidden: it would measure 0)
         ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFit(); }); setTimeout(grow, 0);
         body.appendChild(ta);
-        if(m.kind === 'audio'){ const h2 = document.createElement('span'); h2.className = 'sc-hint2 sc-auname'; h2.textContent = '▶ ' + c.audio.name; body.appendChild(h2); }
+        if(m.kind === 'audio'){ const h2 = document.createElement('span'); h2.className = 'sc-hint2 sc-auname'; h2.textContent = '▶ ' + c.audio.name; body.appendChild(h2);
+          // (339) the card's length
+          const sz = document.createElement('div'); sz.className = 'sc-msz';
+          sz.innerHTML = `<label title="Length of the song card">↔ Length</label><input type="range" class="sc-mszw" min="40" max="160" step="1"><b class="sc-mszwv"></b><button type="button" class="sc-mszr" title="Back to the app's length">Reset</button>`;
+          const sl = sz.querySelector('.sc-mszw'), vv = sz.querySelector('.sc-mszwv'), upd = () => { sl.value = m.aw || 100; vv.textContent = sl.value + '%'; };
+          sl.addEventListener('input', () => { m.aw = +sl.value === 100 ? undefined : +sl.value; upd(); scSaveSoon(); SCD.t = Math.max(SCD.t, m.at + 0.6); scFit(); });
+          sz.querySelector('.sc-mszr').addEventListener('click', () => { m.aw = undefined; upd(); scSaveSoon(); scFit(); });
+          upd(); setTimeout(() => body.after(sz), 0);
+        }
         if(m.kind === 'media'){
           const md = SCD.media.get(m.mediaId), th = document.createElement('button'); th.type = 'button'; th.className = 'sc-thumb'; th.title = 'Replace';
           const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp));

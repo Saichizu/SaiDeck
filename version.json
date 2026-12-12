@@ -1,6 +1,6 @@
 {
-  "build": 338,
+  "build": 339,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: reaction counts have no limit (type any number), and each reaction has a tidy − count + stepper with the 'yours' star and remove buttons."
+  "notes": "Saicord: a Length slider for the song card, and the '… is typing' name no longer overlaps the dots."
 }
