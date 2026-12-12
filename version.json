@@ -1,6 +1,6 @@
 {
-  "build": 361,
+  "build": 362,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: with the clock, wi-fi and battery hidden, the top bar moves up to the very top and the chat moves up with it."
+  "notes": "Saicord: the margins now move the top bar and message box too (top/bottom and left/right); with no margins set they sit flush at the edges like the app."
 }

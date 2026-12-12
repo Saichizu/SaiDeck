@@ -26028,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 361;                 // ← goes up by one with every published version
+  const SD_BUILD = 362;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45577,8 +45577,8 @@
   // the video's size: (307) 1080 wide by default, or the chat's own width (the layout scales with it, so it looks the
   // same, just sharper or lighter); tall enough for the whole chat (auto) or a set height
   const scW = () => { const w = Math.round(+(SCD.chat && SCD.chat.w) || 1080); const v = Math.max(480, Math.min(2160, w)); return v + (v & 1); };
-  const scMTop = () => { const v = SCD.chat && SCD.chat.mTop; return v == null ? SCL0.top : Math.max(0, Math.min(1200, +v)); };   // (328) top / bottom margins
-  const scMBot = () => { const v = SCD.chat && SCD.chat.mBot; return v == null ? 80 : Math.max(0, Math.min(1200, +v)); };
+  const scMTop = () => { const v = SCD.chat && SCD.chat.mTop; return v == null ? (SCD.chat && SCD.chat.uiTop ? 0 : SCL0.top) : Math.max(0, Math.min(1200, +v)); };   // (328) top / bottom margins
+  const scMBot = () => { const v = SCD.chat && SCD.chat.mBot; return v == null ? (SCD.chat && SCD.chat.uiBot ? 0 : 80) : Math.max(0, Math.min(1200, +v)); };
   // (353) make the frame 1080 × 2340 and move the margins so the full-width video sits in TikTok's comment view
   function scTTLineUp(){
     const c = SCD.chat, m = scSorted().find(z => z.band);
@@ -45626,23 +45626,24 @@
   // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
   function scDrawChrome(ctx, VH, th, T){
     const c = SCD.chat; if(!c.uiTop && !c.uiBot) return;
-    const VW = scVW(), other = c.people[1] || c.people[0] || { name: '?' }, f = scTF(), ic = '#abacb2';
+    const VW = scVWin(), other = c.people[1] || c.people[0] || { name: '?' }, f = scTF(), ic = '#abacb2', mH = scMH();   // (362) inside the margins
+    const RX = (x) => VW - (1080 - x);   // something on the right: keeps its distance from the right edge
     if(!SCD.uiIcP) scUiIcLoad(); const UI = SCD.uiIc || {}, K = 1080 / 1284;
-    const icon = (n, dx, top) => { const b = SC_UIIC[n], im = UI[n]; if(!im) return false; const x = dx != null ? dx : b[0] * K * VW / 1080, y = top != null ? top + (b[1] - 2502) * K : b[1] * K; ctx.drawImage(im, x, y, b[2] * K, b[3] * K); return true; };   // (358)
+    const icon = (n, dx, top) => { const b = SC_UIIC[n], im = UI[n]; if(!im) return false; const x = dx != null ? dx : (b[0] * K > 540 ? RX(b[0] * K) : b[0] * K), y = top != null ? top + (b[1] - 2502) * K : b[1] * K; ctx.drawImage(im, x, y, b[2] * K, b[3] * K); return true; };   // (358)
     const font = (w, px) => `${w} ${px}px ${f.fam}, Inter, "Segoe UI", sans-serif`;
     ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     if(c.uiTop){
-      ctx.save(); if(c.uiStatus === false) ctx.translate(0, -SC_SBH);   // (361) no status bar: the bar sits at the very top
-      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, VW, 258.2);
+      ctx.save(); ctx.translate(mH, scMTop()); if(c.uiStatus === false) ctx.translate(0, -SC_SBH);   // (362) the margins push the bar in too   // (361) no status bar: the bar sits at the very top
+      { const y0 = c.uiStatus === false ? SC_SBH : 0; ctx.fillStyle = th.bg; ctx.fillRect(0, y0, VW, 258.2 - y0); }   // (362) not into the top margin
       ctx.fillStyle = '#29292d'; ctx.fillRect(0, 257.4, VW, 2.5);
       // phone status bar: the time of the newest message so far, signal, wi-fi, battery
       if(c.uiStatus !== false){   // (360) the clock, signal, wi-fi and battery can be hidden
       const sh = c.msgs.length ? scSorted().filter(m => scAt(m) <= T).pop() || scSorted()[0] : null;
       const t24 = scClock24(c.start, sh ? sh.dm : 0), hh = +t24.slice(0, 2), sbT = ((hh % 12) || 12) + t24.slice(2, 5);
       ctx.fillStyle = '#ffffff'; ctx.font = `600 ${44}px "SF Pro Text", -apple-system, Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'center'; ctx.fillText(sbT, 174, 80.7); ctx.textAlign = 'left';
-      { const x0 = 783, yb = 74; for(let i = 0; i < 4; i++){ const h = 9 + i * 6.5; ctx.beginPath(); ctx.roundRect(x0 + i * 11, yb - h, 7.5, h, 2.2); ctx.fill(); } }
-      { const cx = 868, cy = 74; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; for(const [r, w] of [[27, 5.2], [17, 5.2]]){ ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); } ctx.beginPath(); ctx.arc(cx, cy - 2, 4.6, 0, Math.PI * 2); ctx.fill(); }
-      { const bx = 918, by = 46, bw = 62, bh = 30; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.beginPath(); ctx.roundRect(bx + bw + 3, by + 10, 4, 10, 2); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, bw - 6, bh - 6, 6.5); ctx.fill(); }
+      { const x0 = RX(783), yb = 74; for(let i = 0; i < 4; i++){ const h = 9 + i * 6.5; ctx.beginPath(); ctx.roundRect(x0 + i * 11, yb - h, 7.5, h, 2.2); ctx.fill(); } }
+      { const cx = RX(868), cy = 74; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; for(const [r, w] of [[27, 5.2], [17, 5.2]]){ ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); } ctx.beginPath(); ctx.arc(cx, cy - 2, 4.6, 0, Math.PI * 2); ctx.fill(); }
+      { const bx = RX(918), by = 46, bw = 62, bh = 30; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.beginPath(); ctx.roundRect(bx + bw + 3, by + 10, 4, 10, 2); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, bw - 6, bh - 6, 6.5); ctx.fill(); }
       }
       // back arrow
       ctx.strokeStyle = ic; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -45658,14 +45659,15 @@
       ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; if(!icon('chevron', chx - 7 * K)){ ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke(); }
       // call, video call, search
       ctx.fillStyle = ic; ctx.strokeStyle = ic;
-      if(!icon('call')){ const x = 774.2, y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
+      if(!icon('call')){ const x = RX(774.2), y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(-4, -14, 5.5, 4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 18, 5.5, 4, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         ctx.lineWidth = 3.4; for(const r of [9, 16]){ ctx.beginPath(); ctx.arc(x + 4, y - 4, r, -Math.PI / 2, 0); ctx.stroke(); } }
-      if(!icon('video')){ const x = 885.3, y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
-      if(!icon('search')){ const x = 995, y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
+      if(!icon('video')){ const x = RX(885.3), y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
+      if(!icon('search')){ const x = RX(995), y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
       ctx.restore();
     }
     if(c.uiBot){
+      ctx.save(); ctx.translate(mH, -scMBot());   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
       ctx.fillStyle = th.bg; ctx.fillRect(0, top - 22, VW, VH - top + 22);
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
@@ -45674,21 +45676,22 @@
       const maxW = VW * 0.62; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
       ctx.fillText(ph, 174.1, top + 85);
       ctx.fillStyle = ic;
-      if(!icon('gift', null, top)){ const x = VW * 754.5 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
+      if(!icon('gift', null, top)){ const x = RX(754.5), y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
         ctx.fillStyle = '#242429'; ctx.fillRect(x - 2.5, y - 13, 5, 33); ctx.fillStyle = ic;
         ctx.lineWidth = 4; ctx.strokeStyle = ic; ctx.beginPath(); ctx.ellipse(x - 8, y - 18, 7.5, 5, 0.35, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x + 8, y - 18, 7.5, 5, -0.35, 0, Math.PI * 2); ctx.stroke(); }
-      if(!icon('emoji', null, top)){ const x = VW * 860.5 / 1080, y = cy; ctx.beginPath(); ctx.arc(x, y, 22.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#242429';
+      if(!icon('emoji', null, top)){ const x = RX(860.5), y = cy; ctx.beginPath(); ctx.arc(x, y, 22.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#242429';
         ctx.beginPath(); ctx.ellipse(x - 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.quadraticCurveTo(x, y + 16, x + 11, y + 5); ctx.quadraticCurveTo(x, y + 9, x - 11, y + 5); ctx.fill(); ctx.fillStyle = ic; }
-      if(!icon('mic', null, top)){ const x = VW * 966.4 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
+      if(!icon('mic', null, top)){ const x = RX(966.4), y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
+      ctx.restore();
     }
     ctx.restore();
   }
   // (357) the app's top bar (phone status bar + the other person's name) and the message box at the bottom, measured
   // from the phone app (1284-wide screenshot, × 1080/1284): bar 258 tall, box 146 tall with its top 232 above the bottom
   const SC_SBH = 110;   // (361) the phone status bar's height: the top bar moves up by this when it's hidden
-  const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 - (SCD.chat.uiStatus === false ? SC_SBH : 0) : 0;
-  const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 : 0;
+  const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 - (SCD.chat.uiStatus === false ? SC_SBH : 0) + 22 : 0;   // (362) + a little room under the bar
+  const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 80 : 0;   // (362) + room for "is typing…" above the box
   const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null) && !SCD.noBars; };
@@ -46145,7 +46148,7 @@
       const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scCompH() - 4 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 26 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
@@ -46168,7 +46171,7 @@
       ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
-    if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(), ht = scHdrH(), cb = scCompH(); if(mt > 0) ctx.fillRect(0, ht, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - cb - mb, scVW(), mb); }
+    if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(), ht = scHdrH(), cb = scCompH(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (362) the bars sit inside the margins now
     scDrawChrome(ctx, VH, th, T);   // (357)   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
