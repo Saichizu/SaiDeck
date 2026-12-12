@@ -26028,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 358;                 // ← goes up by one with every published version
+  const SD_BUILD = 359;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45684,7 +45684,7 @@
   // from the phone app (1284-wide screenshot, × 1080/1284): bar 258 tall, box 146 tall with its top 232 above the bottom
   const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 : 0;
   const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 : 0;
-  const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing ? 70 : 0);
+  const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null) && !SCD.noBars; };
   function scDims(){
@@ -46140,7 +46140,7 @@
       const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = (scMBlack() ? VH - scMBot() - 18 : VH - 62) - scCompH(), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scCompH() - 4 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);

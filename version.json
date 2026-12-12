@@ -1,6 +1,6 @@
 {
-  "build": 358,
+  "build": 359,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: cut the video to just part of the chat (Settings › Video part, separate from the song's cut); the top bar and message box use the app's own icons when they're in your SaiDeck folder's 'Saicord icons' folder."
+  "notes": "Saicord: with the message box on, 'is typing…' sits just above the box and no longer pushes the chat up under the top bar."
 }
