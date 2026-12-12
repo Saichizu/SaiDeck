@@ -3007,7 +3007,7 @@
   .sc-mf .sc-rep{flex:1;min-width:0;max-width:none;height:26px;padding:0 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;text-overflow:ellipsis;}
   .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
   .sc-auname{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;}
-  .sc-tfont{flex:1;min-width:0;}
+  .sc-tfont{flex:1;min-width:0;} .sc-date{width:132px;} .sc-date[hidden]{display:none;} .sc-clkst button{padding-left:8px;padding-right:8px;font-size:11.5px;white-space:nowrap;}
   /* (333) tidy settings: one label column, even rows, values in small boxes, room between switches */
   .sc-setp .sc-card2{padding:16px 16px 6px;}
   .sc-setp .sc-card2 h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--sc-line);}
@@ -25937,7 +25937,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 333;                 // ← goes up by one with every published version
+  const SD_BUILD = 334;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45245,7 +45245,19 @@
   }
   async function scPicsReady(){ const c = SCD.chat; for(const p of c.people) scPic(p); for(let i = 0; i < 100; i++){ if(c.people.every(p => !p.pic || (SCD.pics.get(p.id) || {}).bmp)) return; await new Promise(r => setTimeout(r, 50)); } }
   // ---------- timing ----------
-  const scClock = (start, dm) => { const m0 = /^(\d{1,2}):(\d{2})/.exec(start || '00:00'); let m = (m0 ? (+m0[1]) * 60 + (+m0[2]) : 0) + (dm || 0); m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  // (334) the clock as the app shows it: "11:45 PM", or with the date "11/3/26, 11:45 PM", or "Today at 11:45 PM"
+  const scClock = (start, dm) => {
+    const m0 = /^(\d{1,2}):(\d{2})/.exec(start || '00:00'); let m = (m0 ? (+m0[1]) * 60 + (+m0[2]) : 0) + (dm || 0);
+    const day = Math.floor(m / 1440); m = ((m % 1440) + 1440) % 1440;
+    const h = Math.floor(m / 60), t = `${h % 12 || 12}:${String(m % 60).padStart(2, '0')}\u202f${h < 12 ? 'AM' : 'PM'}`;   // (iOS puts a narrow space before AM/PM)
+    const c = SCD.chat || {}, st = c.clock || 'date';
+    if(st === 'time') return t;
+    if(st === 'today') return (day === 0 ? 'Today' : day === 1 ? 'Tomorrow' : day === -1 ? 'Yesterday' : 'Today') + ' at ' + t;
+    const d0 = /^(\d{4})-(\d{2})-(\d{2})$/.exec(c.date || '') ? new Date(c.date + 'T12:00:00') : new Date(); d0.setDate(d0.getDate() + day);
+    return `${d0.getMonth() + 1}/${d0.getDate()}/${String(d0.getFullYear()).slice(-2)}, ${t}`;
+  };
+  const scClockT = (start, dm) => { const c = SCD.chat, k = c && c.clock; if(c) c.clock = 'time'; try{ return scClock(start, dm); } finally { if(c) c.clock = k; } };   // the side panel: just the time
+  const scClock24 = (start, dm) => { const m0 = /^(\d{1,2}):(\d{2})/.exec(start || '00:00'); let m = (m0 ? (+m0[1]) * 60 + (+m0[2]) : 0) + (dm || 0); m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
   const SC_AUDIO_DELAY = 0.35;   // the voice file starts this long after its message shows up
   function scAudioMsg(){ return SCD.chat.msgs.find(m => m.kind === 'audio'); }
   // (313) "Instant": every message (and reaction) is already there from the first frame; the timings are kept for later
@@ -45345,9 +45357,9 @@
         const ar = scRatio(m.ratio) || (md && md.ready && md.w ? md.w / md.h : 0);   // (322) a set ratio crops it to fit
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
         { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
-        it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
+        it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.42 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
       }
-      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: h + 16 * kk, w: Math.min(cw, 580 * kk), h: 92 * kk }; h = it.pill.y + it.pill.h; }   // (329) sizes measured from the phone app
+      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.42 : h + 4), w: Math.min(cw, 760 * kk), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
       const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
       if(rx.length){
@@ -45408,13 +45420,14 @@
     const b = p.badge && p.badge.img ? (scBadgeBmp(p) || 'wait') : null, tag = (p.tag || '').trim();
     if(!b && !tag) return 0;
     // (Discord's proportions: the chip ~1.4× the name's size, centred on its letters; the badge fills ~70 % of it; the tag is small)
-    const h = SCL.name * 1.36 * k, ic = h * 0.7, pad = h * 0.16, mid = baseY - SCL.name * 0.36 * k;
-    ctx.font = `600 ${SCL.name * 0.66 * k}px Inter, "Segoe UI", "Segoe UI Symbol", sans-serif`;
-    const tw = tag ? ctx.measureText(tag).width : 0, w = pad * 2 + (b ? ic : 0) + (b && tag ? pad * 0.45 : 0) + tw, top = mid - h / 2;
+    // (334) measured from the recording: chip 1.53x the name size, picture 56 % of it, 27 % padding, 18 % gap, label 0.74x the name, semibold
+    const TF = scTF(), h = SCL.name * 1.528 * k, ic = h * 0.564, pad = h * 0.273, gap = h * 0.18, mid = baseY - SCL.name * 0.36 * k;
+    ctx.font = `600 ${SCL.name * 0.77 * k * (TF.gg ? 1.07 : 1)}px ${TF.fam}, Inter, "Segoe UI", "Segoe UI Symbol", sans-serif`;
+    const tw = tag ? ctx.measureText(tag).width : 0, w = pad * 2 + (b ? ic : 0) + (b && tag ? gap : 0) + tw, top = mid - h / 2;
     ctx.fillStyle = 'rgba(255,255,255,.085)'; scRR(ctx, x, top, w, h, h * 0.2); ctx.fill();
     let cx = x + pad;
-    if(b){ if(b !== 'wait') ctx.drawImage(b, cx, top + (h - ic) / 2, ic, ic); cx += ic + (tag ? pad * 0.45 : 0); }
-    if(tag){ ctx.fillStyle = '#e3e5e8'; ctx.textBaseline = 'middle'; ctx.fillText(tag, cx, mid + 1); ctx.textBaseline = 'alphabetic'; }
+    if(b){ if(b !== 'wait') ctx.drawImage(b, cx, top + (h - ic) / 2, ic, ic); cx += ic + (tag ? gap : 0); }
+    if(tag){ ctx.fillStyle = '#f2f3f5'; ctx.textBaseline = 'alphabetic'; ctx.fillText(tag, cx, mid + SCL.name * 0.77 * k * 0.37); }
     return w;
   }
   function scRR(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
@@ -45513,9 +45526,9 @@
         ctx.restore();
         ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
         const by = y0 + SCL.name * 1.279;
-        let nx = cx + scName(ctx, who, cx, by, T) + 14;
+        let nx = cx + scName(ctx, who, cx, by, T) + 13.5;
         if(who.fx === 'prism') dyn.push('pr' + Math.round(T * 15));
-        const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 14;
+        const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 11.9;
         { const t = scTF(); ctx.font = `${t.ws} ${SCL.stamp * t.ks}px ${t.fam}, Inter, "Segoe UI", sans-serif`; } ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
       ctx.font = scTextFont(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (330/331) regular weight, white: crisp like the app
@@ -45536,23 +45549,23 @@
         const kk = SCL.text / 31, px = cx, py = y + it.pill.y, pw = it.pill.w, ph = it.pill.h, playing = m === am && T >= aStart && T < aStart + adur;
         const el = playing ? Math.max(0, Math.min(adur, Math.floor((T - aStart) * 8) / 8)) : 0;   // (the bar steps 8× a second: smooth enough, far fewer frames)
         ctx.fillStyle = playing ? '#4d59ef' : 'rgba(255,255,255,0.045)'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
-        const r = 31 * kk, ccx = px + 15.5 * kk + r, ccy = py + ph / 2;
+        const r = 40.7 * kk, ccx = px + 20.3 * kk + r, ccy = py + ph / 2;
         ctx.fillStyle = playing ? '#fff' : '#5865f2'; ctx.beginPath(); ctx.arc(ccx, ccy, r, 0, Math.PI * 2); ctx.fill();
         if(playing){ ctx.fillStyle = '#4d59ef'; const bw = r * 0.2, bh = r * 0.66, g = r * 0.12; scRR(ctx, ccx - g - bw, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); scRR(ctx, ccx + g, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); }
         else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ccx - r * 0.26, ccy - r * 0.38); ctx.lineTo(ccx + r * 0.42, ccy); ctx.lineTo(ccx - r * 0.26, ccy + r * 0.38); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); }
-        const tx = px + 93 * kk, right = px + pw - 29 * kk, txtC = playing ? '#ffffff' : '#a2a1a5';
+        const tx = px + 122 * kk, right = px + pw - 39 * kk, txtC = playing ? '#ffffff' : '#a5a4a8', TF = scTF(), gF = TF.gg;
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-        ctx.font = `500 ${19.4 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
-        const full = (c.audio && c.audio.name) || 'audio.wav'; let nm = full; const maxN = right - tx - 60 * kk; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== full) nm += '…';
-        ctx.fillText(nm, tx, py + 27 * kk);
-        ctx.font = `500 ${16.2 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a2a1a5'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 51 * kk);
+        ctx.font = `500 ${(gF ? 25.4 : 22.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
+        const full = (c.audio && c.audio.name) || 'audio.wav'; let nm = full; const maxN = right - tx - 80 * kk; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== full) nm += '…';
+        ctx.fillText(nm, tx, py + 34.7 * kk);
+        ctx.font = `500 ${(gF ? 22.9 : 19.4) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a5a4a8'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 66.9 * kk);
         const tsec = playing ? Math.max(0, Math.ceil(adur - el)) : Math.round(adur), tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;   // counts down while it plays
-        ctx.font = `500 ${18 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? '#fff' : '#b5b4b8'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 53 * kk); ctx.textAlign = 'left';
-        const bx = tx, bw2 = Math.max(10, px + pw - 79 * kk - tx), bh2 = 7 * kk, byy = py + 71.4 * kk, frac = adur && playing ? el / adur : 0;
+        ctx.font = `500 ${(gF ? 24.6 : 23.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? '#fff' : '#a7a6aa'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 69.5 * kk); ctx.textAlign = 'left';
+        const bx = tx, bw2 = Math.max(10, px + pw - 103 * kk - tx), bh2 = 9.3 * kk, byy = py + 93.6 * kk, frac = adur && playing ? el / adur : 0;
         dyn.push('au' + playing + tt + Math.round(bw2 * frac * u));
         ctx.fillStyle = playing ? '#6d78f3' : '#4e4f57'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill();
         if(playing){ ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - bh2 / 2, Math.max(bh2, bw2 * frac), bh2, bh2 / 2); ctx.fill(); }
-          ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 7.75 * kk, 0, Math.PI * 2); ctx.fill(); }
+          ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 10.2 * kk, 0, Math.PI * 2); ctx.fill(); }
       }
       if(it.react){
         const ph = it.react.ph, pad = ph * 0.22, es = ph * 0.69, gec = ph * 0.28, ry0 = y + it.react.y;
@@ -45681,7 +45694,8 @@
             <div class="sc-hint2 sc-ggn"></div>
           </div>
           <div class="sc-card2"><h4>Chat</h4>
-            <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"></div>
+            <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"><input type="date" class="sc-date" title="The date shown next to the time"></div>
+            <div class="sc-f"><label>Time shows</label><div class="sc-seg sc-clkst"><button type="button" data-v="date">11/3/26, 11:45 PM</button><button type="button" data-v="today">Today at…</button><button type="button" data-v="time">11:45 PM</button></div></div>
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
             <div class="sc-sws">
               <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
@@ -45753,6 +45767,12 @@
     segs('.sc-fps', c.fps || 30, (v) => { c.fps = +v; scSaveSoon(); });
     segs('.sc-theme', c.theme, (v) => { c.theme = v; scSaveSoon(); scFrame(); });
     const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); scFrame(); } });
+    { // (334) the date and how the clock reads
+      const dt = q('.sc-date'); if(!c.date){ const n = new Date(); c.date = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; scSaveSoon(); }
+      dt.value = c.date; dt.addEventListener('input', () => { if(dt.value){ c.date = dt.value; SCD.lay = null; scSaveSoon(); scRenderMsgs(); scFrame(); } });
+      const syncD = () => { dt.hidden = (c.clock || 'date') !== 'date'; };
+      segs('.sc-clkst', c.clock || 'date', (v) => { c.clock = v; syncD(); SCD.lay = null; scSaveSoon(); scRenderMsgs(); scFrame(); }); syncD();
+    }
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
     scTFontUi();
     { // (328) centering and margins
@@ -46062,7 +46082,7 @@
           <button type="button" class="sc-x" title="Delete">✕</button></div>
         <div class="sc-mb"></div><div class="sc-reacts" hidden></div><div class="sc-mf"><select class="sc-rep" title="Reply to an earlier message"></select></div></div>`;
       const av = r.querySelector('.sc-mav'), setAv = () => { const p = c.people.find(x => x.id === m.who); av.style.backgroundImage = p && p.pic ? `url("${p.pic}")` : ''; av.textContent = p && !p.pic ? (p.name || '?')[0].toUpperCase() : ''; }; setAv();
-      r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm);
+      r.querySelector('.sc-clk b').textContent = scClockT(c.start, m.dm);
       const w = r.querySelector('.sc-who'); w.addEventListener('change', () => { m.who = w.value; setAv(); scSaveSoon(); scFit(); });
       av.title = 'Right-click to switch who sent it';
       av.addEventListener('contextmenu', (e) => { e.preventDefault(); e.stopPropagation(); const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(x => x.id === m.who)); m.who = c.people[(i + 1) % n].id; w.value = m.who; setAv(); scSaveSoon(); SCD.t = m.at + 0.45; scFit(); });   // (324)
@@ -46074,7 +46094,7 @@
         rs.classList.toggle('on', !!rs.value);
         rs.addEventListener('change', () => { m.reply = rs.value || null; rs.classList.toggle('on', !!rs.value); scSaveSoon(); SCD.t = m.at + 0.45; scFit(); });
       }
-      r.querySelectorAll('.sc-clk button').forEach(b => b.addEventListener('click', () => { m.dm = (m.dm || 0) + (+b.dataset.d); r.querySelector('.sc-clk b').textContent = scClock(c.start, m.dm); scSaveSoon(); scFrame(); }));
+      r.querySelectorAll('.sc-clk button').forEach(b => b.addEventListener('click', () => { m.dm = (m.dm || 0) + (+b.dataset.d); r.querySelector('.sc-clk b').textContent = scClockT(c.start, m.dm); scSaveSoon(); scFrame(); }));
       const at = r.querySelector('.sc-at input'); at.value = (+m.at).toFixed(1);
       at.addEventListener('change', () => { m.at = Math.max(0, +at.value || 0); scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.4; scFrame(); });
       r.querySelector('.sc-x').addEventListener('click', async () => {
