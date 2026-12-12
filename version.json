@@ -1,6 +1,6 @@
 {
-  "build": 359,
+  "build": 360,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: with the message box on, 'is typing…' sits just above the box and no longer pushes the chat up under the top bar."
+  "notes": "Saicord: a switch to hide the phone's clock, wi-fi and battery in the top bar."
 }
