@@ -3040,6 +3040,8 @@
   .sc-tt{margin-top:14px;padding:12px;border-radius:12px;background:rgba(37,244,238,.06);border:1px solid rgba(37,244,238,.25);} .sc-tt b{font:700 13px Inter,sans-serif;color:#bff;} .sc-tt p{margin:4px 0 8px;font:500 12px/1.45 Inter,sans-serif;color:#9aa0ad;}
   .sc-ttup{margin-top:8px;width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(37,244,238,.5);background:rgba(37,244,238,.12);color:#cffffd;font:600 12.5px Inter,sans-serif;cursor:pointer;} .sc-ttoff{border-color:#4a4d57;background:#24252b;color:#dbdee1;} .sc-ttup:hover{background:rgba(37,244,238,.2);}
   .sc-saved{font:500 12px Inter,sans-serif;color:#8e929c;margin-top:-4px;}
+  .sc-fmt{flex:none;width:30px;height:30px;border-radius:8px;border:none;background:transparent;color:#b5bac1;font:700 15px Inter,serif;cursor:pointer;} .sc-fmt i{font-family:Georgia,serif;font-weight:700;} .sc-fmt:hover{background:#2e3038;color:#fff;}
+  .sc-vh b{color:#c9cbd3;} .sc-vh i{color:#c9cbd3;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26024,7 +26026,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 355;                 // ← goes up by one with every published version
+  const SD_BUILD = 356;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45471,6 +45473,39 @@
   }
   // the message a message replies to (an earlier one that still exists), or null
   function scReplyOf(m){ if(!m || !m.reply) return null; const r = SCD.chat.msgs.find(x => x.id === m.reply); return r && r !== m ? r : null; }
+  // (356) Discord-style **bold**, *italic* / _italic_ and ***both***: a message's text as styled runs
+  function scMd(t){
+    t = String(t || ''); const out = []; let b = false, it = false, im = '', buf = '';
+    const push = () => { if(buf){ out.push({ t: buf, b, i: it }); buf = ''; } };
+    for(let k = 0; k < t.length;){
+      if(t.startsWith('***', k) && ((b && it) || t.indexOf('***', k + 3) > k + 3)){ push(); b = !b; it = !it; im = it ? '*' : ''; k += 3; continue; }
+      if(t.startsWith('**', k) && (b || t.indexOf('**', k + 2) > k + 2)){ push(); b = !b; k += 2; continue; }
+      const ch = t[k];
+      if((ch === '*' || ch === '_') && (it ? ch === im : (t.indexOf(ch, k + 1) > k + 1 && t[k + 1] !== ' '))){ push(); it = !it; im = it ? ch : ''; k++; continue; }
+      buf += ch; k++;
+    }
+    push(); return out;
+  }
+  const scMdPlain = (t) => scMd(t).map(r => r.t).join('');
+  function scRunFont(r){ const f = scTF(); return `${r.i ? 'italic ' : ''}${r.b ? 700 : f.w} ${SCL.text * f.k}px ${f.fam}, Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; }
+  function scWrapRich(ctx, text, maxW){
+    const toks = [];   // words, spaces and line breaks, each with its style
+    for(const r of scMd(text)) for(const piece of r.t.split(/(\n| +)/)){ if(piece === '') continue; toks.push({ t: piece, b: r.b, i: r.i, br: piece === '\n', sp: /^ +$/.test(piece) }); }
+    const out = []; let line = [], w = 0;
+    const meas = (tk) => { ctx.font = scRunFont(tk); return ctx.measureText(tk.t).width; };
+    const flush = () => { while(line.length && line[line.length - 1].sp) line.pop(); out.push(line); line = []; w = 0; };
+    for(const tk of toks){
+      if(tk.br){ flush(); continue; }
+      if(tk.sp && !line.length) continue;
+      const tw = meas(tk);
+      if(w + tw <= maxW || !line.length && tw <= maxW){ line.push(tk); w += tw; continue; }
+      if(tk.sp){ flush(); continue; }
+      if(line.length) flush();
+      if(tw > maxW){ let chunk = ''; for(const ch of [...tk.t]){ const cw2 = meas({ ...tk, t: chunk + ch }); if(chunk && cw2 > maxW){ out.push([{ ...tk, t: chunk }]); chunk = ch; } else chunk += ch; } line = [{ ...tk, t: chunk }]; w = meas(line[0]); }
+      else { line.push(tk); w = tw; }
+    }
+    flush(); ctx.font = scTextFont(); return out;
+  }
   function scWrap(ctx, text, maxW){
     const out = [];
     for(const para of String(text || '').split('\n')){
@@ -45504,7 +45539,7 @@
       if(rp){ it.rep = rp; it.hl = c.hlReplies !== false && c.people[0] && rp.who === c.people[0].id && m.who !== c.people[0].id; }
       const h0 = rp ? SCL.rep : 0; it.h0 = h0;
       let h = h0 + (head ? SCL.name * 1.279 + SCL.text * 0.538 : 0);   // (331) name baseline 39 below the picture's top, first text line one line-gap under it
-      it.lines = m.text ? scWrap(ctx, m.text, cw) : [];   // (329) a song message can have text above its card too
+      it.lines = m.text ? scWrapRich(ctx, m.text, cw) : [];   // (356) styled runs per line   // (329) a song message can have text above its card too
       it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
       if(m.kind === 'media'){
         const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
@@ -45512,7 +45547,8 @@
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
         { const kw = Math.max(0.15, Math.min(3, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(w > cw){ hh *= cw / w; w = cw; } if(+m.mh) hh = Math.min(SCL.mediaMaxH * 3, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders   (351) can grow up to the full column
         it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
-        if(m.band){ const bw = VW; it.media = { y: Math.max(it.media.y, head ? SCL.av + 10 : 0), x: -cx, w: bw, h: Math.round(bw * SC_TT.ar), band: true }; h = it.media.y + it.media.h; }   // (353) TikTok comment zoom: edge to edge, the comment view's shape
+        h += SCL.text * 0.42;   // (356) breathing room under a picture / video before the next line of text
+        if(m.band){ const bw = VW; it.media = { y: Math.max(it.media.y, head ? SCL.av + 10 : 0), x: -cx, w: bw, h: Math.round(bw * SC_TT.ar), band: true }; h = it.media.y + it.media.h + SCL.text * 0.42; }   // (353) TikTok comment zoom: edge to edge, the comment view's shape
       }
       if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.max(300 * kk, Math.min(cw, 760 * kk * Math.max(0.4, Math.min(1.6, (+m.aw || 100) / 100)))), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (339) its own length slider   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
@@ -45887,7 +45923,7 @@
         ctx.font = `600 ${SCL.repName}px "${scFontOf(rw).fam}", Inter, "Segoe UI", sans-serif`; ctx.fillStyle = rw.color || '#f2f3f5'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         const at = '@' + (rw.name || '?'); ctx.fillText(at, rx, rb); rx += ctx.measureText(at).width + 12;
         const chw2 = scChip(ctx, rw, rx, rb, SCL.repName / SCL.name); if(chw2) rx += chw2 + 12;
-        let q = rm.kind === 'audio' ? ((c.audio && c.audio.name) || 'audio') : (rm.text || '').replace(/\s+/g, ' ').trim();
+        let q = rm.kind === 'audio' ? ((c.audio && c.audio.name) || 'audio') : scMdPlain(rm.text || '').replace(/\s+/g, ' ').trim();
         const italic = !q && rm.kind === 'media'; if(italic) q = 'Click to see attachment';
         ctx.font = `${italic ? 'italic ' : ''}500 ${SCL.repText}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#b5bac1';
         const maxW = scVWin() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
@@ -45907,7 +45943,8 @@
         { const t = scTF(); ctx.font = `${t.ws} ${SCL.stamp * t.ks}px ${t.fam}, Inter, "Segoe UI", sans-serif`; } ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
       ctx.font = scTextFont(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (330/331) regular weight, white: crisp like the app
-      it.lines.forEach((ln, i) => ctx.fillText(ln, cx, y + it.textY + SCL.text * (1.02 + i * SCL.lh)));
+      it.lines.forEach((ln, i) => { let x = cx; const by = y + it.textY + SCL.text * (1.02 + i * SCL.lh); for(const r of ln){ ctx.font = scRunFont(r); ctx.fillText(r.t, x, by); x += ctx.measureText(r.t).width; } });   // (356) bold / italic runs
+      ctx.font = scTextFont();
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
         if(md && md.kind === 'anim') dyn.push('g' + m.id + ':' + md.frames.indexOf(md.frames.find(fr => fr.bmp === f))); else if(md && md.kind === 'video') dyn.push('v' + m.id + ':' + scVidClip(m, md, T).t.toFixed(3));
@@ -46150,7 +46187,7 @@
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
-          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· type in any message · drag to move · right-click for more</span></div><div class="sc-edwrap sc-edwrap2"><div class="sc-edlist" title=""></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
+          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· type in any message · drag to move · right-click for more · <b>**bold**</b> <i>*italic*</i> (Ctrl+B / Ctrl+I)</span></div><div class="sc-edwrap sc-edwrap2"><div class="sc-edlist" title=""></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-fmt" data-mk="**" title="Bold (Ctrl+B): select text in any message, or the word you're on"><b>B</b></button><button type="button" class="sc-fmt" data-mk="*" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
           <div class="sc-view sc-view-pl"><div class="sc-vh">Playback</div><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div></div>
         </div>
         <div class="sc-ctl"><button type="button" class="sc-play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><input type="range" class="sc-scrub" min="0" max="1000" value="0"><span class="sc-time">0:00.0</span></div></div></div>`;
@@ -46346,6 +46383,23 @@
     if(keep){ const ta = box.querySelector(`.sc-er[data-id="${keep.id}"] .sc-er-tx`); if(ta){ ta.focus(); try{ ta.setSelectionRange(keep.a, keep.b); }catch(e){} } }
     if(SCD.edScrollTo){ const r = box.querySelector(`.sc-er[data-id="${SCD.edScrollTo}"]`); SCD.edScrollTo = null; if(r) r.scrollIntoView({ block: 'nearest' }); }
   }
+  // (356) wrap the selection in a textarea with ** (bold) or * (italic); again to take it off
+  function scMdWrap(ta, mk){
+    if(!ta) return; let a = ta.selectionStart, z = ta.selectionEnd, v = ta.value;
+    if(a === z){ while(a > 0 && !/\s/.test(v[a - 1])) a--; while(z < v.length && !/\s/.test(v[z])) z++; }   // nothing selected: the word under the cursor
+    const n = mk.length, sel = v.slice(a, z);
+    if(v.slice(a - n, a) === mk && v.slice(z, z + n) === mk && !(mk === '*' && v.slice(a - 2, a) === '**' && v.slice(a - 3, a) !== '***')){ ta.value = v.slice(0, a - n) + sel + v.slice(z + n); ta.setSelectionRange(a - n, z - n); }
+    else if(sel.startsWith(mk) && sel.endsWith(mk) && sel.length >= 2 * n){ ta.value = v.slice(0, a) + sel.slice(n, -n) + v.slice(z); ta.setSelectionRange(a, z - 2 * n); }
+    else { ta.value = v.slice(0, a) + mk + sel + mk + v.slice(z); ta.setSelectionRange(a + n, z + n); }
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  document.addEventListener('keydown', (e) => {
+    const ta = e.target; if(!(e.ctrlKey || e.metaKey) || e.altKey || !ta || !ta.matches || !ta.matches('.sc-er-tx, .sc-cin')) return;
+    const k = e.key.toLowerCase(); if(k === 'b' || k === 'i'){ e.preventDefault(); e.stopPropagation(); scMdWrap(ta, k === 'b' ? '**' : '*'); }
+  }, true);
+  document.addEventListener('mousedown', (e) => { if(e.target.closest && e.target.closest('.sc-fmt')) e.preventDefault(); }, true);   // keep the text box focused
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.sc-fmt'); if(!b) return; const ta = SCD.lastTa && SCD.lastTa.isConnected ? SCD.lastTa : document.querySelector('.sc-cin'); if(ta){ ta.focus(); scMdWrap(ta, b.dataset.mk); } });
+  document.addEventListener('focusin', (e) => { if(e.target && e.target.matches && e.target.matches('.sc-er-tx, .sc-cin')) SCD.lastTa = e.target; });
   function scEdListWire(){
     const box = SCD.el.querySelector('.sc-edlist'), c = () => SCD.chat, mOf = (el) => { const r = el.closest('.sc-er'); return r && c().msgs.find(x => x.id === r.dataset.id); };
     const addReact = (m, anchor) => scEmoPick(anchor, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); });
