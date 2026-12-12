@@ -1,6 +1,6 @@
 {
-  "build": 342,
+  "build": 343,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: cut the song in a big pop-up (zoomable waveform, playhead, playback, fine nudges), the video pop-up plays the clip with the song to check timing, and videos can have rounded or sharp corners and black bars top and bottom."
+  "notes": "Saicord: edit right on the editing preview (click = text, drag = move, hover = reaction button, right-click = a control ring with everything), times down the left of the preview, the message bar under it, and a dark scroll bar. The Messages list is gone."
 }

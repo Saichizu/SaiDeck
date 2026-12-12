@@ -3071,7 +3071,26 @@
   .sc-views{flex:1;min-height:0;display:flex;gap:16px;}
   .sc-view{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
   .sc-vh{font:700 11px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ad;text-align:center;} .sc-vh span{text-transform:none;letter-spacing:0;font-weight:500;color:#6d7280;}
-  .sc-edwrap{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 4px 8px;scrollbar-width:thin;}
+  .sc-edwrap{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 4px 8px;scrollbar-width:thin;scrollbar-color:#3a3c48 transparent;}
+  .sc-edwrap::-webkit-scrollbar, .sc-cvwrap::-webkit-scrollbar, .sc-pane::-webkit-scrollbar{width:9px;height:9px;} .sc-edwrap::-webkit-scrollbar-track, .sc-cvwrap::-webkit-scrollbar-track, .sc-pane::-webkit-scrollbar-track{background:transparent;}
+  .sc-edwrap::-webkit-scrollbar-thumb, .sc-cvwrap::-webkit-scrollbar-thumb, .sc-pane::-webkit-scrollbar-thumb{background:#33353f;border-radius:9px;border:2px solid transparent;background-clip:padding-box;} .sc-edwrap::-webkit-scrollbar-thumb:hover{background-color:#454857;}
+  .sc-edwrap::-webkit-scrollbar-corner{background:transparent;}
+  .sc-edrow{display:flex;align-items:flex-start;} .sc-tgut{position:relative;width:58px;flex:none;}
+  .sc-tg{position:absolute;right:6px;padding:2px 6px;border-radius:6px;border:1px solid #2a2b33;background:#16171c;color:#9aa0ad;font:600 10.5px 'JetBrains Mono',monospace;cursor:pointer;white-space:nowrap;} .sc-tg:hover{color:#fff;border-color:#5865f2;}
+  .sc-tgin{position:absolute;right:4px;width:54px;padding:2px 4px;border-radius:6px;border:1px solid #5865f2;background:#111217;color:#fff;font:600 11px 'JetBrains Mono',monospace;outline:none;}
+  .sc-edin{position:relative;} .sc-ed{cursor:pointer;} .sc-edin.sc-dragging .sc-ed{cursor:grabbing;opacity:.85;}
+  .sc-dropln{position:absolute;left:0;right:0;height:3px;border-radius:3px;background:#5865f2;box-shadow:0 0 10px #5865f2;pointer-events:none;z-index:4;}
+  .sc-hreact{position:absolute;z-index:5;width:30px;height:30px;border-radius:9px;border:1px solid #33343c;background:#26272d;color:#c4c7cf;font-size:16px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.4);} .sc-hreact:hover{background:#2f3038;color:#fff;} .sc-hreact[hidden]{display:none;}
+  .sc-addbar-ed{border-top:none;background:transparent;padding:10px 4px 0;}
+  .sc-ring{position:fixed;z-index:2147482400;width:0;height:0;}
+  .sc-ring-bg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(14,15,19,.7) 29%,rgba(14,15,19,.97) 30%,rgba(14,15,19,.97) 70%,rgba(14,15,19,0) 71%);box-shadow:0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(4px);animation:scRingIn .16s ease-out;}
+  .sc-ring-b{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:1px solid #3a3c48;background:#23242c;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:scRingB .2s ease-out backwards;} .sc-ring-b:hover{background:#5865f2;border-color:#5865f2;transform:translate(-50%,-50%) scale(1.1);}
+  .sc-ring-x{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:none;background:#16171c;color:#9aa0ad;cursor:pointer;font-size:13px;} .sc-ring-x:hover{color:#fff;}
+  .sc-ring-tip{position:absolute;left:0;top:0;transform:translate(-50%,calc(-50% + 120px));white-space:nowrap;padding:4px 9px;border-radius:7px;background:#0e0f13;color:#fff;font:600 12px Inter,sans-serif;pointer-events:none;} .sc-ring-tip:empty{display:none;}
+  @keyframes scRingIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0;}} @keyframes scRingB{from{transform:translate(-50%,-50%) scale(.3);opacity:0;}}
+  .sc-mpop{position:fixed;z-index:2147482300;width:460px;max-width:96vw;max-height:88vh;overflow:auto;border-radius:14px;background:#17181d;border:1px solid #2c2d36;box-shadow:0 18px 50px rgba(0,0,0,.6);--sc-acc:#5865f2;--sc-card:#1b1c22;--sc-line:#26272f;--sc-dim:#8b8e99;}
+  .sc-mpop-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #26272f;color:#dbdee1;font:700 13px Inter,sans-serif;} .sc-mpop-x{border:none;background:none;color:#9aa0ad;cursor:pointer;font-size:14px;}
+  .sc-mpop-b{padding:10px;} .sc-mpop .sc-msg{cursor:default;} .sc-mpop .sc-grip{display:none;}
   .sc-edin{position:relative;} .sc-ed{display:block;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px #2a2b33;cursor:pointer;}
   .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#f2f3f5;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
@@ -25967,7 +25986,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 342;                 // ← goes up by one with every published version
+  const SD_BUILD = 343;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45938,11 +45957,11 @@
     SCD.chat = scMigrate(c); SCD.t = 0; SCD.ver++; SCD.lay = null; SCD.pics.clear();
     for(const m of SCD.media.values()){ if(m.v){ m.v.pause(); URL.revokeObjectURL(m.v.src); } }
     SCD.media.clear(); scLoadFonts();
-    const el = SCD.el; SCD.tab = SCD.tab || 'msgs';
+    const el = SCD.el; SCD.tab = SCD.tab && SCD.tab !== 'msgs' ? SCD.tab : 'people';   // (343) the messages are edited on the preview now
     el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="list" title="All chats"><svg viewBox="0 0 24 24"><path d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg></button><button type="button" class="sc-ib" data-a="home" title="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button><span class="sc-logo">💬</span><input class="sc-name" maxlength="80" spellcheck="false" aria-label="Chat name">
         <span class="sc-sp"></span><span class="sc-dim" title="Video size"></span><button type="button" class="sc-render"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11z"/></svg>Render</button></div>
       <div class="sc-body"><div class="sc-side">
-        <div class="sc-tabs" role="tablist"><button type="button" data-tab="msgs">Messages</button><button type="button" data-tab="people">People</button><button type="button" data-tab="set">Settings</button></div>
+        <div class="sc-tabs" role="tablist"><button type="button" data-tab="people">People</button><button type="button" data-tab="set">Settings</button></div>
         <div class="sc-pane" data-pane="msgs"><div class="sc-msgs"></div></div>
         <div class="sc-pane" data-pane="people"><div class="sc-people"></div><button type="button" class="sc-add wide" data-add="person">+ Add person</button></div>
         <div class="sc-pane sc-setp" data-pane="set">
@@ -45980,30 +45999,38 @@
             <div class="sc-f sc-sfxf"><label>Preview</label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div>
           </div>
         </div>
-        <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
-          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· the whole chat</span></div><div class="sc-edwrap"><div class="sc-edin"><canvas class="sc-ed" title="Click a message to edit its text · right-click to react"></canvas><div class="sc-edmark" hidden></div></div></div></div>
+          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· the whole chat</span></div><div class="sc-edwrap"><div class="sc-edrow"><div class="sc-tgut" title="When each message shows up (click to change)"></div><div class="sc-edin"><canvas class="sc-ed" title="Click: edit the text · drag: move it · right-click: more"></canvas><div class="sc-edmark" hidden></div><button type="button" class="sc-hreact" hidden title="Add a reaction">☺</button></div></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
           <div class="sc-view sc-view-pl"><div class="sc-vh">Playback</div><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div></div>
         </div>
         <div class="sc-ctl"><button type="button" class="sc-play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><input type="range" class="sc-scrub" min="0" max="1000" value="0"><span class="sc-time">0:00.0</span></div></div></div>`;
     const q = (s) => el.querySelector(s);
     const edHit = (e) => { const cv = q('.sc-ed'), r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k;
       const L2 = scLayout().items; let it = null; L2.forEach((x, i) => { const pv = L2[i - 1]; if(!pv || yy >= (pv.y + pv.h + x.y) / 2) it = x; }); return it; };
-    // (313) right-click a message to react to it
-    q('.sc-ed').addEventListener('contextmenu', (e) => {
-      const it = edHit(e); if(!it) return; e.preventDefault(); const m = it.m;
-      scEmoPick({ x: e.clientX, y: e.clientY }, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); });
-    });
-    q('.sc-ed').addEventListener('click', (e) => {
-      const it = edHit(e); if(!it) return;
-      scStop(); SCD.t = scInstant() ? SCD.t : it.m.at + 0.45; scFrame();
-
-      if(SCD.tab !== 'msgs') scTab('msgs');
-      const row = el.querySelector(`.sc-msg[data-id="${it.m.id}"]`); if(row){ row.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); row.classList.add('flash'); setTimeout(() => row.classList.remove('flash'), 700); }
-      if(it.lines.length) scEdText(it, e);
-    });
+    // (343) the editing preview is where messages are edited: click = text, drag = move, hover = reaction button
+    // (and the control ring after a moment over a song or video), right-click = the control ring
+    { const cv = q('.sc-ed'), hr = q('.sc-hreact'); let hov = null, ringT = 0, down = null;
+      const kOf = () => (parseFloat(cv.style.width) || 1) / scVW();
+      const showHover = (it) => {
+        hov = it; if(!it){ hr.hidden = true; return; }
+        const k = kOf(), lay = scLayout(); hr.hidden = false; hr.style.top = Math.max(0, it.y * k - 6) + 'px'; hr.style.left = Math.min(cv.clientWidth - 30, (lay.cx + lay.cw) * k - 26) + 'px';
+      };
+      cv.addEventListener('mousemove', (e) => {
+        if(down) return; const it = edHit(e); if(it !== hov){ showHover(it); clearTimeout(ringT);
+          if(it && (it.m.kind === 'audio' || (it.m.kind === 'media' && (SCD.media.get(it.m.mediaId) || {}).kind === 'video'))){ const x = e.clientX, y = e.clientY; ringT = setTimeout(() => { if(hov === it && !document.querySelector('.sc-ring')) scRing(it.m, x, y); }, 700); } }
+      });
+      cv.addEventListener('mouseleave', (e) => { clearTimeout(ringT); if(!e.relatedTarget || e.relatedTarget !== hr) showHover(null); });
+      hr.addEventListener('click', () => { const it = hov; if(!it) return; const m = it.m; scEmoPick(hr, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); }); });
+      cv.addEventListener('contextmenu', (e) => { const it = edHit(e); if(!it) return; e.preventDefault(); clearTimeout(ringT); scRing(it.m, e.clientX, e.clientY); });
+      cv.addEventListener('pointerdown', (e) => { if(e.button !== 0) return; const it = edHit(e); if(!it) return; down = { it, x: e.clientX, y: e.clientY, drag: false }; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', (e) => { if(!down) return; if(!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ down.drag = true; hr.hidden = true; clearTimeout(ringT); scEdDragStart(down.it); } if(down.drag) scEdDragMove(e); });
+      cv.addEventListener('pointerup', (e) => { if(!down) return; const d = down; down = null;
+        if(d.drag){ scEdDragEnd(); return; }
+        const it = d.it; scStop(); SCD.t = scInstant() ? SCD.t : it.m.at + 0.45; scFrame();
+        if(it.lines.length) scEdText(it, e); });
+    }
     window.addEventListener('resize', () => { if(SCD.chat) scFit(); });
     const segs = (sel, val, on) => { const g = q(sel); g.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === String(val)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(b.dataset.v); }; }); };
     q('[data-a=list]').addEventListener('click', () => scShowList());
@@ -46105,9 +46132,9 @@
   function scTab(t){
     SCD.tab = t; const el = SCD.el;
     el.querySelectorAll('.sc-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    if(t === 'msgs') t = SCD.tab = 'people';
+    el.querySelectorAll('.sc-tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     el.querySelectorAll('.sc-pane').forEach(p => p.hidden = p.dataset.pane !== t);
-    el.querySelector('.sc-addbar').hidden = t !== 'msgs';
-    if(t === 'msgs') requestAnimationFrame(() => el.querySelectorAll('.sc-msg textarea').forEach(ta => ta._grow && ta._grow()));
   }
   function scFit(){
     const cv = SCD.el.querySelector('.sc-cv'), wrap = SCD.el.querySelector('.sc-cvwrap'); if(!cv) return;
@@ -46125,7 +46152,7 @@
   function scDrawEd(){
     const cv = SCD.el.querySelector('.sc-ed'), wrap = SCD.el.querySelector('.sc-edwrap'), pv = SCD.el.querySelector('.sc-cv'); if(!cv || !wrap || !pv) return;
     if(!wrap.offsetParent) return;
-    const cssW = Math.max(120, Math.min(wrap.clientWidth - 8, parseFloat(pv.style.width) || 360));
+    const cssW = Math.max(120, Math.min(wrap.clientWidth - 8 - 58, parseFloat(pv.style.width) || 360));   // (343) room for the times on the left
     const key = SCD.ver + ':' + cssW + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom;
     if(SCD.edKey === key) return; SCD.edKey = key;
     const lay = scLayout(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cssW * dpr), u = W / scVW();
@@ -46133,8 +46160,80 @@
     cv.width = W; cv.height = H; cv.style.width = cssW + 'px'; cv.style.height = Math.round(H / dpr) + 'px';
     const typ = SCD.chat.typing; SCD.chat.typing = false;
     try{ scDraw(cv.getContext('2d'), 1e9, W, H); } finally { SCD.chat.typing = typ; }
-    SCD.edCur = null;
+    SCD.edCur = null; scTimeGutter();
   }
+  // (343) dragging a message in the editing preview: a line shows where it will land
+  function scEdDragStart(it){
+    const host = SCD.el.querySelector('.sc-edin'); let ln = host.querySelector('.sc-dropln'); if(!ln){ ln = document.createElement('div'); ln.className = 'sc-dropln'; host.appendChild(ln); }
+    SCD.edDrag = { it, to: scLayout().items.indexOf(it) }; host.classList.add('sc-dragging');
+  }
+  function scEdDragMove(e){
+    const D = SCD.edDrag; if(!D) return; const cv = SCD.el.querySelector('.sc-ed'), r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k, L = scLayout().items;
+    let to = L.length; for(let i = 0; i < L.length; i++){ if(yy < L[i].y + L[i].h / 2){ to = i; break; } }
+    D.to = to; const ln = SCD.el.querySelector('.sc-dropln'), y = to < L.length ? L[to].y - 6 : L[L.length - 1].y + L[L.length - 1].h + 6;
+    ln.style.top = (y * k) + 'px'; ln.hidden = false;
+    const wrap = SCD.el.querySelector('.sc-edwrap'), wr = wrap.getBoundingClientRect(); if(e.clientY < wr.top + 30) wrap.scrollTop -= 14; else if(e.clientY > wr.bottom - 30) wrap.scrollTop += 14;
+  }
+  function scEdDragEnd(){
+    const D = SCD.edDrag; SCD.edDrag = null; const host = SCD.el.querySelector('.sc-edin'); host.classList.remove('sc-dragging'); const ln = host.querySelector('.sc-dropln'); if(ln) ln.hidden = true;
+    if(!D) return; const order = scSorted(), from = order.indexOf(D.it.m); let to = D.to; if(from < 0) return; if(to > from) to--; if(to === from) return;
+    const slots = order.map(x => ({ at: x.at, dm: x.dm })); const [mv] = order.splice(from, 1); order.splice(to, 0, mv); order.forEach((x, i) => { x.at = slots[i].at; x.dm = slots[i].dm; });
+    scSaveSoon(); scRenderMsgs(); SCD.t = mv.at + 0.45; scFit();
+  }
+  // (343) the times down the left of the editing preview: click one to change it
+  function scTimeGutter(){
+    const g = SCD.el && SCD.el.querySelector('.sc-tgut'), cv = SCD.el && SCD.el.querySelector('.sc-ed'); if(!g || !cv) return;
+    const k = (parseFloat(cv.style.width) || 1) / scVW(), L = scLayout().items; g.style.height = cv.style.height; g.innerHTML = '';
+    for(const it of L){ const m = it.m, b = document.createElement('button'); b.type = 'button'; b.className = 'sc-tg'; b.style.top = (it.y * k + (it.head ? 2 : 0)) + 'px'; b.textContent = scInstant() ? '—' : (+m.at || 0).toFixed(1) + 's'; b.title = 'Shows up at ' + (+m.at || 0).toFixed(2) + ' s (click to change)';
+      b.addEventListener('click', () => { const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = '0'; inp.value = (+m.at || 0).toFixed(2); inp.className = 'sc-tgin'; inp.style.top = b.style.top; b.replaceWith(inp); inp.focus(); inp.select();
+        const ok = () => { const v = Math.max(0, +inp.value || 0); if(v !== m.at){ m.at = Math.round(v * 100) / 100; scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.45; } SCD.edKey = null; scFit(); };
+        inp.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === 'Enter') inp.blur(); if(e.key === 'Escape'){ inp.value = m.at; inp.blur(); } }); inp.addEventListener('blur', ok, { once: true }); });
+      g.appendChild(b); }
+  }
+  // (343) the control ring: what you can do with a message, in a circle round the mouse
+  function scRing(m, x, y){
+    document.querySelectorAll('.sc-ring').forEach(r => r.remove());
+    const c = SCD.chat, md = m.kind === 'media' ? SCD.media.get(m.mediaId) : null, isVid = md && md.kind === 'video';
+    const react = () => scEmoPick({ x, y }, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); });
+    const items = [];
+    if(m.kind === 'audio'){ items.push(['✂', 'Cut the song', () => scAuDialog()], ['🎵', 'Song file, name & length', () => scMsgPop(m, x, y)]); }
+    if(isVid) items.push(['🎬', 'Video: timing & look', () => scVidDialog(m)]);
+    if(m.kind === 'media') items.push(['▭', 'Size, shape & replace', () => scMsgPop(m, x, y)]);
+    items.push(['☺', 'Add a reaction', react], ['↩', 'Reply to…', () => scMsgPop(m, x, y, 'reply')], ['👤', 'Switch sender', () => { const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(p => p.id === m.who)); m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); }],
+      ['⏱', 'Time & clock', () => scMsgPop(m, x, y, 'time')], ['✎', 'Everything about it', () => scMsgPop(m, x, y)], ['🗑', 'Delete', async () => { if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; c.msgs = c.msgs.filter(z => z !== m); scSaveSoon(); scRenderMsgs(); scFit(); }]);
+    const ring = document.createElement('div'); ring.className = 'sc-ring';
+    const R0 = items.length > 7 ? 92 : 80; ring.style.left = Math.max(R0 + 26, Math.min(innerWidth - R0 - 26, x)) + 'px'; ring.style.top = Math.max(R0 + 26, Math.min(innerHeight - R0 - 26, y)) + 'px';
+    ring.innerHTML = `<div class="sc-ring-bg" style="width:${R0 * 2 + 56}px;height:${R0 * 2 + 56}px"></div><button type="button" class="sc-ring-x" title="Close">✕</button><div class="sc-ring-tip"></div>`;
+    items.forEach(([ic, label, fn], i) => { const a = -Math.PI / 2 + i / items.length * Math.PI * 2, b = document.createElement('button'); b.type = 'button'; b.className = 'sc-ring-b'; b.textContent = ic; b.style.left = Math.cos(a) * R0 + 'px'; b.style.top = Math.sin(a) * R0 + 'px'; b.style.animationDelay = (i * 18) + 'ms';
+      b.addEventListener('mouseenter', () => { ring.querySelector('.sc-ring-tip').textContent = label; }); b.addEventListener('mouseleave', () => { ring.querySelector('.sc-ring-tip').textContent = ''; });
+      b.addEventListener('click', () => { close(); fn(); }); ring.appendChild(b); });
+    document.body.appendChild(ring);
+    const close = () => { ring.remove(); document.removeEventListener('pointerdown', away, true); window.removeEventListener('keydown', esc, true); };
+    const away = (e) => { if(!ring.contains(e.target)) close(); }, esc = (e) => { if(e.key === 'Escape'){ e.stopImmediatePropagation(); close(); } };
+    ring.querySelector('.sc-ring-x').addEventListener('click', close);
+    setTimeout(() => { document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', esc, true); }, 0);
+    // a ring opened by hovering closes when the mouse wanders well away
+    ring.addEventListener('mouseleave', (e) => { const rr = ring.getBoundingClientRect(); const far = () => { close(); document.removeEventListener('mousemove', chk); }; const chk = (ev) => { if(Math.hypot(ev.clientX - (rr.left + rr.width / 2), ev.clientY - (rr.top + rr.height / 2)) > R0 + 90) far(); }; document.addEventListener('mousemove', chk); });
+  }
+  // (343) one message's full controls (the same ones the old list had) in a small pop-up
+  function scMsgPop(m, x, y, focus){
+    scClosePop(); SCD.popId = m.id;
+    const pop = document.createElement('div'); pop.className = 'sc-mpop'; pop.innerHTML = `<div class="sc-mpop-h"><b>Message</b><button type="button" class="sc-mpop-x" title="Close">✕</button></div><div class="sc-mpop-b"></div>`;
+    SCD.el.appendChild(pop);
+    pop.style.left = Math.max(8, Math.min(innerWidth - 470, x + 14)) + 'px'; pop.style.top = Math.max(8, Math.min(innerHeight - 200, y - 40)) + 'px';
+    pop.querySelector('.sc-mpop-x').addEventListener('click', scClosePop);
+    scPopFill(focus);
+    const away = (e) => { if(!pop.contains(e.target) && !e.target.closest('.sc-emo, .confirm-overlay, .sc-gif, .sc-ring')) scClosePop(); };
+    setTimeout(() => document.addEventListener('pointerdown', away, true), 0); pop._away = away;
+  }
+  function scPopFill(focus){
+    const pop = document.querySelector('.sc-mpop'); if(!pop || !SCD.popId) return;
+    const row = SCD.el.querySelector(`.sc-msg[data-id="${SCD.popId}"]`), body = pop.querySelector('.sc-mpop-b'); if(!row){ scClosePop(); return; }
+    body.innerHTML = ''; body.appendChild(row); row.classList.add('in-pop');
+    requestAnimationFrame(() => { row.querySelectorAll('textarea').forEach(ta => ta._grow && ta._grow()); const r = pop.getBoundingClientRect(); if(r.bottom > innerHeight - 8) pop.style.top = Math.max(8, innerHeight - 8 - r.height) + 'px';
+      if(focus === 'reply'){ const s2 = row.querySelector('select.sc-rep'); if(s2) s2.focus(); } if(focus === 'time'){ const t = row.querySelector('input[type=number]'); if(t){ t.focus(); t.select(); } } });
+  }
+  function scClosePop(){ const pop = document.querySelector('.sc-mpop'); if(pop){ document.removeEventListener('pointerdown', pop._away, true); const row = pop.querySelector('.sc-msg'); if(row){ row.classList.remove('in-pop'); const box = SCD.el && SCD.el.querySelector('.sc-msgs'); if(box) box.appendChild(row); } pop.remove(); } SCD.popId = null; }
   // (313) type straight into the editing preview: a box over the message's text, in the same size and font
   function scEdText(it, ev){
     const cv = SCD.el.querySelector('.sc-ed'), host = SCD.el.querySelector('.sc-edin'); if(!cv || !host) return;
@@ -46377,6 +46476,7 @@
   }
   const scKindIc = { text: '💬', media: '🖼', audio: '🎵' };
   function scRenderMsgs(){
+    { const pop = document.querySelector('.sc-mpop'); if(pop){ const r0 = pop.querySelector('.sc-msg'); if(r0) r0.remove(); setTimeout(() => scPopFill(), 0); } }   // (343)
     const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
     try{ SCD.compShow && SCD.compShow(); }catch(e){}
     for(const m of scSorted()){
