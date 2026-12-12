@@ -3018,6 +3018,27 @@
   .sc-atrim{margin-top:10px;} .sc-awave{width:100%;height:54px;display:block;cursor:ew-resize;touch-action:none;}
   .sc-arow2{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#8b8e99;flex-wrap:wrap;} .sc-arow2 input{width:70px;padding:5px 7px;border-radius:7px;border:1px solid #2c2d36;background:#111217;color:#fff;font:600 12px Inter,sans-serif;} .sc-alen{margin-left:auto;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-vtb{flex:none;height:26px;padding:0 9px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);color:#a9adb8;font:600 12px Inter,sans-serif;cursor:pointer;} .sc-vtb:hover{color:#fff;} .sc-vtb.on{color:#c9cdff;border-color:rgba(88,101,242,.6);background:rgba(88,101,242,.14);}
+  .sc-edwrap2{display:block;padding:0 6px 10px;}
+  .sc-edlist{position:relative;max-width:760px;margin:0 auto;padding:6px 0;}
+  .sc-er{position:relative;display:flex;align-items:flex-start;gap:10px;padding:3px 10px 3px 6px;border-radius:8px;cursor:grab;} .sc-er.head{margin-top:12px;padding-top:6px;} .sc-er:first-child{margin-top:0;}
+  .sc-er:hover{background:#1c1d22;} .sc-er.dragging{opacity:.45;} .sc-edlist.sc-dragging .sc-er{cursor:grabbing;}
+  .sc-er-t{flex:none;width:48px;margin-top:2px;padding:2px 0;border-radius:6px;border:1px solid transparent;background:none;color:#6d717b;font:600 10.5px 'JetBrains Mono',monospace;cursor:pointer;text-align:right;} .sc-er:hover .sc-er-t{color:#9aa0ad;} .sc-er-t:hover{color:#fff !important;border-color:#5865f2;}
+  .sc-er-tin{flex:none;width:52px;padding:2px 4px;border-radius:6px;border:1px solid #5865f2;background:#111217;color:#fff;font:600 11px 'JetBrains Mono',monospace;outline:none;}
+  .sc-er-av{flex:none;width:36px;height:36px;border-radius:50%;background:#2a2b33 center/cover;color:#fff;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;cursor:context-menu;} .sc-er-av.cont{height:1px;background:none;cursor:inherit;}
+  .sc-er-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+  .sc-er-h{display:flex;align-items:baseline;gap:7px;font:600 14.5px Inter,sans-serif;} .sc-er-tag{font:700 10px Inter,sans-serif;padding:1px 5px;border-radius:4px;background:#2c2d34;color:#dbdee1;} .sc-er-clk{font:500 11.5px Inter,sans-serif;color:#7d818c;}
+  .sc-er-rep{font:500 12px Inter,sans-serif;color:#8e929c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .sc-er-tx{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;border:none;outline:none;background:transparent;color:#eceef1;font:400 15px/1.45 Inter,"Segoe UI","Segoe UI Emoji",sans-serif;padding:1px 0;margin:0;cursor:text;}
+  .sc-er-tx:focus{background:rgba(88,101,242,.08);border-radius:4px;box-shadow:0 0 0 4px rgba(88,101,242,.08);} .sc-er-tx.opt:not(:focus){height:0 !important;min-height:0;padding:0;opacity:0;} .sc-er:hover .sc-er-tx.opt{height:auto !important;opacity:.6;padding:1px 0;}
+  .sc-er-tx::placeholder{color:#5f636d;}
+  .sc-er-md{position:relative;align-self:flex-start;border-radius:10px;overflow:hidden;cursor:pointer;line-height:0;} .sc-er-th{display:block;} .sc-er-md:hover{outline:2px solid #5865f2;}
+  .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
+  .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
+  .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
+  .sc-er-rx{display:flex;flex-wrap:wrap;gap:5px;cursor:pointer;} .sc-er-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:7px;background:#26272d;border:1px solid #32333b;color:#b5b6bc;font:700 12px Inter,sans-serif;} .sc-er-chip.mine{background:#292c50;border-color:#5864f2;color:#dee0fc;} .sc-er-chip img.tw{width:15px;height:15px;}
+  .sc-er-react{position:absolute;right:8px;top:4px;width:28px;height:26px;border-radius:7px;border:1px solid #33343c;background:#26272d;color:#c4c7cf;font-size:15px;cursor:pointer;opacity:0;transition:opacity .1s;} .sc-er:hover .sc-er-react{opacity:1;} .sc-er-react:hover{background:#30313a;color:#fff;}
+  .sc-er-empty{padding:30px;text-align:center;color:#6d717b;font:500 13px Inter,sans-serif;}
+  .sc-edlist .sc-dropln{left:6px;right:6px;}
   .sc-draghandle{cursor:grab;user-select:none;} .sc-moving .sc-draghandle{cursor:grabbing;} .sc-moving{box-shadow:0 26px 70px rgba(0,0,0,.7) !important;}
   .scv-ov{background:rgba(5,6,9,.28) !important;backdrop-filter:none !important;}
   .scv .confirm-title::after, .sc-mpop-h b::after{content:'⠿';margin-left:8px;color:#5a5d68;font-weight:400;}
@@ -25995,7 +26016,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 348;                 // ← goes up by one with every published version
+  const SD_BUILD = 349;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46017,42 +46038,14 @@
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
-          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· the whole chat</span></div><div class="sc-edwrap"><div class="sc-edrow"><div class="sc-tgut" title="When each message shows up (click to change)"></div><div class="sc-edin"><canvas class="sc-ed" title="Click: edit the text · drag: move it · right-click: more"></canvas><div class="sc-edmark" hidden></div><button type="button" class="sc-hreact" hidden title="Add a reaction">☺</button></div></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
+          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· type in any message · drag to move · right-click for more</span></div><div class="sc-edwrap sc-edwrap2"><div class="sc-edlist" title=""></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
           <div class="sc-view sc-view-pl"><div class="sc-vh">Playback</div><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div></div>
         </div>
         <div class="sc-ctl"><button type="button" class="sc-play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><input type="range" class="sc-scrub" min="0" max="1000" value="0"><span class="sc-time">0:00.0</span></div></div></div>`;
     const q = (s) => el.querySelector(s);
     const edHit = (e) => { const cv = q('.sc-ed'), r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k;
       const L2 = scLayout().items; let it = null; L2.forEach((x, i) => { const pv = L2[i - 1]; if(!pv || yy >= (pv.y + pv.h + x.y) / 2) it = x; }); return it; };
-    // (343) the editing preview is where messages are edited: click = text, drag = move, hover = reaction button
-    // (and the control ring after a moment over a song or video), right-click = the control ring
-    { const cv = q('.sc-ed'), hr = q('.sc-hreact'); let hov = null, ringT = 0, down = null;
-      const kOf = () => (parseFloat(cv.style.width) || 1) / scVW();
-      const showHover = (it) => {
-        hov = it; if(!it){ hr.hidden = true; return; }
-        const k = kOf(), lay = scLayout(); hr.hidden = false; hr.style.top = Math.max(0, it.y * k - 6) + 'px'; hr.style.left = Math.min(cv.clientWidth - 30, (lay.cx + lay.cw) * k - 26) + 'px';
-      };
-      cv.addEventListener('mousemove', (e) => {
-        if(down) return; const it = edHit(e); if(it !== hov) showHover(it);   // (347) the ring only opens on right-click
-      });
-      cv.addEventListener('mouseleave', (e) => { clearTimeout(ringT); if(!e.relatedTarget || e.relatedTarget !== hr) showHover(null); });
-      hr.addEventListener('click', () => { const it = hov; if(!it) return; const m = it.m; scEmoPick(hr, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); }); });
-      cv.addEventListener('contextmenu', (e) => { const it = edHit(e); if(!it) return; e.preventDefault(); clearTimeout(ringT);
-        // (347) right-click on a profile picture switches who sent it; anywhere else opens the control ring
-        if(it.head){ const k = kOf(), r = cv.getBoundingClientRect(), ux = (e.clientX - r.left) / k, uy = (e.clientY - r.top) / k, y0 = it.y + (it.h0 || 0), rr = SCL.av / 2;
-          if(Math.hypot(ux - (SCL.side + rr), uy - (y0 + rr)) <= rr + 4){ const c = SCD.chat, n = c.people.length; if(n > 1){ const i = Math.max(0, c.people.findIndex(p => p.id === it.m.who)); it.m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); } return; } }
-        scRing(it.m, e.clientX, e.clientY); });
-      cv.addEventListener('mousedown', (e) => { if(SCD.edT) e.preventDefault(); });   // (keeps the typing focus while you click inside the text)
-      cv.addEventListener('pointerdown', (e) => { if(e.button !== 0) return; const it = edHit(e); if(!it) return;
-        if(SCD.edT && SCD.edT.id === it.m.id){ e.preventDefault(); SCD.edT.place(e, e.shiftKey); down = { it, x: e.clientX, y: e.clientY, sel: true }; cv.setPointerCapture(e.pointerId); return; }   // (347) cursor / selection
-        down = { it, x: e.clientX, y: e.clientY, drag: false }; cv.setPointerCapture(e.pointerId); });
-      cv.addEventListener('pointermove', (e) => { if(!down) return; if(down.sel){ if(SCD.edT) SCD.edT.drag(e); return; } if(!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ down.drag = true; hr.hidden = true; clearTimeout(ringT); scEdDragStart(down.it); } if(down.drag) scEdDragMove(e); });
-      cv.addEventListener('pointerup', (e) => { if(!down) return; const d = down; down = null;
-        if(d.sel){ if(SCD.edT) SCD.edT.end(); return; }
-        if(d.drag){ scEdDragEnd(); return; }
-        const it = d.it; scStop(); SCD.t = scInstant() ? SCD.t : it.m.at + 0.45; scFrame();
-        if(it.lines.length) scEdText(it, e); });
-    }
+    scEdListWire();   // (349) the editing panel is a typing-friendly list now
     window.addEventListener('resize', () => { if(SCD.chat) scFit(); });
     const segs = (sel, val, on) => { const g = q(sel); g.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === String(val)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(b.dataset.v); }; }); };
     q('[data-a=list]').addEventListener('click', () => scShowList());
@@ -46134,7 +46127,7 @@
         const t = cin.value.trim(); if(!t){ cin.focus(); return; } const p = who(); if(!p) return;
         const s2 = scSorted(), last = s2[s2.length - 1];
         const m = { id: scId(), who: p.id, at: last ? +(last.at + 1.4).toFixed(1) : 0.6, dm: last ? last.dm : 0, kind: 'text', text: t };
-        c.msgs.push(m); cin.value = ''; scSaveSoon(); scRenderMsgs(); SCD.t = m.at + 0.4; scFit();
+        c.msgs.push(m); cin.value = ''; scSaveSoon(); SCD.edScrollTo = m.id; scRenderMsgs(); SCD.t = m.at + 0.4; scFit();
         const row = el.querySelector(`.sc-msg[data-id="${m.id}"]`); if(row) row.scrollIntoView({ block: 'nearest' });
         cin.focus();
       };
@@ -46184,6 +46177,86 @@
     const typ = SCD.chat.typing; SCD.chat.typing = false; SCD.noBars = true;   // (the editing view shows the whole chat, without the black margins)
     try{ scDraw(cv.getContext('2d'), 1e9, W, H); } finally { SCD.chat.typing = typ; SCD.noBars = false; }
     SCD.edCur = null; scTimeGutter();
+  }
+  // (349) the editing panel: a plain, typing-friendly list of the messages (the playback preview shows the real look)
+  function scEdThumb(m){
+    const md = SCD.media.get(m.mediaId), cv = document.createElement('canvas'); cv.className = 'sc-er-th';
+    const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp) || (md.kind === 'video' && md.v && md.v.readyState >= 2 ? md.v : null));
+    const fw = f ? (f.videoWidth || f.width) : 16, fh = f ? (f.videoHeight || f.height) : 9, ar = scRatio(m.ratio) || fw / fh || 16 / 9, W = 240, H = Math.round(Math.min(200, W / ar)), w2 = Math.round(H * ar);
+    cv.width = Math.min(W, w2) * 2; cv.height = H * 2; cv.style.width = Math.min(W, w2) + 'px'; cv.style.height = H + 'px';
+    const g = cv.getContext('2d'); g.fillStyle = '#26272d'; g.fillRect(0, 0, cv.width, cv.height);
+    if(f){ try{ let sw = fw, sh = fh; const a2 = cv.width / cv.height; if(fw / fh > a2) sw = fh * a2; else sh = fw / a2; g.drawImage(f, (fw - sw) / 2, (fh - sh) / 2, sw, sh, 0, 0, cv.width, cv.height); }catch(e){} }
+    if(md && md.kind === 'video' && !(f && f.videoWidth) && md.v){ md.v.addEventListener('loadeddata', () => scRenderEdList(), { once: true }); }
+    return cv;
+  }
+  function scRenderEdList(){
+    const box = SCD.el && SCD.el.querySelector('.sc-edlist'), c = SCD.chat; if(!box || !c) return;
+    const act = document.activeElement, keep = act && act.classList && act.classList.contains('sc-er-tx') ? { id: act.closest('.sc-er').dataset.id, a: act.selectionStart, b: act.selectionEnd } : null, st = box.parentElement.scrollTop;
+    box.innerHTML = ''; const lay = scLayout(), byId = new Map(c.people.map(p => [p.id, p]));
+    if(!lay.items.length){ box.innerHTML = '<div class="sc-er-empty">No messages yet. Type one below and press Enter.</div>'; return; }
+    for(const it of lay.items){
+      const m = it.m, who = byId.get(m.who) || { name: '?' }, md = m.kind === 'media' ? SCD.media.get(m.mediaId) : null;
+      const r = document.createElement('div'); r.className = 'sc-er' + (it.head ? ' head' : ''); r.dataset.id = m.id;
+      const col = who.color && who.color !== '#f2f3f5' ? who.color : '#ffffff';
+      r.innerHTML = `<button type="button" class="sc-er-t" title="Shows up at ${(+m.at || 0).toFixed(2)} s (click to change)">${scInstant() ? '—' : (+m.at || 0).toFixed(1) + 's'}</button>
+        <div class="sc-er-av" title="Right-click to switch who sent it"></div>
+        <div class="sc-er-c">${it.head ? `<div class="sc-er-h"><b></b>${who.tag ? '<span class="sc-er-tag"></span>' : ''}<span class="sc-er-clk"></span></div>` : ''}</div>
+        <button type="button" class="sc-er-react" title="Add a reaction">☺</button>`;
+      const av = r.querySelector('.sc-er-av');
+      if(it.head){ if(who.pic){ av.style.backgroundImage = `url("${who.pic}")`; } else { av.style.backgroundColor = who.color && who.color !== '#f2f3f5' ? who.color : '#5865f2'; av.textContent = (who.name || '?').slice(0, 1).toUpperCase(); }
+        r.querySelector('.sc-er-h b').textContent = who.name || '?'; r.querySelector('.sc-er-h b').style.color = col; if(who.tag) r.querySelector('.sc-er-tag').textContent = who.tag; r.querySelector('.sc-er-clk').textContent = scClock(c.start, m.dm); }
+      else av.classList.add('cont');
+      const cc = r.querySelector('.sc-er-c');
+      const rp = scReplyOf(m); if(rp){ const rw = byId.get(rp.who) || { name: '?' }, d = document.createElement('div'); d.className = 'sc-er-rep'; d.textContent = `↩ ${rw.name}: ${rp.kind === 'audio' ? '🎵 song' : rp.kind === 'media' ? '🖼 ' + (rp.text || 'picture') : (rp.text || '')}`.slice(0, 90); cc.appendChild(d); }
+      const ta = document.createElement('textarea'); ta.className = 'sc-er-tx'; ta.rows = 1; ta.spellcheck = true; ta.value = m.text || ''; ta.placeholder = m.kind === 'text' ? 'Message' : 'Text above it (optional)'; if(m.kind !== 'text' && !m.text) ta.classList.add('opt'); cc.appendChild(ta);
+      if(m.kind === 'media'){ const d = document.createElement('div'); d.className = 'sc-er-md'; d.appendChild(scEdThumb(m)); if(md && md.kind === 'video'){ const b = document.createElement('span'); b.className = 'sc-er-badge'; b.textContent = '▶ video'; d.appendChild(b); } d.title = md && md.kind === 'video' ? 'Click: video timing & look' : 'Click: size, shape & replace'; cc.appendChild(d); }
+      if(m.kind === 'audio'){ const a = c.audio, d = document.createElement('div'); d.className = 'sc-er-au'; d.innerHTML = a ? `<span>🎵</span><b></b><i></i><button type="button" class="sc-er-cut">✂ Cut</button>` : `<span>🎵</span><b>No song yet</b><button type="button" class="sc-er-pick">Choose audio file…</button>`;
+        if(a){ d.querySelector('b').textContent = a.name; d.querySelector('i').textContent = fmtTime(scAuLen()).replace(/\.\d$/, '') + (scAuLen() < a.dur - 0.05 ? ' (cut)' : ''); } cc.appendChild(d); }
+      const rx = (m.reacts || []).filter(z => z && z.e); if(rx.length){ const d = document.createElement('div'); d.className = 'sc-er-rx'; for(const z of rx){ const ch = document.createElement('span'); ch.className = 'sc-er-chip' + (z.mine ? ' mine' : ''); ch.innerHTML = scTwHtml(z.e) + `<b>${z.n || 1}</b>`; ch.title = 'Click to change the reactions'; d.appendChild(ch); } cc.appendChild(d); }
+      box.appendChild(r);
+    }
+    box.querySelectorAll('.sc-er-tx').forEach(ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
+    box.parentElement.scrollTop = st;
+    if(keep){ const ta = box.querySelector(`.sc-er[data-id="${keep.id}"] .sc-er-tx`); if(ta){ ta.focus(); try{ ta.setSelectionRange(keep.a, keep.b); }catch(e){} } }
+    if(SCD.edScrollTo){ const r = box.querySelector(`.sc-er[data-id="${SCD.edScrollTo}"]`); SCD.edScrollTo = null; if(r) r.scrollIntoView({ block: 'nearest' }); }
+  }
+  function scEdListWire(){
+    const box = SCD.el.querySelector('.sc-edlist'), c = () => SCD.chat, mOf = (el) => { const r = el.closest('.sc-er'); return r && c().msgs.find(x => x.id === r.dataset.id); };
+    const addReact = (m, anchor) => scEmoPick(anchor, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); });
+    box.addEventListener('input', (e) => { const ta = e.target; if(!ta.classList.contains('sc-er-tx')) return; const m = mOf(ta); if(!m) return; m.text = ta.value; ta.classList.toggle('opt', m.kind !== 'text' && !ta.value); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; scSaveSoon(); SCD.lay = null;
+      const rr = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(rr) rr.value = m.text; scFrame(); });
+    box.addEventListener('focusin', (e) => { if(!e.target.classList.contains('sc-er-tx')) return; const m = mOf(e.target); if(m && !SCD.playing && !scInstant()){ SCD.t = m.at + 0.45; scFrame(); } });
+    box.addEventListener('keydown', (e) => { if(!e.target.classList.contains('sc-er-tx')) return; e.stopPropagation(); if((e.key === 'Enter' && !e.shiftKey) || e.key === 'Escape'){ e.preventDefault(); e.target.blur(); } });
+    box.addEventListener('click', (e) => {
+      const m = mOf(e.target); if(!m) return;
+      if(e.target.closest('.sc-er-react')){ addReact(m, e.target.closest('.sc-er-react')); return; }
+      if(e.target.closest('.sc-er-cut')){ scAuDialog(); return; }
+      if(e.target.closest('.sc-er-pick')){ SCD.el.querySelector('.sc-file-audio').click(); return; }
+      if(e.target.closest('.sc-er-au')){ scMsgPop(m, e.clientX, e.clientY); return; }
+      if(e.target.closest('.sc-er-md')){ const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video') scVidDialog(m); else scMsgPop(m, e.clientX, e.clientY); return; }
+      if(e.target.closest('.sc-er-rx')){ scMsgPop(m, e.clientX, e.clientY); return; }
+      const tb = e.target.closest('.sc-er-t'); if(tb){ const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = '0'; inp.value = (+m.at || 0).toFixed(2); inp.className = 'sc-er-tin'; tb.replaceWith(inp); inp.focus(); inp.select();
+        const ok = () => { const v = Math.max(0, +inp.value || 0); if(v !== m.at){ m.at = Math.round(v * 100) / 100; scSaveSoon(); SCD.t = m.at + 0.45; } scRenderMsgs(); scFit(); };
+        inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if(ev.key === 'Enter') inp.blur(); if(ev.key === 'Escape'){ inp.value = m.at; inp.blur(); } }); inp.addEventListener('blur', ok, { once: true }); return; }
+      if(!e.target.closest('textarea, button, input') && !SCD.playing && !scInstant()){ SCD.t = m.at + 0.45; scFrame(); }
+    });
+    box.addEventListener('contextmenu', (e) => {
+      const m = mOf(e.target); if(!m) return;
+      const ta = e.target.closest('.sc-er-tx'); if(ta && ta.selectionStart !== ta.selectionEnd) return;   // (selected text: the browser's own menu, to copy)
+      e.preventDefault();
+      if(e.target.closest('.sc-er-av:not(.cont)')){ const cc2 = c(), n = cc2.people.length; if(n > 1){ const i = Math.max(0, cc2.people.findIndex(p => p.id === m.who)); m.who = cc2.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); } return; }
+      scRing(m, e.clientX, e.clientY);
+    });
+    // drag a row (anywhere but its text) to move it
+    let D = null;
+    box.addEventListener('pointerdown', (e) => { if(e.button !== 0 || e.target.closest('textarea, button, input, .sc-er-md, .sc-er-au, .sc-er-rx')) return; const r = e.target.closest('.sc-er'); if(!r) return; D = { r, x: e.clientX, y: e.clientY, on: false }; });
+    window.addEventListener('pointermove', (e) => { if(!D) return; if(!D.on){ if(Math.hypot(e.clientX - D.x, e.clientY - D.y) < 6) return; D.on = true; D.r.classList.add('dragging'); box.classList.add('sc-dragging'); let ln = box.querySelector('.sc-dropln'); if(!ln){ ln = document.createElement('div'); ln.className = 'sc-dropln'; box.appendChild(ln); } }
+      const rows = [...box.querySelectorAll('.sc-er')]; let to = rows.length; for(let i = 0; i < rows.length; i++){ const b = rows[i].getBoundingClientRect(); if(e.clientY < b.top + b.height / 2){ to = i; break; } }
+      D.to = to; const ln = box.querySelector('.sc-dropln'), br = box.getBoundingClientRect(), y = to < rows.length ? rows[to].getBoundingClientRect().top : rows[rows.length - 1].getBoundingClientRect().bottom; ln.style.top = (y - br.top - 2) + 'px'; ln.hidden = false;
+      const wr = box.parentElement.getBoundingClientRect(); if(e.clientY < wr.top + 30) box.parentElement.scrollTop -= 12; else if(e.clientY > wr.bottom - 30) box.parentElement.scrollTop += 12; });
+    window.addEventListener('pointerup', () => { if(!D) return; const d = D; D = null; if(!d.on) return; d.r.classList.remove('dragging'); box.classList.remove('sc-dragging'); const ln = box.querySelector('.sc-dropln'); if(ln) ln.hidden = true;
+      const order = scSorted(), from = order.findIndex(x => x.id === d.r.dataset.id); let to = d.to; if(from < 0 || to == null) return; if(to > from) to--; if(to === from) return;
+      const slots = order.map(x => ({ at: x.at, dm: x.dm })); const [mv] = order.splice(from, 1); order.splice(to, 0, mv); order.forEach((x, i) => { x.at = slots[i].at; x.dm = slots[i].dm; }); scSaveSoon(); scRenderMsgs(); SCD.t = mv.at + 0.45; scFit(); });
   }
   // (348) pop-ups can be dragged out of the way by their title bar (they remember where you left them this session)
   function scDraggable(card, handle, key){
@@ -46567,6 +46640,7 @@
   const scKindIc = { text: '💬', media: '🖼', audio: '🎵' };
   function scRenderMsgs(){
     { const pop = document.querySelector('.sc-mpop'); if(pop){ const r0 = pop.querySelector('.sc-msg'); if(r0) r0.remove(); setTimeout(() => scPopFill(), 0); } }   // (343)
+    try{ SCD.lay = null; scRenderEdList(); }catch(e){ console.error(e); }   // (349)
     const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
     try{ SCD.compShow && SCD.compShow(); }catch(e){}
     for(const m of scSorted()){

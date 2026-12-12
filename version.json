@@ -1,6 +1,6 @@
 {
-  "build": 348,
+  "build": 349,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the message, video and song pop-ups can be dragged out of the way by their title bar, and the backdrop behind them is lighter."
+  "notes": "Saicord: the editing panel is a typing-friendly list (type straight into any message, thumbnails for pictures and videos, a song card, reaction chips, times on the left, drag to move, right-click for the ring); the pop-ups can be dragged out of the way."
 }
