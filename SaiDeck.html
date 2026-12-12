@@ -3030,7 +3030,7 @@
   .sc-vh{font:700 11px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ad;text-align:center;} .sc-vh span{text-transform:none;letter-spacing:0;font-weight:500;color:#6d7280;}
   .sc-edwrap{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 4px 8px;scrollbar-width:thin;}
   .sc-edin{position:relative;} .sc-ed{display:block;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px #2a2b33;cursor:pointer;}
-  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#dbdee1;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:500;white-space:pre-wrap;}
+  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#f2f3f5;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:400;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
   @media (max-width:1180px){ .sc-view-ed{display:none;} }
@@ -25924,7 +25924,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 329;                 // ← goes up by one with every published version
+  const SD_BUILD = 330;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45262,7 +45262,7 @@
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
     let y = scMTop(), prev = null;
-    ctx.save(); ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", sans-serif`;
+    ctx.save(); ctx.font = `400 ${SCL.text}px Inter, "Segoe UI", sans-serif`;   // (330) regular weight, like the app
     for(const m of scSorted()){
       const rp = scReplyOf(m);
       const head = !prev || prev.who !== m.who || prev.dm !== m.dm || !!rp;   // (like Discord: same person, same minute = one group; a reply always starts one)
@@ -45450,7 +45450,7 @@
         const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 16;
         ctx.font = `500 ${SCL.stamp}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = '#949ba4'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
-      ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#dbdee1'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.font = `400 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#f2f3f5';   // (330) thinner and whiter: crisper ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
       it.lines.forEach((ln, i) => ctx.fillText(ln, cx, y + it.textY + SCL.text * (1.02 + i * SCL.lh)));
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;

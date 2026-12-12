@@ -1,6 +1,6 @@
 {
-  "build": 329,
+  "build": 330,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the song card looks like the phone app (dark until it plays, then blurple with a white pause button, the time counting down and a bar with a knob), and song messages can have text above them."
+  "notes": "Saicord: message text is crisper, regular weight and whiter like the phone app."
 }
