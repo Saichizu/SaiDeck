@@ -25937,7 +25937,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 336;                 // ← goes up by one with every published version
+  const SD_BUILD = 337;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45571,9 +45571,16 @@
         }
         const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - t) + parseInt(b.substr(i + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
         const bs = playing && kb < 1 ? 1 + Math.sin(kb * Math.PI) * 0.06 : 1;
-        ctx.fillStyle = mix('#5865f2', '#ffffff', kb); ctx.beginPath(); ctx.arc(ccx, ccy, r * bs, 0, Math.PI * 2); ctx.fill();
-        if(kIcon > 0){ ctx.save(); ctx.globalAlpha *= kIcon; ctx.fillStyle = '#4d59ef'; const bw = r * 0.2, bh = r * 0.66, g = r * 0.12; scRR(ctx, ccx - g - bw, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); scRR(ctx, ccx + g, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); ctx.restore(); }
-        if(kIcon < 1){ ctx.save(); ctx.globalAlpha *= 1 - kIcon; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ccx - r * 0.26, ccy - r * 0.38); ctx.lineTo(ccx + r * 0.42, ccy); ctx.lineTo(ccx - r * 0.26, ccy + r * 0.38); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); ctx.restore(); }
+        // (337) the button, measured from the recording: idle blurple a touch lighter at the top left; playing white with a soft light ring
+        if(kb > 0){ ctx.save(); const g0 = ctx.createRadialGradient(ccx, ccy, r * bs * 0.98, ccx, ccy, r * bs * 1.16); g0.addColorStop(0, `rgba(150,158,250,${0.6 * kb})`); g0.addColorStop(1, 'rgba(150,158,250,0)'); ctx.fillStyle = g0; ctx.beginPath(); ctx.arc(ccx, ccy, r * bs * 1.16, 0, Math.PI * 2); ctx.fill(); ctx.restore(); }
+        { const gb = ctx.createLinearGradient(ccx - r, ccy - r, ccx + r, ccy + r); gb.addColorStop(0, mix('#4c55ee', '#ffffff', kb)); gb.addColorStop(1, mix('#423ddc', '#ffffff', kb)); ctx.fillStyle = gb; }
+        ctx.beginPath(); ctx.arc(ccx, ccy, r * bs, 0, Math.PI * 2); ctx.fill();
+        // pause: two rounded bars 0.21r wide, 0.75r tall, 0.25r apart
+        if(kIcon > 0){ ctx.save(); ctx.globalAlpha *= kIcon; ctx.fillStyle = '#4d59ef'; const bw = r * 0.215, bh = r * 0.75, g = r * 0.125, by0 = ccy - bh / 2 + r * 0.01; scRR(ctx, ccx - g - bw, by0, bw, bh, r * 0.07); ctx.fill(); scRR(ctx, ccx + g, by0, bw, bh, r * 0.07); ctx.fill(); ctx.restore(); }
+        // play: a full triangle with soft corners, flat left side at -0.26r, tip at +0.41r
+        if(kIcon < 1){ ctx.save(); ctx.globalAlpha *= 1 - kIcon; ctx.fillStyle = '#fff';
+          const P1 = [ccx - r * 0.27, ccy - r * 0.49], P2 = [ccx + r * 0.51, ccy + r * 0.01], P3 = [ccx - r * 0.27, ccy + r * 0.51], cr = r * 0.11;
+          ctx.beginPath(); ctx.moveTo((P1[0] + P3[0]) / 2, (P1[1] + P3[1]) / 2); ctx.arcTo(P1[0], P1[1], P2[0], P2[1], cr); ctx.arcTo(P2[0], P2[1], P3[0], P3[1], cr); ctx.arcTo(P3[0], P3[1], P1[0], P1[1], cr); ctx.closePath(); ctx.fill(); ctx.restore(); }
         const tx = px + 122 * kk, right = px + pw - 39 * kk, txtC = playing ? '#ffffff' : '#a5a4a8', TF = scTF(), gF = TF.gg;
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         ctx.font = `500 ${(gF ? 25.4 : 22.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;

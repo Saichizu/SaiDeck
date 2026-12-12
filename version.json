@@ -1,6 +1,6 @@
 {
-  "build": 336,
+  "build": 337,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: when the song starts, its card fills with blurple from the button across to the right, the button fades to white with the pause icon and the knob grows in, frame for frame like the phone app."
+  "notes": "Saicord: the song card's play and pause icons are the same shapes as the phone app (soft-cornered triangle, taller bars, the white button's soft glow)."
 }
