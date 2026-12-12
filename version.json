@@ -1,6 +1,6 @@
 {
-  "build": 335,
+  "build": 336,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: reactions sized like the app (emoji, number, spacing, blurple border on yours) with the add-reaction button after them, and cards without text placed like the app."
+  "notes": "Saicord: when the song starts, its card fills with blurple from the button across to the right, the button fades to white with the pause icon and the knob grows in, frame for frame like the phone app."
 }

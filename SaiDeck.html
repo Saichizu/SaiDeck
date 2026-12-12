@@ -25937,7 +25937,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 335;                 // ← goes up by one with every published version
+  const SD_BUILD = 336;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45551,11 +45551,29 @@
         // pause button, the time counting down and a white bar with a knob filling along the bottom
         const kk = SCL.text / 31, px = cx, py = y + it.pill.y, pw = it.pill.w, ph = it.pill.h, playing = m === am && T >= aStart && T < aStart + adur;
         const el = playing ? Math.max(0, Math.min(adur, Math.floor((T - aStart) * 8) / 8)) : 0;   // (the bar steps 8× a second: smooth enough, far fewer frames)
-        ctx.fillStyle = playing ? '#4d59ef' : 'rgba(255,255,255,0.045)'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+        // (336) when it starts: the button fades to white with the pause icon (0.1 s) while a blurple fill sweeps from the button to the
+        // right edge (0.2 s, slow-fast-slow, its front edge slightly rounded), frame by frame like the screen recording
+        const ta = playing ? T - aStart : 0, kb = playing ? Math.min(1, ta / 0.25) : 0, kfRaw = playing ? Math.max(0, Math.min(1, (ta - 0.03) / 0.22)) : 0;
+        const kf = kfRaw;   // (a steady sweep, as in the recording)
+        const kIcon = playing ? Math.min(1, ta / 0.03) : 0;   // play icon gone / pause shown almost at once; the circle whitens slower
+        if(playing && (kb < 1 || kfRaw < 1)) dyn.push('aufill' + ta.toFixed(3));
         const r = 40.7 * kk, ccx = px + 20.3 * kk + r, ccy = py + ph / 2;
-        ctx.fillStyle = playing ? '#fff' : '#5865f2'; ctx.beginPath(); ctx.arc(ccx, ccy, r, 0, Math.PI * 2); ctx.fill();
-        if(playing){ ctx.fillStyle = '#4d59ef'; const bw = r * 0.2, bh = r * 0.66, g = r * 0.12; scRR(ctx, ccx - g - bw, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); scRR(ctx, ccx + g, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); }
-        else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ccx - r * 0.26, ccy - r * 0.38); ctx.lineTo(ccx + r * 0.42, ccy); ctx.lineTo(ccx - r * 0.26, ccy + r * 0.38); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); }
+        ctx.fillStyle = 'rgba(255,255,255,0.045)'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+        const fw = playing ? Math.min(pw, (20.3 * kk + 2 * r) + (pw - 20.3 * kk - 2 * r) * kf) : 0;
+        if(fw > 0){
+          ctx.save(); scRR(ctx, px, py, pw, ph, ph / 2); ctx.clip();
+          // the front edge is a gentle curve bulging forward (a circle round the button at the very start)
+          const bulge = Math.min(ph * 0.3, Math.max(0, fw - ph / 2)), fx = px + fw - bulge;
+          ctx.fillStyle = '#4d59ef'; ctx.beginPath(); ctx.moveTo(px + ph / 2, py); ctx.lineTo(fx, py);
+          ctx.bezierCurveTo(fx + bulge * 1.33, py, fx + bulge * 1.33, py + ph, fx, py + ph); ctx.lineTo(px + ph / 2, py + ph);
+          ctx.arc(px + ph / 2, py + ph / 2, ph / 2, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+        const mix = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - t) + parseInt(b.substr(i + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+        const bs = playing && kb < 1 ? 1 + Math.sin(kb * Math.PI) * 0.06 : 1;
+        ctx.fillStyle = mix('#5865f2', '#ffffff', kb); ctx.beginPath(); ctx.arc(ccx, ccy, r * bs, 0, Math.PI * 2); ctx.fill();
+        if(kIcon > 0){ ctx.save(); ctx.globalAlpha *= kIcon; ctx.fillStyle = '#4d59ef'; const bw = r * 0.2, bh = r * 0.66, g = r * 0.12; scRR(ctx, ccx - g - bw, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); scRR(ctx, ccx + g, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); ctx.restore(); }
+        if(kIcon < 1){ ctx.save(); ctx.globalAlpha *= 1 - kIcon; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ccx - r * 0.26, ccy - r * 0.38); ctx.lineTo(ccx + r * 0.42, ccy); ctx.lineTo(ccx - r * 0.26, ccy + r * 0.38); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); ctx.restore(); }
         const tx = px + 122 * kk, right = px + pw - 39 * kk, txtC = playing ? '#ffffff' : '#a5a4a8', TF = scTF(), gF = TF.gg;
         ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
         ctx.font = `500 ${(gF ? 25.4 : 22.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
@@ -45563,12 +45581,13 @@
         ctx.fillText(nm, tx, py + 34.7 * kk);
         ctx.font = `500 ${(gF ? 22.9 : 19.4) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a5a4a8'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 66.9 * kk);
         const tsec = playing ? Math.max(0, Math.ceil(adur - el)) : Math.round(adur), tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;   // counts down while it plays
-        ctx.font = `500 ${(gF ? 24.6 : 23.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? '#fff' : '#a7a6aa'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 69.5 * kk); ctx.textAlign = 'left';
+        ctx.font = `500 ${(gF ? 24.6 : 23.3) * kk}px ${TF.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing && px + fw >= right - ctx.measureText(tt).width * 0.5 ? '#fff' : '#a7a6aa'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 69.5 * kk);   // (white once the fill reaches it) ctx.textAlign = 'left';
         const bx = tx, bw2 = Math.max(10, px + pw - 103 * kk - tx), bh2 = 9.3 * kk, byy = py + 93.6 * kk, frac = adur && playing ? el / adur : 0;
         dyn.push('au' + playing + tt + Math.round(bw2 * frac * u));
-        ctx.fillStyle = playing ? '#6d78f3' : '#4e4f57'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill();
+        ctx.fillStyle = '#4e4f57'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill();
+        if(fw > 0){ ctx.save(); ctx.beginPath(); ctx.rect(px, py, fw, ph); ctx.clip(); ctx.fillStyle = '#6d78f3'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill(); ctx.restore(); }   // (the track turns light where the fill has reached)
         if(playing){ ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - bh2 / 2, Math.max(bh2, bw2 * frac), bh2, bh2 / 2); ctx.fill(); }
-          ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 10.2 * kk, 0, Math.PI * 2); ctx.fill(); }
+          ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 10.2 * kk * Math.min(1, 0.25 + ta / 0.12 * 0.75), 0, Math.PI * 2); ctx.fill(); }   // the knob grows from a dot
       }
       if(it.react){
         const ph = it.react.ph, pad = ph * 0.21, es = ph * 0.69, gec = ph * 0.178, ry0 = y + it.react.y, TFr = scTF();
