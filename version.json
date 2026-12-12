@@ -1,6 +1,6 @@
 {
-  "build": 339,
+  "build": 340,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: a Length slider for the song card, and the '… is typing' name no longer overlaps the dots."
+  "notes": "Saicord: video messages get a Timing dialog like SaiDeck's crop: start point with frame nudges, length, loop or freeze, play from the message or locked to the song, Sync to song (lines the clip's sound up with the song), and the video's own sound with volume."
 }
