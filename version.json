@@ -1,6 +1,6 @@
 {
-  "build": 353,
+  "build": 354,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: TikTok comment zoom — make a video full width (right-click → 📱), a 'Set up 1080 × 2340 & line it up' button that puts it where your SaiDeck post's clip sat, and a preview-only guide box."
+  "notes": "Saicord: the TikTok comment zoom can be turned off (right-click the video → 📱, or Settings → Turn it off), which puts the size and margins back; lining up no longer leaves a black block at the bottom."
 }
