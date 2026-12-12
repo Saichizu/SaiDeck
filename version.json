@@ -1,6 +1,6 @@
 {
-  "build": 343,
+  "build": 344,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: edit right on the editing preview (click = text, drag = move, hover = reaction button, right-click = a control ring with everything), times down the left of the preview, the message bar under it, and a dark scroll bar. The Messages list is gone."
+  "notes": "Saicord: once you change a margin, the space outside it is black in the video (a 'Black outside the margins' toggle keeps the chat's colour)."
 }
