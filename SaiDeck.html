@@ -2,7 +2,7 @@
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#150930"><link rel="apple-touch-icon" href="icon-192.png">
 <title>SaiDeck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=M+PLUS+1+Code:wght@400;500;700&family=Pixelify+Sans:wght@400;600&family=VT323&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@800;900&family=Fredoka:wght@700&family=Anton&family=Bangers&family=Bebas+Neue&family=Montserrat:wght@900&family=Playfair+Display:wght@900&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Righteous&family=Orbitron:wght@900&family=Caveat:wght@700&family=Press+Start+2P&family=Luckiest+Guy&family=Dancing+Script:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=M+PLUS+1+Code:wght@400;500;700&family=Pixelify+Sans:wght@400;600&family=VT323&family=Inter:wght@300..800&family=JetBrains+Mono:wght@500;600&family=Poppins:wght@800;900&family=Fredoka:wght@700&family=Anton&family=Bangers&family=Bebas+Neue&family=Montserrat:wght@900&family=Playfair+Display:wght@900&family=Pacifico&family=Lobster&family=Permanent+Marker&family=Righteous&family=Orbitron:wght@900&family=Caveat:wght@700&family=Press+Start+2P&family=Luckiest+Guy&family=Dancing+Script:wght@700&display=swap">
 <style>
   :root{
     --bg-deep:#0a0a0c;
@@ -3030,7 +3030,7 @@
   .sc-vh{font:700 11px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9aa0ad;text-align:center;} .sc-vh span{text-transform:none;letter-spacing:0;font-weight:500;color:#6d7280;}
   .sc-edwrap{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:0 4px 8px;scrollbar-width:thin;}
   .sc-edin{position:relative;} .sc-ed{display:block;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px #2a2b33;cursor:pointer;}
-  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#f2f3f5;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:400;white-space:pre-wrap;}
+  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#f2f3f5;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
   @media (max-width:1180px){ .sc-view-ed{display:none;} }
@@ -25924,7 +25924,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 330;                 // ← goes up by one with every published version
+  const SD_BUILD = 331;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -44993,7 +44993,7 @@
   const SC_SAICHIZU = 'data:image/jpeg;base64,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';
   // name styles: Discord's 12 display-name fonts, each with a free lookalike, and its 7 effects
   const SC_FONTS = [
-    { k: 'gg', name: 'gg sans', fam: 'Inter', w: '700', s: 1 },
+    { k: 'gg', name: 'gg sans', fam: 'Inter', w: '600', s: 1 },   // (331) semibold, as measured
     { k: 'tempo', name: 'Tempo', fam: 'Kanit', w: 'italic 700', s: 1 },
     { k: 'sakura', name: 'Sakura', fam: 'Mochiy Pop One', w: '400', s: .92 },
     { k: 'jelly', name: 'Jellybean', fam: 'Fredoka', w: '700', s: 1.04 },
@@ -45073,13 +45073,49 @@
     im.src = b.img;
     return null;
   }
+  // (331) gg sans is Discord's own font and isn't ours to ship, but if it's installed on this computer the chat uses it
+  // (at its own size: 16 pt gg sans lines up with 12.2 pt Inter, measured from a recording); otherwise Inter at weight 350
+  function scGG(){
+    if(SCD.gg != null) return SCD.gg;
+    try{ const g = document.createElement('canvas').getContext('2d'), t = 'mmmmmmmmmlliWWW@#gg';
+      g.font = '40px monospace'; const a = g.measureText(t).width; g.font = '40px "gg sans", monospace'; const b = g.measureText(t).width;
+      g.font = '40px serif'; const a2 = g.measureText(t).width; g.font = '40px "gg sans", serif'; const b2 = g.measureText(t).width;
+      SCD.gg = Math.abs(a - b) > 0.5 && Math.abs(a2 - b2) > 0.5; }catch(e){ SCD.gg = false; }
+    return SCD.gg;
+  }
+  // measured with the real font against the recording: text 41.6 px gg sans Regular = 36.6 px Inter, name 40.7 px Semibold, clock 29.2 px Medium
+  const SC_GGK = 1.137, SC_GGN = 1.131, SC_GGS = 1.103;
+  const scTextFont = () => scGG() ? `400 ${SCL.text * SC_GGK}px "gg sans", Inter, "Segoe UI Emoji", sans-serif` : `350 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`;
+  // the font files themselves stay in the user's own SaiDeck folder ("fonts" folder, or the folder itself): never built into SaiDeck
+  function scGGLoad(){
+    if(SCD.ggLoading) return SCD.ggLoading;
+    SCD.ggLoading = (async () => {
+      let n = 0;
+      try{
+        if(!projectFolderHandle || [...document.fonts].some(f => f.family.replace(/"/g, '') === 'gg sans' && f.status === 'loaded')) return 0;
+        const dirs = []; for(const nm of ['fonts', 'Fonts', 'font', 'gg sans', 'gg-sans']){ try{ dirs.push(await projectFolderHandle.getDirectoryHandle(nm)); }catch(e){} } dirs.push(projectFolderHandle);
+        const seen = new Set();
+        for(const d of dirs){
+          for await (const [nm, h] of d.entries()){
+            if(h.kind !== 'file' || !/^gg[ _\-]?sans.*\.(ttf|otf|woff2?)$/i.test(nm) || /italic/i.test(nm)) continue;
+            const w = /extra ?bold|black/i.test(nm) ? 800 : /semi ?bold/i.test(nm) ? 600 : /bold/i.test(nm) ? 700 : /medium/i.test(nm) ? 500 : /light/i.test(nm) ? 300 : 400;
+            if(seen.has(w)) continue; seen.add(w);
+            try{ const ff = new FontFace('gg sans', await (await h.getFile()).arrayBuffer(), { weight: String(w), style: 'normal' }); await ff.load(); document.fonts.add(ff); n++; }catch(e){ console.warn('gg sans', nm, e); }
+          }
+        }
+      }catch(e){ console.warn(e); }
+      if(n){ SCD.gg = null; SCD.lay = null; SCD.edKey = null; } else setTimeout(() => { SCD.ggLoading = null; }, 0);   // nothing found: look again next time
+      return n;
+    })();
+    return SCD.ggLoading;
+  }
   function scFontOf(p){ return SC_FONTS.find(f => f.k === (p && p.font)) || SC_FONTS[0]; }
   function scLoadFonts(){
     if(!document.querySelector('link[data-sc-fonts]')){ const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SC_FONT_CSS; l.dataset.scFonts = '1'; document.head.appendChild(l); }
   }
   async function scFontsReady(people){
     const need = [...new Set((people || []).map(p => scFontOf(p)))];
-    await Promise.race([Promise.all(need.map(f => document.fonts.load(`${f.w} 40px "${f.fam}"`).catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);
+    await Promise.race([Promise.all(need.map(f => document.fonts.load(`${f.w} 40px "${f.fam}"`).catch(() => {})).concat([document.fonts.load('350 40px Inter').catch(() => {}), document.fonts.load('500 40px Inter').catch(() => {})])), new Promise(r => setTimeout(r, 3000))]);   // (331) the message text weight
   }
   // a chat made before 284: fixed sizes -> manual height; people get the new fields
   function scMigrate(c){
@@ -45088,7 +45124,7 @@
     for(const p of c.people){ if(!p.font) p.font = 'gg'; if(!p.fx) p.fx = 'solid'; if(!p.color2) p.color2 = '#8ea1ff'; if(p.badge && !p.badge.img) p.badge = null; if(p.badge === undefined) p.badge = null; }
     return c;
   }
-  const SC_THEMES = { midnight: { bg: '#17161c', name: 'Midnight' }, dark: { bg: '#313338', name: 'Dark' }, black: { bg: '#000000', name: 'Black' } };
+  const SC_THEMES = { midnight: { bg: '#19181c', name: 'Midnight' }, dark: { bg: '#313338', name: 'Dark' }, black: { bg: '#000000', name: 'Black' } };
   const scId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   function scDb(){
     if(SCD.db) return Promise.resolve(SCD.db);
@@ -45228,7 +45264,9 @@
   function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
   // ---------- layout (in 1080-wide units, scaled at draw time) ----------
   // (307) sizes taken from a phone screenshot at 1080 wide; Text size / Name size (per chat) scale the type
-  const SCL0 = { top: 56, side: 40, av: 101, gap: 31, name: 33, stamp: 26, text: 31, lh: 1.36, grp: 58, cont: 8, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 74 };
+  // (331) re-measured from a screen recording of the phone app (1284 wide; text = 36.6 px Inter there = 31 here): lines 57 px apart, name to
+  // text 57 px, 117 px between people's messages, a new message from the same person 63 px below, name semibold, clock smaller and grey
+  const SCL0 = { top: 56, side: 40, av: 101.6, gap: 29.5, name: 30.5, stamp: 22.4, text: 31, lh: 1.558, grp: 43.3, cont: 5.1, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 74 };
   const SCL = Object.assign({}, SCL0);
   function scScale(){
     const c = SCD.chat || {}, tk = Math.max(0.5, Math.min(2, c.textK || 1)), nk = Math.max(0.5, Math.min(2, c.nameK || 1));
@@ -45257,19 +45295,19 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop();
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scGG();
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
     let y = scMTop(), prev = null;
-    ctx.save(); ctx.font = `400 ${SCL.text}px Inter, "Segoe UI", sans-serif`;   // (330) regular weight, like the app
+    ctx.save(); ctx.font = scTextFont();   // (330) regular weight, like the app
     for(const m of scSorted()){
       const rp = scReplyOf(m);
       const head = !prev || prev.who !== m.who || prev.dm !== m.dm || !!rp;   // (like Discord: same person, same minute = one group; a reply always starts one)
       const it = { m, head, y: y + (head && prev ? SCL.grp : (prev ? SCL.cont : 0)) };
       if(rp){ it.rep = rp; it.hl = c.hlReplies !== false && c.people[0] && rp.who === c.people[0].id && m.who !== c.people[0].id; }
       const h0 = rp ? SCL.rep : 0; it.h0 = h0;
-      let h = h0 + (head ? SCL.name * 1.6 : 0);
+      let h = h0 + (head ? SCL.name * 1.279 + SCL.text * 0.538 : 0);   // (331) name baseline 39 below the picture's top, first text line one line-gap under it
       it.lines = m.text ? scWrap(ctx, m.text, cw) : [];   // (329) a song message can have text above its card too
       it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
       if(m.kind === 'media'){
@@ -45310,8 +45348,8 @@
   }
   // a display name in its font and effect; returns its width
   function scName(ctx, p, x, y, T){
-    const f = scFontOf(p), size = Math.round(SCL.name * f.s), c1 = p.color || '#f2f3f5', c2 = p.color2 || '#8ea1ff';
-    ctx.font = `${f.w} ${size}px "${f.fam}", Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    const f = scFontOf(p), size = Math.round(SCL.name * f.s), c1 = (!p.color || p.color === '#f2f3f5') ? '#ffffff' : p.color, c2 = p.color2 || '#8ea1ff';
+    ctx.font = f.k === 'gg' && scGG() ? `600 ${size * SC_GGN}px "gg sans", Inter, sans-serif` : `${f.w} ${size}px "${f.fam}", Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const name = p.name || '', w = ctx.measureText(name).width, fx = p.fx || 'solid';
     ctx.save();
     if(fx === 'gradient' || fx === 'prism'){
@@ -45444,13 +45482,13 @@
         else { ctx.fillStyle = who.color && who.color !== '#f2f3f5' ? who.color : '#5865f2'; ctx.fillRect(ax, ay, SCL.av, SCL.av); ctx.fillStyle = '#fff'; ctx.font = `700 ${SCL.av * 0.42}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText((who.name || '?').slice(0, 1).toUpperCase(), ax + r, ay + r + 2); }
         ctx.restore();
         ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-        const by = y0 + SCL.name * 1.2;
-        let nx = cx + scName(ctx, who, cx, by, T) + 16;
+        const by = y0 + SCL.name * 1.279;
+        let nx = cx + scName(ctx, who, cx, by, T) + 14;
         if(who.fx === 'prism') dyn.push('pr' + Math.round(T * 15));
-        const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 16;
-        ctx.font = `500 ${SCL.stamp}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = '#949ba4'; ctx.fillText(scClock(c.start, m.dm), nx, by);
+        const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 14;
+        ctx.font = scGG() ? `500 ${SCL.stamp * SC_GGS}px "gg sans", Inter, sans-serif` : `500 ${SCL.stamp}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
-      ctx.font = `400 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#f2f3f5';   // (330) thinner and whiter: crisper ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.font = scTextFont(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (330/331) regular weight, white: crisp like the app
       it.lines.forEach((ln, i) => ctx.fillText(ln, cx, y + it.textY + SCL.text * (1.02 + i * SCL.lh)));
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
@@ -45547,6 +45585,7 @@
     if(!SCD.el) scBuild();
     SCD.el.hidden = false; document.body.classList.add('sc-on');
     scShowList();
+    scGGLoad().then(n => { if(n && SCD.chat){ scFit(); const g = SCD.el.querySelector('.sc-ggn'); if(g) g.innerHTML = 'Text font: <b>gg sans</b> (from your SaiDeck folder’s <b>fonts</b> folder).'; } });   // (331)
   }
   function scClose(){ scStop(); if(SCD.chat) scPut(SCD.chat).catch(() => {}); SCD.chat = null; if(SCD.el){ SCD.el.hidden = true; } document.body.classList.remove('sc-on'); if(SCD.fromLaunch){ SCD.fromLaunch = false; try{ sdLaunch(); }catch(e){} } }
   // Home: save, leave Saicord and go to SaiDeck's start screen
@@ -45610,6 +45649,7 @@
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
             <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
             <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
+            <div class="sc-hint2 sc-ggn"></div>
             <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv"></span></div>
             <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
             <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
@@ -45673,6 +45713,7 @@
     segs('.sc-theme', c.theme, (v) => { c.theme = v; scSaveSoon(); scFrame(); });
     const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); scFrame(); } });
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
+    { const n = q('.sc-ggn'); if(n) n.innerHTML = scGG() ? 'Text font: <b>gg sans</b> (from your computer or your SaiDeck folder’s <b>fonts</b> folder).' : 'Text font: Inter. Put the <b>gg sans</b> font files in a <b>fonts</b> folder inside your SaiDeck folder (or install them) and the chat uses them.'; }
     { // (328) centering and margins
       const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
       for(const [cls, key, get] of [['mt', 'mTop', scMTop], ['mb2', 'mBot', scMBot]]){
@@ -45769,9 +45810,9 @@
     if(ta && ta.dataset.id === it.m.id) return;
     if(ta) ta.blur();
     const m = it.m, lay = scLayout(), k = (parseFloat(cv.style.width) || 1) / scVW(), th = SC_THEMES[SCD.chat.theme] || SC_THEMES.midnight;
-    ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
-    const fs = SCL.text * k, pad = 3;
-    Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k + fs * 0.12 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (fs * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
+    ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; if(scGG()){ ta.style.fontFamily = '"gg sans", Inter, sans-serif'; ta.style.fontWeight = '400'; } ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
+    const fs = SCL.text * k * (scGG() ? SC_GGK : 1), pad = 3;
+    Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k + fs * 0.021 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (SCL.text * k * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
     host.appendChild(ta);
     const grow = () => { ta.style.height = '0px'; ta.style.height = ta.scrollHeight + 'px'; };
     const sync = () => { const r = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(r && r.value !== m.text){ r.value = m.text; r.dispatchEvent(new Event('sc-grow')); } };
@@ -46238,7 +46279,7 @@
     const c = SCD.chat; if(!c.msgs.length){ toast('Add some messages first.'); return; }
     if(!offlineRenderAvailable()){ toast("This browser can't make videos — please use a recent Chrome or Edge.", 5000); return; }
     scStop(); SCD.rendering = true;
-    await scFontsReady(c.people);
+    await scGGLoad(); await scFontsReady(c.people);
     for(const m of c.msgs) if(m.mediaId) await scLoadMedia(m.mediaId);   // (their sizes set the auto height)
     await scPicsReady(); SCD.lay = null;
     const [W, H] = scDims(), fps = c.fps || 30, L = scLength(), totalFrames = Math.max(1, Math.round(L * fps)), SR = 48000;

@@ -1,6 +1,6 @@
 {
-  "build": 330,
+  "build": 331,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: message text is crisper, regular weight and whiter like the phone app."
+  "notes": "Saicord: chat layout re-measured from the phone app (line spacing, gaps, name, clock, picture), lighter message text, and it uses gg sans when the font files are in a 'fonts' folder in your SaiDeck folder (or installed)."
 }
