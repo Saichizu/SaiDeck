@@ -26028,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 360;                 // ← goes up by one with every published version
+  const SD_BUILD = 361;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45632,6 +45632,7 @@
     const font = (w, px) => `${w} ${px}px ${f.fam}, Inter, "Segoe UI", sans-serif`;
     ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     if(c.uiTop){
+      ctx.save(); if(c.uiStatus === false) ctx.translate(0, -SC_SBH);   // (361) no status bar: the bar sits at the very top
       ctx.fillStyle = th.bg; ctx.fillRect(0, 0, VW, 258.2);
       ctx.fillStyle = '#29292d'; ctx.fillRect(0, 257.4, VW, 2.5);
       // phone status bar: the time of the newest message so far, signal, wi-fi, battery
@@ -45662,6 +45663,7 @@
         ctx.lineWidth = 3.4; for(const r of [9, 16]){ ctx.beginPath(); ctx.arc(x + 4, y - 4, r, -Math.PI / 2, 0); ctx.stroke(); } }
       if(!icon('video')){ const x = 885.3, y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
       if(!icon('search')){ const x = 995, y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
+      ctx.restore();
     }
     if(c.uiBot){
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
@@ -45684,7 +45686,8 @@
   }
   // (357) the app's top bar (phone status bar + the other person's name) and the message box at the bottom, measured
   // from the phone app (1284-wide screenshot, × 1080/1284): bar 258 tall, box 146 tall with its top 232 above the bottom
-  const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 : 0;
+  const SC_SBH = 110;   // (361) the phone status bar's height: the top bar moves up by this when it's hidden
+  const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 - (SCD.chat.uiStatus === false ? SC_SBH : 0) : 0;
   const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 : 0;
   const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
@@ -46340,7 +46343,7 @@
         el.querySelectorAll('.sc-cutset').forEach(b => b.addEventListener('click', () => set(b.dataset.w === 'a' ? 'cutA' : 'cutB', SCD.t)));
         q('.sc-cutfull').addEventListener('click', () => set(null)); show(); SCD.cutShow = show; }
       for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); q('.sc-uistw').hidden = !c.uiTop; }); }   // (357)
-      { const t = q('.sc-uist'); t.checked = c.uiStatus !== false; q('.sc-uistw').hidden = !c.uiTop; t.addEventListener('change', () => { c.uiStatus = t.checked ? undefined : false; scSaveSoon(); scFrame(); }); }   // (360)
+      { const t = q('.sc-uist'); t.checked = c.uiStatus !== false; q('.sc-uistw').hidden = !c.uiTop; t.addEventListener('change', () => { c.uiStatus = t.checked ? undefined : false; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (360)
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
