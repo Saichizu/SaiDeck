@@ -3094,6 +3094,10 @@
   .sc-edin{position:relative;} .sc-ed{display:block;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px #2a2b33;cursor:pointer;}
   .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:none;border-radius:0;resize:none;overflow:hidden;color:transparent;caret-color:#fff;letter-spacing:0;background:transparent !important;}
   .sc-edtxt::selection{background:rgba(88,101,242,.45);color:transparent;}
+  .sc-edhid{position:absolute;width:40px;height:20px;opacity:0;pointer-events:none;white-space:pre;overflow:hidden;z-index:1;font-size:16px;}
+  .sc-caret{position:absolute;width:2px;margin-left:-1px;background:#fff;border-radius:1px;pointer-events:none;z-index:4;} .sc-caret.blink{animation:scBlink 1.05s steps(1) infinite;} .sc-caret[hidden]{display:none;}
+  @keyframes scBlink{0%,55%{opacity:1;}56%,100%{opacity:0;}}
+  .sc-selbox{position:absolute;inset:0;pointer-events:none;z-index:2;} .sc-selbox i{position:absolute;background:rgba(88,101,242,.42);border-radius:2px;}
   .sc-edtxt{font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
@@ -25988,7 +25992,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 346;                 // ← goes up by one with every published version
+  const SD_BUILD = 347;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46024,15 +46028,22 @@
         const k = kOf(), lay = scLayout(); hr.hidden = false; hr.style.top = Math.max(0, it.y * k - 6) + 'px'; hr.style.left = Math.min(cv.clientWidth - 30, (lay.cx + lay.cw) * k - 26) + 'px';
       };
       cv.addEventListener('mousemove', (e) => {
-        if(down) return; const it = edHit(e); if(it !== hov){ showHover(it); clearTimeout(ringT);
-          if(it && (it.m.kind === 'audio' || (it.m.kind === 'media' && (SCD.media.get(it.m.mediaId) || {}).kind === 'video'))){ const x = e.clientX, y = e.clientY; ringT = setTimeout(() => { if(hov === it && !document.querySelector('.sc-ring')) scRing(it.m, x, y); }, 700); } }
+        if(down) return; const it = edHit(e); if(it !== hov) showHover(it);   // (347) the ring only opens on right-click
       });
       cv.addEventListener('mouseleave', (e) => { clearTimeout(ringT); if(!e.relatedTarget || e.relatedTarget !== hr) showHover(null); });
       hr.addEventListener('click', () => { const it = hov; if(!it) return; const m = it.m; scEmoPick(hr, (em) => { m.reacts = m.reacts || []; const ex = m.reacts.find(z => z.e === em); if(ex) scReactBump(ex); else m.reacts.push({ e: em, n: 1 }); scSaveSoon(); scRenderMsgs(); if(!scInstant()) SCD.t = m.at + 3; scFit(); }); });
-      cv.addEventListener('contextmenu', (e) => { const it = edHit(e); if(!it) return; e.preventDefault(); clearTimeout(ringT); scRing(it.m, e.clientX, e.clientY); });
-      cv.addEventListener('pointerdown', (e) => { if(e.button !== 0) return; const it = edHit(e); if(!it) return; down = { it, x: e.clientX, y: e.clientY, drag: false }; cv.setPointerCapture(e.pointerId); });
-      cv.addEventListener('pointermove', (e) => { if(!down) return; if(!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ down.drag = true; hr.hidden = true; clearTimeout(ringT); scEdDragStart(down.it); } if(down.drag) scEdDragMove(e); });
+      cv.addEventListener('contextmenu', (e) => { const it = edHit(e); if(!it) return; e.preventDefault(); clearTimeout(ringT);
+        // (347) right-click on a profile picture switches who sent it; anywhere else opens the control ring
+        if(it.head){ const k = kOf(), r = cv.getBoundingClientRect(), ux = (e.clientX - r.left) / k, uy = (e.clientY - r.top) / k, y0 = it.y + (it.h0 || 0), rr = SCL.av / 2;
+          if(Math.hypot(ux - (SCL.side + rr), uy - (y0 + rr)) <= rr + 4){ const c = SCD.chat, n = c.people.length; if(n > 1){ const i = Math.max(0, c.people.findIndex(p => p.id === it.m.who)); it.m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); } return; } }
+        scRing(it.m, e.clientX, e.clientY); });
+      cv.addEventListener('mousedown', (e) => { if(SCD.edT) e.preventDefault(); });   // (keeps the typing focus while you click inside the text)
+      cv.addEventListener('pointerdown', (e) => { if(e.button !== 0) return; const it = edHit(e); if(!it) return;
+        if(SCD.edT && SCD.edT.id === it.m.id){ e.preventDefault(); SCD.edT.place(e, e.shiftKey); down = { it, x: e.clientX, y: e.clientY, sel: true }; cv.setPointerCapture(e.pointerId); return; }   // (347) cursor / selection
+        down = { it, x: e.clientX, y: e.clientY, drag: false }; cv.setPointerCapture(e.pointerId); });
+      cv.addEventListener('pointermove', (e) => { if(!down) return; if(down.sel){ if(SCD.edT) SCD.edT.drag(e); return; } if(!down.drag && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6){ down.drag = true; hr.hidden = true; clearTimeout(ringT); scEdDragStart(down.it); } if(down.drag) scEdDragMove(e); });
       cv.addEventListener('pointerup', (e) => { if(!down) return; const d = down; down = null;
+        if(d.sel){ if(SCD.edT) SCD.edT.end(); return; }
         if(d.drag){ scEdDragEnd(); return; }
         const it = d.it; scStop(); SCD.t = scInstant() ? SCD.t : it.m.at + 0.45; scFrame();
         if(it.lines.length) scEdText(it, e); });
@@ -46242,23 +46253,75 @@
   }
   function scClosePop(){ const pop = document.querySelector('.sc-mpop'); if(pop){ document.removeEventListener('pointerdown', pop._away, true); const row = pop.querySelector('.sc-msg'); if(row){ row.classList.remove('in-pop'); const box = SCD.el && SCD.el.querySelector('.sc-msgs'); if(box) box.appendChild(row); } pop.remove(); } SCD.popId = null; }
   // (313) type straight into the editing preview: a box over the message's text, in the same size and font
+  // (347) typing straight into the chat with our own cursor: the same measurements and line breaks as the drawing, so the
+  // cursor, the selection and click-to-place always sit on the real letters (a hidden box only collects the keys)
+  function scEdSpans(ctx, text, maxW){   // scWrap's lines, with where each starts and ends in the text
+    const out = []; let base = 0;
+    for(const para of String(text || '').split('\n')){
+      const words = []; const re = /[^ ]+/g; let mm; while((mm = re.exec(para))) words.push({ w: mm[0], s: base + mm.index, e: base + mm.index + mm[0].length });
+      let cur = null;
+      for(const wd of words){
+        const t = cur ? cur.str + ' ' + wd.w : wd.w;
+        if(ctx.measureText(t).width <= maxW){ cur = cur ? { s: cur.s, e: wd.e, str: t } : { s: wd.s, e: wd.e, str: wd.w }; continue; }
+        if(cur) out.push(cur);
+        if(ctx.measureText(wd.w).width > maxW){ let c0 = wd.s, chunk = ''; for(const ch of [...wd.w]){ if(chunk && ctx.measureText(chunk + ch).width > maxW){ out.push({ s: c0, e: c0 + chunk.length, str: chunk }); c0 += chunk.length; chunk = ch; } else chunk += ch; } cur = { s: c0, e: c0 + chunk.length, str: chunk }; }
+        else cur = { s: wd.s, e: wd.e, str: wd.w };
+      }
+      out.push(cur || { s: base, e: base, str: '' });
+      base += para.length + 1;
+    }
+    return out;
+  }
   function scEdText(it, ev){
     const cv = SCD.el.querySelector('.sc-ed'), host = SCD.el.querySelector('.sc-edin'); if(!cv || !host) return;
-    let ta = host.querySelector('.sc-edtxt');
-    if(ta && ta.dataset.id === it.m.id) return;
-    if(ta) ta.blur();
-    const m = it.m, lay = scLayout(), k = (parseFloat(cv.style.width) || 1) / scVW(), th = SC_THEMES[SCD.chat.theme] || SC_THEMES.midnight;
-    ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; { const t = scTF(); ta.style.fontFamily = t.fam + ', Inter, sans-serif'; ta.style.fontWeight = String(t.w); } ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
-    const fs = SCL.text * k * scTF().k, pad = 0;   // (345) typing happens right in the chat: no box, just the caret
-    Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k - fs * 0.04 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (SCL.text * k * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
-    host.appendChild(ta);
-    const grow = () => { ta.style.height = '0px'; ta.style.height = ta.scrollHeight + 'px'; };
-    const sync = () => { const r = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(r && r.value !== m.text){ r.value = m.text; r.dispatchEvent(new Event('sc-grow')); } };
-    ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); sync(); scFit(); });
-    ta.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)){ e.preventDefault(); ta.blur(); } });
-    ta.addEventListener('blur', () => { ta.remove(); scRenderMsgs(); SCD.edKey = null; scFit(); });
-    grow(); ta.focus();
-    try{ ta.setSelectionRange(ta.value.length, ta.value.length); }catch(e){}
+    if(SCD.edT && SCD.edT.id === it.m.id){ if(ev) SCD.edT.place(ev, false); return; }
+    if(SCD.edT) SCD.edT.close();
+    const m = it.m, mctx = document.createElement('canvas').getContext('2d');
+    const ta = document.createElement('textarea'); ta.className = 'sc-edtxt sc-edhid'; ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false; ta.wrap = 'off';
+    const caret = document.createElement('div'); caret.className = 'sc-caret'; const selBox = document.createElement('div'); selBox.className = 'sc-selbox';
+    host.appendChild(selBox); host.appendChild(caret); host.appendChild(ta);
+    const G = () => { const lay = scLayout(), it2 = lay.items.find(x => x.m === m) || it, k = (parseFloat(cv.style.width) || 1) / scVW(); mctx.font = scTextFont(); return { lay, it: it2, k, spans: scEdSpans(mctx, m.text || '', lay.cw) }; };
+    const xAt = (g, L, o) => mctx.measureText((m.text || '').slice(L.s, Math.max(L.s, Math.min(o, L.e))).replace(/ +/g, ' ')).width;
+    const lineOf = (g, o) => { const sp = g.spans; for(let i = 0; i < sp.length; i++){ if(o <= sp[i].e || i === sp.length - 1 || o < sp[i + 1].s) return i; } return sp.length - 1; };
+    const yTop = (g, i) => g.it.y + g.it.textY + SCL.text * (1.02 + i * SCL.lh) - SCL.text * 0.98;   // top of line i's letters (units)
+    const offAt = (e) => { const g = G(), r = cv.getBoundingClientRect(), ux = (e.clientX - r.left) / g.k - g.lay.cx, uy = (e.clientY - r.top) / g.k;
+      let i = Math.floor((uy - (g.it.y + g.it.textY)) / (SCL.text * SCL.lh)); i = Math.max(0, Math.min(g.spans.length - 1, i)); const L = g.spans[i];
+      let best = L.s, bd = Infinity; for(let o = L.s; o <= L.e; o++){ const d = Math.abs(xAt(g, L, o) - ux); if(d < bd){ bd = d; best = o; } } return best; };
+    let goalX = null;
+    const paint = () => {
+      const g = G(), a = ta.selectionStart, b = ta.selectionEnd, foc = ta.selectionDirection === 'backward' ? a : b, lh = SCL.text * 1.22;
+      selBox.innerHTML = '';
+      if(a !== b){ g.spans.forEach((L, i) => { const s1 = Math.max(a, L.s), e1 = Math.min(b, L.e + (i < g.spans.length - 1 ? 1 : 0)); if(e1 <= s1 && !(a <= L.s && b > L.e)) return;
+        const x1 = xAt(g, L, s1), x2 = Math.max(x1 + 4, b > L.e ? xAt(g, L, L.e) + 6 : xAt(g, L, e1)); const d = document.createElement('i'); Object.assign(d.style, { left: (g.lay.cx + x1) * g.k + 'px', top: yTop(g, i) * g.k + 'px', width: (x2 - x1) * g.k + 'px', height: lh * g.k + 'px' }); selBox.appendChild(d); }); }
+      const i = lineOf(g, foc), L = g.spans[i], cx = (g.lay.cx + xAt(g, L, foc)) * g.k, cy = yTop(g, i) * g.k;
+      Object.assign(caret.style, { left: cx + 'px', top: cy + 'px', height: lh * g.k + 'px' }); caret.hidden = a !== b;
+      caret.classList.remove('blink'); void caret.offsetWidth; caret.classList.add('blink');
+      ta.style.left = cx + 'px'; ta.style.top = cy + 'px';
+    };
+    const sync = () => { const r = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(r && r.value !== m.text) r.value = m.text; };
+    ta.addEventListener('input', () => { m.text = ta.value; goalX = null; scSaveSoon(); sync(); scFit(); paint(); });
+    ta.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if(e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey)){ e.preventDefault(); close(); return; }
+      if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+        e.preventDefault(); const g = G(), foc = ta.selectionDirection === 'backward' ? ta.selectionStart : ta.selectionEnd, i = lineOf(g, foc), j2 = i + (e.key === 'ArrowUp' ? -1 : 1);
+        if(goalX == null) goalX = xAt(g, g.spans[i], foc);
+        let to = e.key === 'ArrowUp' ? 0 : (m.text || '').length;
+        if(j2 >= 0 && j2 < g.spans.length){ const L = g.spans[j2]; let bd = Infinity; for(let o = L.s; o <= L.e; o++){ const d = Math.abs(xAt(g, L, o) - goalX); if(d < bd){ bd = d; to = o; } } }
+        if(e.shiftKey){ const anc = ta.selectionDirection === 'backward' ? ta.selectionEnd : ta.selectionStart; ta.setSelectionRange(Math.min(anc, to), Math.max(anc, to), to < anc ? 'backward' : 'forward'); } else ta.setSelectionRange(to, to);
+        paint(); return; }
+      if(e.key !== 'Shift') goalX = null;
+      setTimeout(paint, 0);
+    });
+    const onSel = () => { if(document.activeElement === ta) paint(); };
+    document.addEventListener('selectionchange', onSel);
+    let dragA = null;
+    const place = (e, extend) => { const o = offAt(e); if(extend){ const a0 = dragA == null ? ta.selectionStart : dragA; ta.setSelectionRange(Math.min(a0, o), Math.max(a0, o), o < a0 ? 'backward' : 'forward'); } else { ta.setSelectionRange(o, o); dragA = o; } ta.focus(); goalX = null; paint(); };
+    const close = () => { if(SCD.edT !== T) return; SCD.edT = null; document.removeEventListener('selectionchange', onSel); ta.remove(); caret.remove(); selBox.remove(); scRenderMsgs(); SCD.edKey = null; scFit(); };
+    ta.addEventListener('blur', () => setTimeout(() => { if(document.activeElement !== ta) close(); }, 0));
+    const T = { id: m.id, place, close, drag: (e) => place(e, true), end: () => { dragA = null; } };
+    SCD.edT = T;
+    ta.focus(); if(ev) place(ev, false); else { ta.setSelectionRange(ta.value.length, ta.value.length); paint(); }
   }
   function scEdMark(curId){
     const mk = SCD.el.querySelector('.sc-edmark'), cv = SCD.el.querySelector('.sc-ed'), wrap = SCD.el.querySelector('.sc-edwrap'); if(!mk || !cv) return;

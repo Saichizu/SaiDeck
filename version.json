@@ -1,6 +1,6 @@
 {
-  "build": 346,
+  "build": 347,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the editing preview fills its column, typing into a message happens right in the chat (no box, just the cursor), and a smaller control ring (fixed: it now opens where you click)."
+  "notes": "Saicord: typing in the editing preview uses its own cursor that sits exactly on the letters (click to place, drag or Shift+arrows to select, up/down by line); the control ring opens on right-click only; right-clicking a profile picture switches who sent it."
 }
