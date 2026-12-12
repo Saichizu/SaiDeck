@@ -3032,6 +3032,11 @@
   .sc-er-tx:focus{background:rgba(88,101,242,.08);border-radius:4px;box-shadow:0 0 0 4px rgba(88,101,242,.08);} .sc-er-tx.opt:not(:focus){height:0 !important;min-height:0;padding:0;opacity:0;} .sc-er:hover .sc-er-tx.opt{height:auto !important;opacity:.6;padding:1px 0;}
   .sc-er-tx::placeholder{color:#5f636d;}
   .sc-er-md{position:relative;align-self:flex-start;border-radius:10px;overflow:hidden;cursor:pointer;line-height:0;} .sc-er-th{display:block;} .sc-er-md:hover{outline:2px solid #5865f2;}
+  .sc-er-rs{position:absolute;z-index:2;opacity:0;transition:opacity .1s;} .sc-er-md:hover .sc-er-rs, .sc-er-md.sizing .sc-er-rs{opacity:1;}
+  .sc-er-rsc{right:3px;bottom:3px;width:16px;height:16px;border-radius:4px;background:#5865f2;box-shadow:0 0 0 2px #111217;cursor:nwse-resize;} .sc-er-rsc::after{content:'';position:absolute;right:4px;bottom:4px;width:6px;height:6px;border-right:2px solid #fff;border-bottom:2px solid #fff;}
+  .sc-er-rsb{left:50%;bottom:3px;width:34px;height:7px;margin-left:-17px;border-radius:4px;background:#5865f2;box-shadow:0 0 0 2px #111217;cursor:ns-resize;}
+  .sc-er-sz{position:absolute;right:8px;top:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font:700 11px 'JetBrains Mono',monospace;line-height:1.5;}
+  .sc-er-md.sizing{outline:2px solid #5865f2;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26016,7 +26021,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 350;                 // ← goes up by one with every published version
+  const SD_BUILD = 351;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45450,7 +45455,7 @@
         const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
         const ar = scRatio(m.ratio) || (md && md.ready && md.w ? md.w / md.h : 0);   // (322) a set ratio crops it to fit
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
-        { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
+        { const kw = Math.max(0.15, Math.min(3, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(w > cw){ hh *= cw / w; w = cw; } if(+m.mh) hh = Math.min(SCL.mediaMaxH * 3, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders   (351) can grow up to the full column
         it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
       }
       if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.max(300 * kk, Math.min(cw, 760 * kk * Math.max(0.4, Math.min(1.6, (+m.aw || 100) / 100)))), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (339) its own length slider   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
@@ -46187,11 +46192,13 @@
     SCD.edCur = null; scTimeGutter();
   }
   // (349) the editing panel: a plain, typing-friendly list of the messages (the playback preview shows the real look)
-  function scEdThumb(m){
+  const SC_EDK = 0.36;   // (351) editing list: px per layout unit for picture / video thumbnails, so their size matches the video's
+  function scEdThumb(m, it){
     const md = SCD.media.get(m.mediaId), cv = document.createElement('canvas'); cv.className = 'sc-er-th';
     const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp) || (md.kind === 'video' && md.v && md.v.readyState >= 2 ? md.v : null));
-    const fw = f ? (f.videoWidth || f.width) : 16, fh = f ? (f.videoHeight || f.height) : 9, ar = scRatio(m.ratio) || fw / fh || 16 / 9, W = 240, H = Math.round(Math.min(200, W / ar)), w2 = Math.round(H * ar);
-    cv.width = Math.min(W, w2) * 2; cv.height = H * 2; cv.style.width = Math.min(W, w2) + 'px'; cv.style.height = H + 'px';
+    const fw = f ? (f.videoWidth || f.width) : 16, fh = f ? (f.videoHeight || f.height) : 9;
+    const Wd = Math.max(24, Math.round((it && it.media ? it.media.w : 600) * SC_EDK)), Hd = Math.max(16, Math.round((it && it.media ? it.media.h : 340) * SC_EDK));
+    cv.width = Math.min(1200, Wd * 2); cv.height = Math.min(1200, Hd * 2); cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px';
     const g = cv.getContext('2d'); g.fillStyle = '#26272d'; g.fillRect(0, 0, cv.width, cv.height);
     if(f){ try{ let sw = fw, sh = fh; const a2 = cv.width / cv.height; if(fw / fh > a2) sw = fh * a2; else sh = fw / a2; g.drawImage(f, (fw - sw) / 2, (fh - sh) / 2, sw, sh, 0, 0, cv.width, cv.height); }catch(e){} }
     if(md && md.kind === 'video' && !(f && f.videoWidth) && md.v){ md.v.addEventListener('loadeddata', () => scRenderEdList(), { once: true }); }
@@ -46217,7 +46224,7 @@
       const cc = r.querySelector('.sc-er-c');
       const rp = scReplyOf(m); if(rp){ const rw = byId.get(rp.who) || { name: '?' }, d = document.createElement('div'); d.className = 'sc-er-rep'; d.textContent = `↩ ${rw.name}: ${rp.kind === 'audio' ? '🎵 song' : rp.kind === 'media' ? '🖼 ' + (rp.text || 'picture') : (rp.text || '')}`.slice(0, 90); cc.appendChild(d); }
       const ta = document.createElement('textarea'); ta.className = 'sc-er-tx'; ta.rows = 1; ta.spellcheck = true; ta.value = m.text || ''; ta.placeholder = m.kind === 'text' ? 'Message' : 'Text above it (optional)'; if(m.kind !== 'text' && !m.text) ta.classList.add('opt'); cc.appendChild(ta);
-      if(m.kind === 'media'){ const d = document.createElement('div'); d.className = 'sc-er-md'; d.appendChild(scEdThumb(m)); if(md && md.kind === 'video'){ const b = document.createElement('span'); b.className = 'sc-er-badge'; b.textContent = '▶ video'; d.appendChild(b); } d.title = md && md.kind === 'video' ? 'Click: video timing & look' : 'Click: size, shape & replace'; cc.appendChild(d); }
+      if(m.kind === 'media'){ const d = document.createElement('div'); d.className = 'sc-er-md'; d.appendChild(scEdThumb(m, it)); d.insertAdjacentHTML('beforeend', '<span class="sc-er-rs sc-er-rsc" title="Drag: resize · double-click: reset"></span><span class="sc-er-rs sc-er-rsb" title="Drag: taller / shorter · double-click: reset"></span><span class="sc-er-sz" hidden></span>'); if(md && md.kind === 'video'){ const b = document.createElement('span'); b.className = 'sc-er-badge'; b.textContent = '▶ video'; d.appendChild(b); } d.title = md && md.kind === 'video' ? 'Click: video timing & look' : 'Click: size, shape & replace'; cc.appendChild(d); }
       if(m.kind === 'audio'){ const a = c.audio, d = document.createElement('div'); d.className = 'sc-er-au'; d.innerHTML = a ? `<span>🎵</span><b></b><i></i><button type="button" class="sc-er-cut">✂ Cut</button>` : `<span>🎵</span><b>No song yet</b><button type="button" class="sc-er-pick">Choose audio file…</button>`;
         if(a){ d.querySelector('b').textContent = a.name; d.querySelector('i').textContent = fmtTime(scAuLen()).replace(/\.\d$/, '') + (scAuLen() < a.dur - 0.05 ? ' (cut)' : ''); } cc.appendChild(d); }
       const rx = (m.reacts || []).filter(z => z && z.e); if(rx.length){ const d = document.createElement('div'); d.className = 'sc-er-rx'; for(const z of rx){ const ch = document.createElement('span'); ch.className = 'sc-er-chip' + (z.mine ? ' mine' : ''); ch.innerHTML = scTwHtml(z.e) + `<b>${z.n || 1}</b>`; ch.title = 'Click to change the reactions'; d.appendChild(ch); } cc.appendChild(d); }
@@ -46241,6 +46248,7 @@
       if(e.target.closest('.sc-er-cut')){ scAuDialog(); return; }
       if(e.target.closest('.sc-er-pick')){ SCD.el.querySelector('.sc-file-audio').click(); return; }
       if(e.target.closest('.sc-er-au')){ scMsgPop(m, e.clientX, e.clientY); return; }
+      if(e.target.closest('.sc-er-rs')) return;
       if(e.target.closest('.sc-er-md')){ const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video') scVidDialog(m); else scMsgPop(m, e.clientX, e.clientY); return; }
       if(e.target.closest('.sc-er-rx')){ scMsgPop(m, e.clientX, e.clientY); return; }
       const tb = e.target.closest('.sc-er-t'); if(tb){ const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = '0'; inp.value = (+m.at || 0).toFixed(2); inp.className = 'sc-er-tin'; tb.replaceWith(inp); inp.focus(); inp.select();
@@ -46255,6 +46263,25 @@
       if(e.target.closest('.sc-er-av:not(.cont)')){ const cc2 = c(), n = cc2.people.length; if(n > 1){ const i = Math.max(0, cc2.people.findIndex(p => p.id === m.who)); m.who = cc2.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); } return; }
       scRing(m, e.clientX, e.clientY);
     });
+    // (351) resize a picture / video / GIF by its corner (size) or bottom edge (height)
+    box.addEventListener('dblclick', (e) => { const h = e.target.closest('.sc-er-rs'); if(!h) return; const m = mOf(h); if(!m) return; if(h.classList.contains('sc-er-rsb')) m.mh = undefined; else m.mw = m.mh = undefined; scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); });
+    box.addEventListener('pointerdown', (e) => {
+      const h = e.target.closest('.sc-er-rs'); if(!h || e.button !== 0) return; e.preventDefault(); e.stopPropagation();
+      const m = mOf(h); if(!m) return; const wrap = h.closest('.sc-er-md'), th = wrap.querySelector('.sc-er-th'), lab = wrap.querySelector('.sc-er-sz'), corner = h.classList.contains('sc-er-rsc');
+      const x0 = e.clientX, y0 = e.clientY, w0 = th.getBoundingClientRect().width, h0 = th.getBoundingClientRect().height, mw0 = +m.mw || 100, mh0 = +m.mh || 100;
+      wrap.classList.add('sizing'); lab.hidden = false; h.setPointerCapture(e.pointerId);
+      const show = () => { const it = scLayout().items.find(z => z.m === m); if(it && it.media){ th.style.width = Math.round(it.media.w * SC_EDK) + 'px'; th.style.height = Math.round(it.media.h * SC_EDK) + 'px'; } lab.textContent = corner ? `size ${Math.round(+m.mw || 100)}%` : `height ${Math.round(+m.mh || 100)}%`; };
+      show();
+      let moved = false;
+      const mv = (ev) => { if(!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 3) return; moved = true;
+        if(corner){ const d = Math.max((ev.clientX - x0) / w0, (ev.clientY - y0) / h0); let v = Math.round(mw0 * (1 + d)); v = Math.max(15, Math.min(300, v));
+          const it = scLayout().items.find(z => z.m === m), cw = scVWin() - (SCL.side + SCL.av + SCL.gap) - SCL.side; if(it && it.media && it.media.w >= cw - 0.5 && v > (+m.mw || 100)) v = +m.mw || 100;   // already as wide as the column
+          m.mw = v === 100 ? undefined : v; }
+        else { let v = Math.round(mh0 * (1 + (ev.clientY - y0) / h0)); v = Math.max(20, Math.min(300, v)); m.mh = v === 100 ? undefined : v; }
+        SCD.lay = null; show(); scFit(); };
+      const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); wrap.classList.remove('sizing'); lab.hidden = true; if(moved){ scSaveSoon(); scRenderMsgs(); scFit(); } };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    }, true);
     // drag a row (anywhere but its text) to move it
     let D = null;
     box.addEventListener('pointerdown', (e) => { if(e.button !== 0 || e.target.closest('textarea, button, input, .sc-er-md, .sc-er-au, .sc-er-rx')) return; const r = e.target.closest('.sc-er'); if(!r) return; D = { r, x: e.clientX, y: e.clientY, on: false }; });
@@ -46316,7 +46343,7 @@
     const items = [];
     if(m.kind === 'audio'){ items.push(['✂', 'Cut the song', () => scAuDialog()], ['🎵', 'Song file, name & length', () => scMsgPop(m, x, y)]); }
     if(isVid) items.push(['🎬', 'Video: timing & look', () => scVidDialog(m)]);
-    if(m.kind === 'media') items.push(['▭', 'Size, shape & replace', () => scMsgPop(m, x, y)]);
+    if(m.kind === 'media') items.push(['▭', 'Size, shape & replace (or drag its corner in the list)', () => scMsgPop(m, x, y)]);
     items.push(['☺', 'Add a reaction', react], ['↩', 'Reply to…', () => scMsgPop(m, x, y, 'reply')], ['👤', 'Switch sender', () => { const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(p => p.id === m.who)); m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); }],
       ['⏱', 'Time & clock', () => scMsgPop(m, x, y, 'time')], ['✎', 'Everything about it', () => scMsgPop(m, x, y)], ['🗑', 'Delete', async () => { if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; c.msgs = c.msgs.filter(z => z !== m); scSaveSoon(); scRenderMsgs(); scFit(); }]);
     const ring = document.createElement('div'); ring.className = 'sc-ring';
@@ -46709,7 +46736,7 @@
           }
           { // (323) width and height sliders (height stretches the box; the picture is cropped to fit, never squashed)
             const sz = document.createElement('div'); sz.className = 'sc-msz';
-            sz.innerHTML = `<label title="Width">↔</label><input type="range" class="sc-mszw" min="20" max="100" step="1"><b class="sc-mszwv"></b><label title="Height">↕</label><input type="range" class="sc-mszh" min="30" max="250" step="1"><b class="sc-mszhv"></b><button type="button" class="sc-mszr" title="Back to the normal size">Reset</button>`;
+            sz.innerHTML = `<label title="Width">↔</label><input type="range" class="sc-mszw" min="15" max="300" step="1"><b class="sc-mszwv"></b><label title="Height">↕</label><input type="range" class="sc-mszh" min="30" max="250" step="1"><b class="sc-mszhv"></b><button type="button" class="sc-mszr" title="Back to the normal size">Reset</button>`;
             const mw = sz.querySelector('.sc-mszw'), mh = sz.querySelector('.sc-mszh'), upd = () => { mw.value = m.mw || 100; mh.value = m.mh || 100; sz.querySelector('.sc-mszwv').textContent = mw.value + '%'; sz.querySelector('.sc-mszhv').textContent = mh.value + '%'; };
             const go = () => { scSaveSoon(); SCD.t = Math.max(SCD.t, m.at + 0.6); scFit(); };
             mw.addEventListener('input', () => { m.mw = +mw.value === 100 ? undefined : +mw.value; upd(); go(); });
