@@ -3006,6 +3006,7 @@
   .sc-mf{display:flex;align-items:center;gap:6px;margin-top:6px;}
   .sc-mf .sc-rep{flex:1;min-width:0;max-width:none;height:26px;padding:0 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;text-overflow:ellipsis;}
   .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
+  .sc-auname{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;}
   .sc-mf .sc-ratio{flex:none;width:118px;height:26px;padding:0 6px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;cursor:pointer;} .sc-mf .sc-ratio.on{color:#ffd88a;background:rgba(255,200,90,.1);border-color:rgba(255,200,90,.35);} .sc-ratio option{background:#1e1f22;color:#dbdee1;}
   .sc-mf .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.38);}
   .sc-mf .sc-rc-add{flex:none;height:26px;}
@@ -25923,7 +25924,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 328;                 // ← goes up by one with every published version
+  const SD_BUILD = 329;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45269,7 +45270,7 @@
       if(rp){ it.rep = rp; it.hl = c.hlReplies !== false && c.people[0] && rp.who === c.people[0].id && m.who !== c.people[0].id; }
       const h0 = rp ? SCL.rep : 0; it.h0 = h0;
       let h = h0 + (head ? SCL.name * 1.6 : 0);
-      it.lines = m.text && m.kind !== 'audio' ? scWrap(ctx, m.text, cw) : [];
+      it.lines = m.text ? scWrap(ctx, m.text, cw) : [];   // (329) a song message can have text above its card too
       it.textY = h; h += it.lines.length * SCL.text * SCL.lh;
       if(m.kind === 'media'){
         const md = SCD.media.get(m.mediaId); let w = cw * 0.92, hh = w * 0.56;
@@ -45278,7 +45279,7 @@
         { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
         it.media = { y: h + (it.lines.length ? 14 : 8), w, h: hh }; h = it.media.y + hh;
       }
-      if(m.kind === 'audio'){ it.pill = { y: h + 12, w: Math.min(cw, 900), h: SCL.pillH }; h = it.pill.y + SCL.pillH; }
+      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: h + 16 * kk, w: Math.min(cw, 580 * kk), h: 92 * kk }; h = it.pill.y + it.pill.h; }   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
       const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
       if(rx.length){
@@ -45462,27 +45463,28 @@
         ctx.restore();
       }
       if(it.pill){
-        // the voice-file bubble: play/pause, name, size, time, progress
-        const px = cx, py = y + it.pill.y, pw = it.pill.w, ph = it.pill.h, playing = m === am && T >= aStart && T < aStart + adur;
-        const el = m === am ? Math.max(0, Math.min(adur, Math.floor((T - aStart) * 8) / 8)) : 0;   // (the bar steps 8× a second: smooth enough, far fewer frames)
-        ctx.fillStyle = '#5865f2'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
-        const r = ph * 0.3, ccx = px + ph * 0.5, ccy = py + ph / 2;
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ccx, ccy, r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#5865f2';
-        if(playing){ const bw = r * 0.22, bh = r * 0.9; ctx.fillRect(ccx - bw * 1.6, ccy - bh / 2, bw, bh); ctx.fillRect(ccx + bw * 0.6, ccy - bh / 2, bw, bh); }
-        else { ctx.beginPath(); ctx.moveTo(ccx - r * 0.3, ccy - r * 0.45); ctx.lineTo(ccx + r * 0.5, ccy); ctx.lineTo(ccx - r * 0.3, ccy + r * 0.45); ctx.closePath(); ctx.fill(); }
-        const tx = px + ph * 0.98, right = px + pw - ph * 0.42;
-        ctx.fillStyle = '#fff'; ctx.font = `600 ${ph * 0.2}px Inter, sans-serif`; ctx.textAlign = 'left';
-        let nm = (c.audio && c.audio.name) || 'audio.wav'; const maxN = right - tx - ph * 0.9; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== ((c.audio && c.audio.name) || 'audio.wav')) nm += '…';
-        ctx.fillText(nm, tx, py + ph * 0.34);
-        ctx.font = `500 ${ph * 0.17}px Inter, sans-serif`; ctx.fillStyle = 'rgba(255,255,255,.88)'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + ph * 0.56);
-        const tsec = playing || el > 0 ? el : adur, tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;
-        ctx.font = `600 ${ph * 0.19}px Inter, sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + ph * 0.48); ctx.textAlign = 'left';
-        const bx = tx, bw2 = right - tx, byy = py + ph * 0.76, frac = adur ? el / adur : 0;
+        // (329) the voice-file card, as the phone app shows it: dark and quiet until it plays, then blurple with a white
+        // pause button, the time counting down and a white bar with a knob filling along the bottom
+        const kk = SCL.text / 31, px = cx, py = y + it.pill.y, pw = it.pill.w, ph = it.pill.h, playing = m === am && T >= aStart && T < aStart + adur;
+        const el = playing ? Math.max(0, Math.min(adur, Math.floor((T - aStart) * 8) / 8)) : 0;   // (the bar steps 8× a second: smooth enough, far fewer frames)
+        ctx.fillStyle = playing ? '#4d59ef' : 'rgba(255,255,255,0.045)'; scRR(ctx, px, py, pw, ph, ph / 2); ctx.fill();
+        const r = 31 * kk, ccx = px + 15.5 * kk + r, ccy = py + ph / 2;
+        ctx.fillStyle = playing ? '#fff' : '#5865f2'; ctx.beginPath(); ctx.arc(ccx, ccy, r, 0, Math.PI * 2); ctx.fill();
+        if(playing){ ctx.fillStyle = '#4d59ef'; const bw = r * 0.2, bh = r * 0.66, g = r * 0.12; scRR(ctx, ccx - g - bw, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); scRR(ctx, ccx + g, ccy - bh / 2, bw, bh, bw * 0.3); ctx.fill(); }
+        else { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(ccx - r * 0.26, ccy - r * 0.38); ctx.lineTo(ccx + r * 0.42, ccy); ctx.lineTo(ccx - r * 0.26, ccy + r * 0.38); ctx.closePath(); ctx.lineJoin = 'round'; ctx.lineWidth = r * 0.1; ctx.strokeStyle = '#fff'; ctx.stroke(); ctx.fill(); }
+        const tx = px + 93 * kk, right = px + pw - 29 * kk, txtC = playing ? '#ffffff' : '#a2a1a5';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+        ctx.font = `500 ${19.4 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = txtC;
+        const full = (c.audio && c.audio.name) || 'audio.wav'; let nm = full; const maxN = right - tx - 60 * kk; while(nm.length > 4 && ctx.measureText(nm).width > maxN) nm = nm.slice(0, -2); if(nm !== full) nm += '…';
+        ctx.fillText(nm, tx, py + 27 * kk);
+        ctx.font = `500 ${16.2 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? 'rgba(255,255,255,.92)' : '#a2a1a5'; ctx.fillText((c.audio && c.audio.sizeLabel) || '', tx, py + 51 * kk);
+        const tsec = playing ? Math.max(0, Math.ceil(adur - el)) : Math.round(adur), tt = `${Math.floor(tsec / 60)}:${String(Math.floor(tsec % 60)).padStart(2, '0')}`;   // counts down while it plays
+        ctx.font = `500 ${18 * kk}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = playing ? '#fff' : '#b5b4b8'; ctx.textAlign = 'right'; ctx.fillText(tt, right, py + 53 * kk); ctx.textAlign = 'left';
+        const bx = tx, bw2 = Math.max(10, px + pw - 79 * kk - tx), bh2 = 7 * kk, byy = py + 71.4 * kk, frac = adur && playing ? el / adur : 0;
         dyn.push('au' + playing + tt + Math.round(bw2 * frac * u));
-        ctx.fillStyle = 'rgba(255,255,255,.28)'; scRR(ctx, bx, byy - 4, bw2, 8, 4); ctx.fill();
-        ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - 4, Math.max(8, bw2 * frac), 8, 4); ctx.fill(); }
-        ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = playing ? '#6d78f3' : '#4e4f57'; scRR(ctx, bx, byy - bh2 / 2, bw2, bh2, bh2 / 2); ctx.fill();
+        if(playing){ ctx.fillStyle = '#fff'; if(frac > 0){ scRR(ctx, bx, byy - bh2 / 2, Math.max(bh2, bw2 * frac), bh2, bh2 / 2); ctx.fill(); }
+          ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 7.75 * kk, 0, Math.PI * 2); ctx.fill(); }
       }
       if(it.react){
         const ph = it.react.ph, pad = ph * 0.22, es = ph * 0.69, gec = ph * 0.28, ry0 = y + it.react.y;
@@ -45998,12 +46000,13 @@
         c.msgs = c.msgs.filter(x => x !== m); scSaveSoon(); scRenderMsgs(); scFrame();
       });
       const body = r.querySelector('.sc-mb');
-      if(m.kind === 'audio'){ body.innerHTML = `<span class="sc-hint2">${c.audio ? '▶ ' + escapeHtml(c.audio.name) : 'No audio file yet: choose one under Audio.'}</span>`; }
+      if(m.kind === 'audio' && !c.audio){ body.innerHTML = `<span class="sc-hint2">No audio file yet: choose one under Audio.</span>`; }
       else {
-        const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' ? 'Text above it (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
+        const ta = document.createElement('textarea'); ta.rows = 1; ta.placeholder = m.kind === 'media' || m.kind === 'audio' ? 'Text above it (optional)' : 'Message'; ta.value = m.text || ''; ta.spellcheck = false;
         const grow = () => { if(!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = Math.max(36, ta.scrollHeight + 2) + 'px'; }; ta._grow = grow;   // (not while its tab is hidden: it would measure 0)
         ta.addEventListener('input', () => { m.text = ta.value; scSaveSoon(); grow(); scFit(); }); setTimeout(grow, 0);
         body.appendChild(ta);
+        if(m.kind === 'audio'){ const h2 = document.createElement('span'); h2.className = 'sc-hint2 sc-auname'; h2.textContent = '▶ ' + c.audio.name; body.appendChild(h2); }
         if(m.kind === 'media'){
           const md = SCD.media.get(m.mediaId), th = document.createElement('button'); th.type = 'button'; th.className = 'sc-thumb'; th.title = 'Replace';
           const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp));

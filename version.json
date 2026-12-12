@@ -1,6 +1,6 @@
 {
-  "build": 328,
+  "build": 329,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Keep the chat centered vertically, Top and Bottom margin sliders, and renders with video clips are about 4-5x faster."
+  "notes": "Saicord: the song card looks like the phone app (dark until it plays, then blurple with a white pause button, the time counting down and a bar with a knob), and song messages can have text above them."
 }
