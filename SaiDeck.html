@@ -3042,6 +3042,8 @@
   .sc-saved{font:500 12px Inter,sans-serif;color:#8e929c;margin-top:-4px;}
   .sc-fmt{flex:none;width:30px;height:30px;border-radius:8px;border:none;background:transparent;color:#b5bac1;font:700 15px Inter,serif;cursor:pointer;} .sc-fmt i{font-family:Georgia,serif;font-weight:700;} .sc-fmt:hover{background:#2e3038;color:#fff;}
   .sc-vh b{color:#c9cbd3;} .sc-vh i{color:#c9cbd3;}
+  .sc-cut{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} .sc-cut input{width:62px;padding:5px 6px;border-radius:7px;border:1px solid #33343c;background:#16171b;color:#fff;font:600 12px 'JetBrains Mono',monospace;} .sc-cut span{color:#8e929c;font:500 12px Inter,sans-serif;}
+  .sc-cut button{padding:5px 8px;border-radius:7px;border:1px solid #33343c;background:#22232a;color:#c9cbd3;font:600 11.5px Inter,sans-serif;cursor:pointer;} .sc-cut button:hover{border-color:#5865f2;color:#fff;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26026,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 357;                 // ← goes up by one with every published version
+  const SD_BUILD = 358;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45459,6 +45461,8 @@
     const am = scAudioMsg(); if(am && c.audio && c.audio.dur) L = Math.max(L, scAudioAt(am) + scAuLen() + 0.4);
     return L;
   }
+  // (358) the part of the chat that becomes the video: c.cutA … c.cutB seconds (the song's own cut is separate)
+  function scCut(){ const Lf = scLength(), c = SCD.chat; const a = Math.max(0, Math.min(Lf - 0.5, +c.cutA || 0)); const b = c.cutB != null && +c.cutB > 0 ? Math.max(a + 0.5, Math.min(Lf, +c.cutB)) : Lf; return [a, b, Lf]; }
   function scSorted(){ return SCD.chat.msgs.slice().sort((a, b) => (a.at || 0) - (b.at || 0)); }
   // ---------- layout (in 1080-wide units, scaled at draw time) ----------
   // (307) sizes taken from a phone screenshot at 1080 wide; Text size / Name size (per chat) scale the type
@@ -45607,10 +45611,24 @@
   const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
   const scVWin = () => Math.max(300, scVW() - 2 * scMH());
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scMH() > 0 && !SCD.noBars; };
+  // (358) the app's own icons, if they're in the SaiDeck folder's "Saicord icons" folder (cut from a phone screenshot; kept
+  // out of SaiDeck itself like the fonts). Boxes are where each sits in a 1284 × 2778 screenshot.
+  const SC_UIIC = { back: [50, 190, 75, 62], chevron: [486, 205, 30, 45], call: [890, 194, 62, 61], video: [1019, 199, 67, 51], search: [1151, 191, 64, 64], plus: [102, 2556, 66, 65], gift: [864, 2556, 66, 65], emoji: [988, 2553, 70, 71], mic: [1117, 2556, 64, 65] };
+  function scUiIcLoad(){
+    if(SCD.uiIcP) return SCD.uiIcP;
+    SCD.uiIcP = (async () => { const out = {}; try{ if(!projectFolderHandle) return out; let d = null;
+      for(const nm of ['Saicord icons', 'saicord-icons', 'Saicord Icons']){ try{ d = await projectFolderHandle.getDirectoryHandle(nm); break; }catch(e){} }
+      if(!d) return out;
+      for(const k of Object.keys(SC_UIIC)){ try{ const f = await (await d.getFileHandle(k + '.png')).getFile(); out[k] = await createImageBitmap(f); }catch(e){} }
+    }catch(e){} SCD.uiIc = out; if(Object.keys(out).length) setTimeout(() => { try{ scFrame(); }catch(e){} }, 0); return out; })();
+    return SCD.uiIcP;
+  }
   // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
   function scDrawChrome(ctx, VH, th, T){
     const c = SCD.chat; if(!c.uiTop && !c.uiBot) return;
     const VW = scVW(), other = c.people[1] || c.people[0] || { name: '?' }, f = scTF(), ic = '#abacb2';
+    if(!SCD.uiIcP) scUiIcLoad(); const UI = SCD.uiIc || {}, K = 1080 / 1284;
+    const icon = (n, dx, top) => { const b = SC_UIIC[n], im = UI[n]; if(!im) return false; const x = dx != null ? dx : b[0] * K * VW / 1080, y = top != null ? top + (b[1] - 2502) * K : b[1] * K; ctx.drawImage(im, x, y, b[2] * K, b[3] * K); return true; };   // (358)
     const font = (w, px) => `${w} ${px}px ${f.fam}, Inter, "Segoe UI", sans-serif`;
     ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     if(c.uiTop){
@@ -45625,7 +45643,7 @@
       { const bx = 918, by = 46, bw = 62, bh = 30; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.beginPath(); ctx.roundRect(bx + bw + 3, by + 10, 4, 10, 2); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, bw - 6, bh - 6, 6.5); ctx.fill(); }
       // back arrow
       ctx.strokeStyle = ic; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(52, 188.5); ctx.lineTo(91, 188.5); ctx.moveTo(67, 172); ctx.lineTo(50.5, 188.5); ctx.lineTo(67, 205); ctx.stroke();
+      if(!icon('back')){ ctx.beginPath(); ctx.moveTo(52, 188.5); ctx.lineTo(91, 188.5); ctx.moveTo(67, 172); ctx.lineTo(50.5, 188.5); ctx.lineTo(67, 205); ctx.stroke(); }
       // the other person's picture with a status ring, then the name and a chevron
       const ax = 181.3, ay = 188.8, ar = 40, bmp = scPic(other);
       ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
@@ -45634,31 +45652,31 @@
       ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 13.5, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#80848e'; ctx.beginPath(); ctx.arc(208.6, 217, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 3.6, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fbfbfb'; ctx.font = font(700, 37.9 * (f.gg ? 1 : 0.97)); const nw = ctx.measureText(other.name || '?').width; ctx.fillText(other.name || '?', 254.9, 201.5);
-      ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke();
+      ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; if(!icon('chevron', chx - 7 * K)){ ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke(); }
       // call, video call, search
       ctx.fillStyle = ic; ctx.strokeStyle = ic;
-      { const x = 774.2, y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
+      if(!icon('call')){ const x = 774.2, y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(-4, -14, 5.5, 4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 18, 5.5, 4, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         ctx.lineWidth = 3.4; for(const r of [9, 16]){ ctx.beginPath(); ctx.arc(x + 4, y - 4, r, -Math.PI / 2, 0); ctx.stroke(); } }
-      { const x = 885.3, y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
-      { const x = 995, y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
+      if(!icon('video')){ const x = 885.3, y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
+      if(!icon('search')){ const x = 995, y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
     }
     if(c.uiBot){
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
       ctx.fillStyle = th.bg; ctx.fillRect(0, top - 22, VW, VH - top + 22);
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke();
+      ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
       ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = 'Message @' + (other.name || '');
       const maxW = VW * 0.62; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
       ctx.fillText(ph, 174.1, top + 85);
       ctx.fillStyle = ic;
-      { const x = VW * 754.5 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
+      if(!icon('gift', null, top)){ const x = VW * 754.5 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
         ctx.fillStyle = '#242429'; ctx.fillRect(x - 2.5, y - 13, 5, 33); ctx.fillStyle = ic;
         ctx.lineWidth = 4; ctx.strokeStyle = ic; ctx.beginPath(); ctx.ellipse(x - 8, y - 18, 7.5, 5, 0.35, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x + 8, y - 18, 7.5, 5, -0.35, 0, Math.PI * 2); ctx.stroke(); }
-      { const x = VW * 860.5 / 1080, y = cy; ctx.beginPath(); ctx.arc(x, y, 22.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#242429';
+      if(!icon('emoji', null, top)){ const x = VW * 860.5 / 1080, y = cy; ctx.beginPath(); ctx.arc(x, y, 22.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#242429';
         ctx.beginPath(); ctx.ellipse(x - 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.quadraticCurveTo(x, y + 16, x + 11, y + 5); ctx.quadraticCurveTo(x, y + 9, x - 11, y + 5); ctx.fill(); ctx.fillStyle = ic; }
-      { const x = VW * 966.4 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
+      if(!icon('mic', null, top)){ const x = VW * 966.4 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
     }
     ctx.restore();
   }
@@ -46194,6 +46212,7 @@
   }
   function scEdit(c){
     try{ if(SCD.playing) scStop(); }catch(e){} if(SCD.audio){ try{ SCD.audio.pause(); SCD.audio.src = ''; }catch(e){} SCD.audio = null; }   // (355) never leave the old song playing when the editor is rebuilt
+    if(!(SCD.uiIc && Object.keys(SCD.uiIc).length)) SCD.uiIcP = null;   // (358) look for the icons again (the folder may be connected now)
     SCD.chat = scMigrate(c); SCD.t = 0; SCD.ver++; SCD.lay = null; SCD.pics.clear();
     for(const m of SCD.media.values()){ if(m.v){ m.v.pause(); URL.revokeObjectURL(m.v.src); } }
     SCD.media.clear(); scLoadFonts();
@@ -46210,6 +46229,7 @@
             <div hidden><span class="sc-wcus"><input type="number" class="sc-w"></span><input type="range" class="sc-wsl" min="480" max="2160" step="2"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
             <div class="sc-f sc-hrow"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height"><span class="sc-hslv sc-val"></span></div>
+            <div class="sc-f sc-cutf" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video part</label><div class="sc-cut"><input type="number" class="sc-cuta" min="0" step="0.1"><span>to</span><input type="number" class="sc-cutb" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="a" title="Start at the playhead">⇤ here</button><button type="button" class="sc-cutset" data-w="b" title="End at the playhead">here ⇥</button><button type="button" class="sc-cutfull" title="The whole chat">Full</button></div></div>
             <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div>
           </div>
           <div class="sc-card2"><h4>Layout</h4>
@@ -46311,6 +46331,11 @@
       { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
         q('.sc-ttup').addEventListener('click', () => scTTLineUp());
         const off = q('.sc-ttoff'); off.hidden = !(c.ttPrev || c.ttGuide || c.msgs.some(m => m.band)); off.addEventListener('click', () => scTTOff()); }
+      { const ia = q('.sc-cuta'), ib = q('.sc-cutb'), show = () => { const [a, b, Lf] = scCut(); ia.value = a.toFixed(1); ib.value = b.toFixed(1); ia.max = ib.max = Lf.toFixed(1); };   // (358)
+        const set = (k, v) => { if(v == null){ delete c.cutA; delete c.cutB; } else c[k] = Math.max(0, Math.round(v * 10) / 10); const [a, b, Lf] = scCut(); if(!a) delete c.cutA; if(b >= Lf - 0.05) delete c.cutB; scSaveSoon(); show(); scFrame(); };
+        ia.addEventListener('change', () => set('cutA', +ia.value)); ib.addEventListener('change', () => set('cutB', +ib.value));
+        el.querySelectorAll('.sc-cutset').forEach(b => b.addEventListener('click', () => set(b.dataset.w === 'a' ? 'cutA' : 'cutB', SCD.t)));
+        q('.sc-cutfull').addEventListener('click', () => set(null)); show(); SCD.cutShow = show; }
       for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (357)
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
@@ -46702,7 +46727,7 @@
     scDraw(ctx, SCD.t, cv.width, cv.height);
     const L = scLength();
     SCD.el.querySelector('.sc-scrub').value = String(Math.round(SCD.t / L * 1000));
-    SCD.el.querySelector('.sc-time').textContent = `${fmtTime(SCD.t)} / ${fmtTime(L)}`;
+    { const [cA, cB] = scCut(); SCD.el.querySelector('.sc-time').textContent = `${fmtTime(SCD.t)} / ${fmtTime(L)}` + (cA > 0 || cB < L - 0.05 ? ` · video ${fmtTime(cA)}–${fmtTime(cB)}` : ''); }
     // the message on screen right now gets a highlight in the list
     let cur = null; for(const m of scSorted()) if(scAt(m) <= SCD.t) cur = m.id;
     SCD.el.querySelectorAll('.sc-msg').forEach(r => r.classList.toggle('now', r.dataset.id === cur));
@@ -46711,7 +46736,7 @@
   // ---------- preview playback ----------
   function scToggle(){ if(SCD.playing) scStop(); else scPlay(); }
   function scPlay(){
-    if(!SCD.chat) return; const L = scLength(); if(SCD.t >= L - 0.05) SCD.t = 0;
+    if(!SCD.chat) return; const [cA, L] = scCut(); if(SCD.t >= L - 0.05 || SCD.t < cA) SCD.t = cA;   // (358) plays the cut part
     SCD.playing = true; SCD.el.querySelector('.sc-play').innerHTML = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
     const t0 = performance.now() - SCD.t * 1000; let lastT = SCD.t - 0.001;
     try{ const ac = SCD.actx || (SCD.actx = new (window.AudioContext || window.webkitAudioContext)()); if(ac.state === 'suspended') ac.resume(); }catch(e){}
@@ -47216,7 +47241,8 @@
     await scGGLoad(); await scFontsReady(c.people);
     for(const m of c.msgs) if(m.mediaId) await scLoadMedia(m.mediaId);   // (their sizes set the auto height)
     await scPicsReady(); SCD.lay = null;
-    const [W, H] = scDims(), fps = c.fps || 30, L = scLength(), totalFrames = Math.max(1, Math.round(L * fps)), SR = 48000;
+    if(c.uiTop || c.uiBot) try{ await scUiIcLoad(); }catch(e){}   // (358)
+    const [W, H] = scDims(), fps = c.fps || 30, [cutA, cutB, Lf] = scCut(), L = cutB - cutA, totalFrames = Math.max(1, Math.round(L * fps)), SR = 48000;
     renderOverlay.style.zIndex = '2147482000';
     const st = renderState = { active: true, cancelled: false, offline: true, rangeStart: 0, rangeEnd: L, customRange: false, mimeType: 'video/mp4', ext: 'mp4', fileName: c.name || 'Saicord chat' };
     let videoEncoder = null, audioEncoder = null, failure = null;
@@ -47235,14 +47261,14 @@
       const asMov = aud.kind === 'pcm';
       // the sound: silence, with the song from when its message plays
       renderStatusText.textContent = SCD.abuf && SCD.abuf.size ? 'Mixing the audio…' : 'Reading the song…';
-      const oc = new OfflineAudioContext(2, Math.ceil(L * SR), SR), am = scAudioMsg();
+      const oc = new OfflineAudioContext(2, Math.ceil(Lf * SR), SR), am = scAudioMsg();
       if(c.audio && am){ const buf = await scABuf(c.audio.mediaId); if(buf){ const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am), scAuFrom(), scAuLen()); } }
       for(const m of c.msgs){   // (340) video messages with their sound on
         if(m.kind !== 'media' || !m.vsnd) continue; const md = SCD.media.get(m.mediaId); if(!md || md.kind !== 'video') continue;
         try{ const vb = await scABuf(md.id); if(!vb) continue; const W = scVidWin(m, md);
           const tA = scVidSync(m) ? scAudioAt(scAudioMsg()) : scAt(m), t1 = Math.max(scAt(m), tA + W.lo - W.st, 0), off = Math.max(W.lo, W.st + (t1 - tA));
           if(t1 < L && off < W.hi){ const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = vb; g.gain.value = m.vvol == null ? 1 : +m.vvol; src.connect(g); g.connect(oc.destination);
-            if(m.vend !== 'hold'){ src.loop = true; src.loopStart = W.lo; src.loopEnd = W.hi; src.start(t1, off); src.stop(L); } else src.start(t1, off, W.hi - off); }
+            if(m.vend !== 'hold'){ src.loop = true; src.loopStart = W.lo; src.loopEnd = W.hi; src.start(t1, off); src.stop(Lf); } else src.start(t1, off, W.hi - off); }
         }catch(e){ console.warn('saicord: no sound in that video', e); }
       }
       if(!scInstant()) for(const m of c.msgs){ if((m.at || 0) < L - 0.1) scSfx(oc, oc.destination, Math.max(0, m.at || 0), scSfxVol(), scSfxKind(m), m.id); }   // (313) the arrival pops
@@ -47250,14 +47276,14 @@
       if(st.cancelled) throw new Error('cancelled');
       renderStatusText.textContent = 'Getting the sound and videos ready…';
       const videoSamples = [], audioSamples = []; let videoDesc = null, audioDesc = null, pcmChunks = null;
-      const c0 = mixed.getChannelData(0), c1 = mixed.getChannelData(1);
+      const i0 = Math.round(cutA * SR), i1 = Math.min(mixed.length, i0 + Math.round(L * SR)), c0 = mixed.getChannelData(0).subarray(i0, i1), c1 = mixed.getChannelData(1).subarray(i0, i1), nA = c0.length;   // (358) only the cut part
       if(asMov){
         pcmChunks = []; const BL = 4800;
-        for(let i = 0; i < mixed.length; i += BL){ const n = Math.min(BL, mixed.length - i), dv = new DataView(new ArrayBuffer(n * 4)); for(let k = 0; k < n; k++){ const l = Math.max(-1, Math.min(1, c0[i + k])), r = Math.max(-1, Math.min(1, c1[i + k])); dv.setInt16(k * 4, l < 0 ? l * 32768 : l * 32767, true); dv.setInt16(k * 4 + 2, r < 0 ? r * 32768 : r * 32767, true); } pcmChunks.push({ data: new Uint8Array(dv.buffer), ptsUs: Math.round(i * 1e6 / SR), frames: n }); }
+        for(let i = 0; i < nA; i += BL){ const n = Math.min(BL, nA - i), dv = new DataView(new ArrayBuffer(n * 4)); for(let k = 0; k < n; k++){ const l = Math.max(-1, Math.min(1, c0[i + k])), r = Math.max(-1, Math.min(1, c1[i + k])); dv.setInt16(k * 4, l < 0 ? l * 32768 : l * 32767, true); dv.setInt16(k * 4 + 2, r < 0 ? r * 32768 : r * 32767, true); } pcmChunks.push({ data: new Uint8Array(dv.buffer), ptsUs: Math.round(i * 1e6 / SR), frames: n }); }
       } else {
         audioEncoder = new AudioEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); audioSamples.push({ data: d, ptsUs: chunk.timestamp, durUs: chunk.duration || 0, key: true }); if(!audioDesc && meta && meta.decoderConfig && meta.decoderConfig.description) audioDesc = descBytes(meta.decoderConfig.description); }, error: (e) => { failure = e; } });
         audioEncoder.configure(aud.config);
-        for(let i = 0; i < mixed.length; i += 4800){ const n = Math.min(4800, mixed.length - i), data = new Float32Array(n * 2); data.set(c0.subarray(i, i + n), 0); data.set(c1.subarray(i, i + n), n); const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / SR), data }); audioEncoder.encode(ad); ad.close(); }
+        for(let i = 0; i < nA; i += 4800){ const n = Math.min(4800, nA - i), data = new Float32Array(n * 2); data.set(c0.subarray(i, i + n), 0); data.set(c1.subarray(i, i + n), n); const ad = new AudioData({ format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(i * 1e6 / SR), data }); audioEncoder.encode(ad); ad.close(); }
         await audioEncoder.flush(); if(failure) throw failure;
       }
       videoEncoder = new VideoEncoder({ output: (chunk, meta) => { const d = new Uint8Array(chunk.byteLength); chunk.copyTo(d); videoSamples.push({ data: d, ptsUs: chunk.timestamp, key: chunk.type === 'key' }); if(!videoDesc && meta && meta.decoderConfig && meta.decoderConfig.description) videoDesc = descBytes(meta.decoderConfig.description); }, error: (e) => { failure = e; } });
@@ -47278,7 +47304,7 @@
       let lastKey = null, lastKeyFrameT = -1e9, encoded = 0;
       for(let n = 0; n < totalFrames; n++){
         if(st.cancelled) throw new Error('cancelled'); if(failure) throw failure;
-        const T = n / fps;
+        const T = cutA + n / fps;   // (358)
         for(const m of sorted){ if(m.kind !== 'media' || scAt(m) > T) continue; const md = SCD.media.get(m.mediaId); if(!md || md.kind !== 'video') continue;
           const tt = scVidClip(m, md, T).t;   // (340) its Start / Length / loop-or-freeze / song timing
           if(md.fs && !md.fs.failed){ const f = await md.fs.frameAt(tt); if(f){ md.xf = f; continue; } }

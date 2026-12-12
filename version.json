@@ -1,6 +1,6 @@
 {
-  "build": 357,
+  "build": 358,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Settings › Layout has 'Show the top bar' (phone status bar, the other person's picture and name, call/video/search) and 'Show the message box' (Message @name), drawn like the phone app."
+  "notes": "Saicord: cut the video to just part of the chat (Settings › Video part, separate from the song's cut); the top bar and message box use the app's own icons when they're in your SaiDeck folder's 'Saicord icons' folder."
 }
