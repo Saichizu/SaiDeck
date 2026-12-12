@@ -2957,7 +2957,7 @@
   .sc-card2 h4{margin:0 0 12px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
   .sc-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;} .sc-f > label{width:84px;flex-shrink:0;color:#a3a6b1;font-weight:600;}
   .sc-fixed{font:600 12.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-unit{color:var(--sc-dim);} .sc-h{width:84px;} .sc-h:disabled{opacity:.55;}
-  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0f1014;border:1px solid var(--sc-line);}
   .sc-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:700 12px 'Inter',sans-serif;color:var(--sc-dim);} .sc-seg button:hover{color:#fff;}
   .sc-seg button.on{background:var(--sc-acc);color:#fff;} .sc-seg i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.3);}
@@ -25923,7 +25923,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 327;                 // ← goes up by one with every published version
+  const SD_BUILD = 328;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45153,7 +45153,7 @@
     if(!m || !m.ready) return null;
     if(m.kind === 'img') return m.bmp;
     if(m.kind === 'anim'){ const t = ((x % m.total) + m.total) % m.total; let lo = 0, hi = m.frames.length - 1; while(lo < hi){ const mid = (lo + hi + 1) >> 1; if(m.frames[mid].t0 <= t) lo = mid; else hi = mid - 1; } return m.frames[lo].bmp; }
-    if(m.kind === 'video') return m.v;
+    if(m.kind === 'video') return m.xf || m.v;   // (328) m.xf: the decoded frame while rendering
     return null;
   }
   async function scSeekVideo(m, x, exact){
@@ -45256,11 +45256,11 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length;
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop();
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
-    let y = SCL.top, prev = null;
+    let y = scMTop(), prev = null;
     ctx.save(); ctx.font = `500 ${SCL.text}px Inter, "Segoe UI", sans-serif`;
     for(const m of scSorted()){
       const rp = scReplyOf(m);
@@ -45298,7 +45298,9 @@
   // the video's size: (307) 1080 wide by default, or the chat's own width (the layout scales with it, so it looks the
   // same, just sharper or lighter); tall enough for the whole chat (auto) or a set height
   const scW = () => { const w = Math.round(+(SCD.chat && SCD.chat.w) || 1080); const v = Math.max(480, Math.min(2160, w)); return v + (v & 1); };
-  const scBottomPad = () => SCD.chat.typing ? 150 : 80;
+  const scMTop = () => { const v = SCD.chat && SCD.chat.mTop; return v == null ? SCL0.top : Math.max(0, Math.min(1200, +v)); };   // (328) top / bottom margins
+  const scMBot = () => { const v = SCD.chat && SCD.chat.mBot; return v == null ? 80 : Math.max(0, Math.min(1200, +v)); };
+  const scBottomPad = () => scMBot() + (SCD.chat.typing ? 70 : 0);
   function scDims(){
     const c = SCD.chat, z = Math.max(0.4, Math.min(2.5, c.zoom || 1)), W = scW();
     let H = c.hMode === 'manual' ? (+c.h || Math.round(1920 * W / 1080)) : Math.ceil((scLayout().end + scBottomPad()) * z * W / 1080);
@@ -45382,7 +45384,16 @@
     const shown = lay.items.filter(it => scAt(it.m) <= T);
     const bottomPad = scBottomPad(), dyn = [];   // dyn: what moves in this frame (the render skips frames where nothing does)
     // scroll so the newest message stays in view, gliding over 0.3 s each time it moves
-    const target = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
+    const target0 = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
+    // (328) "Keep centered": while the messages so far fit between the margins, the block sits in the middle; once it's taller, it scrolls as usual
+    const vC = !!c.vCenter, mT = scMTop();
+    const target = (k) => {
+      if(!vC) return target0(k);
+      if(k < 0) k = Math.min(0, lay.items.length - 1); if(k < 0) return 0;
+      const y0 = lay.items[0].y, y1 = lay.items[k].y + lay.items[k].h, room = VH - bottomPad - mT;
+      if(y1 - y0 > room) return target0(k);
+      return (y0 + y1) / 2 - (mT + (VH - bottomPad)) / 2;
+    };
     let k = -1; for(let i = 0; i < lay.items.length; i++) if(scAt(lay.items[i].m) <= T) k = i;
     let scroll = target(k);
     if(k >= 0){
@@ -45445,7 +45456,7 @@
         if(md && md.kind === 'anim') dyn.push('g' + m.id + ':' + md.frames.indexOf(md.frames.find(fr => fr.bmp === f))); else if(md && md.kind === 'video') dyn.push('v' + m.id + ':' + T.toFixed(3));
         ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, 18); ctx.clip();
         if(f){ try{
-          const fw = f.videoWidth || f.width, fh = f.videoHeight || f.height, ar = it.media.w / it.media.h;
+          const fw = f.videoWidth || f.displayWidth || f.width, fh = f.videoHeight || f.displayHeight || f.height, ar = it.media.w / it.media.h;
           let sw = fw, sh = fh; if(fw / fh > ar) sw = fh * ar; else sh = fw / ar;   // (322) cover: crop the middle to the box's shape
           ctx.drawImage(f, (fw - sw) / 2, (fh - sh) / 2, sw, sh, cx, my, it.media.w, it.media.h); }catch(e){} } else { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(cx, my, it.media.w, it.media.h); }
         ctx.restore();
@@ -45511,7 +45522,7 @@
       const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, yb = VH - 62, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, yb = vC && lastIt ? Math.min(VH - 62, lastIt.y + lastIt.h - scroll + 74) : VH - 62, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
@@ -45585,6 +45596,9 @@
             <div class="sc-f"><label></label><input type="range" class="sc-wsl" min="480" max="2160" step="2" title="Drag to set the width"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
             <div class="sc-f"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height (switches to Manual)"><span class="sc-hslv"></span></div>
+            <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
+            <div class="sc-f" title="Space above the first message"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv"></span></div>
+            <div class="sc-f" title="Space below the newest message"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v"></span></div>
             <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv"></span></div>
             <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv"></span></div>
             <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv"></span></div>
@@ -45657,6 +45671,15 @@
     segs('.sc-theme', c.theme, (v) => { c.theme = v; scSaveSoon(); scFrame(); });
     const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); scFrame(); } });
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
+    { // (328) centering and margins
+      const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
+      for(const [cls, key, get] of [['mt', 'mTop', scMTop], ['mb2', 'mBot', scMBot]]){
+        const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'), upd = () => { vv.textContent = Math.round(get()) + ''; };
+        sl.value = get(); upd();
+        sl.addEventListener('input', () => { c[key] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
+        sl.addEventListener('dblclick', () => { delete c[key]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
+      }
+    }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
     { const sl = q('.sc-sfx'), vv = q('.sc-sfxv'), upd = () => { vv.textContent = sl.value === '0' ? 'off' : sl.value + '%'; };
       sl.value = Math.round(scSfxVol() * 100); upd();
@@ -45731,7 +45754,7 @@
     const key = SCD.ver + ':' + cssW + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom;
     if(SCD.edKey === key) return; SCD.edKey = key;
     const lay = scLayout(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cssW * dpr), u = W / scVW();
-    const H = Math.max(8, Math.min(30000, Math.ceil((lay.end + 80) * u)));   // (312) = the bottom pad, so it isn't scrolled at all
+    const H = Math.max(8, Math.min(30000, Math.ceil((lay.end + scBottomPad()) * u)));   // (312) = the bottom pad, so it isn't scrolled at all
     cv.width = W; cv.height = H; cv.style.width = cssW + 'px'; cv.style.height = Math.round(H / dpr) + 'px';
     const typ = SCD.chat.typing; SCD.chat.typing = false;
     try{ scDraw(cv.getContext('2d'), 1e9, W, H); } finally { SCD.chat.typing = typ; }
@@ -46254,12 +46277,25 @@
       videoEncoder.configure(vid.config);
       // (284) small files: a chat is still most of the time, so a frame is only encoded when something on it
       // changed (the one before just lasts longer), and full key frames come every 10 s instead of every 2 s
+      // (328) video clips are decoded frame by frame (the same fast decoder the main SaiDeck render uses) instead of
+      // seeking a <video> element and waiting for it every frame, which was most of the time a Saicord render took
+      const vids = [...new Set(c.msgs.filter(m => m.kind === 'media').map(m => SCD.media.get(m.mediaId)).filter(md => md && md.kind === 'video' && md.ready))];
+      for(const md of vids){
+        try{ const rec = await scMediaGet(md.id); if(!rec) continue;
+          const fs = await createMp4FrameSource(rec.blob);
+          if(fs && !fs.rotation){ const f0 = await fs.frameAt(0); if(f0 && !fs.failed) md.fs = fs; else fs.close(); } else if(fs) fs.close();
+        }catch(e){ console.warn('saicord: fast video decode not available', e); }
+      }
       const ctx = renderCanvas.getContext('2d'), t0 = performance.now(), sorted = scSorted();
       let lastKey = null, lastKeyFrameT = -1e9, encoded = 0;
       for(let n = 0; n < totalFrames; n++){
         if(st.cancelled) throw new Error('cancelled'); if(failure) throw failure;
         const T = n / fps;
-        for(const m of sorted){ if(m.kind !== 'media' || scAt(m) > T) continue; const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video') await scSeekVideo(md, T - scAt(m), true); }
+        for(const m of sorted){ if(m.kind !== 'media' || scAt(m) > T) continue; const md = SCD.media.get(m.mediaId); if(!md || md.kind !== 'video') continue;
+          const x = T - scAt(m), tt = ((x % md.dur) + md.dur) % md.dur;
+          if(md.fs && !md.fs.failed){ const f = await md.fs.frameAt(tt); if(f){ md.xf = f; continue; } }
+          md.xf = null; if(md.fs){ md.fs.close(); md.fs = null; }
+          await scSeekVideo(md, x, true); }
         const key = scDraw(ctx, T, W, H);
         if(key === lastKey && n !== totalFrames - 1){ if(n % 15 === 0) await yieldToUI(); continue; }
         lastKey = key;
@@ -46289,6 +46325,7 @@
       toast(cancelled ? 'Render cancelled.' : "The render failed in this browser — please try a recent Chrome or Edge.", cancelled ? 2000 : 5000);
     }finally{
       SCD.rendering = false;
+      for(const md of SCD.media.values()){ if(md.fs){ try{ md.fs.close(); }catch(e){} md.fs = null; } md.xf = null; }
       try{ if(videoEncoder && videoEncoder.state !== 'closed') videoEncoder.close(); }catch(e){}
       try{ if(audioEncoder && audioEncoder.state !== 'closed') audioEncoder.close(); }catch(e){}
       scFit();

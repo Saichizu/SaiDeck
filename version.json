@@ -1,6 +1,6 @@
 {
-  "build": 327,
+  "build": 328,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the 'is typing' dots move smoothly (they were stepping 8 times a second)."
+  "notes": "Saicord: Keep the chat centered vertically, Top and Bottom margin sliders, and renders with video clips are about 4-5x faster."
 }
