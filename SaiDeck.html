@@ -2957,7 +2957,7 @@
   .sc-card2 h4{margin:0 0 12px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
   .sc-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;} .sc-f > label{width:84px;flex-shrink:0;color:#a3a6b1;font-weight:600;}
   .sc-fixed{font:600 12.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-unit{color:var(--sc-dim);} .sc-h{width:84px;} .sc-h:disabled{opacity:.55;}
-  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2, .sc-mside{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v, .sc-msidev{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0f1014;border:1px solid var(--sc-line);}
   .sc-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:700 12px 'Inter',sans-serif;color:var(--sc-dim);} .sc-seg button:hover{color:#fff;}
   .sc-seg button.on{background:var(--sc-acc);color:#fff;} .sc-seg i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.3);}
@@ -26016,7 +26016,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 349;                 // ← goes up by one with every published version
+  const SD_BUILD = 350;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45431,10 +45431,10 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scMH() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
-    const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
+    const c = SCD.chat, VW = scVWin(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
     let y = scMTop(), prev = null;
     ctx.save(); ctx.font = scTextFont();   // (330) regular weight, like the app
     for(const m of scSorted()){
@@ -45478,6 +45478,9 @@
   const scW = () => { const w = Math.round(+(SCD.chat && SCD.chat.w) || 1080); const v = Math.max(480, Math.min(2160, w)); return v + (v & 1); };
   const scMTop = () => { const v = SCD.chat && SCD.chat.mTop; return v == null ? SCL0.top : Math.max(0, Math.min(1200, +v)); };   // (328) top / bottom margins
   const scMBot = () => { const v = SCD.chat && SCD.chat.mBot; return v == null ? 80 : Math.max(0, Math.min(1200, +v)); };
+  const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
+  const scVWin = () => Math.max(300, scVW() - 2 * scMH());
+  const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scMH() > 0 && !SCD.noBars; };
   const scBottomPad = () => scMBot() + (SCD.chat.typing ? 70 : 0);
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null) && !SCD.noBars; };
@@ -45741,6 +45744,7 @@
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
     ctx.scale(u, u);
+    const mH = scMH(); ctx.save(); if(mH > 0){ ctx.beginPath(); ctx.rect(mH, 0, scVWin(), 1e6); ctx.clip(); ctx.translate(mH, 0); }   // (350) left / right margins
     const VH = H / u, lay = scLayout(ctx), byId = new Map(c.people.map(p => [p.id, p]));
     const shown = lay.items.filter(it => scAt(it.m) <= T);
     const bottomPad = scBottomPad(), dyn = [];   // dyn: what moves in this frame (the render skips frames where nothing does)
@@ -45777,7 +45781,7 @@
       ctx.globalAlpha = p;
       const who = byId.get(m.who) || { name: '?', color: '#f2f3f5' }, cx = lay.cx, y0 = y + (it.h0 || 0);
       // (307) a reply to you: the soft gold band with its bar on the left
-      if(it.hl){ ctx.fillStyle = 'rgba(240,178,50,.085)'; ctx.fillRect(0, y - 14, scVW(), it.h + 26); ctx.fillStyle = '#f0b232'; ctx.fillRect(0, y - 14, 5, it.h + 26); }
+      if(it.hl){ ctx.fillStyle = 'rgba(240,178,50,.085)'; ctx.fillRect(0, y - 14, scVWin(), it.h + 26); ctx.fillStyle = '#f0b232'; ctx.fillRect(0, y - 14, 5, it.h + 26); }
       // (307) the message it replies to: a curved line from the picture, a small picture, @name, tag, one line of what they said
       if(it.rep){
         const rm = it.rep, rw = byId.get(rm.who) || { name: '?', color: '#f2f3f5' }, ry = y + SCL.rep * 0.4, axc = SCL.side + SCL.av / 2, R = 16;
@@ -45794,7 +45798,7 @@
         let q = rm.kind === 'audio' ? ((c.audio && c.audio.name) || 'audio') : (rm.text || '').replace(/\s+/g, ' ').trim();
         const italic = !q && rm.kind === 'media'; if(italic) q = 'Click to see attachment';
         ctx.font = `${italic ? 'italic ' : ''}500 ${SCL.repText}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#b5bac1';
-        const maxW = scVW() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
+        const maxW = scVWin() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
       }
       if(it.head){
         // the round picture, the name, the clock
@@ -45933,7 +45937,7 @@
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
-            ctx.fillStyle = g; ctx.fillRect(0, yb - 78, scVW(), 32); ctx.fillStyle = th.bg; ctx.fillRect(0, yb - 46, scVW(), VH - yb + 46); }
+            ctx.fillStyle = g; ctx.fillRect(0, yb - 78, scVWin(), 32); ctx.fillStyle = th.bg; ctx.fillRect(0, yb - 46, scVWin(), VH - yb + 46); }
           // (327) every frame, with a soft wave (it used to step 8 times a second, which looked choppy)
           dyn.push('ty' + nx.m.id + ':' + T.toFixed(3) + ':' + a.toFixed(2));
           for(let i = 0; i < 3; i++){ const w = (1 - Math.cos(T * 2 * Math.PI / 1.25 - i * 0.75)) / 2, ph = w * w * (3 - 2 * w);
@@ -45944,6 +45948,8 @@
           ctx.globalAlpha = 1;
         } }
     }
+    ctx.restore();   // (350) back out of the side margins
+    if(scMBlackH()){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, mH, VH); ctx.fillRect(scVW() - mH, 0, mH, VH); }
     if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
@@ -46009,9 +46015,10 @@
           </div>
           <div class="sc-card2"><h4>Layout</h4>
             <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
-            <div class="sc-f" title="Space above the first message (double-click to reset)"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
-            <div class="sc-f" title="Space below the newest message (double-click to reset)"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v sc-val"></span></div>
-            <div class="sc-sws"><label class="sc-sw" title="Once you change a margin, the space outside it (above the top margin and below the bottom margin) is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black outside the margins</label></div>
+            <div class="sc-f" title="Space above the first message and below the newest one (double-click to reset)"><label>Top &amp; bottom margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
+            <div class="sc-sws"><label class="sc-sw" title="Once you change the top &amp; bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
+            <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
+            <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
             <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv sc-val"></span></div>
           </div>
           <div class="sc-card2"><h4>Text</h4>
@@ -46091,12 +46098,13 @@
     { const mb = q('.sc-mblk'); mb.checked = c.mBlack !== false; mb.addEventListener('change', () => { c.mBlack = mb.checked ? undefined : false; scSaveSoon(); scFrame(); }); }   // (344)
     { // (328) centering and margins
       const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
-      for(const [cls, key, get] of [['mt', 'mTop', scMTop], ['mb2', 'mBot', scMBot]]){
+      for(const [cls, keys, get] of [['mt', ['mTop', 'mBot'], scMTop], ['mside', ['mSide'], scMH]]){   // (350) one slider for top & bottom, one for the sides
         const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'), upd = () => { vv.textContent = Math.round(get()) + ''; };
         sl.value = get(); upd();
-        sl.addEventListener('input', () => { c[key] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
-        sl.addEventListener('dblclick', () => { delete c[key]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
+        sl.addEventListener('input', () => { for(const k of keys) c[k] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
+        sl.addEventListener('dblclick', () => { for(const k of keys) delete c[k]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
       }
+      const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
     { const sl = q('.sc-sfx'), vv = q('.sc-sfxv'), upd = () => { vv.textContent = sl.value === '0' ? 'off' : sl.value + '%'; };

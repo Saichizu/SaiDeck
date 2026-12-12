@@ -1,6 +1,6 @@
 {
-  "build": 349,
+  "build": 350,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the editing panel is a typing-friendly list (type straight into any message, thumbnails for pictures and videos, a song card, reaction chips, times on the left, drag to move, right-click for the ring); the pop-ups can be dragged out of the way."
+  "notes": "Saicord: one Top & bottom margin slider, a new Left & right margin slider (messages wrap narrower), each with its own black-outside toggle."
 }
