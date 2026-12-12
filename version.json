@@ -1,6 +1,6 @@
 {
-  "build": 341,
+  "build": 342,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the song's settings live in its own message (name, size, replace, remove, length), the song can be cut to a range on a waveform (drag the ends or the middle, or type the times), and the song card's text is lighter like the app."
+  "notes": "Saicord: cut the song in a big pop-up (zoomable waveform, playhead, playback, fine nudges), the video pop-up plays the clip with the song to check timing, and videos can have rounded or sharp corners and black bars top and bottom."
 }

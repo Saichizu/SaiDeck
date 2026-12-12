@@ -3018,7 +3018,7 @@
   .sc-atrim{margin-top:10px;} .sc-awave{width:100%;height:54px;display:block;cursor:ew-resize;touch-action:none;}
   .sc-arow2{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;color:#8b8e99;flex-wrap:wrap;} .sc-arow2 input{width:70px;padding:5px 7px;border-radius:7px;border:1px solid #2c2d36;background:#111217;color:#fff;font:600 12px Inter,sans-serif;} .sc-alen{margin-left:auto;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-vtb{flex:none;height:26px;padding:0 9px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);color:#a9adb8;font:600 12px Inter,sans-serif;cursor:pointer;} .sc-vtb:hover{color:#fff;} .sc-vtb.on{color:#c9cdff;border-color:rgba(88,101,242,.6);background:rgba(88,101,242,.14);}
-  .scv-ov{z-index:2147482500;--sc-acc:#5865f2;--sc-dim:#8b8e99;--sc-line:#26272f;} .scv{width:min(560px,94vw);max-width:none;text-align:left;}
+  .scv-ov{z-index:2147482500;--sc-acc:#5865f2;--sc-dim:#8b8e99;--sc-line:#26272f;} .scv{width:min(560px,94vw);max-width:none;max-height:94vh;overflow:auto;text-align:left;}
   .scv .sc-sw{font:600 13px Inter,sans-serif;color:#c9cbd3;flex:none;} .scv .cf-primary{background:#5865f2;border-color:#5865f2;}
   .scv-stage{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;margin:8px 0 14px;} .scv-stage video{width:100%;height:100%;object-fit:contain;display:block;}
   .scv-tc{position:absolute;right:8px;bottom:8px;padding:3px 7px;border-radius:6px;background:rgba(0,0,0,.6);font:600 11.5px 'JetBrains Mono',monospace;color:#fff;}
@@ -3029,7 +3029,15 @@
   .scv-hint{font-size:12px;color:#8b8e99;margin:-4px 0 12px 106px;line-height:1.45;}
   .scv-volv{flex:none;min-width:40px;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .scv .sc-seg button[disabled]{opacity:.4;cursor:not-allowed;}
-  .scv-sync{margin-right:auto;} .sc-date{width:132px;} .sc-date[hidden]{display:none;} .sc-clkst button{padding-left:8px;padding-right:8px;font-size:11.5px;white-space:nowrap;}
+  .scv-sync{margin-right:auto;}
+  .scv-bar{position:absolute;left:0;right:0;height:0;background:#000;pointer-events:none;} .scv-bar.t{top:0;} .scv-bar.b{bottom:0;}
+  .scv-play{display:flex;align-items:center;gap:8px;margin:-6px 0 14px;} .scv-play button{flex:none;width:34px;height:30px;border-radius:9px;border:none;background:#5865f2;color:#fff;font-size:13px;cursor:pointer;} .scv-play .scv-back{background:#26272f;color:#d4d6dd;}
+  .scv-scrub{flex:1;min-width:0;accent-color:#5865f2;} .scv-pt{flex:none;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;min-width:120px;text-align:right;}
+  .sca{width:min(820px,96vw);} .sca-wrap{margin:8px 0 8px;} .sca-cv{width:100%;height:150px;display:block;cursor:crosshair;touch-action:none;}
+  .sca-zoom{display:flex;align-items:center;gap:6px;margin-bottom:14px;} .sca-zoom button{padding:4px 10px;border-radius:7px;border:1px solid #2c2d36;background:#1b1c22;color:#d4d6dd;font:700 12px Inter,sans-serif;cursor:pointer;} .sca-zoom .sca-pan{flex:1;min-width:0;accent-color:#5865f2;}
+  .sca .scv-row input[type=number]{width:84px;} .sca .scv-pt{min-width:0;text-align:left;}
+  .sc-adlg{padding:5px 10px;border-radius:8px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 12px Inter,sans-serif;cursor:pointer;}
+  .scv-barsv{flex:none;min-width:40px;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-date{width:132px;} .sc-date[hidden]{display:none;} .sc-clkst button{padding-left:8px;padding-right:8px;font-size:11.5px;white-space:nowrap;}
   /* (333) tidy settings: one label column, even rows, values in small boxes, room between switches */
   .sc-setp .sc-card2{padding:16px 16px 6px;}
   .sc-setp .sc-card2 h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--sc-line);}
@@ -25959,7 +25967,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 341;                 // ← goes up by one with every published version
+  const SD_BUILD = 342;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45470,6 +45478,86 @@
     if(tag){ ctx.fillStyle = '#f2f3f5'; ctx.textBaseline = 'alphabetic'; ctx.fillText(tag, cx, mid + SCL.name * 0.77 * k * 0.37); }
     return w;
   }
+  // (342) the song's cut, in detail: big zoomable waveform, draggable ends, a playhead, playback of the cut, nudges
+  async function scAuPeaksHi(a){
+    if(SCD.auHi && SCD.auHi.id === a.mediaId) return SCD.auHi;
+    const rec = await scMediaGet(a.mediaId), ac = new OfflineAudioContext(1, 44100, 44100), b = await ac.decodeAudioData(await rec.blob.arrayBuffer());
+    const d = b.getChannelData(0), per = Math.max(1, Math.round(b.sampleRate / 200)), N = Math.ceil(d.length / per), p = new Float32Array(N); let mx = 0;
+    for(let i = 0; i < N; i++){ let m2 = 0; const e = Math.min(d.length, (i + 1) * per); for(let k = i * per; k < e; k += 2){ const v = Math.abs(d[k]); if(v > m2) m2 = v; } p[i] = m2; if(m2 > mx) mx = m2; }
+    for(let i = 0; i < N; i++) p[i] /= mx || 1;
+    return (SCD.auHi = { id: a.mediaId, p, rate: 200 });
+  }
+  function scAuDialog(){
+    const a = SCD.chat.audio; if(!a || !a.dur){ toast('Choose the song first.'); return; }
+    document.querySelectorAll('.sca-ov').forEach(x => x.remove());
+    const ov = document.createElement('div'); ov.className = 'confirm-overlay scv-ov sca-ov';
+    ov.innerHTML = `<div class="confirm-card scv sca"><div class="confirm-title">Cut the song</div>
+      <div class="sca-wrap"><canvas class="sca-cv" title="Drag the blue ends to cut · click to move the playhead · scroll to zoom"></canvas></div>
+      <div class="sca-zoom"><button type="button" data-z="out" title="Zoom out">−</button><button type="button" data-z="in" title="Zoom in">+</button><button type="button" data-z="cut" title="Fit the cut">Fit cut</button><button type="button" data-z="all" title="Whole song">Whole song</button><input type="range" class="sca-pan" min="0" max="1000" value="0" title="Scroll along"></div>
+      <div class="scv-play"><button type="button" class="scv-pp" title="Play from the playhead (Space)">▶</button><button type="button" class="sca-fromstart" title="Play the cut from its start">⏮</button><span class="scv-pt sca-pt"></span></div>
+      <div class="scv-row"><label>From</label><input type="number" class="sca-f" step="0.01"><div class="scv-nudge" data-k="from"><button type="button" data-n="-1">−1s</button><button type="button" data-n="-0.1">−0.1</button><button type="button" data-n="0.1">+0.1</button><button type="button" data-n="1">+1s</button><button type="button" data-n="ph" title="Set to the playhead">⌖ here</button></div></div>
+      <div class="scv-row"><label>To</label><input type="number" class="sca-t" step="0.01"><div class="scv-nudge" data-k="to"><button type="button" data-n="-1">−1s</button><button type="button" data-n="-0.1">−0.1</button><button type="button" data-n="0.1">+0.1</button><button type="button" data-n="1">+1s</button><button type="button" data-n="ph" title="Set to the playhead">⌖ here</button></div></div>
+      <div class="scv-hint sca-len"></div>
+      <div class="confirm-actions"><button type="button" class="scv-sync sca-reset">Whole song</button><button type="button" class="cf-primary sca-ok">Done</button></div></div>`;
+    document.body.appendChild(ov);
+    const q = (x) => ov.querySelector(x), cv = q('.sca-cv'), D = a.dur;
+    const V = { v0: 0, v1: D, ph: scAuFrom(), playing: false, raf: 0, au: SCD.audioUrl ? new Audio(SCD.audioUrl) : null, pk: null };
+    const fit = () => { const L = scAuLen(), pad = Math.max(0.5, L * 0.12); V.v0 = Math.max(0, scAuFrom() - pad); V.v1 = Math.min(D, scAuTo() + pad); };
+    fit();
+    const X = (t) => (t - V.v0) / (V.v1 - V.v0) * cv.clientWidth, Tt = (x) => V.v0 + x / cv.clientWidth * (V.v1 - V.v0);
+    const draw = () => {
+      const W = cv.clientWidth || 600, H = 150, dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+      g.fillStyle = '#121317'; scRR(g, 0, 0, W, H, 10); g.fill();
+      const f0 = scAuFrom(), t1 = scAuTo(), x0 = X(f0), x1 = X(t1);
+      // time ticks
+      const span = V.v1 - V.v0, step = [0.1, 0.25, 0.5, 1, 2, 5, 10, 15, 30, 60].find(s2 => span / s2 <= 12) || 60;
+      g.fillStyle = '#5a5d68'; g.font = '600 10px Inter, sans-serif'; g.textBaseline = 'top';
+      for(let t = Math.ceil(V.v0 / step) * step; t <= V.v1; t += step){ const x = X(t); g.fillRect(x, 0, 1, 6); g.fillText(fmtTime(t).replace(/^00:/, ''), x + 3, 2); }
+      if(V.pk){ const pk = V.pk.p, rate = V.pk.rate, mid = 82, amp = 58;
+        for(let x = 0; x < W; x += 2){ const ta = Tt(x), tb = Tt(x + 2); let mv = 0; for(let i = Math.floor(ta * rate); i < Math.ceil(tb * rate) && i < pk.length; i++) if(pk[i] > mv) mv = pk[i];
+          const h = Math.max(1, mv * amp); g.fillStyle = x >= x0 && x <= x1 ? '#8c96ff' : '#3a3c46'; g.fillRect(x, mid - h, 1.5, h * 2); } }
+      else { g.fillStyle = '#5a5d68'; g.font = '600 12px Inter, sans-serif'; g.fillText('Reading the song…', 14, 70); }
+      g.fillStyle = 'rgba(88,101,242,.14)'; g.fillRect(x0, 0, x1 - x0, H);
+      g.fillStyle = '#5865f2'; g.fillRect(x0 - 1.5, 0, 3, H); g.fillRect(x1 - 1.5, 0, 3, H);
+      g.beginPath(); g.arc(x0, H - 10, 7, 0, Math.PI * 2); g.arc(x1, H - 10, 7, 0, Math.PI * 2); g.fill();
+      const xp = X(V.ph); if(xp >= 0 && xp <= W){ g.fillStyle = '#fff'; g.fillRect(xp - 1, 0, 2, H); g.beginPath(); g.moveTo(xp - 6, 0); g.lineTo(xp + 6, 0); g.lineTo(xp, 8); g.fill(); }
+      q('.sca-f').value = f0.toFixed(2); q('.sca-t').value = t1.toFixed(2);
+      q('.sca-len').textContent = `The cut is ${fmtTime(scAuLen())} long (the whole song is ${fmtTime(D)}).`;
+      q('.sca-pt').textContent = `${fmtTime(V.ph)} · cut ${fmtTime(f0)} → ${fmtTime(t1)}`;
+      const pan = q('.sca-pan'); pan.disabled = V.v1 - V.v0 >= D - 0.01; pan.value = String(Math.round(V.v0 / Math.max(0.001, D - (V.v1 - V.v0)) * 1000));
+    };
+    scAuPeaksHi(a).then(pk => { V.pk = pk; draw(); }).catch(() => {});
+    const changed = () => { scSaveSoon(); draw(); scRenderAudioQuiet(); };
+    const setFrom = (t) => { a.from = Math.max(0, Math.min(scAuTo() - 0.1, t)); changed(); };
+    const setTo = (t) => { a.to = t >= D - 0.005 ? 0 : Math.max(scAuFrom() + 0.1, Math.min(D, t)); changed(); };
+    // drag the ends, click for the playhead, wheel to zoom
+    let drag = null;
+    cv.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+      drag = Math.abs(x - X(scAuFrom())) < 10 ? 'from' : Math.abs(x - X(scAuTo())) < 10 ? 'to' : 'ph'; cv.setPointerCapture(e.pointerId); mv(e); });
+    const mv = (e) => { if(!drag) return; const r = cv.getBoundingClientRect(), t = Math.max(0, Math.min(D, Tt(e.clientX - r.left)));
+      if(drag === 'from') setFrom(t); else if(drag === 'to') setTo(t); else { V.ph = t; if(V.playing){ V.au.currentTime = t; } draw(); } };
+    cv.addEventListener('pointermove', mv); cv.addEventListener('pointerup', () => { drag = null; });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); const r = cv.getBoundingClientRect(), tc0 = Tt(e.clientX - r.left), k = e.deltaY > 0 ? 1.25 : 0.8, span = Math.max(0.3, Math.min(D, (V.v1 - V.v0) * k));
+      V.v0 = Math.max(0, Math.min(D - span, tc0 - (tc0 - V.v0) * span / (V.v1 - V.v0))); V.v1 = V.v0 + span; draw(); }, { passive: false });
+    const zoom = (k) => { const c0 = (V.v0 + V.v1) / 2, span = Math.max(0.3, Math.min(D, (V.v1 - V.v0) * k)); V.v0 = Math.max(0, Math.min(D - span, c0 - span / 2)); V.v1 = V.v0 + span; draw(); };
+    ov.querySelectorAll('.sca-zoom [data-z]').forEach(b => b.addEventListener('click', () => { const z = b.dataset.z; if(z === 'in') zoom(0.6); else if(z === 'out') zoom(1.6); else if(z === 'cut'){ fit(); draw(); } else { V.v0 = 0; V.v1 = D; draw(); } }));
+    q('.sca-pan').addEventListener('input', (e) => { const span = V.v1 - V.v0; V.v0 = +e.target.value / 1000 * (D - span); V.v1 = V.v0 + span; draw(); });
+    q('.sca-f').addEventListener('change', (e) => setFrom(+e.target.value || 0)); q('.sca-t').addEventListener('change', (e) => setTo(+e.target.value || D));
+    ov.querySelectorAll('.scv-nudge').forEach(g2 => g2.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const k = g2.dataset.k, n = b.dataset.n, cur = k === 'from' ? scAuFrom() : scAuTo(), t = n === 'ph' ? V.ph : cur + (+n); (k === 'from' ? setFrom : setTo)(t); })));
+    q('.sca-reset').addEventListener('click', () => { a.from = 0; a.to = 0; changed(); });
+    // playback: from the playhead to the end of the cut
+    const tick = () => { if(!V.playing) return; V.ph = V.au.currentTime; if(V.ph >= scAuTo() - 0.01){ V.ph = scAuTo(); stop(); } if(X(V.ph) > cv.clientWidth * 0.92 && V.v1 < D){ const span = V.v1 - V.v0; V.v0 = Math.min(D - span, V.ph - span * 0.1); V.v1 = V.v0 + span; } draw(); if(V.playing) V.raf = requestAnimationFrame(tick); };
+    const play = (from) => { if(!V.au) return; if(from != null) V.ph = from; if(V.ph < scAuFrom() || V.ph >= scAuTo() - 0.05) V.ph = scAuFrom(); V.au.currentTime = V.ph; V.au.play().catch(() => {}); V.playing = true; q('.scv-pp').textContent = '❚❚'; V.raf = requestAnimationFrame(tick); };
+    const stop = () => { V.playing = false; cancelAnimationFrame(V.raf); if(V.au) V.au.pause(); q('.scv-pp').textContent = '▶'; draw(); };
+    q('.scv-pp').addEventListener('click', () => V.playing ? stop() : play());
+    q('.sca-fromstart').addEventListener('click', () => { stop(); play(scAuFrom()); });
+    const done = () => { stop(); window.removeEventListener('keydown', onKey, true); ov.remove(); scRenderMsgs(); scFit(); };
+    const onKey = (e) => { if(e.target.tagName === 'INPUT' && e.target.type === 'number' && e.key !== 'Escape') return; e.stopImmediatePropagation(); if(e.key === ' '){ e.preventDefault(); V.playing ? stop() : play(); } else if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); done(); } };
+    window.addEventListener('keydown', onKey, true);
+    q('.sca-ok').addEventListener('click', done); ov.addEventListener('click', (e) => { if(e.target === ov) done(); });
+    requestAnimationFrame(draw);
+  }
+  function scRenderAudioQuiet(){ try{ SCD.t = scAudioAt(scAudioMsg()) + 0.3; scFrame(); }catch(e){} }
   // (340) a video message's Crop & sync dialog
   async function scEnvOf(blob, maxS){
     const ac = new OfflineAudioContext(1, 48000, 48000), b = await ac.decodeAudioData(await blob.arrayBuffer());
@@ -45499,8 +45587,9 @@
     document.querySelectorAll('.scv-ov').forEach(x => x.remove());
     const hasSong = !!(SCD.chat.audio && scAudioMsg()), fps = SCD.chat.fps || 30;
     const ov = document.createElement('div'); ov.className = 'confirm-overlay scv-ov';
-    ov.innerHTML = `<div class="confirm-card scv"><div class="confirm-title">Video timing</div>
-      <div class="scv-stage"><video muted playsinline preload="auto"></video><span class="scv-tc"></span></div>
+    ov.innerHTML = `<div class="confirm-card scv"><div class="confirm-title">Video: timing &amp; look</div>
+      <div class="scv-stage"><video muted playsinline preload="auto"></video><i class="scv-bar t"></i><i class="scv-bar b"></i><span class="scv-tc"></span></div>
+      <div class="scv-play"><button type="button" class="scv-pp" title="Play it with the song (Space)">▶</button><button type="button" class="scv-back" title="Back to the beginning">⏮</button><input type="range" class="scv-scrub" min="0" max="1000" value="0"><span class="scv-pt"></span></div>
       <div class="scv-row"><label>Plays</label><div class="sc-seg scv-mode"><button type="button" data-v="msg">From its message</button><button type="button" data-v="song"${hasSong ? '' : ' disabled title="Add a song first"'}>With the song</button></div></div>
       <div class="scv-row"><label class="scv-stl">Start</label><input type="range" class="scv-st" step="0.001"><input type="number" class="scv-stn" step="0.01"><span class="scv-u">s</span></div>
       <div class="scv-row"><label></label><div class="scv-nudge"><button type="button" data-n="-1">−1s</button><button type="button" data-n="-f">−1 frame</button><button type="button" data-n="+f">+1 frame</button><button type="button" data-n="+1">+1s</button></div></div>
@@ -45508,10 +45597,30 @@
       <div class="scv-row"><label>Use</label><input type="number" class="scv-len" min="0" step="0.01" placeholder="all"><span class="scv-u">s of it</span><button type="button" class="scv-full">Full length</button></div>
       <div class="scv-row"><label>When it ends</label><div class="sc-seg scv-end"><button type="button" data-v="loop">Loop</button><button type="button" data-v="hold">Freeze on the last frame</button></div></div>
       <div class="scv-row"><label>Sound</label><label class="sc-sw"><input type="checkbox" class="scv-snd"><span></span>Video sound</label><input type="range" class="scv-vol" min="0" max="100" step="1"><b class="scv-volv"></b></div>
+      <div class="scv-row"><label>Corners</label><div class="sc-seg scv-cor"><button type="button" data-v="round">Rounded</button><button type="button" data-v="sharp">Sharp</button></div></div>
+      <div class="scv-row"><label>Black bars</label><input type="range" class="scv-bars" min="0" max="40" step="0.5"><b class="scv-barsv"></b></div>
       <div class="confirm-actions"><button type="button" class="scv-sync"${hasSong ? '' : ' disabled'} title="Listen to the video's sound and line it up with the song">Sync to song</button><button type="button" class="cf-primary scv-ok">Done</button></div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), v = q('video'); v.src = md.v.src;
     const st = q('.scv-st'), stn = q('.scv-stn'), len = q('.scv-len'), tc = q('.scv-tc');
+    // (342) playback inside the dialog: what the chat shows over a stretch of time, with the song
+    const PB = { p: 0, playing: false, raf: 0, au: SCD.audioUrl ? new Audio(SCD.audioUrl) : null };
+    const span = () => scVidSync(m) ? Math.max(1, scAuLen()) : Math.max(2, (+m.vlen > 0 ? +m.vlen : md.dur) + 2);
+    const T0 = () => scVidSync(m) ? scAudioAt(scAudioMsg()) : scAt(m);
+    const paint = () => {
+      const T = T0() + PB.p, C = scVidClip(m, md, T), am = scAudioMsg();
+      if(!PB.playing || C.still){ if(Math.abs(v.currentTime - C.t) > 0.03) v.currentTime = C.t; if(!v.paused) v.pause(); }
+      else { if(v.paused) v.play().catch(() => {}); if(Math.abs(v.currentTime - C.t) > 0.15) v.currentTime = C.t; }
+      v.muted = !(m.vsnd && PB.playing); v.volume = Math.max(0, Math.min(1, m.vvol == null ? 1 : +m.vvol));
+      if(PB.au && am){ const x = T - scAudioAt(am); if(PB.playing && x >= 0 && x < scAuLen()){ const want = scAuFrom() + x; if(PB.au.paused){ PB.au.currentTime = want; PB.au.play().catch(() => {}); } else if(Math.abs(PB.au.currentTime - want) > 0.2) PB.au.currentTime = want; } else if(!PB.au.paused) PB.au.pause(); }
+      q('.scv-scrub').value = String(Math.round(PB.p / span() * 1000)); q('.scv-pt').textContent = `${fmtTime(PB.p)} / ${fmtTime(span())}`; tc.textContent = 'clip ' + fmtTime(C.t) + ' / ' + fmtTime(md.dur);
+    };
+    const tick = () => { if(!PB.playing) return; PB.p = (performance.now() - PB.t0) / 1000; if(PB.p >= span()){ PB.p = span(); stopPB(); } paint(); if(PB.playing) PB.raf = requestAnimationFrame(tick); };
+    const playPB = () => { if(PB.p >= span() - 0.05) PB.p = 0; PB.playing = true; PB.t0 = performance.now() - PB.p * 1000; q('.scv-pp').textContent = '❚❚'; PB.raf = requestAnimationFrame(tick); };
+    const stopPB = () => { PB.playing = false; cancelAnimationFrame(PB.raf); q('.scv-pp').textContent = '▶'; v.pause(); if(PB.au) PB.au.pause(); paint(); };
+    q('.scv-pp').addEventListener('click', () => PB.playing ? stopPB() : playPB());
+    q('.scv-back').addEventListener('click', () => { const was = PB.playing; stopPB(); PB.p = 0; paint(); if(was) playPB(); });
+    q('.scv-scrub').addEventListener('input', (e) => { PB.p = +e.target.value / 1000 * span(); if(PB.playing) PB.t0 = performance.now() - PB.p * 1000; paint(); });
     const apply = () => { scSaveSoon(); SCD.t = scVidSync(m) ? Math.max(scAt(m), scAudioAt(scAudioMsg())) + 0.4 : scAt(m) + 0.4; scFit(); };
     const show = () => {
       const sync = scVidSync(m), W = scVidWin(m, md);
@@ -45522,7 +45631,10 @@
       q('.scv-mh').textContent = sync ? 'Offset: which moment of the clip lines up with the start of the song (below 0: the clip starts later in the song).' : 'Start: the moment of the clip it begins playing from when its message appears.';
       len.value = +m.vlen > 0 ? (+m.vlen).toFixed(2) : '';
       q('.scv-snd').checked = !!m.vsnd; q('.scv-vol').value = Math.round((m.vvol == null ? 1 : +m.vvol) * 100); q('.scv-volv').textContent = q('.scv-vol').value + '%'; q('.scv-vol').disabled = !m.vsnd;
-      const t0 = W.lo; try{ v.currentTime = t0; }catch(e){} tc.textContent = fmtTime(t0) + ' / ' + fmtTime(md.dur);
+      ov.querySelectorAll('.scv-cor button').forEach(b => b.classList.toggle('on', b.dataset.v === (m.vcorner === 'sharp' ? 'sharp' : 'round')));
+      q('.scv-bars').value = +m.vbar || 0; q('.scv-barsv').textContent = (+m.vbar || 0) + '%';
+      const stg = q('.scv-stage'); stg.style.borderRadius = m.vcorner === 'sharp' ? '0' : '14px'; ov.querySelectorAll('.scv-bar').forEach(b => b.style.height = (+m.vbar || 0) + '%');
+      paint();
     };
     const setStart = (x) => { const sync = scVidSync(m); m.vs = Math.max(sync ? -scLength() : 0, Math.min(md.dur - 0.05, Math.round(x * 1000) / 1000)); show(); apply(); };
     ov.querySelectorAll('.scv-mode button').forEach(b => b.addEventListener('click', () => { if(b.disabled) return; m.vsync = b.dataset.v === 'song'; if(!m.vsync && (+m.vs || 0) < 0) m.vs = 0; show(); apply(); }));
@@ -45533,11 +45645,13 @@
     q('.scv-full').addEventListener('click', () => { m.vlen = undefined; show(); apply(); });
     q('.scv-snd').addEventListener('change', (e) => { m.vsnd = e.target.checked; show(); apply(); });
     q('.scv-vol').addEventListener('input', (e) => { m.vvol = +e.target.value / 100; q('.scv-volv').textContent = e.target.value + '%'; scSaveSoon(); });
+    ov.querySelectorAll('.scv-cor button').forEach(b => b.addEventListener('click', () => { m.vcorner = b.dataset.v === 'sharp' ? 'sharp' : undefined; show(); apply(); }));
+    q('.scv-bars').addEventListener('input', (e) => { m.vbar = +e.target.value || undefined; show(); scSaveSoon(); scFrame(); });
     q('.scv-sync').addEventListener('click', async () => { const b = q('.scv-sync'); b.disabled = true; b.textContent = 'Listening…';
       try{ const d = await scAutoSync(m, md); if(d != null){ m.vsync = true; m.vs = d; show(); apply(); toast(`Synced: the clip is ${d >= 0 ? d.toFixed(2) + ' s in' : 'starting ' + (-d).toFixed(2) + ' s into the song'} at the song's start.`, 3200); } }
       finally{ b.disabled = false; b.textContent = 'Sync to song'; } });
-    const done = () => { window.removeEventListener('keydown', onKey, true); ov.remove(); scRenderMsgs(); };
-    const onKey = (e) => { if(e.target.tagName === 'INPUT' && e.key !== 'Escape') return; e.stopImmediatePropagation(); if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); done(); } };
+    const done = () => { stopPB(); window.removeEventListener('keydown', onKey, true); ov.remove(); scRenderMsgs(); };
+    const onKey = (e) => { if(e.target.tagName === 'INPUT' && e.target.type !== 'range' && e.key !== 'Escape') return; e.stopImmediatePropagation(); if(e.key === ' '){ e.preventDefault(); PB.playing ? stopPB() : playPB(); return; } if(e.key === 'Escape' || e.key === 'Enter'){ e.preventDefault(); done(); } };
     window.addEventListener('keydown', onKey, true);
     q('.scv-ok').addEventListener('click', done); ov.addEventListener('click', (e) => { if(e.target === ov) done(); });
     v.addEventListener('loadeddata', show, { once: true }); show();
@@ -45648,11 +45762,13 @@
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
         if(md && md.kind === 'anim') dyn.push('g' + m.id + ':' + md.frames.indexOf(md.frames.find(fr => fr.bmp === f))); else if(md && md.kind === 'video') dyn.push('v' + m.id + ':' + scVidClip(m, md, T).t.toFixed(3));
-        ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, 18); ctx.clip();
+        const mRad = m.vcorner === 'sharp' ? 0 : 18;   // (342) rounded (the app) or sharp corners
+        ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, mRad); ctx.clip();
         if(f){ try{
           const fw = f.videoWidth || f.displayWidth || f.width, fh = f.videoHeight || f.displayHeight || f.height, ar = it.media.w / it.media.h;
           let sw = fw, sh = fh; if(fw / fh > ar) sw = fh * ar; else sh = fw / ar;   // (322) cover: crop the middle to the box's shape
           ctx.drawImage(f, (fw - sw) / 2, (fh - sh) / 2, sw, sh, cx, my, it.media.w, it.media.h); }catch(e){} } else { ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(cx, my, it.media.w, it.media.h); }
+        if(+m.vbar > 0){ const bh = it.media.h * Math.min(45, +m.vbar) / 100; ctx.fillStyle = '#000'; ctx.fillRect(cx, my, it.media.w, bh); ctx.fillRect(cx, my + it.media.h - bh, it.media.w, bh); }   // (342) black bars top and bottom
         ctx.restore();
       }
       if(it.pill){
@@ -46212,7 +46328,8 @@
       // (341) cut it to a range: drag the ends (or the middle) on the waveform, or type the times
       const tr = document.createElement('div'); tr.className = 'sc-atrim';
       tr.innerHTML = `<canvas class="sc-awave" title="Drag the ends to cut the song · drag the middle to move the range"></canvas>
-        <div class="sc-arow2"><label>From</label><input type="number" class="sc-afrom" min="0" step="0.01"><label>To</label><input type="number" class="sc-ato" min="0" step="0.01"><span class="sc-alen"></span><button type="button" class="sc-link sc-areset">Whole song</button></div>`;
+        <div class="sc-arow2"><label>From</label><input type="number" class="sc-afrom" min="0" step="0.01"><label>To</label><input type="number" class="sc-ato" min="0" step="0.01"><span class="sc-alen"></span></div>
+        <div class="sc-arow2"><button type="button" class="sc-adlg">✂ Cut in detail…</button><button type="button" class="sc-link sc-areset">Whole song</button></div>`;
       box.appendChild(tr);
       const cv = tr.querySelector('.sc-awave'), fIn = tr.querySelector('.sc-afrom'), tIn = tr.querySelector('.sc-ato');
       const changed = () => { scSaveSoon(); SCD.t = scAudioAt(scAudioMsg()) + 0.3; scFrame(); fill(); };
@@ -46239,6 +46356,7 @@
       fIn.addEventListener('change', () => { a.from = Math.max(0, Math.min(scAuTo() - 0.1, +fIn.value || 0)); changed(); });
       tIn.addEventListener('change', () => { const v = +tIn.value; a.to = v >= a.dur - 0.005 ? 0 : Math.max(scAuFrom() + 0.1, Math.min(a.dur, v)); changed(); });
       tr.querySelector('.sc-areset').addEventListener('click', () => { a.from = 0; a.to = 0; changed(); });
+      tr.querySelector('.sc-adlg').addEventListener('click', () => scAuDialog());
       requestAnimationFrame(fill);
       box.querySelector('[data-x=rm]').addEventListener('click', async () => { if(!(await sdAsk({ danger: true, title: 'Remove the audio?', text: 'Its message stays, without sound.', ok: 'Remove' }))) return; SCD.chat.audio = null; if(SCD.audio){ SCD.audio.pause(); SCD.audio = null; } scSaveSoon(); scRenderMsgs(); scFrame(); });
     }
@@ -46310,7 +46428,7 @@
           const f = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp));
           if(f){ const cv = document.createElement('canvas'); cv.width = 96; cv.height = 64; const g = cv.getContext('2d'); const s = Math.max(96 / f.width, 64 / f.height); g.drawImage(f, (96 - f.width * s) / 2, (64 - f.height * s) / 2, f.width * s, f.height * s); th.appendChild(cv); }
           else th.textContent = md && md.kind === 'video' ? '🎞' : md && md.bad ? '⚠' : '…';
-          if(md && md.kind === 'video'){ const foot2 = r.querySelector('.sc-mf'), vb = document.createElement('button'); vb.type = 'button'; vb.className = 'sc-vtb' + (m.vsync || +m.vs || +m.vlen || m.vend || m.vsnd ? ' on' : ''); vb.innerHTML = '✂ Timing'; vb.title = 'Crop and sync this video: start point, length, loop or freeze, play with the song, its sound'; vb.addEventListener('click', () => scVidDialog(m)); foot2.insertBefore(vb, foot2.firstChild); }   // (340)
+          if(md && md.kind === 'video'){ const foot2 = r.querySelector('.sc-mf'), vb = document.createElement('button'); vb.type = 'button'; vb.className = 'sc-vtb' + (m.vsync || +m.vs || +m.vlen || m.vend || m.vsnd || m.vcorner || +m.vbar ? ' on' : ''); vb.innerHTML = '✂ Video'; vb.title = 'Crop and sync this video: start point, length, loop or freeze, play with the song, its sound'; vb.addEventListener('click', () => scVidDialog(m)); foot2.insertBefore(vb, foot2.firstChild); }   // (340)
           { // (322) the shape it shows in
             const foot = r.querySelector('.sc-mf'), sel = document.createElement('select'); sel.className = 'sc-ratio'; sel.title = 'Shape: crops the picture or video to fit';
             sel.innerHTML = SC_RATIOS.map(([v, l]) => `<option value="${v}"${(m.ratio || '') === v ? ' selected' : ''}>${v ? '▭ ' + l : '▭ Original shape'}</option>`).join('');
