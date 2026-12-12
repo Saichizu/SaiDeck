@@ -25937,7 +25937,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 334;                 // ← goes up by one with every published version
+  const SD_BUILD = 335;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45308,7 +45308,7 @@
   // (307) sizes taken from a phone screenshot at 1080 wide; Text size / Name size (per chat) scale the type
   // (331) re-measured from a screen recording of the phone app (1284 wide; text = 36.6 px Inter there = 31 here): lines 57 px apart, name to
   // text 57 px, 117 px between people's messages, a new message from the same person 63 px below, name semibold, clock smaller and grey
-  const SCL0 = { top: 56, side: 40, av: 101.6, gap: 29.5, name: 30.5, stamp: 22.4, text: 31, lh: 1.558, grp: 43.3, cont: 5.1, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 74 };
+  const SCL0 = { top: 56, side: 40, av: 101.6, gap: 29.5, name: 30.5, stamp: 22.4, text: 31, lh: 1.558, grp: 43.3, cont: 5.1, mediaMaxH: 760, pillH: 168, rep: 60, repAv: 44, repName: 26, repText: 29, react: 76.2 };
   const SCL = Object.assign({}, SCL0);
   function scScale(){
     const c = SCD.chat || {}, tk = Math.max(0.5, Math.min(2, c.textK || 1)), nk = Math.max(0.5, Math.min(2, c.nameK || 1));
@@ -45357,18 +45357,21 @@
         const ar = scRatio(m.ratio) || (md && md.ready && md.w ? md.w / md.h : 0);   // (322) a set ratio crops it to fit
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
         { const kw = Math.max(0.15, Math.min(1, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(+m.mh) hh = Math.min(SCL.mediaMaxH * 1.8, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders
-        it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.42 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
+        it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
       }
-      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.42 : h + 4), w: Math.min(cw, 760 * kk), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
+      if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.min(cw, 760 * kk), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
       const rx = (m.reacts || []).filter(r => r && r.e && (r.n || 0) > 0);
       if(rx.length){
-        const ph = SCL.react, pad = ph * 0.22, es = ph * 0.69, gec = ph * 0.28, padR = ph * 0.31, gp = ph * 0.14; let x = 0, row = 0; const pills = [];   // (320) proportions measured from the app
-        ctx.save(); ctx.font = `600 ${ph * 0.535}px Inter, "Segoe UI", sans-serif`;
+        // (335) re-measured from a phone screenshot: pill 90 px tall, emoji 69 %, left 21 %, emoji-to-number 18 %, right 23 %, 14 % between pills,
+        // digits 29 px tall (0.445 of the pill in Inter), and the grey add-reaction button (1.13x as wide as tall) after the last one
+        const ph = SCL.react, pad = ph * 0.21, es = ph * 0.69, gec = ph * 0.178, padR = ph * 0.233, gp = ph * 0.144, TFr = scTF(); let x = 0, row = 0; const pills = [];
+        ctx.save(); ctx.font = `600 ${ph * (TFr.gg ? 0.467 : 0.445)}px ${TFr.fam}, Inter, "Segoe UI", sans-serif`;
         const ewOf = (e) => { ctx.save(); ctx.font = `${es}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; const v = ctx.measureText(e).width; ctx.restore(); scTwLoad(e); return es; };
         rx.forEach((r, i) => { const ew = ewOf(r.e), w = pad + ew + gec + ctx.measureText(String(scReactN(r))).width + padR; if(x && x + w > cw){ x = 0; row++; } pills.push({ r, i, x, row, w, ew }); x += w + gp; });
+        const aw = ph * 1.134; if(x && x + aw > cw){ x = 0; row++; } const add = { x, row, w: aw };
         ctx.restore();
-        it.react = { y: h + 14, pills, ph }; h = it.react.y + (pills[pills.length - 1].row + 1) * (ph + 12) - 12;
+        it.react = { y: h + 16, pills, ph, add }; h = it.react.y + (row + 1) * (ph + 12) - 12;
       }
       it.h = Math.max(head ? h0 + SCL.av : 0, h);
       items.push(it); y = it.y + it.h; prev = m;
@@ -45568,19 +45571,19 @@
           ctx.beginPath(); ctx.arc(bx + bw2 * frac, byy, 10.2 * kk, 0, Math.PI * 2); ctx.fill(); }
       }
       if(it.react){
-        const ph = it.react.ph, pad = ph * 0.22, es = ph * 0.69, gec = ph * 0.28, ry0 = y + it.react.y;
+        const ph = it.react.ph, pad = ph * 0.21, es = ph * 0.69, gec = ph * 0.178, ry0 = y + it.react.y, TFr = scTF();
         for(const P of it.react.pills){
           const r = P.r, t0 = mAt + (r.d != null ? +r.d : 0.9 + P.i * 0.35); if(T < t0) continue;
           const k2 = scEase((T - t0) / 0.2), pop = k2 < 1 ? 0.6 + 0.4 * k2 + Math.sin(k2 * Math.PI) * 0.12 : 1; if(k2 < 1) dyn.push('r' + m.id + P.i + ':' + k2.toFixed(3));
           const px = cx + P.x, py = ry0 + P.row * (ph + 12);
           ctx.save(); ctx.globalAlpha = p * Math.min(1, k2 * 1.6); ctx.translate(px + P.w / 2, py + ph / 2); ctx.scale(pop, pop); ctx.translate(-(px + P.w / 2), -(py + ph / 2));
-          ctx.fillStyle = r.mine ? '#2c3068' : '#2b2d31'; scRR(ctx, px, py, P.w, ph, ph * 0.22); ctx.fill();
-          if(r.mine){ ctx.strokeStyle = '#5865f2'; ctx.lineWidth = ph * 0.04; scRR(ctx, px + ph * 0.02, py + ph * 0.02, P.w - ph * 0.04, ph - ph * 0.04, ph * 0.2); ctx.stroke(); }
+          ctx.fillStyle = r.mine ? '#292c50' : '#29292e'; scRR(ctx, px, py, P.w, ph, ph * 0.22); ctx.fill();
+          if(r.mine){ ctx.strokeStyle = '#5864f2'; ctx.lineWidth = ph * 0.034; scRR(ctx, px + ph * 0.017, py + ph * 0.017, P.w - ph * 0.034, ph - ph * 0.034, ph * 0.205); ctx.stroke(); }
           ctx.font = `${es}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = '#fff';
           { const tw = scTw(r.e); if(tw) ctx.drawImage(tw, px + pad, py + (ph - es) / 2, es, es); else ctx.fillText(r.e, px + pad, py + ph / 2 + ph * 0.04); }
-          ctx.font = `600 ${ph * 0.535}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = r.mine ? '#dee0fc' : '#abacb2'; ctx.textBaseline = 'alphabetic';
+          ctx.font = `600 ${ph * (TFr.gg ? 0.467 : 0.445)}px ${TFr.fam}, Inter, "Segoe UI", sans-serif`; ctx.fillStyle = r.mine ? '#dee0fc' : '#b5b6bc'; ctx.textBaseline = 'alphabetic';
           { // (319) more than one: it counts up from 1, each new number rolling up into place
-            const n = scReactN(r), nx0 = px + pad + (P.ew || es) + gec, ny = py + ph / 2 + ph * 0.195;   // (the digits' middle on the pill's middle)
+            const n = scReactN(r), nx0 = px + pad + (P.ew || es) + gec, ny = py + ph / 2 + ph * 0.162;   // (the digits' middle on the pill's middle)
             const step = Math.min(0.32, 2.4 / Math.max(1, n - 1)), el = T - t0 - 0.3;
             const cur = n <= 1 ? n : Math.max(1, Math.min(n, 1 + Math.floor(Math.max(0, el) / step)));
             const since = el - (cur - 1) * step, roll = cur > 1 && since < 0.16 ? scEase(Math.max(0, since) / 0.16) : 1;
@@ -45595,6 +45598,23 @@
             }
           }
           ctx.restore();
+        }
+        { // (335) the little add-reaction button after the reactions, there from the first one
+          const A = it.react.add, P0 = it.react.pills[0];
+          if(A && P0){
+            const t0 = mAt + (P0.r.d != null ? +P0.r.d : 0.9); 
+            if(T >= t0){
+              const k2 = scEase((T - t0) / 0.2); if(k2 < 1) dyn.push('ra' + m.id + ':' + k2.toFixed(3));
+              const ax = cx + A.x, ay = ry0 + A.row * (ph + 12), rr = ph * 0.272, ccx = ax + A.w / 2, ccy = ay + ph / 2;   // (measured: face 54 % of the pill)
+              ctx.save(); ctx.globalAlpha = p * Math.min(1, k2 * 1.6);
+              ctx.fillStyle = '#29292e'; scRR(ctx, ax, ay, A.w, ph, ph * 0.24); ctx.fill();
+              ctx.fillStyle = '#b4b4ba'; ctx.beginPath(); ctx.arc(ccx, ccy, rr, 0, Math.PI * 2); ctx.fill();
+              // eyes: round, wide apart, just above the middle; smile: a thick rounded arc low in the face
+              ctx.fillStyle = '#29292e'; ctx.beginPath(); ctx.arc(ccx - rr * 0.51, ccy - rr * 0.04, rr * 0.135, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(ccx + rr * 0.51, ccy - rr * 0.04, rr * 0.135, 0, Math.PI * 2); ctx.fill();
+              ctx.strokeStyle = '#29292e'; ctx.lineWidth = rr * 0.22; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(ccx, ccy - rr * 0.046, rr * 0.466, Math.PI * 0.219, Math.PI * 0.781); ctx.stroke();
+              ctx.restore();
+            }
+          }
         }
         ctx.textBaseline = 'alphabetic';
       }

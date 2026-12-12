@@ -1,6 +1,6 @@
 {
-  "build": 334,
+  "build": 335,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: times show AM/PM (with the date like the app, 'Today at', or just the time), server tags and the song card re-measured from the app, and pictures/videos/songs without text sit right under the name."
+  "notes": "Saicord: reactions sized like the app (emoji, number, spacing, blurple border on yours) with the add-reaction button after them, and cards without text placed like the app."
 }
