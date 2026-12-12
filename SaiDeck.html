@@ -25988,7 +25988,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 345;                 // ← goes up by one with every published version
+  const SD_BUILD = 346;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46209,7 +46209,7 @@
     items.push(['☺', 'Add a reaction', react], ['↩', 'Reply to…', () => scMsgPop(m, x, y, 'reply')], ['👤', 'Switch sender', () => { const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(p => p.id === m.who)); m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); }],
       ['⏱', 'Time & clock', () => scMsgPop(m, x, y, 'time')], ['✎', 'Everything about it', () => scMsgPop(m, x, y)], ['🗑', 'Delete', async () => { if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; c.msgs = c.msgs.filter(z => z !== m); scSaveSoon(); scRenderMsgs(); scFit(); }]);
     const ring = document.createElement('div'); ring.className = 'sc-ring';
-    const R0 = items.length > 7 ? 64 : 56;   // (345) smaller ring.style.left = Math.max(R0 + 26, Math.min(innerWidth - R0 - 26, x)) + 'px'; ring.style.top = Math.max(R0 + 26, Math.min(innerHeight - R0 - 26, y)) + 'px';
+    const R0 = items.length > 7 ? 64 : 56; ring.style.left = Math.max(R0 + 26, Math.min(innerWidth - R0 - 26, x)) + 'px'; ring.style.top = Math.max(R0 + 26, Math.min(innerHeight - R0 - 26, y)) + 'px';   // (345) smaller ring
     ring.innerHTML = `<div class="sc-ring-bg" style="width:${R0 * 2 + 42}px;height:${R0 * 2 + 42}px"></div><button type="button" class="sc-ring-x" title="Close">✕</button><div class="sc-ring-tip"></div>`;
     items.forEach(([ic, label, fn], i) => { const a = -Math.PI / 2 + i / items.length * Math.PI * 2, b = document.createElement('button'); b.type = 'button'; b.className = 'sc-ring-b'; b.textContent = ic; b.style.left = Math.cos(a) * R0 + 'px'; b.style.top = Math.sin(a) * R0 + 'px'; b.style.animationDelay = (i * 18) + 'ms';
       b.addEventListener('mouseenter', () => { ring.querySelector('.sc-ring-tip').textContent = label; }); b.addEventListener('mouseleave', () => { ring.querySelector('.sc-ring-tip').textContent = ''; });

@@ -1,6 +1,6 @@
 {
-  "build": 345,
+  "build": 346,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the editing preview fills its column, typing into a message happens right in the chat (no box, just the cursor), and the control ring is smaller."
+  "notes": "Saicord: the editing preview fills its column, typing into a message happens right in the chat (no box, just the cursor), and a smaller control ring (fixed: it now opens where you click)."
 }
