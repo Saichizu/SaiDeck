@@ -3008,6 +3008,18 @@
   .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
   .sc-auname{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;}
   .sc-tfont{flex:1;min-width:0;}
+  /* (333) tidy settings: one label column, even rows, values in small boxes, room between switches */
+  .sc-setp .sc-card2{padding:16px 16px 6px;}
+  .sc-setp .sc-card2 h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--sc-line);}
+  .sc-setp .sc-f{min-height:34px;margin-bottom:12px;} .sc-setp .sc-f > label{width:96px;}
+  .sc-setp .sc-f[hidden]{display:none;}
+  .sc-setp input[type=range]{flex:1;min-width:0;accent-color:var(--sc-acc);}
+  .sc-setp .sc-val{flex:none;min-width:44px;text-align:center;padding:4px 6px;border-radius:7px;background:#0f1014;border:1px solid var(--sc-line);font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-setp .sc-sw{margin:4px 0 16px;line-height:1.35;}
+  .sc-setp .sc-sws{display:flex;flex-direction:column;gap:14px;margin:6px 0 14px;} .sc-setp .sc-sws .sc-sw{margin:0;}
+  .sc-setp .sc-hint2{margin:0 0 12px;line-height:1.45;} .sc-setp .sc-hint2:empty{display:none;}
+  .sc-setp .sc-wnote{font-size:12px;}
+  .sc-setp .sc-sfxb + .sc-sfxb{margin-left:-2px;}
   .sc-mf .sc-ratio{flex:none;width:118px;height:26px;padding:0 6px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;cursor:pointer;} .sc-mf .sc-ratio.on{color:#ffd88a;background:rgba(255,200,90,.1);border-color:rgba(255,200,90,.35);} .sc-ratio option{background:#1e1f22;color:#dbdee1;}
   .sc-mf .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.38);}
   .sc-mf .sc-rc-add{flex:none;height:26px;}
@@ -25925,7 +25937,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 332;                 // ← goes up by one with every published version
+  const SD_BUILD = 333;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45648,30 +45660,39 @@
         <div class="sc-tabs" role="tablist"><button type="button" data-tab="msgs">Messages</button><button type="button" data-tab="people">People</button><button type="button" data-tab="set">Settings</button></div>
         <div class="sc-pane" data-pane="msgs"><div class="sc-msgs"></div></div>
         <div class="sc-pane" data-pane="people"><div class="sc-people"></div><button type="button" class="sc-add wide" data-add="person">+ Add person</button></div>
-        <div class="sc-pane" data-pane="set">
+        <div class="sc-pane sc-setp" data-pane="set">
           <div class="sc-card2"><h4>Video</h4>
-            <div class="sc-f sc-wrow"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="720">720p</button><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button><button type="button" data-v="1440">1440p</button><button type="button" data-v="custom">Custom</button></div>
-              <span class="sc-wcus" hidden><input type="number" class="sc-w" min="480" max="2160" step="2" title="Width in pixels (480–2160)"><span class="sc-unit">px wide</span></span></div>
-            <div class="sc-f"><label></label><input type="range" class="sc-wsl" min="480" max="2160" step="2" title="Drag to set the width"><span class="sc-wslv"></span></div>
+            <div class="sc-f"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button></div><span class="sc-wnote sc-unit"></span></div>
+            <div hidden><span class="sc-wcus"><input type="number" class="sc-w"></span><input type="range" class="sc-wsl" min="480" max="2160" step="2"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
-            <div class="sc-f"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height (switches to Manual)"><span class="sc-hslv"></span></div>
+            <div class="sc-f sc-hrow"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height"><span class="sc-hslv sc-val"></span></div>
+            <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div>
+          </div>
+          <div class="sc-card2"><h4>Layout</h4>
             <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
-            <div class="sc-f" title="Space above the first message"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv"></span></div>
-            <div class="sc-f" title="Space below the newest message"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v"></span></div>
-            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv"></span></div>
-            <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv"></span></div>
-            <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv"></span></div>
-            <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div></div>
+            <div class="sc-f" title="Space above the first message (double-click to reset)"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
+            <div class="sc-f" title="Space below the newest message (double-click to reset)"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v sc-val"></span></div>
+            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv sc-val"></span></div>
+          </div>
+          <div class="sc-card2"><h4>Text</h4>
+            <div class="sc-f" title="The font of the messages (names and clocks follow it). Auto uses gg sans when it's available, otherwise Inter. Fonts you put in the fonts folder of your SaiDeck folder show up here too."><label>Font</label><select class="sc-tfont"></select></div>
+            <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv sc-val"></span></div>
+            <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv sc-val"></span></div>
+            <div class="sc-hint2 sc-ggn"></div>
+          </div>
           <div class="sc-card2"><h4>Chat</h4>
             <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"></div>
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
-            <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
-            <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
-            <div class="sc-f" title="The font of the messages (names and clocks follow it). Auto uses gg sans when it's available, otherwise Inter. Fonts you put in the fonts folder of your SaiDeck folder show up here too."><label>Text font</label><select class="sc-tfont"></select></div>
-            <div class="sc-hint2 sc-ggn"></div>
-            <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv"></span></div>
+            <div class="sc-sws">
+              <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
+              <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
+            </div>
+          </div>
+          <div class="sc-card2"><h4>Message sounds</h4>
+            <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv sc-val"></span></div>
             <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
-            <div class="sc-f sc-sfxf"><label></label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div></div>
+            <div class="sc-f sc-sfxf"><label>Preview</label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div>
+          </div>
           <div class="sc-card2"><h4>Song <span class="sc-hint">your final mixed audio</span></h4><div class="sc-audio"></div></div>
         </div>
         <div class="sc-addbar"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div>
@@ -45707,17 +45728,18 @@
     scTab(SCD.tab);
     const hIn = q('.sc-h'); hIn.value = c.h || 1920;
     const hSl = q('.sc-hsl'), hSlV = q('.sc-hslv');
-    const showH = () => { hIn.disabled = c.hMode !== 'manual'; if(c.hMode !== 'manual') hIn.value = scDims()[1]; hSl.value = hIn.value; hSlV.textContent = hIn.value; hSl.classList.toggle('auto', c.hMode !== 'manual'); };
+    const showH = () => { hIn.disabled = c.hMode !== 'manual'; if(c.hMode !== 'manual') hIn.value = scDims()[1]; hSl.value = hIn.value; hSlV.textContent = hIn.value; hSl.classList.toggle('auto', c.hMode !== 'manual'); const hr = q('.sc-hrow'); if(hr) hr.hidden = c.hMode !== 'manual'; };
     hSl.addEventListener('input', () => {   // (323) dragging the height slider = Manual height
       if(c.hMode !== 'manual'){ c.hMode = 'manual'; q('.sc-hmode').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === 'manual')); }
       c.h = +hSl.value; hIn.value = c.h; hIn.disabled = false; hSlV.textContent = c.h; hSl.classList.remove('auto'); scSaveSoon(); scFit(); });
     segs('.sc-hmode', c.hMode, (v) => { c.hMode = v; if(v === 'manual') c.h = scDims()[1]; scSaveSoon(); showH(); scFit(); }); showH();
     hIn.addEventListener('change', () => { c.h = Math.max(480, Math.min(3840, Math.round(+hIn.value || 1920))); hIn.value = c.h; scSaveSoon(); scFit(); });
     { // (307) the video's width: presets or your own
-      const wIn = q('.sc-w'), PRE = ['720', '1080', '1284', '1440'];
+      const wIn = q('.sc-w'), PRE = ['1080', '1284'];
+      if(!PRE.includes(String(scW())) || c.wCustom){ c.w = scW() > 1182 ? 1284 : 1080; c.wCustom = false; scSaveSoon(); }   // (333) only 1080p or 1284p now
       const cur = () => String(scW());
       const wSl = q('.sc-wsl'), wSlV = q('.sc-wslv');
-      const show = () => { const v = cur(), isPre = PRE.includes(v) && c.wCustom !== true; q('.sc-wsel').querySelectorAll('button').forEach(b => b.classList.toggle('on', isPre ? b.dataset.v === v : b.dataset.v === 'custom')); wIn.value = v; q('.sc-wcus').hidden = isPre; wSl.value = v; wSlV.textContent = v; };
+      const show = () => { const v = cur(); q('.sc-wsel').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); wIn.value = v; wSl.value = v; wSlV.textContent = v; const wn = q('.sc-wnote'); if(wn) wn.textContent = v + ' px wide'; };
       wSl.addEventListener('input', () => { const v = Math.round(+wSl.value / 2) * 2; c.w = v; c.wCustom = !PRE.includes(String(v)); scSaveSoon(); show(); showH(); scFit(); });   // (323)
       q('.sc-wsel').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
         if(b.dataset.v === 'custom'){ c.wCustom = true; show(); wIn.focus(); wIn.select(); return; }

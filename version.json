@@ -1,6 +1,6 @@
 {
-  "build": 332,
+  "build": 333,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Text font picker in Settings (Auto, gg sans, Inter, Segoe UI, Arial, Verdana, plus any font you put in the fonts folder of your SaiDeck folder)."
+  "notes": "Saicord: tidier Settings (Video, Layout, Text, Chat, Message sounds, Song), width is just 1080p or 1284p, height slider only when Manual, more space between switches."
 }
