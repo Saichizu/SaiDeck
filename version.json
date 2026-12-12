@@ -1,6 +1,6 @@
 {
-  "build": 354,
+  "build": 355,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the TikTok comment zoom can be turned off (right-click the video → 📱, or Settings → Turn it off), which puts the size and margins back; lining up no longer leaves a black block at the bottom."
+  "notes": "Saicord: chats and their files are also saved in your SaiDeck folder (Saicord folder) and load back from it; the TikTok zoom tools no longer start a second copy of the song; the playback preview sizes itself to the video's shape and refits whenever the layout changes."
 }

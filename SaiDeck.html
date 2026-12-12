@@ -3039,6 +3039,7 @@
   .sc-er-md.sizing{outline:2px solid #5865f2;}
   .sc-tt{margin-top:14px;padding:12px;border-radius:12px;background:rgba(37,244,238,.06);border:1px solid rgba(37,244,238,.25);} .sc-tt b{font:700 13px Inter,sans-serif;color:#bff;} .sc-tt p{margin:4px 0 8px;font:500 12px/1.45 Inter,sans-serif;color:#9aa0ad;}
   .sc-ttup{margin-top:8px;width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(37,244,238,.5);background:rgba(37,244,238,.12);color:#cffffd;font:600 12.5px Inter,sans-serif;cursor:pointer;} .sc-ttoff{border-color:#4a4d57;background:#24252b;color:#dbdee1;} .sc-ttup:hover{background:rgba(37,244,238,.2);}
+  .sc-saved{font:500 12px Inter,sans-serif;color:#8e929c;margin-top:-4px;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -3133,7 +3134,7 @@
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
   @media (max-width:1180px){ .sc-view-ed{display:none;} }
-  .sc-cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;} .sc-cv{border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px #2a2b33;}
+  .sc-cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;} .sc-cv{flex:none;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px #2a2b33;}
   .sc-ctl{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:999px;background:rgba(21,22,27,.85);border:1px solid var(--sc-line);max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;}
   .sc-play{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;background:var(--sc-acc);color:#fff;display:flex;align-items:center;justify-content:center;} .sc-play:hover{filter:brightness(1.12);}
   .sc-scrub{flex:1;accent-color:var(--sc-acc);} .sc-time{font:600 12px 'JetBrains Mono',monospace;color:#a3a6b1;min-width:118px;text-align:right;}
@@ -26023,7 +26024,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 354;                 // ← goes up by one with every published version
+  const SD_BUILD = 355;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45235,6 +45236,8 @@
   }
   // a chat made before 284: fixed sizes -> manual height; people get the new fields
   function scMigrate(c){
+    // (355) chats lined up by build 353 kept a black 855 px block at the bottom (and no way back): put the margins back
+    if(c && !c.ttPrev && c.hMode === 'manual' && +c.h === 2340 && +c.mTop === 0 && +c.mBot >= 600 && !(c.msgs || []).some(m => m.band)){ delete c.mTop; delete c.mBot; delete c.mBlack; delete c.ttGuide; c.vCenter = c.vCenter || undefined; }
     if(c.zoom == null) c.zoom = 1;
     if(!c.hMode){ const sz = SC_SIZES[c.size]; c.hMode = sz ? 'manual' : 'auto'; c.h = sz ? sz[1] : 1920; }
     for(const p of c.people){ if(!p.font) p.font = 'gg'; if(!p.fx) p.fx = 'solid'; if(!p.color2) p.color2 = '#8ea1ff'; if(p.badge && !p.badge.img) p.badge = null; if(p.badge === undefined) p.badge = null; }
@@ -45252,12 +45255,62 @@
   }
   async function scTx(store, mode, fn){ const d = await scDb(); return new Promise((res, rej) => { const tx = d.transaction(store, mode), st = tx.objectStore(store); let out; const q = fn(st); if(q) q.onsuccess = () => { out = q.result; }; tx.oncomplete = () => res(out); tx.onerror = () => rej(tx.error); }); }
   const scGetAll = () => scTx('chats', 'readonly', st => st.getAll());
-  const scPut = (c) => scTx('chats', 'readwrite', st => st.put(c));
-  const scMediaPut = (m) => scTx('media', 'readwrite', st => st.put(m));
-  const scMediaGet = (id) => scTx('media', 'readonly', st => st.get(id));
+  const scPutDb = (c) => scTx('chats', 'readwrite', st => st.put(c));
+  const scMediaPutDb = (m) => scTx('media', 'readwrite', st => st.put(m));
+  const scMediaGetDb = (id) => scTx('media', 'readonly', st => st.get(id));
+  // (355) Saicord chats are also saved in the SaiDeck folder (when one is connected): Saicord/<chat id>/chat.json and
+  // Saicord/<chat id>/media/<file>.bin + .json. Chats found there that this browser doesn't have (or older copies) are loaded back in.
+  const scFsOk = async () => { if(!projectFolderHandle) return false; try{ return (await projectFolderHandle.queryPermission({ mode: 'readwrite' })) === 'granted'; }catch(e){ return false; } };
+  async function scFsDir(id, create){ try{ const r = await projectFolderHandle.getDirectoryHandle('Saicord', { create }); return id ? await r.getDirectoryHandle(id, { create }) : r; }catch(e){ return null; } }
+  const scFsSafe = (x) => String(x).replace(/[^\w.-]+/g, '_');
+  async function scFsWrite(dir, name, data){ const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(data); await w.close(); }
+  const scChatMedia = (cid) => scTx('media', 'readonly', st => st.getAll(IDBKeyRange.bound(cid + ':', cid + ':\uffff')));
+  async function scFsPutChat(c){
+    if(!c || !c.id || !(await scFsOk())) return;
+    try{ const d = await scFsDir(c.id, true); if(d) await scFsWrite(d, 'chat.json', JSON.stringify(c)); }catch(e){ console.warn('Saicord folder save', e); }
+  }
+  async function scFsPutMedia(m){
+    const i = m && m.id ? m.id.indexOf(':') : -1; if(i < 1 || /^(skinicon|badge)$/.test(m.id.slice(0, i)) || !m.blob || !(await scFsOk())) return;
+    try{
+      const d = await scFsDir(m.id.slice(0, i), true), md = d && await d.getDirectoryHandle('media', { create: true }), base = scFsSafe(m.id.slice(i + 1)); if(!md) return;
+      try{ await md.getFileHandle(base + '.json'); return; }catch(e){}   // already saved (a media file never changes)
+      await scFsWrite(md, base + '.bin', m.blob); await scFsWrite(md, base + '.json', JSON.stringify({ id: m.id, type: m.type, name: m.name }));
+    }catch(e){ console.warn('Saicord folder media', e); }
+  }
+  async function scFsGetMedia(id){
+    const i = id.indexOf(':'); if(i < 1 || !(await scFsOk())) return null;
+    try{ const d = await scFsDir(id.slice(0, i), false), md = d && await d.getDirectoryHandle('media'), base = scFsSafe(id.slice(i + 1)); if(!md) return null;
+      const meta = JSON.parse(await (await (await md.getFileHandle(base + '.json')).getFile()).text()), f = await (await md.getFileHandle(base + '.bin')).getFile();
+      const rec = { id, blob: new Blob([f], { type: meta.type || '' }), type: meta.type, name: meta.name }; await scMediaPutDb(rec); return rec; }catch(e){ return null; }
+  }
+  const scPut = (c) => scPutDb(c).then(r => { scFsPutChat(c); return r; });
+  const scMediaPut = (m) => scMediaPutDb(m).then(r => { scFsPutMedia(m); return r; });
+  const scMediaGet = async (id) => (await scMediaGetDb(id)) || (await scFsGetMedia(id)) || undefined;
+  // both ways: folder chats this browser lacks (or has older) come in; browser chats missing or older in the folder go out
+  async function scFsSync(){
+    if(!(await scFsOk())) return 0; let n = 0;
+    try{
+      const root = await scFsDir(null, true); if(!root) return 0;
+      const mine = new Map(((await scGetAll()) || []).map(c => [c.id, c])), seen = new Set();
+      for await (const [nm, h] of root.entries()){
+        if(h.kind !== 'directory') continue;
+        try{ const c = JSON.parse(await (await (await h.getFileHandle('chat.json')).getFile()).text()); if(!c || !c.id || !Array.isArray(c.msgs)) continue; seen.add(c.id);
+          const have = mine.get(c.id); if(!have || (c.updated || 0) > (have.updated || 0)){ await scPutDb(c); mine.set(c.id, c); n++; } }catch(e){}
+      }
+      SCD.fsOut = SCD.fsOut || new Set();
+      for(const c of mine.values()){
+        if(SCD.fsOut.has(c.id) && seen.has(c.id)) continue; SCD.fsOut.add(c.id);
+        let fc = null; if(seen.has(c.id)){ try{ fc = JSON.parse(await (await (await (await scFsDir(c.id, false)).getFileHandle('chat.json')).getFile()).text()); }catch(e){} }
+        if(!fc || (c.updated || 0) > (fc.updated || 0)) await scFsPutChat(c);
+        for(const m of (await scChatMedia(c.id)) || []) await scFsPutMedia(m);
+      }
+    }catch(e){ console.warn('Saicord folder sync', e); }
+    return n;
+  }
   async function scDeleteChat(c){
     await scTx('chats', 'readwrite', st => st.delete(c.id));
     await scTx('media', 'readwrite', st => st.delete(IDBKeyRange.bound(c.id + ':', c.id + ':￿')));
+    if(await scFsOk()){ try{ const r = await scFsDir(null, false); if(r) await r.removeEntry(c.id, { recursive: true }); }catch(e){} }   // (355) and its copy in the folder
   }
   function scSaveSoon(){ SCD.ver++; SCD.lay = null; if(!SCD.chat) return; SCD.chat.updated = Date.now(); clearTimeout(SCD.saveT); const c = SCD.chat; SCD.saveT = setTimeout(() => scPut(c).catch(e => console.error(e)), 500); }
   const scPerson = (name, extra) => Object.assign({ id: scId(), name, color: '#f2f3f5', color2: '#8ea1ff', font: 'gg', fx: 'solid', tag: '', badge: null, pic: null }, extra || {});
@@ -45509,6 +45562,7 @@
   function scTTOff(){
     const c = SCD.chat; for(const m of c.msgs) if(m.band) delete m.band;
     const p = c.ttPrev; if(p){ for(const k of Object.keys(p)){ if(p[k] === undefined) delete c[k]; else c[k] = p[k]; } delete c.ttPrev; }
+    else { delete c.mTop; delete c.mBot; delete c.mBlack; }   // (355) lined up before undo existed: back to the normal margins
     delete c.ttGuide; SCD.lay = null; scSaveSoon(); scEdit(c); scTab('set'); scFit(); toast('TikTok comment zoom is off: back to how it was.');
   }
   // (353) TikTok's comment view, measured from a 1080 × 2340 post: with the comments open TikTok keeps a full-width band
@@ -46020,11 +46074,13 @@
     scStop(); if(SCD.chat){ await scPut(SCD.chat).catch(() => {}); SCD.chat = null; }
     const el = SCD.el;
     el.innerHTML = `<div class="sc-top"><button type="button" class="sc-ib" data-a="home" title="Home"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg></button><span class="sc-logo">💬</span><b class="sc-title">Saicord</b><span class="sc-sp"></span></div>
-      <div class="sc-home"><h2>Chat videos</h2><p>Make a chat that plays like a video: messages pop in one by one, with GIFs and your song as a voice file.</p><div class="sc-grid"><button type="button" class="sc-card sc-newc" data-a="new"><span>+</span><b>New chat</b></button><div class="sc-wait">Loading…</div></div></div>`;
+      <div class="sc-home"><h2>Chat videos</h2><p>Make a chat that plays like a video: messages pop in one by one, with GIFs and your song as a voice file.</p><p class="sc-saved"></p><div class="sc-grid"><button type="button" class="sc-card sc-newc" data-a="new"><span>+</span><b>New chat</b></button><div class="sc-wait">Loading…</div></div></div>`;
     el.querySelector('[data-a=home]').addEventListener('click', scHome);
     el.querySelector('[data-a=new]').addEventListener('click', async () => { const c = scNewChat(); await scPut(c); scEdit(c); });
+    try{ const got = await scFsSync(); if(got) toast(`Loaded ${got} chat${got > 1 ? 's' : ''} from your SaiDeck folder.`, 2500); }catch(e){}   // (355)
     let list = []; try{ list = (await scGetAll()) || []; }catch(e){ console.error(e); }
     list.sort((a, b) => (b.updated || 0) - (a.updated || 0)); SCD.list = list;
+    { const sv = el.querySelector('.sc-saved'); if(sv) sv.textContent = (await scFsOk()) ? '💾 Saved in this browser and in your SaiDeck folder › Saicord.' : '💾 Saved in this browser. Connect your SaiDeck folder to keep a copy there too.'; }
     const g = el.querySelector('.sc-grid'); g.querySelector('.sc-wait').remove();
     for(const c of list){
       const b = document.createElement('div'); b.className = 'sc-card'; b.tabIndex = 0;
@@ -46033,13 +46089,14 @@
       const av = b.querySelector('.sc-cav'); for(const p of c.people.slice(0, 3)){ const s = document.createElement('span'); if(p.pic) s.style.backgroundImage = `url("${p.pic}")`; else s.textContent = (p.name || '?')[0].toUpperCase(); av.appendChild(s); }
       b.addEventListener('click', (e) => { if(e.target.closest('.sc-del')) return; scEdit(c); });
       b.querySelector('.sc-del').addEventListener('click', async () => {
-        if(!(await sdAsk({ danger: true, title: `Delete “${c.name}”?`, text: 'The chat and its GIFs and audio are removed from this browser. This can\'t be undone.', ok: 'Delete' }))) return;
+        if(!(await sdAsk({ danger: true, title: `Delete “${c.name}”?`, text: 'The chat and its GIFs and audio are removed from this browser and from the Saicord folder in your SaiDeck folder. This can\'t be undone.', ok: 'Delete' }))) return;
         await scDeleteChat(c); toast(`Deleted “${c.name}”.`, 1800); scShowList();
       });
       g.appendChild(b);
     }
   }
   function scEdit(c){
+    try{ if(SCD.playing) scStop(); }catch(e){} if(SCD.audio){ try{ SCD.audio.pause(); SCD.audio.src = ''; }catch(e){} SCD.audio = null; }   // (355) never leave the old song playing when the editor is rebuilt
     SCD.chat = scMigrate(c); SCD.t = 0; SCD.ver++; SCD.lay = null; SCD.pics.clear();
     for(const m of SCD.media.values()){ if(m.v){ m.v.pause(); URL.revokeObjectURL(m.v.src); } }
     SCD.media.clear(); scLoadFonts();
@@ -46154,7 +46211,7 @@
       }
       { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
         q('.sc-ttup').addEventListener('click', () => scTTLineUp());
-        const off = q('.sc-ttoff'); off.hidden = !(c.ttPrev || c.msgs.some(m => m.band)); off.addEventListener('click', () => scTTOff()); }
+        const off = q('.sc-ttoff'); off.hidden = !(c.ttPrev || c.ttGuide || c.msgs.some(m => m.band)); off.addEventListener('click', () => scTTOff()); }
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
@@ -46214,6 +46271,14 @@
   function scFit(){
     const cv = SCD.el.querySelector('.sc-cv'), wrap = SCD.el.querySelector('.sc-cvwrap'); if(!cv) return;
     const [W, H] = scDims(); SCD.fitKey = W + 'x' + H;
+    { // (355) the playback column takes the width the frame's shape needs (wide frames get more room, tall ones leave it to the editor)
+      const col = SCD.el.querySelector('.sc-view-pl'), views = SCD.el.querySelector('.sc-views'), ed = SCD.el.querySelector('.sc-view-ed');
+      if(col && views){ const vw = views.getBoundingClientRect().width, hh = wrap.getBoundingClientRect().height, edOn = ed && getComputedStyle(ed).display !== 'none';
+        const want = Math.round(Math.max(320, Math.min(edOn ? vw * 0.62 : vw, (hh - 8) * W / H + 8))); col.style.flex = edOn ? `0 0 ${want}px` : ''; }
+      if(!SCD.fitRO && window.ResizeObserver){ let busy = 0; SCD.fitRO = new ResizeObserver(() => { if(busy) return; busy = requestAnimationFrame(() => { busy = 0; if(SCD.chat && SCD.el && SCD.el.isConnected) scFit(); }); }); SCD.fitRO.observe(SCD.el.querySelector('.sc-views') || wrap); }
+      else if(SCD.fitRO && SCD.fitRO.el !== wrap){ try{ SCD.fitRO.disconnect(); SCD.fitRO.observe(SCD.el.querySelector('.sc-views') || wrap); }catch(e){} }
+      if(SCD.fitRO) SCD.fitRO.el = wrap;
+    }
     const r = wrap.getBoundingClientRect(), s = Math.min((r.width - 8) / W, (r.height - 8) / H);
     cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
     const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
