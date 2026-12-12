@@ -1,6 +1,6 @@
 {
-  "build": 356,
+  "build": 357,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: more space under a picture or video before the next text; **bold**, *italic* and ***both*** in messages (Ctrl+B / Ctrl+I or the B / I buttons)."
+  "notes": "Saicord: Settings › Layout has 'Show the top bar' (phone status bar, the other person's picture and name, call/video/search) and 'Show the message box' (Message @name), drawn like the phone app."
 }

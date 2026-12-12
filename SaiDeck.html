@@ -26026,7 +26026,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 356;                 // ← goes up by one with every published version
+  const SD_BUILD = 357;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45526,11 +45526,11 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scMH() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scHdrH() + ':' + scMH() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVWin(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
-    let y = scMTop(), prev = null;
+    let y = scMTop() + scHdrH(), prev = null;   // (357) under the top bar
     ctx.save(); ctx.font = scTextFont();   // (330) regular weight, like the app
     for(const m of scSorted()){
       const rp = scReplyOf(m);
@@ -45607,7 +45607,66 @@
   const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
   const scVWin = () => Math.max(300, scVW() - 2 * scMH());
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scMH() > 0 && !SCD.noBars; };
-  const scBottomPad = () => scMBot() + (SCD.chat.typing ? 70 : 0);
+  // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
+  function scDrawChrome(ctx, VH, th, T){
+    const c = SCD.chat; if(!c.uiTop && !c.uiBot) return;
+    const VW = scVW(), other = c.people[1] || c.people[0] || { name: '?' }, f = scTF(), ic = '#abacb2';
+    const font = (w, px) => `${w} ${px}px ${f.fam}, Inter, "Segoe UI", sans-serif`;
+    ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    if(c.uiTop){
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, VW, 258.2);
+      ctx.fillStyle = '#29292d'; ctx.fillRect(0, 257.4, VW, 2.5);
+      // phone status bar: the time of the newest message so far, signal, wi-fi, battery
+      const sh = c.msgs.length ? scSorted().filter(m => scAt(m) <= T).pop() || scSorted()[0] : null;
+      const t24 = scClock24(c.start, sh ? sh.dm : 0), hh = +t24.slice(0, 2), sbT = ((hh % 12) || 12) + t24.slice(2, 5);
+      ctx.fillStyle = '#ffffff'; ctx.font = `600 ${44}px "SF Pro Text", -apple-system, Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'center'; ctx.fillText(sbT, 174, 80.7); ctx.textAlign = 'left';
+      { const x0 = 783, yb = 74; for(let i = 0; i < 4; i++){ const h = 9 + i * 6.5; ctx.beginPath(); ctx.roundRect(x0 + i * 11, yb - h, 7.5, h, 2.2); ctx.fill(); } }
+      { const cx = 868, cy = 74; ctx.strokeStyle = '#fff'; ctx.lineCap = 'round'; for(const [r, w] of [[27, 5.2], [17, 5.2]]){ ctx.lineWidth = w; ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); } ctx.beginPath(); ctx.arc(cx, cy - 2, 4.6, 0, Math.PI * 2); ctx.fill(); }
+      { const bx = 918, by = 46, bw = 62, bh = 30; ctx.globalAlpha = 0.4; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 9); ctx.fill(); ctx.beginPath(); ctx.roundRect(bx + bw + 3, by + 10, 4, 10, 2); ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.roundRect(bx + 3, by + 3, bw - 6, bh - 6, 6.5); ctx.fill(); }
+      // back arrow
+      ctx.strokeStyle = ic; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(52, 188.5); ctx.lineTo(91, 188.5); ctx.moveTo(67, 172); ctx.lineTo(50.5, 188.5); ctx.lineTo(67, 205); ctx.stroke();
+      // the other person's picture with a status ring, then the name and a chevron
+      const ax = 181.3, ay = 188.8, ar = 40, bmp = scPic(other);
+      ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
+      if(bmp) ctx.drawImage(bmp, ax - ar, ay - ar, ar * 2, ar * 2); else { ctx.fillStyle = other.color && other.color !== '#f2f3f5' ? other.color : '#5865f2'; ctx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2); ctx.fillStyle = '#fff'; ctx.font = font(700, 34); ctx.textAlign = 'center'; ctx.fillText((other.name || '?').slice(0, 1).toUpperCase(), ax, ay + 12); }
+      ctx.restore();
+      ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 13.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#80848e'; ctx.beginPath(); ctx.arc(208.6, 217, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 3.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fbfbfb'; ctx.font = font(700, 37.9 * (f.gg ? 1 : 0.97)); const nw = ctx.measureText(other.name || '?').width; ctx.fillText(other.name || '?', 254.9, 201.5);
+      ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke();
+      // call, video call, search
+      ctx.fillStyle = ic; ctx.strokeStyle = ic;
+      { const x = 774.2, y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-4, -14, 5.5, 4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 18, 5.5, 4, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.lineWidth = 3.4; for(const r of [9, 16]){ ctx.beginPath(); ctx.arc(x + 4, y - 4, r, -Math.PI / 2, 0); ctx.stroke(); } }
+      { const x = 885.3, y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
+      { const x = 995, y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
+    }
+    if(c.uiBot){
+      const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
+      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 22, VW, VH - top + 22);
+      ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke();
+      ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = 'Message @' + (other.name || '');
+      const maxW = VW * 0.62; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
+      ctx.fillText(ph, 174.1, top + 85);
+      ctx.fillStyle = ic;
+      { const x = VW * 754.5 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
+        ctx.fillStyle = '#242429'; ctx.fillRect(x - 2.5, y - 13, 5, 33); ctx.fillStyle = ic;
+        ctx.lineWidth = 4; ctx.strokeStyle = ic; ctx.beginPath(); ctx.ellipse(x - 8, y - 18, 7.5, 5, 0.35, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x + 8, y - 18, 7.5, 5, -0.35, 0, Math.PI * 2); ctx.stroke(); }
+      { const x = VW * 860.5 / 1080, y = cy; ctx.beginPath(); ctx.arc(x, y, 22.5, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#242429';
+        ctx.beginPath(); ctx.ellipse(x - 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.quadraticCurveTo(x, y + 16, x + 11, y + 5); ctx.quadraticCurveTo(x, y + 9, x - 11, y + 5); ctx.fill(); ctx.fillStyle = ic; }
+      { const x = VW * 966.4 / 1080, y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  // (357) the app's top bar (phone status bar + the other person's name) and the message box at the bottom, measured
+  // from the phone app (1284-wide screenshot, × 1080/1284): bar 258 tall, box 146 tall with its top 232 above the bottom
+  const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 : 0;
+  const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 : 0;
+  const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing ? 70 : 0);
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null) && !SCD.noBars; };
   function scDims(){
@@ -45879,7 +45938,7 @@
     // scroll so the newest message stays in view, gliding over 0.3 s each time it moves
     const target0 = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
     // (328) "Keep centered": while the messages so far fit between the margins, the block sits in the middle; once it's taller, it scrolls as usual
-    const vC = !!c.vCenter, mT = scMTop();
+    const vC = !!c.vCenter, mT = scMTop() + scHdrH();
     const target = (k) => {
       if(!vC) return target0(k);
       if(k < 0) k = Math.min(0, lay.items.length - 1); if(k < 0) return 0;
@@ -46063,7 +46122,7 @@
       const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = scMBlack() ? VH - scMBot() - 18 : VH - 62, yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = (scMBlack() ? VH - scMBot() - 18 : VH - 62) - scCompH(), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
@@ -46086,7 +46145,8 @@
       ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
-    if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (344) black outside the margins
+    if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(), ht = scHdrH(), cb = scCompH(); if(mt > 0) ctx.fillRect(0, ht, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - cb - mb, scVW(), mb); }
+    scDrawChrome(ctx, VH, th, T);   // (357)   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
   }
@@ -46158,6 +46218,8 @@
             <div class="sc-sws"><label class="sc-sw" title="Once you change the top &amp; bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
             <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
+            <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
+              <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
             <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
               <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
               <button type="button" class="sc-ttup" title="Sets 1080 × 2340 and moves the margins so the full-width video lands in the comments view">Set up 1080 × 2340 &amp; line it up</button><button type="button" class="sc-ttup sc-ttoff" hidden title="Every video back to normal size and the size and margins back to how they were">Turn it off (undo)</button></div>
@@ -46249,6 +46311,7 @@
       { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
         q('.sc-ttup').addEventListener('click', () => scTTLineUp());
         const off = q('.sc-ttoff'); off.hidden = !(c.ttPrev || c.ttGuide || c.msgs.some(m => m.band)); off.addEventListener('click', () => scTTOff()); }
+      for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (357)
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
