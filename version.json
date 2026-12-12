@@ -1,6 +1,6 @@
 {
-  "build": 362,
+  "build": 363,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the margins now move the top bar and message box too (top/bottom and left/right); with no margins set they sit flush at the edges like the app."
+  "notes": "Saicord: the black on the sides has its own width slider, separate from the left & right margin."
 }

@@ -2957,7 +2957,7 @@
   .sc-card2 h4{margin:0 0 12px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
   .sc-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;} .sc-f > label{width:84px;flex-shrink:0;color:#a3a6b1;font-weight:600;}
   .sc-fixed{font:600 12.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-unit{color:var(--sc-dim);} .sc-h{width:84px;} .sc-h:disabled{opacity:.55;}
-  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2, .sc-mside{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v, .sc-msidev{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2, .sc-mside, .sc-bhw{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v, .sc-msidev, .sc-bhwv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0f1014;border:1px solid var(--sc-line);}
   .sc-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:700 12px 'Inter',sans-serif;color:var(--sc-dim);} .sc-seg button:hover{color:#fff;}
   .sc-seg button.on{background:var(--sc-acc);color:#fff;} .sc-seg i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.3);}
@@ -26028,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 362;                 // ← goes up by one with every published version
+  const SD_BUILD = 363;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45610,7 +45610,8 @@
   const SC_TT = { ar: 627 / 1080, top: 788 / 2340, bot: 1415 / 2340 };
   const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
   const scVWin = () => Math.max(300, scVW() - 2 * scMH());
-  const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scMH() > 0 && !SCD.noBars; };
+  const scBlackHW = () => { const c = SCD.chat; return c && c.mBlackHW != null ? Math.max(0, Math.min(400, +c.mBlackHW)) : scMH(); };   // (363) its own width (follows the margin until set)
+  const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scBlackHW() > 0 && !SCD.noBars; };
   // (358) the app's own icons, if they're in the SaiDeck folder's "Saicord icons" folder (cut from a phone screenshot; kept
   // out of SaiDeck itself like the fonts). Boxes are where each sits in a 1284 × 2778 screenshot.
   const SC_UIIC = { back: [50, 190, 75, 62], chevron: [486, 205, 30, 45], call: [890, 194, 62, 61], video: [1019, 199, 67, 51], search: [1151, 191, 64, 64], plus: [102, 2556, 66, 65], gift: [864, 2556, 66, 65], emoji: [988, 2553, 70, 71], mic: [1117, 2556, 64, 65] };
@@ -46164,7 +46165,6 @@
         } }
     }
     ctx.restore();   // (350) back out of the side margins
-    if(scMBlackH()){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, mH, VH); ctx.fillRect(scVW() - mH, 0, mH, VH); }
     if(c.ttGuide && !SCD.rendering && !SCD.noBars){   // (353) where TikTok's comment view looks (preview only, never in the video)
       const gy0 = VH * SC_TT.top, gy1 = VH * SC_TT.bot, gw = scVW();
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(0, 0, gw, gy0); ctx.fillRect(0, gy1, gw, VH - gy1);
@@ -46172,7 +46172,8 @@
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
     if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(), ht = scHdrH(), cb = scCompH(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (362) the bars sit inside the margins now
-    scDrawChrome(ctx, VH, th, T);   // (357)   // (344) black outside the margins
+    scDrawChrome(ctx, VH, th, T);   // (357)
+    if(scMBlackH()){ const bw = scBlackHW(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, bw, VH); ctx.fillRect(scVW() - bw, 0, bw, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
   }
@@ -46246,6 +46247,7 @@
             <div class="sc-sws"><label class="sc-sw" title="Once you change the top &amp; bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
             <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
+            <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
               <label class="sc-sw sc-uistw" title="The phone's clock, signal, wi-fi and battery at the very top (the space stays)"><input type="checkbox" class="sc-uist"><span></span>Show the clock, wi-fi &amp; battery</label>
               <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
@@ -46347,7 +46349,11 @@
         q('.sc-cutfull').addEventListener('click', () => set(null)); show(); SCD.cutShow = show; }
       for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); q('.sc-uistw').hidden = !c.uiTop; }); }   // (357)
       { const t = q('.sc-uist'); t.checked = c.uiStatus !== false; q('.sc-uistw').hidden = !c.uiTop; t.addEventListener('change', () => { c.uiStatus = t.checked ? undefined : false; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (360)
-      const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
+      const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; q('.sc-bhwf').hidden = !bh.checked; scSaveSoon(); scFrame(); });
+      { const sl = q('.sc-bhw'), vv = q('.sc-bhwv'), upd = () => { vv.textContent = Math.round(scBlackHW()) + ''; vv.title = c.mBlackHW == null ? 'Following the margin' : 'Its own width (double-click the slider to follow the margin)'; }; sl.value = scBlackHW(); upd(); q('.sc-bhwf').hidden = c.mBlackH === false;   // (363)
+        sl.addEventListener('input', () => { c.mBlackHW = +sl.value; upd(); scSaveSoon(); scFrame(); });
+        sl.addEventListener('dblclick', () => { delete c.mBlackHW; sl.value = scBlackHW(); upd(); scSaveSoon(); scFrame(); });
+        q('.sc-mside').addEventListener('input', () => { if(c.mBlackHW == null){ sl.value = scBlackHW(); upd(); } }); }
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
     { const sl = q('.sc-sfx'), vv = q('.sc-sfxv'), upd = () => { vv.textContent = sl.value === '0' ? 'off' : sl.value + '%'; };
