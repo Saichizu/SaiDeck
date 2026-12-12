@@ -2957,7 +2957,7 @@
   .sc-card2 h4{margin:0 0 12px;font:800 12px 'Inter',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#b5b8c4;}
   .sc-f{display:flex;align-items:center;gap:10px;margin-bottom:10px;} .sc-f > label{width:84px;flex-shrink:0;color:#a3a6b1;font-weight:600;}
   .sc-fixed{font:600 12.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-unit{color:var(--sc-dim);} .sc-h{width:84px;} .sc-h:disabled{opacity:.55;}
-  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2, .sc-mside, .sc-bhw{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v, .sc-msidev, .sc-bhwv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
+  .sc-zoom, .sc-tk, .sc-nk, .sc-sfx, .sc-wsl, .sc-hsl, .sc-mt, .sc-mb2, .sc-mside, .sc-bhw, .sc-bvw{flex:1;accent-color:var(--sc-acc);} .sc-hsl.auto{opacity:.55;} .sc-zv, .sc-tkv, .sc-nkv, .sc-sfxv, .sc-wslv, .sc-hslv, .sc-mtv, .sc-mb2v, .sc-msidev, .sc-bhwv, .sc-bvwv{width:44px;text-align:right;font:600 12px 'JetBrains Mono',monospace;color:#c9cbd3;}
   .sc-seg{display:flex;gap:3px;padding:3px;border-radius:10px;background:#0f1014;border:1px solid var(--sc-line);}
   .sc-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:7px;font:700 12px 'Inter',sans-serif;color:var(--sc-dim);} .sc-seg button:hover{color:#fff;}
   .sc-seg button.on{background:var(--sc-acc);color:#fff;} .sc-seg i{width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.3);}
@@ -26028,7 +26028,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 363;                 // ← goes up by one with every published version
+  const SD_BUILD = 364;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45695,7 +45695,8 @@
   const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 80 : 0;   // (362) + room for "is typing…" above the box
   const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
-  const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null) && !SCD.noBars; };
+  const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null || c.mBlackVW != null) && !SCD.noBars; };
+  const scBlackV = () => { const c = SCD.chat; if(c && c.mBlackVW != null){ const v = Math.max(0, Math.min(1200, +c.mBlackVW)); return [v, v]; } return [scMTop(), scMBot()]; };   // (364) its own height (follows the margins until set)
   function scDims(){
     const c = SCD.chat, z = Math.max(0.4, Math.min(2.5, c.zoom || 1)), W = scW();
     let H = c.hMode === 'manual' ? (+c.h || Math.round(1920 * W / 1080)) : Math.ceil((scLayout().end + scBottomPad()) * z * W / 1080);
@@ -46171,8 +46172,8 @@
       ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
-    if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(), ht = scHdrH(), cb = scCompH(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (362) the bars sit inside the margins now
     scDrawChrome(ctx, VH, th, T);   // (357)
+    if(scMBlack()){ const [bt, bb] = scBlackV(); ctx.fillStyle = '#000'; if(bt > 0) ctx.fillRect(0, 0, scVW(), bt); if(bb > 0) ctx.fillRect(0, VH - bb, scVW(), bb); }   // (364) top / bottom black, its own height, over everything
     if(scMBlackH()){ const bw = scBlackHW(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, bw, VH); ctx.fillRect(scVW() - bw, 0, bw, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
@@ -46245,6 +46246,7 @@
             <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
             <div class="sc-f" title="Space above the first message and below the newest one (double-click to reset)"><label>Top &amp; bottom margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="Once you change the top &amp; bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
+            <div class="sc-f sc-bvwf" title="How tall the black at the top and bottom is, separate from the margin (double-click: follow the margin again)"><label>Black height</label><input type="range" class="sc-bvw" min="0" max="800" step="2"><span class="sc-bvwv sc-val"></span></div>
             <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
             <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
@@ -46330,7 +46332,12 @@
     }
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
     scTFontUi();
-    { const mb = q('.sc-mblk'); mb.checked = c.mBlack !== false; mb.addEventListener('change', () => { c.mBlack = mb.checked ? undefined : false; scSaveSoon(); scFrame(); }); }   // (344)
+    { const mb = q('.sc-mblk'); mb.checked = c.mBlack !== false; mb.addEventListener('change', () => { c.mBlack = mb.checked ? undefined : false; q('.sc-bvwf').hidden = !mb.checked; scSaveSoon(); scFrame(); }); }   // (344)
+    { const sl = q('.sc-bvw'), vv = q('.sc-bvwv'), cur = () => scBlackV()[0], upd = () => { vv.textContent = Math.round(cur()) + ''; vv.title = c.mBlackVW == null ? 'Following the margin' : 'Its own height (double-click the slider to follow the margin)'; };   // (364)
+      sl.value = cur(); upd(); q('.sc-bvwf').hidden = c.mBlack === false;
+      sl.addEventListener('input', () => { c.mBlackVW = +sl.value; upd(); scSaveSoon(); scFrame(); });
+      sl.addEventListener('dblclick', () => { delete c.mBlackVW; sl.value = cur(); upd(); scSaveSoon(); scFrame(); });
+      q('.sc-mt').addEventListener('input', () => { if(c.mBlackVW == null){ sl.value = cur(); upd(); } }); }
     { // (328) centering and margins
       const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
       for(const [cls, keys, get] of [['mt', ['mTop', 'mBot'], scMTop], ['mside', ['mSide'], scMH]]){   // (350) one slider for top & bottom, one for the sides
