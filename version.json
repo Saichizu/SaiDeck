@@ -1,6 +1,6 @@
 {
-  "build": 331,
+  "build": 332,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: chat layout re-measured from the phone app (line spacing, gaps, name, clock, picture), lighter message text, and it uses gg sans when the font files are in a 'fonts' folder in your SaiDeck folder (or installed)."
+  "notes": "Saicord: Text font picker in Settings (Auto, gg sans, Inter, Segoe UI, Arial, Verdana, plus any font you put in the fonts folder of your SaiDeck folder)."
 }

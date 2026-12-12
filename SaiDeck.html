@@ -3007,6 +3007,7 @@
   .sc-mf .sc-rep{flex:1;min-width:0;max-width:none;height:26px;padding:0 8px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;text-overflow:ellipsis;}
   .sc-msz{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;color:#80848e;} .sc-msz label{flex:none;opacity:.8;} .sc-msz input{flex:1;min-width:0;accent-color:var(--sc-acc);} .sc-msz b{flex:none;width:36px;font:600 11px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-mszr{flex:none;background:none;border:1px solid rgba(255,255,255,.1);color:#9a9ea8;border-radius:7px;font-size:11px;padding:2px 7px;cursor:pointer;}
   .sc-auname{flex:none;max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:center;}
+  .sc-tfont{flex:1;min-width:0;}
   .sc-mf .sc-ratio{flex:none;width:118px;height:26px;padding:0 6px;font-size:12px;border-radius:8px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);color:#80848e;cursor:pointer;} .sc-mf .sc-ratio.on{color:#ffd88a;background:rgba(255,200,90,.1);border-color:rgba(255,200,90,.35);} .sc-ratio option{background:#1e1f22;color:#dbdee1;}
   .sc-mf .sc-rep.on{color:#c9cdfb;background:rgba(88,101,242,.14);border-color:rgba(88,101,242,.38);}
   .sc-mf .sc-rc-add{flex:none;height:26px;}
@@ -25924,7 +25925,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 331;                 // ← goes up by one with every published version
+  const SD_BUILD = 332;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45085,22 +45086,39 @@
   }
   // measured with the real font against the recording: text 41.6 px gg sans Regular = 36.6 px Inter, name 40.7 px Semibold, clock 29.2 px Medium
   const SC_GGK = 1.137, SC_GGN = 1.131, SC_GGS = 1.103;
-  const scTextFont = () => scGG() ? `400 ${SCL.text * SC_GGK}px "gg sans", Inter, "Segoe UI Emoji", sans-serif` : `350 ${SCL.text}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`;
+  // (332) the message text font, picked in Settings: Auto (gg sans when it's there, else Inter), a built-in one, or any font in the fonts folder
+  const SC_TFONTS = [['auto', 'Auto'], ['gg', 'gg sans'], ['inter', 'Inter'], ['segoe', 'Segoe UI'], ['arial', 'Arial'], ['verdana', 'Verdana']];
+  function scTF(){
+    let k = (SCD.chat && SCD.chat.textFont) || 'auto';
+    if(k === 'auto') k = scGG() ? 'gg' : 'inter';
+    if(k === 'gg' && !scGG()) k = 'inter';
+    if(k === 'gg') return { fam: '"gg sans"', w: 400, wn: 600, ws: 500, k: SC_GGK, kn: SC_GGN, ks: SC_GGS, gg: true };
+    if(k === 'inter') return { fam: 'Inter', w: 350, wn: 600, ws: 500, k: 1, kn: 1, ks: 1 };
+    if(k === 'segoe') return { fam: '"Segoe UI"', w: 400, wn: 600, ws: 400, k: 1.02, kn: 1.02, ks: 1.02 };
+    if(k === 'arial') return { fam: 'Arial', w: 400, wn: 700, ws: 400, k: 1, kn: 1, ks: 1 };
+    if(k === 'verdana') return { fam: 'Verdana', w: 400, wn: 700, ws: 400, k: 0.9, kn: 0.9, ks: 0.9 };
+    if(k.startsWith('f:')) return { fam: `"${k.slice(2).replace(/"/g, '')}"`, w: 400, wn: 600, ws: 500, k: 1, kn: 1, ks: 1 };
+    return { fam: 'Inter', w: 350, wn: 600, ws: 500, k: 1, kn: 1, ks: 1 };
+  }
+  const scTextFont = () => { const f = scTF(); return `${f.w} ${SCL.text * f.k}px ${f.fam}, Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; };
   // the font files themselves stay in the user's own SaiDeck folder ("fonts" folder, or the folder itself): never built into SaiDeck
   function scGGLoad(){
     if(SCD.ggLoading) return SCD.ggLoading;
     SCD.ggLoading = (async () => {
       let n = 0;
       try{
-        if(!projectFolderHandle || [...document.fonts].some(f => f.family.replace(/"/g, '') === 'gg sans' && f.status === 'loaded')) return 0;
+        if(!projectFolderHandle || SCD.dirFams) return 0;
         const dirs = []; for(const nm of ['fonts', 'Fonts', 'font', 'gg sans', 'gg-sans']){ try{ dirs.push(await projectFolderHandle.getDirectoryHandle(nm)); }catch(e){} } dirs.push(projectFolderHandle);
         const seen = new Set();
         for(const d of dirs){
           for await (const [nm, h] of d.entries()){
-            if(h.kind !== 'file' || !/^gg[ _\-]?sans.*\.(ttf|otf|woff2?)$/i.test(nm) || /italic/i.test(nm)) continue;
+            if(h.kind !== 'file' || !/\.(ttf|otf|woff2?)$/i.test(nm) || /italic/i.test(nm)) continue;
             const w = /extra ?bold|black/i.test(nm) ? 800 : /semi ?bold/i.test(nm) ? 600 : /bold/i.test(nm) ? 700 : /medium/i.test(nm) ? 500 : /light/i.test(nm) ? 300 : 400;
-            if(seen.has(w)) continue; seen.add(w);
-            try{ const ff = new FontFace('gg sans', await (await h.getFile()).arrayBuffer(), { weight: String(w), style: 'normal' }); await ff.load(); document.fonts.add(ff); n++; }catch(e){ console.warn('gg sans', nm, e); }
+            // (332) any font: its family is the file name without the weight words ("gg sans Regular.ttf" -> gg sans)
+            let fam = nm.replace(/\.(ttf|otf|woff2?)$/i, '').replace(/[_]+/g, ' ').replace(/[\s\-]*(extra ?bold|semi ?bold|bold|black|medium|regular|normal|light|thin|book|variable|vf)\b/ig, '').trim();
+            if(/^gg[ \-]?sans/i.test(fam)) fam = 'gg sans';
+            if(!fam || seen.has(fam + w)) continue; seen.add(fam + w);
+            try{ const ff = new FontFace(fam, await (await h.getFile()).arrayBuffer(), { weight: String(w), style: 'normal' }); await ff.load(); document.fonts.add(ff); n++; (SCD.dirFams = SCD.dirFams || new Set()).add(fam); }catch(e){ console.warn('font', nm, e); }
           }
         }
       }catch(e){ console.warn(e); }
@@ -45295,7 +45313,7 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scGG();
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
@@ -45349,7 +45367,7 @@
   // a display name in its font and effect; returns its width
   function scName(ctx, p, x, y, T){
     const f = scFontOf(p), size = Math.round(SCL.name * f.s), c1 = (!p.color || p.color === '#f2f3f5') ? '#ffffff' : p.color, c2 = p.color2 || '#8ea1ff';
-    ctx.font = f.k === 'gg' && scGG() ? `600 ${size * SC_GGN}px "gg sans", Inter, sans-serif` : `${f.w} ${size}px "${f.fam}", Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = f.k === 'gg' ? (() => { const t = scTF(); return `${t.wn} ${size * t.kn}px ${t.fam}, Inter, sans-serif`; })() : `${f.w} ${size}px "${f.fam}", Inter, "Segoe UI", sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
     const name = p.name || '', w = ctx.measureText(name).width, fx = p.fx || 'solid';
     ctx.save();
     if(fx === 'gradient' || fx === 'prism'){
@@ -45486,7 +45504,7 @@
         let nx = cx + scName(ctx, who, cx, by, T) + 14;
         if(who.fx === 'prism') dyn.push('pr' + Math.round(T * 15));
         const chw = scChip(ctx, who, nx, by); if(chw) nx += chw + 14;
-        ctx.font = scGG() ? `500 ${SCL.stamp * SC_GGS}px "gg sans", Inter, sans-serif` : `500 ${SCL.stamp}px Inter, "Segoe UI", sans-serif`; ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
+        { const t = scTF(); ctx.font = `${t.ws} ${SCL.stamp * t.ks}px ${t.fam}, Inter, "Segoe UI", sans-serif`; } ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
       ctx.font = scTextFont(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (330/331) regular weight, white: crisp like the app
       it.lines.forEach((ln, i) => ctx.fillText(ln, cx, y + it.textY + SCL.text * (1.02 + i * SCL.lh)));
@@ -45585,7 +45603,7 @@
     if(!SCD.el) scBuild();
     SCD.el.hidden = false; document.body.classList.add('sc-on');
     scShowList();
-    scGGLoad().then(n => { if(n && SCD.chat){ scFit(); const g = SCD.el.querySelector('.sc-ggn'); if(g) g.innerHTML = 'Text font: <b>gg sans</b> (from your SaiDeck folder’s <b>fonts</b> folder).'; } });   // (331)
+    scGGLoad().then(n => { if(n && SCD.chat){ SCD.lay = null; scFit(); scTFontUi(); } });   // (331/332) fonts from the fonts folder
   }
   function scClose(){ scStop(); if(SCD.chat) scPut(SCD.chat).catch(() => {}); SCD.chat = null; if(SCD.el){ SCD.el.hidden = true; } document.body.classList.remove('sc-on'); if(SCD.fromLaunch){ SCD.fromLaunch = false; try{ sdLaunch(); }catch(e){} } }
   // Home: save, leave Saicord and go to SaiDeck's start screen
@@ -45649,6 +45667,7 @@
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
             <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
             <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
+            <div class="sc-f" title="The font of the messages (names and clocks follow it). Auto uses gg sans when it's available, otherwise Inter. Fonts you put in the fonts folder of your SaiDeck folder show up here too."><label>Text font</label><select class="sc-tfont"></select></div>
             <div class="sc-hint2 sc-ggn"></div>
             <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv"></span></div>
             <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
@@ -45713,7 +45732,7 @@
     segs('.sc-theme', c.theme, (v) => { c.theme = v; scSaveSoon(); scFrame(); });
     const st = q('.sc-start'); st.value = c.start; st.addEventListener('input', () => { if(st.value){ c.start = st.value; scSaveSoon(); scRenderMsgs(); scFrame(); } });
     const ty = q('.sc-typing'); ty.checked = c.typing !== false; ty.addEventListener('change', () => { c.typing = ty.checked; scSaveSoon(); showH(); scFit(); });
-    { const n = q('.sc-ggn'); if(n) n.innerHTML = scGG() ? 'Text font: <b>gg sans</b> (from your computer or your SaiDeck folder’s <b>fonts</b> folder).' : 'Text font: Inter. Put the <b>gg sans</b> font files in a <b>fonts</b> folder inside your SaiDeck folder (or install them) and the chat uses them.'; }
+    scTFontUi();
     { // (328) centering and margins
       const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
       for(const [cls, key, get] of [['mt', 'mTop', scMTop], ['mb2', 'mBot', scMBot]]){
@@ -45810,8 +45829,8 @@
     if(ta && ta.dataset.id === it.m.id) return;
     if(ta) ta.blur();
     const m = it.m, lay = scLayout(), k = (parseFloat(cv.style.width) || 1) / scVW(), th = SC_THEMES[SCD.chat.theme] || SC_THEMES.midnight;
-    ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; if(scGG()){ ta.style.fontFamily = '"gg sans", Inter, sans-serif'; ta.style.fontWeight = '400'; } ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
-    const fs = SCL.text * k * (scGG() ? SC_GGK : 1), pad = 3;
+    ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; { const t = scTF(); ta.style.fontFamily = t.fam + ', Inter, sans-serif'; ta.style.fontWeight = String(t.w); } ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
+    const fs = SCL.text * k * scTF().k, pad = 3;
     Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k + fs * 0.021 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (SCL.text * k * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
     host.appendChild(ta);
     const grow = () => { ta.style.height = '0px'; ta.style.height = ta.scrollHeight + 'px'; };
@@ -46243,6 +46262,15 @@
     tab('giphy');
   }
   // reading time: about 0.9 s + 0.055 s a letter (GIFs 2.2 s); after the audio, the GIF/replies keep going while it plays
+  function scTFontUi(){
+    if(!SCD.el || !SCD.chat) return; const sel = SCD.el.querySelector('.sc-tfont'), n = SCD.el.querySelector('.sc-ggn'); if(!sel) return;
+    const c = SCD.chat, cur = c.textFont || 'auto', gg = scGG();
+    const opts = SC_TFONTS.map(([k, l]) => [k, k === 'auto' ? `Auto (${gg ? 'gg sans' : 'Inter'})` : k === 'gg' && !gg ? 'gg sans (not found)' : l]);
+    for(const fam of [...(SCD.dirFams || [])].sort()) if(fam !== 'gg sans') opts.push(['f:' + fam, fam + ' (fonts folder)']);
+    sel.innerHTML = opts.map(([k, l]) => `<option value="${escapeHtml(k)}"${k === cur ? ' selected' : ''}${k === 'gg' && !gg ? ' disabled' : ''}>${escapeHtml(l)}</option>`).join('');
+    if(!sel._wired){ sel._wired = true; sel.addEventListener('change', () => { SCD.chat.textFont = sel.value; SCD.lay = null; SCD.edKey = null; scSaveSoon(); scTFontUi(); scFit(); }); }
+    if(n) n.innerHTML = gg ? '' : 'Put font files (like <b>gg sans</b>) in a <b>fonts</b> folder inside your SaiDeck folder and they show up here.';
+  }
   function scInstUi(){
     if(!SCD.el) return; const on = scInstant();
     const b = SCD.el.querySelector('.sc-inst'); if(b) b.classList.toggle('on', on);
