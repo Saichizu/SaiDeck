@@ -1,6 +1,6 @@
 {
-  "build": 351,
+  "build": 352,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: resize pictures, GIFs and videos by dragging their corner (size) or bottom edge (height) in the editing list; they can now grow up to the full chat width."
+  "notes": "Saicord: the song and video sounds are decoded once in the background, so 'Mixing the audio' at the start of a render is much shorter; the render now says what it's doing at each step."
 }

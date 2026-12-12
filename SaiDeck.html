@@ -26021,7 +26021,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 351;                 // ← goes up by one with every published version
+  const SD_BUILD = 352;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46676,6 +46676,7 @@
   function scRenderMsgs(){
     { const pop = document.querySelector('.sc-mpop'); if(pop){ const r0 = pop.querySelector('.sc-msg'); if(r0) r0.remove(); setTimeout(() => scPopFill(), 0); } }   // (343)
     try{ SCD.lay = null; scRenderEdList(); }catch(e){ console.error(e); }   // (349)
+    scAudioWarm();   // (352)
     const box = SCD.el.querySelector('.sc-msgs'), c = SCD.chat; box.innerHTML = '';
     try{ SCD.compShow && SCD.compShow(); }catch(e){}
     for(const m of scSorted()){
@@ -46963,6 +46964,20 @@
     }
     scSaveSoon(); scRenderMsgs(); scFrame(); toast(sup ? 'Spaced out — super fast.' : fast ? 'Spaced out — fast.' : 'Spaced out.');
   }
+  // (352) decoded sound, kept ready: the song and any video with its sound on are decoded once, in the background,
+  // instead of every time a video is made (that decoding was the long "Mixing the audio…" at the start)
+  function scABuf(id){
+    SCD.abuf = SCD.abuf || new Map(); if(SCD.abuf.has(id)) return SCD.abuf.get(id);
+    const p = (async () => { try{ const rec = await scMediaGet(id); if(!rec) return null; const ac = new OfflineAudioContext(2, 1, 48000); return await ac.decodeAudioData(await rec.blob.arrayBuffer()); }catch(e){ return null; } })();
+    SCD.abuf.set(id, p); p.then(b => { if(!b && SCD.abuf.get(id) === p) SCD.abuf.delete(id); }); return p;
+  }
+  function scAudioWarm(){
+    const c = SCD.chat; if(!c) return; const want = new Set();
+    if(c.audio && c.audio.mediaId) want.add(c.audio.mediaId);
+    for(const m of c.msgs) if(m.kind === 'media' && m.vsnd && m.mediaId){ const md = SCD.media.get(m.mediaId); if(!md || md.kind === 'video') want.add(m.mediaId); }
+    if(SCD.abuf) for(const id of [...SCD.abuf.keys()]) if(!want.has(id)) SCD.abuf.delete(id);   // let go of sounds no longer used
+    clearTimeout(SCD.abufT); SCD.abufT = setTimeout(() => { for(const id of want) scABuf(id); }, 600);
+  }
   // ---------- rendering the video ----------
   async function scRender(){
     if(SCD.rendering) return;
@@ -46990,12 +47005,12 @@
       const aud = await pickAudioEncoder(vid.codecKind); if(!aud) throw new Error('no audio encoder');
       const asMov = aud.kind === 'pcm';
       // the sound: silence, with the song from when its message plays
-      renderStatusText.textContent = 'Mixing the audio…';
+      renderStatusText.textContent = SCD.abuf && SCD.abuf.size ? 'Mixing the audio…' : 'Reading the song…';
       const oc = new OfflineAudioContext(2, Math.ceil(L * SR), SR), am = scAudioMsg();
-      if(c.audio && am){ const rec = await scMediaGet(c.audio.mediaId); if(rec){ const buf = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am), scAuFrom(), scAuLen()); } }
+      if(c.audio && am){ const buf = await scABuf(c.audio.mediaId); if(buf){ const src = oc.createBufferSource(); src.buffer = buf; src.connect(oc.destination); src.start(scAudioAt(am), scAuFrom(), scAuLen()); } }
       for(const m of c.msgs){   // (340) video messages with their sound on
         if(m.kind !== 'media' || !m.vsnd) continue; const md = SCD.media.get(m.mediaId); if(!md || md.kind !== 'video') continue;
-        try{ const rec = await scMediaGet(md.id); const vb = await oc.decodeAudioData(await rec.blob.arrayBuffer()); const W = scVidWin(m, md);
+        try{ const vb = await scABuf(md.id); if(!vb) continue; const W = scVidWin(m, md);
           const tA = scVidSync(m) ? scAudioAt(scAudioMsg()) : scAt(m), t1 = Math.max(scAt(m), tA + W.lo - W.st, 0), off = Math.max(W.lo, W.st + (t1 - tA));
           if(t1 < L && off < W.hi){ const src = oc.createBufferSource(), g = oc.createGain(); src.buffer = vb; g.gain.value = m.vvol == null ? 1 : +m.vvol; src.connect(g); g.connect(oc.destination);
             if(m.vend !== 'hold'){ src.loop = true; src.loopStart = W.lo; src.loopEnd = W.hi; src.start(t1, off); src.stop(L); } else src.start(t1, off, W.hi - off); }
@@ -47004,6 +47019,7 @@
       if(!scInstant()) for(const m of c.msgs){ if((m.at || 0) < L - 0.1) scSfx(oc, oc.destination, Math.max(0, m.at || 0), scSfxVol(), scSfxKind(m), m.id); }   // (313) the arrival pops
       const mixed = await oc.startRendering();
       if(st.cancelled) throw new Error('cancelled');
+      renderStatusText.textContent = 'Getting the sound and videos ready…';
       const videoSamples = [], audioSamples = []; let videoDesc = null, audioDesc = null, pcmChunks = null;
       const c0 = mixed.getChannelData(0), c1 = mixed.getChannelData(1);
       if(asMov){
@@ -47028,6 +47044,7 @@
           if(fs && !fs.rotation){ const f0 = await fs.frameAt(0); if(f0 && !fs.failed) md.fs = fs; else fs.close(); } else if(fs) fs.close();
         }catch(e){ console.warn('saicord: fast video decode not available', e); }
       }
+      renderStatusText.textContent = 'Drawing the frames…';
       const ctx = renderCanvas.getContext('2d'), t0 = performance.now(), sorted = scSorted();
       let lastKey = null, lastKeyFrameT = -1e9, encoded = 0;
       for(let n = 0; n < totalFrames; n++){
