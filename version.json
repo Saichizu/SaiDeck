@@ -1,6 +1,6 @@
 {
-  "build": 337,
+  "build": 338,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the song card's play and pause icons are the same shapes as the phone app (soft-cornered triangle, taller bars, the white button's soft glow)."
+  "notes": "Saicord: reaction counts have no limit (type any number), and each reaction has a tidy − count + stepper with the 'yours' star and remove buttons."
 }
