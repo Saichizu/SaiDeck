@@ -1,6 +1,6 @@
 {
-  "build": 344,
+  "build": 345,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: once you change a margin, the space outside it is black in the video (a 'Black outside the margins' toggle keeps the chat's colour)."
+  "notes": "Saicord: the editing preview fills its column, typing into a message happens right in the chat (no box, just the cursor), and the control ring is smaller."
 }

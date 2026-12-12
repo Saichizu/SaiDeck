@@ -3084,15 +3084,17 @@
   .sc-addbar-ed{border-top:none;background:transparent;padding:10px 4px 0;}
   .sc-ring{position:fixed;z-index:2147482400;width:0;height:0;}
   .sc-ring-bg{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(14,15,19,.7) 29%,rgba(14,15,19,.97) 30%,rgba(14,15,19,.97) 70%,rgba(14,15,19,0) 71%);box-shadow:0 0 0 1px rgba(255,255,255,.04);backdrop-filter:blur(4px);animation:scRingIn .16s ease-out;}
-  .sc-ring-b{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;border:1px solid #3a3c48;background:#23242c;color:#fff;font-size:18px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:scRingB .2s ease-out backwards;} .sc-ring-b:hover{background:#5865f2;border-color:#5865f2;transform:translate(-50%,-50%) scale(1.1);}
-  .sc-ring-x{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:none;background:#16171c;color:#9aa0ad;cursor:pointer;font-size:13px;} .sc-ring-x:hover{color:#fff;}
-  .sc-ring-tip{position:absolute;left:0;top:0;transform:translate(-50%,calc(-50% + 120px));white-space:nowrap;padding:4px 9px;border-radius:7px;background:#0e0f13;color:#fff;font:600 12px Inter,sans-serif;pointer-events:none;} .sc-ring-tip:empty{display:none;}
+  .sc-ring-b{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:1px solid #3a3c48;background:#23242c;color:#fff;font-size:14px;padding:0;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:scRingB .2s ease-out backwards;} .sc-ring-b:hover{background:#5865f2;border-color:#5865f2;transform:translate(-50%,-50%) scale(1.1);}
+  .sc-ring-x{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;border:none;background:#16171c;color:#9aa0ad;cursor:pointer;font-size:13px;} .sc-ring-x:hover{color:#fff;}
+  .sc-ring-tip{position:absolute;left:0;top:0;transform:translate(-50%,calc(-50% + 92px));white-space:nowrap;padding:4px 9px;border-radius:7px;background:#0e0f13;color:#fff;font:600 12px Inter,sans-serif;pointer-events:none;} .sc-ring-tip:empty{display:none;}
   @keyframes scRingIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0;}} @keyframes scRingB{from{transform:translate(-50%,-50%) scale(.3);opacity:0;}}
   .sc-mpop{position:fixed;z-index:2147482300;width:460px;max-width:96vw;max-height:88vh;overflow:auto;border-radius:14px;background:#17181d;border:1px solid #2c2d36;box-shadow:0 18px 50px rgba(0,0,0,.6);--sc-acc:#5865f2;--sc-card:#1b1c22;--sc-line:#26272f;--sc-dim:#8b8e99;}
   .sc-mpop-h{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #26272f;color:#dbdee1;font:700 13px Inter,sans-serif;} .sc-mpop-x{border:none;background:none;color:#9aa0ad;cursor:pointer;font-size:14px;}
   .sc-mpop-b{padding:10px;} .sc-mpop .sc-msg{cursor:default;} .sc-mpop .sc-grip{display:none;}
   .sc-edin{position:relative;} .sc-ed{display:block;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.55),0 0 0 1px #2a2b33;cursor:pointer;}
-  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:2px solid rgba(88,101,242,.9);border-radius:6px;resize:none;overflow:hidden;color:#f2f3f5;font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
+  .sc-edtxt{position:absolute;z-index:3;box-sizing:border-box;margin:0;border:none;outline:none;border-radius:0;resize:none;overflow:hidden;color:transparent;caret-color:#fff;letter-spacing:0;background:transparent !important;}
+  .sc-edtxt::selection{background:rgba(88,101,242,.45);color:transparent;}
+  .sc-edtxt{font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
   @media (max-width:1180px){ .sc-view-ed{display:none;} }
@@ -25986,7 +25988,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 344;                 // ← goes up by one with every published version
+  const SD_BUILD = 345;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46157,7 +46159,7 @@
   function scDrawEd(){
     const cv = SCD.el.querySelector('.sc-ed'), wrap = SCD.el.querySelector('.sc-edwrap'), pv = SCD.el.querySelector('.sc-cv'); if(!cv || !wrap || !pv) return;
     if(!wrap.offsetParent) return;
-    const cssW = Math.max(120, Math.min(wrap.clientWidth - 8 - 58, parseFloat(pv.style.width) || 360));   // (343) room for the times on the left
+    const cssW = Math.max(120, wrap.clientWidth - 18 - 58);   // (345) fills the editing column (scroll to the part you want); room for the times on the left
     const key = SCD.ver + ':' + cssW + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom;
     if(SCD.edKey === key) return; SCD.edKey = key;
     const lay = scLayout(), dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cssW * dpr), u = W / scVW();
@@ -46207,8 +46209,8 @@
     items.push(['☺', 'Add a reaction', react], ['↩', 'Reply to…', () => scMsgPop(m, x, y, 'reply')], ['👤', 'Switch sender', () => { const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(p => p.id === m.who)); m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); }],
       ['⏱', 'Time & clock', () => scMsgPop(m, x, y, 'time')], ['✎', 'Everything about it', () => scMsgPop(m, x, y)], ['🗑', 'Delete', async () => { if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; c.msgs = c.msgs.filter(z => z !== m); scSaveSoon(); scRenderMsgs(); scFit(); }]);
     const ring = document.createElement('div'); ring.className = 'sc-ring';
-    const R0 = items.length > 7 ? 92 : 80; ring.style.left = Math.max(R0 + 26, Math.min(innerWidth - R0 - 26, x)) + 'px'; ring.style.top = Math.max(R0 + 26, Math.min(innerHeight - R0 - 26, y)) + 'px';
-    ring.innerHTML = `<div class="sc-ring-bg" style="width:${R0 * 2 + 56}px;height:${R0 * 2 + 56}px"></div><button type="button" class="sc-ring-x" title="Close">✕</button><div class="sc-ring-tip"></div>`;
+    const R0 = items.length > 7 ? 64 : 56;   // (345) smaller ring.style.left = Math.max(R0 + 26, Math.min(innerWidth - R0 - 26, x)) + 'px'; ring.style.top = Math.max(R0 + 26, Math.min(innerHeight - R0 - 26, y)) + 'px';
+    ring.innerHTML = `<div class="sc-ring-bg" style="width:${R0 * 2 + 42}px;height:${R0 * 2 + 42}px"></div><button type="button" class="sc-ring-x" title="Close">✕</button><div class="sc-ring-tip"></div>`;
     items.forEach(([ic, label, fn], i) => { const a = -Math.PI / 2 + i / items.length * Math.PI * 2, b = document.createElement('button'); b.type = 'button'; b.className = 'sc-ring-b'; b.textContent = ic; b.style.left = Math.cos(a) * R0 + 'px'; b.style.top = Math.sin(a) * R0 + 'px'; b.style.animationDelay = (i * 18) + 'ms';
       b.addEventListener('mouseenter', () => { ring.querySelector('.sc-ring-tip').textContent = label; }); b.addEventListener('mouseleave', () => { ring.querySelector('.sc-ring-tip').textContent = ''; });
       b.addEventListener('click', () => { close(); fn(); }); ring.appendChild(b); });
@@ -46218,7 +46220,7 @@
     ring.querySelector('.sc-ring-x').addEventListener('click', close);
     setTimeout(() => { document.addEventListener('pointerdown', away, true); window.addEventListener('keydown', esc, true); }, 0);
     // a ring opened by hovering closes when the mouse wanders well away
-    ring.addEventListener('mouseleave', (e) => { const rr = ring.getBoundingClientRect(); const far = () => { close(); document.removeEventListener('mousemove', chk); }; const chk = (ev) => { if(Math.hypot(ev.clientX - (rr.left + rr.width / 2), ev.clientY - (rr.top + rr.height / 2)) > R0 + 90) far(); }; document.addEventListener('mousemove', chk); });
+    ring.addEventListener('mouseleave', (e) => { const rr = ring.getBoundingClientRect(); const far = () => { close(); document.removeEventListener('mousemove', chk); }; const chk = (ev) => { if(Math.hypot(ev.clientX - (rr.left + rr.width / 2), ev.clientY - (rr.top + rr.height / 2)) > R0 + 70) far(); }; document.addEventListener('mousemove', chk); });
   }
   // (343) one message's full controls (the same ones the old list had) in a small pop-up
   function scMsgPop(m, x, y, focus){
@@ -46247,8 +46249,8 @@
     if(ta) ta.blur();
     const m = it.m, lay = scLayout(), k = (parseFloat(cv.style.width) || 1) / scVW(), th = SC_THEMES[SCD.chat.theme] || SC_THEMES.midnight;
     ta = document.createElement('textarea'); ta.className = 'sc-edtxt'; { const t = scTF(); ta.style.fontFamily = t.fam + ', Inter, sans-serif'; ta.style.fontWeight = String(t.w); } ta.dataset.id = m.id; ta.value = m.text || ''; ta.spellcheck = false;
-    const fs = SCL.text * k * scTF().k, pad = 3;
-    Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k + fs * 0.021 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (SCL.text * k * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
+    const fs = SCL.text * k * scTF().k, pad = 0;   // (345) typing happens right in the chat: no box, just the caret
+    Object.assign(ta.style, { left: (lay.cx * k - pad) + 'px', top: ((it.y + it.textY) * k - fs * 0.04 - pad) + 'px', width: (lay.cw * k + pad * 2) + 'px', fontSize: fs + 'px', lineHeight: (SCL.text * k * SCL.lh) + 'px', background: it.hl ? '#2a2620' : th.bg, padding: pad + 'px' });
     host.appendChild(ta);
     const grow = () => { ta.style.height = '0px'; ta.style.height = ta.scrollHeight + 'px'; };
     const sync = () => { const r = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(r && r.value !== m.text){ r.value = m.text; r.dispatchEvent(new Event('sc-grow')); } };
