@@ -3037,6 +3037,8 @@
   .sc-er-rsb{left:50%;bottom:3px;width:34px;height:7px;margin-left:-17px;border-radius:4px;background:#5865f2;box-shadow:0 0 0 2px #111217;cursor:ns-resize;}
   .sc-er-sz{position:absolute;right:8px;top:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.72);color:#fff;font:700 11px 'JetBrains Mono',monospace;line-height:1.5;}
   .sc-er-md.sizing{outline:2px solid #5865f2;}
+  .sc-tt{margin-top:14px;padding:12px;border-radius:12px;background:rgba(37,244,238,.06);border:1px solid rgba(37,244,238,.25);} .sc-tt b{font:700 13px Inter,sans-serif;color:#bff;} .sc-tt p{margin:4px 0 8px;font:500 12px/1.45 Inter,sans-serif;color:#9aa0ad;}
+  .sc-ttup{margin-top:8px;width:100%;padding:8px 10px;border-radius:9px;border:1px solid rgba(37,244,238,.5);background:rgba(37,244,238,.12);color:#cffffd;font:600 12.5px Inter,sans-serif;cursor:pointer;} .sc-ttup:hover{background:rgba(37,244,238,.2);}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26021,7 +26023,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 352;                 // ← goes up by one with every published version
+  const SD_BUILD = 353;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45457,6 +45459,7 @@
         if(ar){ w = Math.min(cw * 0.92, SCL.mediaMaxH * ar); hh = w / ar; }
         { const kw = Math.max(0.15, Math.min(3, (+m.mw || 100) / 100)); w *= kw; hh *= kw; if(w > cw){ hh *= cw / w; w = cw; } if(+m.mh) hh = Math.min(SCL.mediaMaxH * 3, hh * Math.max(0.2, Math.min(3, m.mh / 100))); }   // (323) its own width / height sliders   (351) can grow up to the full column
         it.media = { y: it.lines.length ? h + 15.3 * (SCL.text / 31) : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w, h: hh }; h = it.media.y + hh;   // (334) no text: just under the name
+        if(m.band){ const bw = VW; it.media = { y: Math.max(it.media.y, head ? SCL.av + 10 : 0), x: -cx, w: bw, h: Math.round(bw * SC_TT.ar), band: true }; h = it.media.y + it.media.h; }   // (353) TikTok comment zoom: edge to edge, the comment view's shape
       }
       if(m.kind === 'audio'){ const kk = SCL.text / 31; it.pill = { y: it.lines.length ? h + 15.3 * kk : (head ? h - SCL.text * 0.538 + SCL.name * 0.79 : h + 4), w: Math.max(300 * kk, Math.min(cw, 760 * kk * Math.max(0.4, Math.min(1.6, (+m.aw || 100) / 100)))), h: 120.3 * kk }; h = it.pill.y + it.pill.h; }   // (339) its own length slider   // (334) re-measured at the right scale (1284-wide px x 0.847)   // (329) sizes measured from the phone app
       // (307) reactions: pills of emoji + count under the message, wrapping like Discord's
@@ -45483,6 +45486,27 @@
   const scW = () => { const w = Math.round(+(SCD.chat && SCD.chat.w) || 1080); const v = Math.max(480, Math.min(2160, w)); return v + (v & 1); };
   const scMTop = () => { const v = SCD.chat && SCD.chat.mTop; return v == null ? SCL0.top : Math.max(0, Math.min(1200, +v)); };   // (328) top / bottom margins
   const scMBot = () => { const v = SCD.chat && SCD.chat.mBot; return v == null ? 80 : Math.max(0, Math.min(1200, +v)); };
+  // (353) make the frame 1080 × 2340 and move the margins so the full-width video sits in TikTok's comment view
+  function scTTLineUp(){
+    const c = SCD.chat, m = scSorted().find(z => z.band);
+    if(!m){ toast('First make a video full width: right-click it → 📱 Full width for TikTok comments.', 5000); return; }
+    c.w = 1080; c.hMode = 'manual'; c.h = 2340; c.vCenter = false; c.ttGuide = true;
+    for(let i = 0; i < 8; i++){
+      SCD.lay = null; const lay = scLayout(), it = lay.items.find(z => z.m === m); if(!it) break;
+      const VH = 2340 * scVW() / 1080, pad = scBottomPad(), mb = it.y + it.media.y + it.media.h, scroll = Math.max(0, it.y + it.h - (VH - pad));
+      const d = VH * SC_TT.bot - (mb - scroll); if(Math.abs(d) < 0.5) break;
+      if(scroll > 0) c.mBot = Math.max(0, Math.min(1200, scMBot() - d));
+      else if(d > 0) c.mTop = Math.min(1200, scMTop() + d);
+      else { const nt = Math.max(0, scMTop() + d); if(nt === scMTop()){ c.mBot = Math.min(1200, scMBot() - d); } c.mTop = nt; }
+    }
+    if(c.mTop != null) c.mTop = Math.round(c.mTop); if(c.mBot != null) c.mBot = Math.round(c.mBot);
+    SCD.lay = null; scSaveSoon(); scEdit(c); scTab('set'); SCD.t = scAt(m) + 0.6; scFit();
+    const later = scSorted().filter(z => scAt(z) > scAt(m)).length;
+    toast(later ? `Lined up. ${later} message${later > 1 ? 's come' : ' comes'} after it and will push it up — keep the video last for the trick.` : 'Lined up for 1080 × 2340, in the same spot as your SaiDeck post. The cyan box is that spot.', 6000);
+  }
+  // (353) TikTok's comment view, measured from a 1080 × 2340 post: with the comments open TikTok keeps a full-width band
+  // 1080 × 627 (its top strip's shape) around the clip that fills the width, here y 788–1415 of 2340
+  const SC_TT = { ar: 627 / 1080, top: 788 / 2340, bot: 1415 / 2340 };
   const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
   const scVWin = () => Math.max(300, scVW() - 2 * scMH());
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scMH() > 0 && !SCD.noBars; };
@@ -45657,6 +45681,7 @@
       <div class="scv-row"><label>Use</label><input type="number" class="scv-len" min="0" step="0.01" placeholder="all"><span class="scv-u">s of it</span><button type="button" class="scv-full">Full length</button></div>
       <div class="scv-row"><label>When it ends</label><div class="sc-seg scv-end"><button type="button" data-v="loop">Loop</button><button type="button" data-v="hold">Freeze on the last frame</button></div></div>
       <div class="scv-row"><label>Sound</label><label class="sc-sw"><input type="checkbox" class="scv-snd"><span></span>Video sound</label><input type="range" class="scv-vol" min="0" max="100" step="1"><b class="scv-volv"></b></div>
+      <div class="scv-row"><label>TikTok</label><label class="sc-sw" title="Edge to edge in the shape of TikTok's comment view, so opening the comments zooms right onto it"><input type="checkbox" class="scv-band"><span></span>Full width for the comments zoom</label></div>
       <div class="scv-row"><label>Corners</label><div class="sc-seg scv-cor"><button type="button" data-v="round">Rounded</button><button type="button" data-v="sharp">Sharp</button></div></div>
       <div class="scv-row"><label>Black bars</label><input type="range" class="scv-bars" min="0" max="40" step="0.5"><b class="scv-barsv"></b></div>
       <div class="confirm-actions"><button type="button" class="scv-sync"${hasSong ? '' : ' disabled'} title="Listen to the video's sound and line it up with the song">Sync to song</button><button type="button" class="cf-primary scv-ok">Done</button></div></div>`;
@@ -45706,6 +45731,7 @@
     q('.scv-full').addEventListener('click', () => { m.vlen = undefined; show(); apply(); });
     q('.scv-snd').addEventListener('change', (e) => { m.vsnd = e.target.checked; show(); apply(); });
     q('.scv-vol').addEventListener('input', (e) => { m.vvol = +e.target.value / 100; q('.scv-volv').textContent = e.target.value + '%'; scSaveSoon(); });
+    { const bd = q('.scv-band'); bd.checked = !!m.band; bd.addEventListener('change', () => { m.band = bd.checked || undefined; SCD.lay = null; scRenderMsgs(); apply(); }); }
     ov.querySelectorAll('.scv-cor button').forEach(b => b.addEventListener('click', () => { m.vcorner = b.dataset.v === 'sharp' ? 'sharp' : undefined; show(); apply(); }));
     q('.scv-bars').addEventListener('input', (e) => { m.vbar = +e.target.value || undefined; show(); scSaveSoon(); scFrame(); });
     q('.scv-sync').addEventListener('click', async () => { const b = q('.scv-sync'); b.disabled = true; b.textContent = 'Listening…';
@@ -45824,7 +45850,8 @@
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
         if(md && md.kind === 'anim') dyn.push('g' + m.id + ':' + md.frames.indexOf(md.frames.find(fr => fr.bmp === f))); else if(md && md.kind === 'video') dyn.push('v' + m.id + ':' + scVidClip(m, md, T).t.toFixed(3));
-        const mRad = m.vcorner === 'sharp' ? 0 : 18;   // (342) rounded (the app) or sharp corners
+        const mRad = m.vcorner === 'sharp' || it.media.band ? 0 : 18;   // (342) rounded (the app) or sharp corners
+        const cx = lay.cx + (it.media.x || 0);   // (353) a full-width one starts at the frame's edge
         ctx.save(); scRR(ctx, cx, my, it.media.w, it.media.h, mRad); ctx.clip();
         if(f){ try{
           const fw = f.videoWidth || f.displayWidth || f.width, fh = f.videoHeight || f.displayHeight || f.height, ar = it.media.w / it.media.h;
@@ -45955,6 +45982,12 @@
     }
     ctx.restore();   // (350) back out of the side margins
     if(scMBlackH()){ ctx.fillStyle = '#000'; ctx.fillRect(0, 0, mH, VH); ctx.fillRect(scVW() - mH, 0, mH, VH); }
+    if(c.ttGuide && !SCD.rendering && !SCD.noBars){   // (353) where TikTok's comment view looks (preview only, never in the video)
+      const gy0 = VH * SC_TT.top, gy1 = VH * SC_TT.bot, gw = scVW();
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.fillRect(0, 0, gw, gy0); ctx.fillRect(0, gy1, gw, VH - gy1);
+      ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
+      ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
+    }
     if(scMBlack()){ ctx.fillStyle = '#000'; const mt = scMTop(), mb = scMBot(); if(mt > 0) ctx.fillRect(0, 0, scVW(), mt); if(mb > 0) ctx.fillRect(0, VH - mb, scVW(), mb); }   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
@@ -46024,6 +46057,9 @@
             <div class="sc-sws"><label class="sc-sw" title="Once you change the top &amp; bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
             <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
+            <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
+              <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
+              <button type="button" class="sc-ttup" title="Sets 1080 × 2340 and moves the margins so the full-width video lands in the comments view">Set up 1080 × 2340 &amp; line it up</button></div>
             <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv sc-val"></span></div>
           </div>
           <div class="sc-card2"><h4>Text</h4>
@@ -46109,6 +46145,8 @@
         sl.addEventListener('input', () => { for(const k of keys) c[k] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
         sl.addEventListener('dblclick', () => { for(const k of keys) delete c[k]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
       }
+      { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
+        q('.sc-ttup').addEventListener('click', () => scTTLineUp()); }
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; scSaveSoon(); scFrame(); });
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
@@ -46343,6 +46381,7 @@
     const items = [];
     if(m.kind === 'audio'){ items.push(['✂', 'Cut the song', () => scAuDialog()], ['🎵', 'Song file, name & length', () => scMsgPop(m, x, y)]); }
     if(isVid) items.push(['🎬', 'Video: timing & look', () => scVidDialog(m)]);
+    if(m.kind === 'media') items.push(['📱', m.band ? 'Back to a normal chat video' : 'Full width for TikTok comments', () => { m.band = m.band ? undefined : true; scSaveSoon(); SCD.lay = null; scRenderMsgs(); SCD.t = scAt(m) + 0.6; scFit(); if(m.band) toast('Full width. Settings → TikTok comment zoom → “Set up 1080 × 2340 & line it up” puts it in the right spot.', 6000); }]);
     if(m.kind === 'media') items.push(['▭', 'Size, shape & replace (or drag its corner in the list)', () => scMsgPop(m, x, y)]);
     items.push(['☺', 'Add a reaction', react], ['↩', 'Reply to…', () => scMsgPop(m, x, y, 'reply')], ['👤', 'Switch sender', () => { const n = c.people.length; if(n < 2) return; const i = Math.max(0, c.people.findIndex(p => p.id === m.who)); m.who = c.people[(i + 1) % n].id; scSaveSoon(); scRenderMsgs(); scFit(); }],
       ['⏱', 'Time & clock', () => scMsgPop(m, x, y, 'time')], ['✎', 'Everything about it', () => scMsgPop(m, x, y)], ['🗑', 'Delete', async () => { if(!(await sdAsk({ danger: true, title: 'Delete this message?', ok: 'Delete' }))) return; c.msgs = c.msgs.filter(z => z !== m); scSaveSoon(); scRenderMsgs(); scFit(); }]);

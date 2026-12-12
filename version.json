@@ -1,6 +1,6 @@
 {
-  "build": 352,
+  "build": 353,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the song and video sounds are decoded once in the background, so 'Mixing the audio' at the start of a render is much shorter; the render now says what it's doing at each step."
+  "notes": "Saicord: TikTok comment zoom — make a video full width (right-click → 📱), a 'Set up 1080 × 2340 & line it up' button that puts it where your SaiDeck post's clip sat, and a preview-only guide box."
 }
