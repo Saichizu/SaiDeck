@@ -3044,6 +3044,11 @@
   .sc-vh b{color:#c9cbd3;} .sc-vh i{color:#c9cbd3;}
   .sc-cut{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} .sc-cut input{width:62px;padding:5px 6px;border-radius:7px;border:1px solid #33343c;background:#16171b;color:#fff;font:600 12px 'JetBrains Mono',monospace;} .sc-cut span{color:#8e929c;font:500 12px Inter,sans-serif;}
   .sc-cut button{padding:5px 8px;border-radius:7px;border:1px solid #33343c;background:#22232a;color:#c9cbd3;font:600 11.5px Inter,sans-serif;cursor:pointer;} .sc-cut button:hover{border-color:#5865f2;color:#fff;}
+  .sc-prow{display:flex;gap:8px;} .sc-prow .sc-add{flex:1;}
+  .sc-plib{width:360px;} .sc-plq{display:block;width:calc(100% - 24px);margin:0 12px 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--sc-line);background:#16171b;color:#fff;font:500 13px Inter,sans-serif;outline:none;}
+  .sc-plgrid{max-height:340px;overflow:auto;padding:0 8px 10px;display:flex;flex-direction:column;gap:4px;}
+  .sc-plit{all:unset;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;cursor:pointer;} .sc-plit:hover{background:#25262d;} .sc-plit.here{opacity:.45;}
+  .sc-plit canvas{width:280px;height:37px;} .sc-plav{flex:none;width:36px;height:36px;border-radius:50%;background:#2a2b33 center/cover;color:#fff;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26028,7 +26033,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 365;                 // ← goes up by one with every published version
+  const SD_BUILD = 366;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46232,7 +46237,7 @@
       <div class="sc-body"><div class="sc-side">
         <div class="sc-tabs" role="tablist"><button type="button" data-tab="people">People</button><button type="button" data-tab="set">Settings</button></div>
         <div class="sc-pane" data-pane="msgs"><div class="sc-msgs"></div></div>
-        <div class="sc-pane" data-pane="people"><div class="sc-people"></div><button type="button" class="sc-add wide" data-add="person">+ Add person</button></div>
+        <div class="sc-pane" data-pane="people"><div class="sc-people"></div><div class="sc-prow"><button type="button" class="sc-add wide" data-add="person">+ Add person</button><button type="button" class="sc-add wide sc-plibb" data-add="mypeople" title="Everyone you've set up in any Saicord chat, with their name, colours, font, effect, tag and picture">👥 My people</button></div></div>
         <div class="sc-pane sc-setp" data-pane="set">
           <div class="sc-card2"><h4>Video</h4>
             <div class="sc-f"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button></div><span class="sc-wnote sc-unit"></span></div>
@@ -46789,7 +46794,7 @@
     const box = SCD.el.querySelector('.sc-people'), c = SCD.chat; box.innerHTML = ''; SCD.pDraws = [];
     for(const p of c.people){
       const r = document.createElement('div'); r.className = 'sc-person';
-      r.innerHTML = `<div class="sc-ph"><button type="button" class="sc-pfp" title="Choose a picture"></button><div class="sc-pmain"><input class="sc-pn" maxlength="40" placeholder="Name" spellcheck="false"><canvas class="sc-pprev" width="520" height="70"></canvas></div><button type="button" class="sc-x" title="Remove">✕</button></div>
+      r.innerHTML = `<div class="sc-ph"><button type="button" class="sc-pfp" title="Choose a picture"></button><div class="sc-pmain"><input class="sc-pn" maxlength="40" placeholder="Name" spellcheck="false"><canvas class="sc-pprev" width="520" height="70"></canvas></div><button type="button" class="sc-x sc-pswap" title="Swap in someone from My people (keeps their messages)">⇆</button><button type="button" class="sc-x" title="Remove">✕</button></div>
         <div class="sc-pgrid">
           <label>Font</label><select class="sc-pfont">${SC_FONTS.map(f => `<option value="${f.k}">${f.name}</option>`).join('')}</select>
           <label>Effect</label><select class="sc-pfx">${SC_FX.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select>
@@ -46821,7 +46826,8 @@
       bd.addEventListener('click', () => scPickBadge(p, bd, () => { showB(); changed(); }));
       sw.querySelectorAll('button').forEach(x => x.addEventListener('click', () => { if(!p.badge) return; p.badge.color = x.dataset.c || null; showB(); changed(); setTimeout(() => { draw(); scFrame(); }, 60); }));
       tg.value = p.tag || ''; tg.addEventListener('input', () => { p.tag = tg.value.trim(); changed(); });
-      r.querySelector('.sc-x').addEventListener('click', async () => {
+      r.querySelector('.sc-pswap').addEventListener('click', (e) => scPeoplePick(e.currentTarget, (q) => { const keep = p.id; for(const k of SC_PKEYS) delete p[k]; Object.assign(p, scPCopy(q)); p.id = keep; scSaveSoon(); scFontsReady([p]).then(() => { SCD.lay = null; scRenderPeople(); scRenderMsgs(); scFit(); }); }));   // (366)
+      r.querySelector('.sc-x:not(.sc-pswap)').addEventListener('click', async () => {
         const used = c.msgs.filter(m => m.who === p.id).length;
         if(c.people.length < 2){ toast('A chat needs at least one person.'); return; }
         if(!(await sdAsk({ danger: true, title: `Remove ${p.name || 'this person'}?`, text: used ? `Their ${used} message${used > 1 ? 's' : ''} will be removed too.` : '', ok: 'Remove' }))) return;
@@ -46830,6 +46836,47 @@
       box.appendChild(r); draw(); SCD.pDraws.push(() => { if(prev.isConnected) draw(); });
       if(p.fx === 'prism' || p.fx === 'neon'){ const loop = () => { if(!prev.isConnected) return; draw(); requestAnimationFrame(loop); }; if(p.fx === 'prism') requestAnimationFrame(loop); }
     }
+  }
+  // (366) My people: everyone set up in any Saicord chat (same name + look counted once), to reuse in another chat
+  const SC_PKEYS = ['name', 'pic', 'color', 'color2', 'font', 'fx', 'tag', 'badge'];
+  const scPCopy = (p) => { const o = {}; for(const k of SC_PKEYS) if(p[k] !== undefined) o[k] = p[k] && typeof p[k] === 'object' ? JSON.parse(JSON.stringify(p[k])) : p[k]; return o; };
+  const scPSig = (p) => JSON.stringify(SC_PKEYS.map(k => p[k] == null || p[k] === '' ? null : p[k]));
+  async function scPeopleLib(){
+    let chats = []; try{ chats = (await scGetAll()) || []; }catch(e){}
+    if(SCD.chat && !chats.some(c => c.id === SCD.chat.id)) chats.push(SCD.chat);
+    chats.sort((a, b) => (b.id === (SCD.chat && SCD.chat.id) ? -1 : 0) || (b.updated || 0) - (a.updated || 0));
+    const seen = new Map();
+    for(const c of chats) for(const p of c.people || []){ if(!p || (!p.name && !p.pic)) continue; if(/^(friend|anonymous)$/i.test(p.name || '') && !p.pic && !p.tag && !p.badge && (!p.color || p.color === '#f2f3f5') && (!p.fx || p.fx === 'solid')) continue;   // untouched starter people
+      const sg = scPSig(p); if(!seen.has(sg)) seen.set(sg, { p, chat: c.name || 'Untitled chat', n: 0 }); seen.get(sg).n++; }
+    return [...seen.values()];
+  }
+  async function scPeoplePick(anchor, onPick, opts = {}){
+    document.querySelectorAll('.sc-pop').forEach(x => x.remove());
+    const pop = document.createElement('div'); pop.className = 'sc-pop sc-plib';
+    pop.innerHTML = `<div class="sc-pop-h"><b>${opts.add ? 'Add from My people' : 'Swap in someone'}</b><button type="button" class="sc-x">✕</button></div><input class="sc-plq" placeholder="Search names…" spellcheck="false"><div class="sc-plgrid"><div class="sc-wait">Gathering everyone…</div></div>`;
+    SCD.el.appendChild(pop);
+    const r = anchor.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(window.innerWidth - 380, r.left - 40)) + 'px'; pop.style.top = Math.max(8, Math.min(window.innerHeight - 470, r.bottom + 6)) + 'px';
+    const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
+    const out = (e) => { if(!pop.contains(e.target)) close(); }; setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
+    pop.querySelector('.sc-x').addEventListener('click', close);
+    const lib = await scPeopleLib(); if(!pop.isConnected) return;
+    const grid = pop.querySelector('.sc-plgrid'), q = pop.querySelector('.sc-plq'), here = new Set((SCD.chat.people || []).map(scPSig));
+    await scFontsReady(lib.map(x => x.p)).catch(() => {});
+    const fill = () => {
+      grid.innerHTML = ''; const f = q.value.trim().toLowerCase(); let shown = 0;
+      for(const it of lib){
+        const p = it.p; if(f && !(p.name || '').toLowerCase().includes(f)) continue; shown++;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-plit' + (here.has(scPSig(p)) ? ' here' : '');
+        b.title = `${p.name || '?'} · from “${it.chat}”${it.n > 1 ? ` and ${it.n - 1} more` : ''}${here.has(scPSig(p)) ? ' · already in this chat' : ''}`;
+        b.innerHTML = `<span class="sc-plav"></span><canvas width="560" height="74"></canvas>`;
+        const av = b.querySelector('.sc-plav'); if(p.pic) av.style.backgroundImage = `url("${p.pic}")`; else { av.textContent = (p.name || '?')[0].toUpperCase(); av.style.background = '#5865f2'; }
+        const cv = b.querySelector('canvas'), g = cv.getContext('2d'), k = cv.height / 74; g.scale(k, k); try{ const w = scName(g, p, 6, 52, 0.6); scChip(g, p, 6 + w + 16, 52); }catch(e){}
+        b.addEventListener('click', () => { onPick(p); if(opts.add){ here.add(scPSig(p)); b.classList.add('here'); toast(`${p.name || 'Someone'} added.`, 1600); } else close(); });
+        grid.appendChild(b);
+      }
+      if(!shown) grid.innerHTML = `<div class="sc-wait">${lib.length ? 'Nobody with that name.' : 'Nobody yet: the people you set up in your chats show up here.'}</div>`;
+    };
+    q.addEventListener('input', fill); fill(); q.focus();
   }
   async function scPickBadge(p, anchor, done){
     document.querySelectorAll('.sc-pop').forEach(x => x.remove());
@@ -47118,6 +47165,7 @@
     // the next speaker: whoever didn't talk last
     const nextWho = last ? (c.people.find(p => p.id !== last.who) || c.people[0]).id : c.people[0].id;
     const base = { id: scId(), who: nextWho, at: last ? +(last.at + 1.4).toFixed(1) : 0.6, dm: last ? last.dm : 0 };
+    if(kind === 'mypeople'){ scPeoplePick(SCD.el.querySelector('.sc-plibb'), (q) => { const np = Object.assign({ id: scId() }, scPCopy(q)); c.people.push(np); scSaveSoon(); scFontsReady([np]).then(() => { SCD.lay = null; scRenderPeople(); scRenderMsgs(); scFit(); }); }, { add: true }); return; }   // (366)
     if(kind === 'person'){ c.people.push({ id: scId(), name: 'friend', color: '#f2f3f5', tag: '', pic: null }); scSaveSoon(); scRenderPeople(); scRenderMsgs(); return; }
     if(kind === 'auto'){ scAutoTime(); return; }
     if(kind === 'instant'){ SCD.chat.instant = !SCD.chat.instant; scSaveSoon(); scInstUi(); SCD.t = SCD.chat.instant ? 0 : SCD.t; scRenderMsgs(); scFit(); toast(SCD.chat.instant ? 'Instant: every message shows at once.' : 'Back to the timings.'); return; }
