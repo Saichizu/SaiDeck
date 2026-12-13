@@ -26035,7 +26035,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 367;                 // ← goes up by one with every published version
+  const SD_BUILD = 368;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45677,7 +45677,7 @@
     if(c.uiBot){
       ctx.save(); ctx.translate(mH, -scMBot());   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
-      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 22, VW, VH - top + 22);
+      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4);   // (368) just behind the box, so a picture above it isn't cut
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
       ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = 'Message @' + (other.name || '');
@@ -45699,7 +45699,7 @@
   // from the phone app (1284-wide screenshot, × 1080/1284): bar 258 tall, box 146 tall with its top 232 above the bottom
   const SC_SBH = 110;   // (361) the phone status bar's height: the top bar moves up by this when it's hidden
   const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 - (SCD.chat.uiStatus === false ? SC_SBH : 0) + 22 : 0;   // (362) + a little room under the bar
-  const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 80 : 0;   // (362) + room for "is typing…" above the box
+  const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 + (SCD.chat.typing !== false ? 40 : 0) : 0;   // (368) the same gap as under the top bar, + a slim line for "is typing…" when it's on
   const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null || c.mBlackVW != null) && !SCD.noBars; };
@@ -46157,11 +46157,11 @@
       const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 26 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
-            const g = ctx.createLinearGradient(0, yb - 78, 0, yb - 46); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
-            ctx.fillStyle = g; ctx.fillRect(0, yb - 78, scVWin(), 32); ctx.fillStyle = th.bg; ctx.fillRect(0, yb - 46, scVWin(), VH - yb + 46); }
+            const top0 = c.uiBot ? yb - 36 : yb - 46, g = ctx.createLinearGradient(0, top0 - 32, 0, top0); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
+            if(!c.uiBot){ ctx.fillStyle = g; ctx.fillRect(0, top0 - 32, scVWin(), 32); } ctx.fillStyle = th.bg; ctx.fillRect(0, top0, scVWin(), VH - top0); }   // (368) slimmer with the message box
           // (327) every frame, with a soft wave (it used to step 8 times a second, which looked choppy)
           dyn.push('ty' + nx.m.id + ':' + T.toFixed(3) + ':' + a.toFixed(2));
           for(let i = 0; i < 3; i++){ const w = (1 - Math.cos(T * 2 * Math.PI / 1.25 - i * 0.75)) / 2, ph = w * w * (3 - 2 * w);
