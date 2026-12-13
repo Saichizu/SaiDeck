@@ -26035,7 +26035,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 368;                 // ← goes up by one with every published version
+  const SD_BUILD = 369;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45974,7 +45974,9 @@
     const target0 = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
     // (328) "Keep centered": while the messages so far fit between the margins, the block sits in the middle; once it's taller, it scrolls as usual
     const vC = !!c.vCenter, mT = scMTop() + scHdrH();
+    const vB = !vC && c.vBottom !== false;   // (369) like the apps: the messages sit at the bottom and stack upwards
     const target = (k) => {
+      if(vB){ if(!lay.items.length) return 0; if(k < 0) k = 0; const it = lay.items[k]; return it.y + it.h - (VH - bottomPad); }
       if(!vC) return target0(k);
       if(k < 0) k = Math.min(0, lay.items.length - 1); if(k < 0) return 0;
       const y0 = lay.items[0].y, y1 = lay.items[k].y + lay.items[k].h, room = VH - bottomPad - mT;
@@ -46252,6 +46254,7 @@
           </div>
           <div class="sc-card2"><h4>Layout</h4>
             <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
+            <label class="sc-sw sc-vbw" title="Like TikTok chat videos and the apps: messages sit at the bottom and push the older ones up. Off: they start at the top."><input type="checkbox" class="sc-vb"><span></span>Messages come up from the bottom</label>
             <div class="sc-f" title="Space at the top: pushes the top bar and the first message down (double-click to reset)"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
             <div class="sc-f" title="Space at the bottom: lifts the message box and the newest message up (double-click to reset)"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="Once you change the top or bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
@@ -46348,7 +46351,9 @@
       sl.addEventListener('dblclick', () => { delete c.mBlackVW; sl.value = cur(); upd(); scSaveSoon(); scFrame(); });
       for(const k of ['.sc-mt', '.sc-mb2']) q(k).addEventListener('input', () => { if(c.mBlackVW == null){ sl.value = cur(); upd(); } }); }
     { // (328) centering and margins
-      const vc = q('.sc-vc'); vc.checked = !!c.vCenter; vc.addEventListener('change', () => { c.vCenter = vc.checked; scSaveSoon(); scFit(); });
+      const vc = q('.sc-vc'), vb = q('.sc-vb'), vbw = q('.sc-vbw'); vc.checked = !!c.vCenter; vb.checked = c.vBottom !== false; vbw.hidden = !!c.vCenter;
+      vc.addEventListener('change', () => { c.vCenter = vc.checked; vbw.hidden = vc.checked; scSaveSoon(); scFit(); });
+      vb.addEventListener('change', () => { c.vBottom = vb.checked ? undefined : false; scSaveSoon(); scFit(); });   // (369)
       for(const [cls, keys, get] of [['mt', ['mTop'], scMTop], ['mb2', ['mBot'], scMBot], ['mside', ['mSide'], scMH]]){   // (350) one slider for top & bottom, one for the sides
         const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'), upd = () => { vv.textContent = Math.round(get()) + ''; };
         sl.value = get(); upd();

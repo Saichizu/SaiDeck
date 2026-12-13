@@ -1,6 +1,6 @@
 {
-  "build": 368,
+  "build": 369,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the gap above the message box now matches the gap under the top bar (plus a slim line for 'is typing…' when that's on)."
+  "notes": "Saicord: the gap above the message box matches the top bar gap; messages come up from the bottom like TikTok chat videos (switch in Settings › Layout, on by default)."
 }
