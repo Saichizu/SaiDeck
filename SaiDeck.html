@@ -3042,7 +3042,7 @@
   .sc-saved{font:500 12px Inter,sans-serif;color:#8e929c;margin-top:-4px;}
   .sc-fmt{flex:none;width:30px;height:30px;border-radius:8px;border:none;background:transparent;color:#b5bac1;font:700 15px Inter,serif;cursor:pointer;} .sc-fmt i{font-family:Georgia,serif;font-weight:700;} .sc-fmt:hover{background:#2e3038;color:#fff;}
   .sc-vh b{color:#c9cbd3;} .sc-vh i{color:#c9cbd3;}
-  .sc-cut{display:flex;align-items:center;gap:6px;flex-wrap:wrap;} .sc-cut input{width:62px;padding:5px 6px;border-radius:7px;border:1px solid #33343c;background:#16171b;color:#fff;font:600 12px 'JetBrains Mono',monospace;} .sc-cut span{color:#8e929c;font:500 12px Inter,sans-serif;}
+  .sc-cut{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;} .sc-ov .sc-sw[hidden], .sc-ov .sc-f[hidden]{display:none !important;} .sc-cut input{width:62px;padding:5px 6px;border-radius:7px;border:1px solid #33343c;background:#16171b;color:#fff;font:600 12px 'JetBrains Mono',monospace;} .sc-cut span{color:#8e929c;font:500 12px Inter,sans-serif;}
   .sc-cut button{padding:5px 8px;border-radius:7px;border:1px solid #33343c;background:#22232a;color:#c9cbd3;font:600 11.5px Inter,sans-serif;cursor:pointer;} .sc-cut button:hover{border-color:#5865f2;color:#fff;}
   .sc-prow{display:flex;gap:8px;} .sc-prow .sc-add{flex:1;}
   .sc-plib{width:360px;} .sc-plq{display:block;width:calc(100% - 24px);margin:0 12px 8px;padding:7px 10px;border-radius:8px;border:1px solid var(--sc-line);background:#16171b;color:#fff;font:500 13px Inter,sans-serif;outline:none;}
@@ -6363,7 +6363,8 @@
   const AVATAR_STAGE = 240;
   let avatarTargetTrack = null;
   let avatarModalTrack = null;
-  let avatarEditPic = null;   // (281) editing a saved picture: called with (dataUrl, shape, name) on Apply
+  let avatarEditPic = null;
+  let avatarOnClose = null;   // (367) called once when the crop window closes (Saicord uses it to know about Cancel)   // (281) editing a saved picture: called with (dataUrl, shape, name) on Apply
   let avatarNaturalW = 0, avatarNaturalH = 0;
   let avatarBaseScale = 1, avatarScale = 1;
   let avatarTx = 0, avatarTy = 0;
@@ -13941,6 +13942,7 @@
     avatarModalOverlay.style.display = 'flex';
   }
   function closeAvatarModal(){
+    { const oc = avatarOnClose; avatarOnClose = null; if(oc) try{ oc(); }catch(e){} }   // (367)
     avatarModalOverlay.style.display = 'none';
     avatarModalTrack = null; avatarEditPic = null;
     const nr = $('avatarNameRow'); if(nr) nr.hidden = true;
@@ -26033,7 +26035,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 366;                 // ← goes up by one with every published version
+  const SD_BUILD = 367;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46244,7 +46246,8 @@
             <div hidden><span class="sc-wcus"><input type="number" class="sc-w"></span><input type="range" class="sc-wsl" min="480" max="2160" step="2"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
             <div class="sc-f sc-hrow"><label></label><input type="range" class="sc-hsl" min="480" max="3840" step="10" title="Drag to set the height"><span class="sc-hslv sc-val"></span></div>
-            <div class="sc-f sc-cutf" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video part</label><div class="sc-cut"><input type="number" class="sc-cuta" min="0" step="0.1"><span>to</span><input type="number" class="sc-cutb" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="a" title="Start at the playhead">⇤ here</button><button type="button" class="sc-cutset" data-w="b" title="End at the playhead">here ⇥</button><button type="button" class="sc-cutfull" title="The whole chat">Full</button></div></div>
+            <div class="sc-f sc-cutf" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video starts</label><div class="sc-cut"><input type="number" class="sc-cuta" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="a" title="Start the video where the playhead is">Use playhead</button></div></div>
+            <div class="sc-f" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video ends</label><div class="sc-cut"><input type="number" class="sc-cutb" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="b" title="End the video where the playhead is">Use playhead</button><button type="button" class="sc-cutfull" title="The whole chat, start to end">Full</button></div></div>
             <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div>
           </div>
           <div class="sc-card2"><h4>Layout</h4>
@@ -46911,17 +46914,33 @@
   }
 
   // the profile picture: from the saved Track Images (names like the person first), or a file
+  // (367) SaiDeck's own crop window (drag to move, zoom slider) for a Saicord picture: resolves the cropped picture, or null
+  function scCropPic(url, who){
+    return new Promise((res) => {
+      if(avatarModalOverlay.style.display === 'flex'){ res(null); return; }
+      let done = false;
+      openAvatarModal({ name: who || '', avatarShape: 'circle' }, url); avatarModalTrack = null;
+      const title = $('avatarModalTitle'); if(title) title.textContent = `Crop picture${who ? ' for ' + who : ''}`;
+      const sr = avatarModalOverlay.querySelector('.shape-row'); if(sr) sr.style.display = 'none';   // Discord pictures are always round
+      const nr = $('avatarNameRow'); if(nr) nr.style.display = 'none';
+      avatarModalOverlay.style.zIndex = '2147481700';
+      avatarEditPic = (dataUrl) => { done = true; res(dataUrl); };
+      avatarOnClose = () => { avatarModalOverlay.style.zIndex = ''; if(sr) sr.style.display = ''; if(nr) nr.style.display = ''; if(!done) setTimeout(() => { if(!done){ done = true; res(null); } }, 0); };
+    });
+  }
   async function scPickPic(p, anchor){
     document.querySelectorAll('.sc-pop').forEach(x => x.remove());
     const pop = document.createElement('div'); pop.className = 'sc-pop';
-    pop.innerHTML = `<div class="sc-pop-h"><b>Picture for ${escapeHtml(p.name || 'them')}</b><button type="button" class="sc-x">✕</button></div><div class="sc-pop-g"><div class="sc-wait">Looking for your saved pictures…</div></div><div class="sc-pop-f"><button type="button" class="sc-add" data-x="up">Upload…</button>${p.pic ? '<button type="button" class="sc-add ghost" data-x="none">No picture</button>' : ''}</div>`;
+    pop.innerHTML = `<div class="sc-pop-h"><b>Picture for ${escapeHtml(p.name || 'them')}</b><button type="button" class="sc-x">✕</button></div><div class="sc-pop-g"><div class="sc-wait">Looking for your saved pictures…</div></div><div class="sc-pop-f"><button type="button" class="sc-add" data-x="up">Upload…</button>${p.pic ? '<button type="button" class="sc-add ghost" data-x="adj" title="Move and zoom the current picture">Crop / zoom</button><button type="button" class="sc-add ghost" data-x="none">No picture</button>' : ''}</div>`;
     SCD.el.appendChild(pop);
     const r = anchor.getBoundingClientRect(); pop.style.left = Math.min(window.innerWidth - 340, r.left) + 'px'; pop.style.top = Math.min(window.innerHeight - 380, r.bottom + 6) + 'px';
     const close = () => { pop.remove(); document.removeEventListener('pointerdown', out, true); };
     const out = (e) => { if(!pop.contains(e.target)) close(); }; setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
     pop.querySelector('.sc-x').addEventListener('click', close);
     const set = (url) => { p.pic = url; SCD.pics.delete(p.id); scSaveSoon(); scRenderPeople(); scRenderMsgs(); scFrame(); setTimeout(scFrame, 120); close(); };
-    pop.querySelector('[data-x=up]').addEventListener('click', () => { SCD.picCb = async (f) => { const bmp = await createImageBitmap(f).catch(() => null); if(!bmp) return; const s = Math.min(bmp.width, bmp.height), cv = document.createElement('canvas'); cv.width = cv.height = 240; cv.getContext('2d').drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 240, 240); set(cv.toDataURL('image/png')); }; SCD.el.querySelector('.sc-file-pic').click(); });
+    const crop = async (url) => { close(); const out = await scCropPic(url, p.name); if(out) set(out); };   // (367) every new picture goes through the crop window
+    pop.querySelector('[data-x=up]').addEventListener('click', () => { SCD.picCb = async (f) => { crop(await fileToDataUrl(f)); }; SCD.el.querySelector('.sc-file-pic').click(); });
+    { const ad = pop.querySelector('[data-x=adj]'); if(ad) ad.addEventListener('click', () => crop(p.pic)); }
     const nb = pop.querySelector('[data-x=none]'); if(nb) nb.addEventListener('click', () => set(null));
     const g = pop.querySelector('.sc-pop-g');
     let ok = false; try{ ok = await tiLoad(); }catch(e){}
@@ -46935,7 +46954,7 @@
       const b = document.createElement('button'); b.type = 'button'; b.className = 'sc-pi' + (sc > 0 ? ' rec' : ''); b.title = it.name;
       if(!it.url){ it.url = URL.createObjectURL(it.f); TI.urls.push(it.url); }
       b.style.backgroundImage = `url("${it.url}")`; b.innerHTML = `<span></span>`; b.querySelector('span').textContent = it.name;
-      b.addEventListener('click', async () => set(await fileToDataUrl(it.f)));
+      b.addEventListener('click', async () => crop(await fileToDataUrl(it.f)));
       g.appendChild(b);
     }
   }

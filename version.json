@@ -1,6 +1,6 @@
 {
-  "build": 366,
+  "build": 367,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: 'My people' — everyone you've set up in any chat (name, picture, colours, font, effect, tag, badge) can be added to another chat in one click, or swapped in for someone with ⇆."
+  "notes": "Saicord: every new picture for a person opens SaiDeck's crop window (drag to move, zoom), plus 'Crop / zoom' for the current one; tidier Video settings (Video starts / Video ends rows)."
 }
