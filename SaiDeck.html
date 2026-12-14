@@ -22964,6 +22964,11 @@
   $('beatShuffleBtn').addEventListener('click', (e) => {
     e.currentTarget.blur();
     recSettings.beatSeed = ((recSettings.beatSeed || 0) + 1) % 1000;
+    { // (380) the big moments get new moves too (Calm ones stay calm), never the same move twice in a row
+      const L = beatMoments().map(m => ({ ...m })), pool = BEAT_MOVES.map(x => x[0]).filter(k => k !== 'calm' && (recSettings.beatTurn || k !== 'turn') && (recSettings.beatTilt || (k !== 'dutch' && k !== 'spin')));
+      let last = null; for(const m of L){ if(m.type === 'calm'){ last = null; continue; } const ch = pool.filter(k => k !== m.type && k !== last); m.type = ch[Math.floor(Math.random() * ch.length)] || m.type; last = m.type; }
+      if(L.length) beatMomentsSet(L);
+    }
     saveRecSettings(); syncRecControls();
   });
   $('jvClimaxBtn').addEventListener('click', (e) => {
@@ -26133,7 +26138,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 379;                 // ← goes up by one with every published version
+  const SD_BUILD = 380;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

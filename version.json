@@ -1,6 +1,6 @@
 {
-  "build": 379,
+  "build": 380,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Beat zoom: Controlled is now just a gentle push in and out; add Big moments at the playhead and pick each one's move (punch, slam, sweep, spin…) until the next moment."
+  "notes": "Beat zoom: Shuffle also gives every big moment a new move (Calm stays calm)."
 }
