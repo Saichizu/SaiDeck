@@ -1,6 +1,6 @@
 {
-  "build": 375,
+  "build": 376,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Harmony: connected tracks now harmonise with each other too (switch in the Harmony settings: 'Connected tracks harmonise too')."
+  "notes": "Introduction: when the effects fade out, the picture stays fully visible (no more dip)."
 }

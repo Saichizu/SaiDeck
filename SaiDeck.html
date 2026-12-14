@@ -16638,7 +16638,7 @@
   }
   // "Pictures fly out of the tracks": while a person is being introduced their track picture is
   // hidden and the intro's picture flies in from where it sat on the track (and back at the end)
-  let INTRO_HIDE = null, INTRO_FLY = null, INTRO_LAYER = null;
+  let INTRO_HIDE = null, INTRO_FLY = null, INTRO_LAYER = null, INTRO_LAYER2 = null;
   function introFlyPrep(T, rs){
     INTRO_HIDE = null;
     const S = recSettings; if(!S.introFly) return;
@@ -16975,8 +16975,16 @@
       finally { INTRO_FLY = null; } }
     INTRO_FLY = null;
     if(layered){
-      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = op * (1 - fxOff); if(fxOff < 0.999) ctx.drawImage(INTRO_LAYER, 0, 0); ctx.restore();
-      if(fxOff > 0.001){ const e = 1 - Math.pow(1 - out, 2); ctx.save(); ctx.globalAlpha = op * fxOff; g.people.forEach((r, i) => introPic(ctx, r, xs[i], ys[i], base * (1 - 0.15 * e), 1 - e, 3 * u, u)); ctx.restore(); }
+      // (376) the plain pictures go down first at full strength and the styled layer fades out on top of them, all on one
+      // layer that then gets the opacity: so the picture never dips while the effects leave
+      const cvs = ctx.canvas;
+      if(fxOff > 0.001){
+        INTRO_LAYER2 = INTRO_LAYER2 && INTRO_LAYER2.width === cvs.width && INTRO_LAYER2.height === cvs.height ? INTRO_LAYER2 : Object.assign(document.createElement('canvas'), { width: cvs.width, height: cvs.height });
+        const C2 = INTRO_LAYER2.getContext('2d'); C2.setTransform(1, 0, 0, 1, 0, 0); C2.clearRect(0, 0, cvs.width, cvs.height); C2.setTransform(ctx.getTransform());
+        const e = 1 - Math.pow(1 - out, 2); g.people.forEach((r, i) => introPic(C2, r, xs[i], ys[i], base * (1 - 0.15 * e), 1 - e, 3 * u, u));
+        C2.setTransform(1, 0, 0, 1, 0, 0); if(fxOff < 0.999){ C2.globalAlpha = 1 - fxOff; C2.drawImage(INTRO_LAYER, 0, 0); C2.globalAlpha = 1; }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = op; ctx.drawImage(INTRO_LAYER2, 0, 0); ctx.restore();
+      } else { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = op; ctx.drawImage(INTRO_LAYER, 0, 0); ctx.restore(); }
       if(F) F.drawn = new Set(g.people);
     }
     // (a style that isn't drawing someone's picture right now — just before it pops in, or while it
@@ -26073,7 +26081,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 375;                 // ← goes up by one with every published version
+  const SD_BUILD = 376;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
