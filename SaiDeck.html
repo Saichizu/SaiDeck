@@ -5894,10 +5894,11 @@
       </button>
       <div class="rec-card-body">
         <label class="rec-row rec-toggle" data-hl="images" title="The first time each singer sings, their picture appears big in the middle of the screen to introduce them (people who come in together appear side by side). After that, normal Image Collab."><span>Introduction</span><span class="switch"><input type="checkbox" data-rec="introOn"><span class="track"></span><span class="knob"></span></span></label>
-        <div class="rec-row rs" data-rec-row="introLen" data-hl="images" title="How long each introduction stays on screen (it's cut short only if the next singer would otherwise wait too long)"><span>Intro length</span><input type="range" min="1" max="8" step="0.1" data-rec="introLen"><span class="rec-val" data-rec-val="introLen"></span></div>
+        <div class="rec-row rs" data-rec-row="introLen" data-hl="images" title="How long each introduction stays on screen (it's cut short only if the next singer would otherwise wait too long)"><span>Intro length</span><input type="range" min="1" max="60" step="0.1" data-rec="introLen"><span class="rec-val" data-rec-val="introLen"></span></div>
         <div class="rec-row" data-rec-row="introWhen" data-hl="images" title="One by one: each picture gets its own introduction. All at once: everyone is introduced together. (Also used by the Freedit styles' own intros.)"><span>Introduce</span><div class="seg" data-rec="introWhen"><button type="button" data-value="first">One by one</button><button type="button" data-value="all">All at once</button></div></div>
         <div class="rec-row" data-rec-row="introStart" data-hl="images" title="When they sing: each introduction comes as that person (or, for All at once, the first person) starts singing. From the start: the introductions play right at the start of the video, back to back. (Also used by the Freedit styles' own intros.)"><span>Starts</span><div class="seg" data-rec="introStart"><button type="button" data-value="sing">When they sing</button><button type="button" data-value="start">From the start</button></div></div>
         <div class="rec-row" data-rec-row="introStyle" data-hl="images"><span>Intro style</span><div class="seg" data-rec="introStyle"><button type="button" data-value="fun">Fun</button><button type="button" data-value="epic">Epic</button><button type="button" data-value="anime">Anime</button><button type="button" data-value="kings">Kings &amp; Queens</button><button type="button" data-value="polaroid">Polaroid</button><button type="button" data-value="spotlight">Spotlight</button><button type="button" data-value="cards">Trading cards</button><button type="button" data-value="comic">Comic</button></div></div>
+ <label class="rec-row rec-toggle" data-rec-row="introNames" data-hl="images" title="Show each person's name with their picture in the introduction"><span>Show names in the introduction</span><span class="switch"><input type="checkbox" data-rec="introNames"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="introFly" data-hl="images" title="On: each picture flies out of its track into the introduction and back again, instead of showing on the track and in the intro at once"><span>Pictures fly out of the tracks</span><span class="switch"><input type="checkbox" data-rec="introFly"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="images" title="When tracks that have an image harmonise together, their images fly out of their lanes to a spot on screen and perform; they fly back when the harmony ends."><span>Image Collab</span><span class="switch"><input type="checkbox" data-rec="orbitOn"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-row beat-row" data-rec-row="orbitFrom" data-hl="images" title="Image Collab only starts from a time you mark: put the playhead there and press Start here"><span>Starts at</span><span class="rec-unit beat-end-txt" id="orbitFromTxt">the start</span><button type="button" class="rec-small-btn lit" id="orbitFromBtn" title="Image Collab starts where the playhead is now">Start here</button><button type="button" class="rec-small-btn" id="orbitFromClearBtn" title="Start from the beginning again" hidden>✕</button></div>
@@ -15604,7 +15605,9 @@
     orbitSolo: true,           // a lone singer's picture flies round their own track (Orbit style)
     introOn: false,            // Introduction: each singer's picture big in the middle the first time they sing
     introStyle: 'fun',         // 'fun' | 'epic' | 'anime' | 'kings' | 'polaroid' | 'spotlight' | 'cards' | 'comic'
-    introLen: 2.5,             // s each introduction stays on screen
+    introLen: 2.5,             // s each introduction stays on screen (up to 60)
+    introNames: true,          // (373) the name under each picture in the introduction
+    introX: null, introY: null,   // (373) where the introduction sits (fraction of the frame; dragged in the preview), null = the middle
     orbit3D: false,            // orbit turns like a carousel (front bigger, back smaller)
     beatOn: false,             // Beat zoom: a tempo-synced zoom-edit camera
     fdKeepInst: true,
@@ -16940,13 +16943,14 @@
     // up to 4 in a row; more (All at once) go in 2–3 rows
     const rows = n <= 4 ? 1 : n <= 8 ? 2 : 3, perRow = Math.ceil(n / rows);
     const base = rows === 1 ? Math.min(W * (n > 1 ? 0.8 / n : 0.46), H * 0.3) : Math.min(W * 0.84 / perRow / 1.18, H * 0.74 / rows / 1.6);
-    const gapX = base * 1.18, gapY = base * 1.6, cx = W / 2, cy = H * 0.44;
+    const gapX = base * 1.18, gapY = base * 1.6, cx = S.introX != null ? S.introX * W : W / 2, cy = S.introY != null ? S.introY * H : H * 0.44;   // (373) dragged there
     const xs = [], ys = [];
     for(let i = 0; i < n; i++){
       const row = Math.floor(i / perRow), inRow = row < rows - 1 ? perRow : n - perRow * (rows - 1), col = i - row * perRow;
       xs.push(cx + (col - (inRow - 1) / 2) * gapX); ys.push(cy + (row - (rows - 1) / 2) * gapY);
     }
-    const names = g.people.map(r => nameTagText(r));
+    const names = g.people.map(r => S.introNames === false ? '' : nameTagText(r));   // (373) names can be hidden
+    hlAdd('intro', Math.min(...xs) - base * 0.55, Math.min(...ys) - base * 0.55, Math.max(...xs) - Math.min(...xs) + base * 1.1, Math.max(...ys) - Math.min(...ys) + base * 1.3);   // (373) draggable
     let F = null;
     if(S.introFly){ const bm = ctx.getTransform(); F = INTRO_FLY = { people: new Set(g.people), drawn: new Set(), t, out, W, H, k0: Math.hypot(bm.a, bm.b) || 1 }; }
     try{ drawIntroBody(ctx, u, T, P, g, t, len, out, outD, W, H, n, base, gapX, gapY, cx, cy, xs, ys, names); }
@@ -17014,7 +17018,7 @@
         introPic(ctx, r, 0, 0, base, 1, 7 * u, u);
         ctx.restore();
         const np = el((t - 0.3 - i * 0.12) / 0.6) * (1 - eo(out));
-        if(np > 0.01){
+        if(np > 0.01 && names[i]){
           const fs = fitFs(names[i], Math.max(14 * u, Math.min(54 * u, base * 0.17)), 900, gapX * 0.98 - 30 * u);
           ctx.save(); ctx.translate(xs[i], ys[i] + base * 0.62 + fs); ctx.scale(np, np); ctx.rotate(-0.04 + 0.08 * (i % 2));
           ctx.font = nameFont(fs, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -17100,7 +17104,7 @@
         }
         ctx.restore();
         const na = clamp01((k - 0.8) / 0.4) * (1 - out);
-        if(na > 0.01){
+        if(na > 0.01 && names[i]){
           const fs = fitFs(names[i], Math.max(14 * u, Math.min(50 * u, base * 0.17)), 700, gapX * 0.95 - 40 * u);
           const ny = y + base * 0.62 + fs * 1.15;
           ctx.save(); ctx.globalAlpha = na; ctx.font = `700 ${fs}px Georgia, "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -17129,7 +17133,7 @@
         if(dev > 0){ ctx.save(); ctx.beginPath(); ctx.rect(-pa / 2, py - pa / 2, pa, pa); ctx.clip(); const sq = Object.assign({}, r, { avatarShape: 'square' }); sq._renderAvatarImg = r._renderAvatarImg; introPic(ctx, sq, 0, py, pa * 1.02, dev, 0, u); ctx.restore(); }
         ctx.fillStyle = 'rgba(255,240,200,.55)'; ctx.save(); ctx.rotate(-0.08); ctx.fillRect(-fw * 0.2, -fh / 2 - 10 * u, fw * 0.4, 22 * u); ctx.restore();
         const fs = Math.max(12 * u, Math.min(46 * u, base * 0.15)), na = clamp01((k - 0.6) / 0.4);
-        if(na > 0.01){ ctx.globalAlpha = na; ctx.font = `700 ${fs}px Caveat, "Permanent Marker", "Comic Sans MS", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#26314f';
+        if(na > 0.01 && names[i]){ ctx.globalAlpha = na; ctx.font = `700 ${fs}px Caveat, "Permanent Marker", "Comic Sans MS", cursive`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#26314f';
           let s2 = names[i]; while(s2.length > 2 && ctx.measureText(s2).width > fw * 0.9) s2 = s2.slice(0, -2) + '…'; ctx.fillText(s2, 0, fh / 2 - (fh - fw) * 0.42); }
         ctx.restore();
       });
@@ -17149,7 +17153,7 @@
         const lit = clamp01((k - 0.55) / 0.35) * (1 - out);
         if(lit > 0.001) introPic(ctx, r, xs[i], ys[i], base * (0.92 + 0.08 * lit), lit, 3 * u, u);
         const na = clamp01((k - 0.9) / 0.4) * (1 - out);
-        if(na > 0.01){ const fs = fitFs(names[i].toUpperCase(), Math.max(14 * u, Math.min(52 * u, base * 0.17)), 900, gapX * 0.96);
+        if(na > 0.01 && names[i]){ const fs = fitFs(names[i].toUpperCase(), Math.max(14 * u, Math.min(52 * u, base * 0.17)), 900, gapX * 0.96);
           ctx.save(); ctx.globalAlpha = na; ctx.font = nameFont(fs, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.shadowColor = 'rgba(255,230,160,.9)'; ctx.shadowBlur = 18 * u;
           ctx.fillStyle = '#fff'; ctx.fillText(names[i].toUpperCase(), xs[i], ys[i] + base * 0.62 + fs * 1.3); ctx.restore(); }
       });
@@ -17200,7 +17204,7 @@
         introPic(ctx, r, 0, 0, base * 0.9, 1, 5 * u, u);
         ctx.restore();
         const na = clamp01((k - 0.35) / 0.25) * (1 - out);
-        if(na > 0.01){ const fs = fitFs(names[i].toUpperCase(), Math.max(14 * u, Math.min(56 * u, base * 0.2)), 400, gapX * 0.95 - 30 * u);
+        if(na > 0.01 && names[i]){ const fs = fitFs(names[i].toUpperCase(), Math.max(14 * u, Math.min(56 * u, base * 0.2)), 400, gapX * 0.95 - 30 * u);
           ctx.save(); ctx.globalAlpha = na; ctx.translate(xs[i], ys[i] + base * 0.78 + fs); ctx.rotate(i % 2 ? 0.04 : -0.04);
           ctx.font = `400 ${fs}px Bangers, Poppins, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const tw = ctx.measureText(names[i].toUpperCase()).width;
           ctx.fillStyle = '#fffbe6'; ctx.fillRect(-tw / 2 - fs * 0.5, -fs * 0.75, tw + fs, fs * 1.5); ctx.lineWidth = 4 * u; ctx.strokeStyle = '#111'; ctx.strokeRect(-tw / 2 - fs * 0.5, -fs * 0.75, tw + fs, fs * 1.5);
@@ -24830,14 +24834,14 @@
       // the rectangles drawn last frame, merged per thing (opening / each lyric track)
       const m = new Map();
       for(const d of dragRectsLast){
-        const id = d.key === 'opening' ? 'opening' : 'lyr' + d.lt;
+        const id = d.key === 'opening' || d.key === 'intro' ? d.key : 'lyr' + d.lt;
         const g = m.get(id);
         if(!g) m.set(id, { id, key: d.key, lt: d.lt, l: d.x, t: d.y, r: d.x + d.w, b: d.y + d.h });
         else { g.l = Math.min(g.l, d.x); g.t = Math.min(g.t, d.y); g.r = Math.max(g.r, d.x + d.w); g.b = Math.max(g.b, d.y + d.h); }
       }
       return [...m.values()];
     };
-    const hitAt = (p) => { const gs = groups(); const pad = 10; const hit = gs.filter(g => p.x >= g.l - pad && p.x <= g.r + pad && p.y >= g.t - pad && p.y <= g.b + pad); return hit.find(g => g.key === 'opening') || hit[hit.length - 1] || null; };
+    const hitAt = (p) => { const gs = groups(); const pad = 10; const hit = gs.filter(g => p.x >= g.l - pad && p.x <= g.r + pad && p.y >= g.t - pad && p.y <= g.b + pad); return hit.find(g => g.key === 'opening') || hit.find(g => g.key === 'intro') || hit[hit.length - 1] || null; };
     const showBox = (g, k, label) => {
       if(!g){ box.hidden = true; return; }
       const r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), ox = r.left - wr.left, oy = r.top - wr.top;
@@ -24848,17 +24852,18 @@
       tag.style.left = Math.max(0, 6 - bl) + 'px';
       tag.style.top = bt < 26 ? 'calc(100% + 4px)' : '-22px';
     };
-    const labelOf = (g) => { if(g.key === 'opening') return 'Opening text — drag to move'; const how = snapped(g) ? ' — drag onto a track' : ' — drag to move'; return (lyrTracks.length > 1 ? (lyrTracks[g.lt] || {}).name || 'Lyrics' : 'Lyrics') + how; };
+    const labelOf = (g) => { if(g.key === 'opening') return 'Opening text — drag to move'; if(g.key === 'intro') return 'Introduction — drag to move · hold Shift for straight lines'; const how = snapped(g) ? ' — drag onto a track' : ' — drag to move'; return (lyrTracks.length > 1 ? (lyrTracks[g.lt] || {}).name || 'Lyrics' : 'Lyrics') + how; };
     // read / write the position of a thing (frame px of its centre)
-    const lookNow = (g) => (g.key !== 'opening' && (g.lt === lyrActive || g.lt < 0)) ? lyrLookAt(playheadTime) : null;
+    const lookNow = (g) => (g.key === 'lyrics' && (g.lt === lyrActive || g.lt < 0)) ? lyrLookAt(playheadTime) : null;
     const getPos = (g) => {
       { const k = lookNow(g); if(k){ const st = Object.assign({}, recSettings, lyrLooksAt(k.t)); if(st.lyricSnap) return { x: st.lyricPos === 'custom' ? st.lyricX * RENDER_W : (g.l + g.r) / 2, y: (g.t + g.b) / 2 }; return st.lyricPos === 'custom' ? { x: st.lyricX * RENDER_W, y: st.lyricY * RENDER_H } : { x: RENDER_W / 2, y: (g.t + g.b) / 2 }; } }
+      if(g.key === 'intro') return { x: recSettings.introX != null ? recSettings.introX * RENDER_W : RENDER_W / 2, y: recSettings.introY != null ? recSettings.introY * RENDER_H : RENDER_H * 0.44 };   // (373)
       if(g.key === 'opening') return { x: recSettings.openPos === 'custom' ? recSettings.openX * RENDER_W : (g.l + g.r) / 2, y: recSettings.openPos === 'custom' ? recSettings.openY * RENDER_H : (g.t + g.b) / 2 };
       const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings;
       if(st.lyricSnap) return { x: st.lyricPos === 'custom' ? st.lyricX * RENDER_W : (g.l + g.r) / 2, y: (g.t + g.b) / 2 };   // (stuck to a track: where it's drawn)
       return st.lyricPos === 'custom' ? { x: st.lyricX * RENDER_W, y: st.lyricY * RENDER_H } : { x: RENDER_W / 2, y: (g.t + g.b) / 2 };
     };
-    const snapped = (g) => { if(g.key === 'opening') return false; const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings; return !!st.lyricSnap; };
+    const snapped = (g) => { if(g.key === 'opening' || g.key === 'intro') return false; const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings; return !!st.lyricSnap; };
     // the track whose lane is under a point of the preview (frame px), from where the lanes were drawn
     const laneAtY = (y) => {
       const k = cv.width / RENDER_W; let best = null, bd = Infinity;
@@ -24882,6 +24887,7 @@
       }
       const fx = Math.round(x / RENDER_W * 10000) / 10000, fy = Math.round(y / RENDER_H * 10000) / 10000;
       if(g.key === 'opening'){ recSettings.openPos = 'custom'; recSettings.openX = fx; recSettings.openY = fy; return; }
+      if(g.key === 'intro'){ recSettings.introX = fx; recSettings.introY = fy; return; }   // (373)
       if(g.lt === lyrActive || g.lt < 0){ recSettings.lyricPos = 'custom'; recSettings.lyricX = fx; recSettings.lyricY = fy; }
       else { const LT = lyrTracks[g.lt]; if(LT){ LT.style = Object.assign({}, LT.style || {}, { lyricPos: 'custom', lyricX: fx, lyricY: fy }); } }
     };
@@ -24958,6 +24964,7 @@
       if(!drag) return;
       const p = toFrame(e), snap = 14 / Math.max(0.05, p.k) * 0.5;     // (about 7 screen px)
       let x = drag.pos0.x + (p.x - drag.p0.x), y = drag.pos0.y + (p.y - drag.p0.y);
+      if(e.shiftKey){ if(Math.abs(p.x - drag.p0.x) >= Math.abs(p.y - drag.p0.y)) y = drag.pos0.y; else x = drag.pos0.x; }   // (373) Shift: straight across or straight up / down
       x = Math.max(RENDER_W * 0.05, Math.min(RENDER_W * 0.95, x)); y = Math.max(RENDER_H * 0.03, Math.min(RENDER_H * 0.97, y));
       const lockY = snapped(drag.g);
       // snap to the middle, across and down
@@ -24985,6 +24992,7 @@
     cv.addEventListener('dblclick', (e) => {
       // double-click: back to the middle of the frame, across
       const g = hitAt(toFrame(e)); if(!g) return;
+      if(g.key === 'intro'){ recSettings.introX = recSettings.introY = null; saveRecSettings(); syncRecControls(); return; }   // (373) back to the middle
       const pos = getPos(g); setPos(g, RENDER_W / 2, pos.y); saveRecSettings(); syncRecControls();
     });
   }
@@ -25592,7 +25600,7 @@
       { id: 'check', t: 'Check the beat', ic: 'play', k: ['beatClick', 'beatNow'], closed: true },
     ],
     orbit: [
-      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly'] },
+      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly', 'introNames'] },
       { id: 'collab', t: 'Image Collab', ic: 'image', k: ['orbitOn', 'orbitFrom', 'orbitWhen', 'orbitStyle', 'orbitSolo', 'orbitNames'] },
       { id: 'pos', t: 'Position', ic: 'move', k: ['orbitX', 'orbitY'] },
       { id: 'circle', t: 'Circle & images', ic: 'size', k: ['orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitPerRow'] },
@@ -25755,7 +25763,7 @@
   var dragRectsCur = [], dragRectsLast = [];
   var vidBoxCur = null, vidBoxLast = null;     // where the video box was drawn on the preview (for zoom / drag)
   function hlAdd(key, x, y, w, h){
-    if((key === 'lyrics' || key === 'opening') && w > 0 && h > 0 && !(renderState && renderState.active) && renderOfflineTime == null){
+    if((key === 'lyrics' || key === 'opening' || key === 'intro') && w > 0 && h > 0 && !(renderState && renderState.active) && renderOfflineTime == null){
       let bx = x, by = y, bw = w, bh = h;
       if(camHL){
         const P = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]].map(([a, b]) => camHL.transformPoint(new DOMPoint(a, b)));
@@ -26039,7 +26047,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 372;                 // ← goes up by one with every published version
+  const SD_BUILD = 373;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

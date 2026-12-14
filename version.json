@@ -1,6 +1,6 @@
 {
-  "build": 372,
+  "build": 373,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: your background gradient (or video background) now shows behind the tracks; the title, header, ruler and footer stay black."
+  "notes": "Introduction: up to 60 s long, drag it anywhere in the preview (Shift keeps it straight, double-click resets), and a switch to hide the names."
 }
