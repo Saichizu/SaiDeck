@@ -19913,7 +19913,7 @@
       fx: lerpN(A.fx, Bc.fx, e) - wx / Math.max(1, Bc.s), fy: lerpN(A.fy, Bc.fy, e), rot: lerpN(A.rot, Bc.rot, e),
       sx: 0, sy: 0, flash: 0
     };
-    const inMoment = S.beatCalm !== false && (() => { const mo = beatMomentAt(T); return !!(mo && mo.type !== 'calm'); })();   // (383) no bounce during a big moment
+    const inMoment = S.beatCalm !== false && (() => { const mo = beatMomentAt(T); return !!(mo && (mo.type === 'turn' || mo.type === 'dutch' || mo.type === 'spin')); })();   // (384) no bounce only during the tilting big moments (turn, tilted, spin)
     if(!ended && T < g.end && !inMoment){
       // the hits: every beat (auto), or every point you tapped (manual)
       const rel = T - g.start;
@@ -26151,7 +26151,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 383;                 // ← goes up by one with every published version
+  const SD_BUILD = 384;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
