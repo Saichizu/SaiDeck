@@ -1,6 +1,6 @@
 {
-  "build": 370,
+  "build": 371,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Lyrics: 'Show a whole line at once' and 'One tap per line' (each P tap times a whole line). SaiDeck Link 1.3.0: choose Mixed (with BandLab's effects) or Raw clips when sending."
+  "notes": "Lyrics: with 'One tap per line' on, the lyrics show a whole line at a time."
 }

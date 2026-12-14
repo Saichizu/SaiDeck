@@ -26039,7 +26039,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 370;                 // ← goes up by one with every published version
+  const SD_BUILD = 371;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -42260,7 +42260,7 @@
       const y = top + ri * lh - leave * px * 0.4;
       minX = Math.min(minX, x); maxX = Math.max(maxX, x + total);
       for(const it of row){
-        const w = it.w, lt0 = S.lyricWholeLine ? line.words.reduce((m, q) => q.t0 != null && q.t0 < m ? q.t0 : m, Infinity) : Infinity;
+        const w = it.w, lt0 = (S.lyricWholeLine || lyr.tapLine) ? line.words.reduce((m, q) => q.t0 != null && q.t0 < m ? q.t0 : m, Infinity) : Infinity;
         const dt = isFinite(lt0) ? T - lt0 : (w.t0 == null ? -1 : T - w.t0);   // (370) whole line: every word in from the line's start
         const XS = LYR_XSTYLES[S.lyricStyle];
         if(XS && !lyrLiteFrame){
