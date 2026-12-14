@@ -1,6 +1,6 @@
 {
-  "build": 371,
+  "build": 372,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Lyrics: with 'One tap per line' on, the lyrics show a whole line at a time."
+  "notes": "Studio skin: your background gradient (or video background) now shows behind the tracks; the title, header, ruler and footer stay black."
 }

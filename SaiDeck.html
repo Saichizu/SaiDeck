@@ -15910,7 +15910,7 @@
     BGV.pat = g.createPattern(BGV.c, 'repeat'); BGV.on = !!BGV.pat;
   }
   function bgPaint(){
-    if(skinOn()) return SK_BG;
+    if(skinOn() && !BGV.on && !bgGradOf(recSettings)) return SK_BG;   // (372) the Studio skin keeps your gradient / video behind the tracks (its title, header, ruler and footer stay black)
     if(BGV.on) return BGV.pat;
     const S = recSettings, G = bgGradOf(S);
     if(!G) return S.bg;
@@ -26039,7 +26039,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 371;                 // ← goes up by one with every published version
+  const SD_BUILD = 372;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
