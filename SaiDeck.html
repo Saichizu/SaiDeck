@@ -19716,6 +19716,9 @@
       if(S.beatCalm !== false) type = scCalmType(info, many, harmy, prev, t0);   // (378) controlled: a steady push / pull on whoever sings
       // a sideways turn lasts at least 2 bars, so it can scroll past every picture
       if(type === 'turn'){ const toBar = (4 - (k % 4)) % 4; t1 = Math.min(stopAt, t0 + Math.max(len, 8 + toBar) * g.B); }
+      if(S.beatCalm !== false){   // (382) a big moment cuts in right away: the shot ends on the beat nearest to it
+        for(const m of beatMoments()){ const mb = g.start + Math.round((m.t - g.start) / g.B) * g.B; if(mb > t0 + 0.01 && mb < t1 - 0.01){ t1 = mb; break; } }
+      }
       // how it cuts in from the last shot
       let tr = g.style === 'smooth' ? pickWeighted(rnd, { glide: 5, cut: e > 0.6 ? 1 : 0.2 })
         : pickWeighted(rnd, { cut: 3 + e * 2, whip: (g.style === 'hype' ? 1.5 : 0.7) + e * 2, glide: 1.6 * (1 - e) + 0.3 });
@@ -19732,7 +19735,7 @@
   // (378) "Controlled": no dice: push in on whoever sings, then ease back out, again and again; several singers get a
   // sweep across them, a harmony gets the harmony shot, and nobody singing sits wide
   function scCalmType(info, many, harmy, prev, t0){
-    const mo = beatMomentAt(t0); if(mo && mo.type !== 'calm') return mo.type;   // (379) inside a big moment: its move
+    const B = (beatGrid() || {}).B || 0.5, mo = beatMomentAt(t0 + B * 0.5); if(mo && mo.type !== 'calm') return mo.type;   // (382) (a moment snapped back to the beat before it still counts)   // (379) inside a big moment: its move
     if(!info.sing.length) return 'wide';
     return prev === 'push' ? 'pull' : 'push';   // (379) otherwise just a gentle push in and out
   }
@@ -26139,7 +26142,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 381;                 // ← goes up by one with every published version
+  const SD_BUILD = 382;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

@@ -1,6 +1,6 @@
 {
-  "build": 381,
+  "build": 382,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Beat zoom: big moments (like a sideways turn) now happen even with 'Tracks can go off the frame' off, and a turn stays turned to one side until the moment ends."
+  "notes": "Beat zoom: a big moment now starts right where you set it, on the nearest beat (the shot before it is cut short)."
 }
