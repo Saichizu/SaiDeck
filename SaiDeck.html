@@ -4156,6 +4156,9 @@
   .lyr-look-row2{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-dim);} .lyr-look-row2 > span{width:72px;flex:none;}
   .lyr-look .rec-select{width:100%;}
   .lyr-cut-menu{display:flex;flex-direction:column;gap:7px;max-width:260px;}
+  .bm-box{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;} .bm-row{display:flex;gap:6px;align-items:center;} .bm-row .bm-ty{flex:1;min-width:0;}
+  .bm-t{font:600 11px 'JetBrains Mono',monospace;background:#22232b;border:1px solid #34353f;color:#e8e8ee;border-radius:6px;padding:4px 7px;cursor:pointer;} .bm-x{background:none;border:none;color:#8a8b96;cursor:pointer;font-size:13px;} .bm-x:hover{color:#fff;}
+  .bm-empty{font-size:11px;color:var(--text-faint);} .bm-wrap{align-items:flex-start;}
   .lyr-tap-hud{
     position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:5;
     width:min(940px, calc(100% - 36px));box-sizing:border-box;
@@ -5861,6 +5864,7 @@
         <div class="rec-row rs" data-rec-row="beatZoom" data-hl="frame" title="How close the camera gets to the singers"><span>Zoom strength</span><input type="range" min="110" max="300" step="5" data-rec="beatZoom"><span class="rec-val" data-rec-val="beatZoom"></span></div>
         <div class="rec-row rs" data-rec-row="beatPulse" data-hl="frame" title="A little zoom bounce on every beat (bigger on each bar's first beat)"><span>Beat bounce</span><input type="range" min="0" max="20" step="1" data-rec="beatPulse"><span class="rec-val" data-rec-val="beatPulse"></span></div>
         <label class="rec-row rec-toggle" data-rec-row="beatCalm" data-hl="frame" title="On: steady, even moves — every shot the same length, pushing in on whoever sings and easing back out, sweeping across several singers. Off: the wild mix (slams, whips, spins, random lengths)."><span>Controlled moves</span><span class="switch"><input type="checkbox" data-rec="beatCalm"><span class="track"></span><span class="knob"></span></span></label>
+        <div class="rec-row bm-wrap" data-rec-row="beatMoments" data-hl="frame" title="Big moments: from each time you add, the camera does the move you pick until the next moment. Needs Controlled moves on."><span>Big moments</span><div class="bm-box"><div id="beatMomList"></div><button type="button" class="rec-small-btn" id="beatMomAdd">+ Add at the playhead</button></div></div>
         <label class="rec-row rec-toggle" data-rec-row="beatShake" data-hl="frame"><span>Shake on the bar</span><span class="switch"><input type="checkbox" data-rec="beatShake"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="beatTurn" data-hl="frame" title="Now and then the camera turns the whole timeline on its side, so the tracks flow down (or up) the screen; the track images stay upright and at the front of what's on screen"><span>Turn the tracks sideways</span><span class="switch"><input type="checkbox" data-rec="beatTurn"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="beatTilt" data-hl="frame"><span>Tilt on cuts</span><span class="switch"><input type="checkbox" data-rec="beatTilt"><span class="track"></span><span class="knob"></span></span></label>
@@ -15621,6 +15625,7 @@
     orbit3D: false,            // orbit turns like a carousel (front bigger, back smaller)
     beatOn: false,             // Beat zoom: a tempo-synced zoom-edit camera
     beatCalm: true,            // (378) Beat zoom: controlled, even moves instead of the random mix
+    beatMoments: '',           // (379) Beat zoom big moments: JSON [{ t, type }], each move runs until the next moment
     fdKeepInst: true,
     openOn: false, openText: '', openStyle: 'fade', openLen: 4, openDelay: 0, openFont: 'Poppins', openSize: 100, openPos: 'middle',
     openColor: '#ffffff', openAccent: '#e5484d', openDim: 35, openUpper: false,   // Texts › Opening text
@@ -19637,7 +19642,7 @@
   let beatPlanCache = null;
   function beatPlan(g){
     const S = recSettings;
-    const key = [g.start, g.B, g.end, g.shot, g.style, S.beatSeed || 0, S.beatCalm !== false ? 'calm' : 'wild', S.beatTurn ? 1 : 0, S.beatTilt ? 1 : 0, g.manual ? 'm' + (S.beatMarks || '') : 'a', tracks.map(t => t.id + ':' + (t._audioVer || 0) + ':' + (t.offset || 0) + ':' + effectiveGain(t).toFixed(2) + ':' + t.icon + ':' + JSON.stringify(t.segs || null)).join(',')].join('|');
+    const key = [g.start, g.B, g.end, g.shot, g.style, S.beatSeed || 0, S.beatCalm !== false ? 'calm' + (S.beatMoments || '') : 'wild', S.beatTurn ? 1 : 0, S.beatTilt ? 1 : 0, g.manual ? 'm' + (S.beatMarks || '') : 'a', tracks.map(t => t.id + ':' + (t._audioVer || 0) + ':' + (t.offset || 0) + ':' + effectiveGain(t).toFixed(2) + ':' + t.icon + ':' + JSON.stringify(t.segs || null)).join(',')].join('|');
     if(beatPlanCache && beatPlanCache.key === key) return beatPlanCache;
     const mics = tracks.filter(t => isSinger(t) && t.buffer && t.peaks);
     // the song's loud vocal level (90th percentile), so "loud" means loud for this song
@@ -19669,7 +19674,7 @@
         }
         if(prev && pool[prev] != null) pool[prev] *= 0.15;
         let type = pickWeighted(rnd, pool);
-        if(S.beatCalm !== false) type = scCalmType(info, many, harmy, prev);   // (378)
+        if(S.beatCalm !== false) type = scCalmType(info, many, harmy, prev, t0);   // (378)
         // you marked a hit, so it lands on it: snap or whip (glide only in Smooth)
         let tr = g.style === 'smooth' ? pickWeighted(rnd, { glide: 4, cut: 1.5 }) : pickWeighted(rnd, { cut: 4 + e * 2, whip: 1 + e * 2, glide: 0.4 });
         if(tr === 'whip' && prevTr === 'whip') tr = 'cut';
@@ -19708,7 +19713,7 @@
       }
       if(prev && pool[prev] != null) pool[prev] *= 0.15;            // rarely the same move twice in a row
       let type = pickWeighted(rnd, pool);
-      if(S.beatCalm !== false) type = scCalmType(info, many, harmy, prev);   // (378) controlled: a steady push / pull on whoever sings
+      if(S.beatCalm !== false) type = scCalmType(info, many, harmy, prev, t0);   // (378) controlled: a steady push / pull on whoever sings
       // a sideways turn lasts at least 2 bars, so it can scroll past every picture
       if(type === 'turn'){ const toBar = (4 - (k % 4)) % 4; t1 = Math.min(stopAt, t0 + Math.max(len, 8 + toBar) * g.B); }
       // how it cuts in from the last shot
@@ -19726,11 +19731,35 @@
   }
   // (378) "Controlled": no dice: push in on whoever sings, then ease back out, again and again; several singers get a
   // sweep across them, a harmony gets the harmony shot, and nobody singing sits wide
-  function scCalmType(info, many, harmy, prev){
+  function scCalmType(info, many, harmy, prev, t0){
+    const mo = beatMomentAt(t0); if(mo && mo.type !== 'calm') return mo.type;   // (379) inside a big moment: its move
     if(!info.sing.length) return 'wide';
-    if(harmy) return 'harmony';
-    if(many) return prev === 'sweep' ? 'pull' : 'sweep';
-    return prev === 'push' ? 'pull' : 'push';
+    return prev === 'push' ? 'pull' : 'push';   // (379) otherwise just a gentle push in and out
+  }
+  // (379) the big moments you set: from each one, its move until the next (Calm = back to the gentle default)
+  const BEAT_MOVES = [['calm', 'Calm (gentle push in & out)'], ['push', 'Push in'], ['pull', 'Pull out'], ['drift', 'Drift'], ['wide', 'Wide'], ['punch', 'Punch zoom'], ['slam', 'Slam'], ['sweep', 'Sweep across singers'], ['harmony', 'Harmony'], ['dutch', 'Tilted'], ['spin', 'Spin'], ['stutter', 'Stutter'], ['turn', 'Sideways turn']];
+  let beatMomCache = { src: null, list: [] };
+  function beatMoments(){
+    const src = recSettings.beatMoments || '';
+    if(beatMomCache.src === src) return beatMomCache.list;
+    let a = []; try{ a = JSON.parse(src || '[]'); }catch(e){}
+    a = (Array.isArray(a) ? a : []).filter(m => m && isFinite(+m.t) && BEAT_MOVES.some(x => x[0] === m.type)).map(m => ({ t: +m.t, type: m.type })).sort((x, y) => x.t - y.t);
+    return (beatMomCache = { src, list: a }).list;
+  }
+  function beatMomentAt(t){ let r = null; for(const m of beatMoments()){ if(m.t <= t + 1e-6) r = m; else break; } return r; }
+  function beatMomentsSet(list){ recSettings.beatMoments = list.length ? JSON.stringify(list.map(m => ({ t: Math.round(m.t * 100) / 100, type: m.type }))) : ''; beatPlanCache = null; saveRecSettings(); beatMomentsUI(); }
+  function beatMomentsUI(){
+    const box = document.getElementById('beatMomList'); if(!box) return;
+    const L = beatMoments(), fm = (t) => { const m = Math.floor(t / 60), x = t - m * 60; return m + ':' + (x < 10 ? '0' : '') + x.toFixed(1); };
+    box.innerHTML = L.length ? '' : '<div class="bm-empty">No big moments yet: the camera just pushes in and out gently.</div>';
+    L.forEach((m, i) => {
+      const r = document.createElement('div'); r.className = 'bm-row';
+      r.innerHTML = `<button type="button" class="bm-t" title="Jump there">${fm(m.t)}</button><select class="rec-select bm-ty">${BEAT_MOVES.map(([k, n]) => `<option value="${k}"${k === m.type ? ' selected' : ''}>${n}</option>`).join('')}</select><button type="button" class="bm-x" title="Remove">✕</button>`;
+      r.querySelector('.bm-t').onclick = () => seekTo(m.t);
+      r.querySelector('.bm-ty').onchange = (e) => { const l = beatMoments().map(x => ({ ...x })); l[i].type = e.target.value; beatMomentsSet(l); };
+      r.querySelector('.bm-x').onclick = () => { const l = beatMoments().filter((x, j) => j !== i); beatMomentsSet(l); };
+      box.appendChild(r);
+    });
   }
   function shotAt(P, T){
     const a = P.shots;
@@ -22538,7 +22567,9 @@
       box.appendChild(a);
     }
   }
+  document.addEventListener('click', (e) => { if(e.target && e.target.id === 'beatMomAdd'){ e.target.blur(); const t = isPlaying ? currentPlayheadTime() : playheadTime; const l = beatMoments().filter(m => Math.abs(m.t - t) > 0.05).concat([{ t, type: 'punch' }]); if(recSettings.beatCalm === false){ recSettings.beatCalm = true; } beatMomentsSet(l); syncRecControls(); } });   // (379)
   function syncRecControls(){
+    try{ beatMomentsUI(); }catch(e){}
     try{ skinPanelSync(); }catch(e){}
     try{ fdcEditSync(); }catch(e){}
     try{ buildTrackColorList(); }catch(e){}
@@ -26102,7 +26133,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 378;                 // ← goes up by one with every published version
+  const SD_BUILD = 379;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

@@ -1,6 +1,6 @@
 {
-  "build": 378,
+  "build": 379,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Beat zoom: new 'Controlled moves' (on by default) — even shot lengths and steady push/pull moves on whoever sings instead of the random mix."
+  "notes": "Beat zoom: Controlled is now just a gentle push in and out; add Big moments at the playhead and pick each one's move (punch, slam, sweep, spin…) until the next moment."
 }
