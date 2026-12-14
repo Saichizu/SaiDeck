@@ -1,6 +1,6 @@
 {
-  "build": 374,
+  "build": 375,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Introduction: fade the effects out at a set time and keep just the picture, an opacity slider, and pictures now glide smoothly from their tracks into the introduction."
+  "notes": "Harmony: connected tracks now harmonise with each other too (switch in the Harmony settings: 'Connected tracks harmonise too')."
 }

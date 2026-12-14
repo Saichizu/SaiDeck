@@ -7847,7 +7847,9 @@
     }
     // two or more different people (connected tracks are one person, so
     // they never harmonise with each other). (Main groups only split the colours — see harmonyWeightedPal.)
-    v = new Set(new Set(on.map(linkRoot)).size >= 2 ? on : []);
+    // (375) unless "Connected tracks harmonise too" is on (the default now): then any two tracks singing at once count
+    const who = recSettings.harmonyLinked === false ? new Set(on.map(linkRoot)).size : on.length;
+    v = new Set(who >= 2 ? on : []);
     if(harmCache.size > 6000) harmCache.clear();
     harmCache.set(g, v);
     return v;
@@ -15673,6 +15675,7 @@
     harmonyStyle: 'color',  // 'color' (own track colour) / 'gradient' (harmony tracks' colours) / 'rainbow'
     harmonyThreshold: 30,   // % of a track's typical loud level that counts as singing
     harmonyHold: 1,         // seconds a singer may dip under the threshold before its harmony ends
+    harmonyLinked: true,    // (375) connected tracks harmonise with each other too
     harmonyWidth: 2,        // thickness of the harmony edge line (px at the timeline / 1080p)
     harmonySpeed: 0.6,      // how fast the gradient / rainbow colours flow left to right (colour bands per second)
     mstOn: false, mstScope: 'all', mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0,   // (290) Mastering
@@ -23483,6 +23486,7 @@
         <input type="range" class="harm-hold" style="flex:1;width:auto" min="0" max="3" step="0.25" value="${recSettings.harmonyHold == null ? 1 : recSettings.harmonyHold}" aria-label="Harmony hold time">
         <span class="power-pct harm-hold-val">${recSettings.harmonyHold == null ? 1 : recSettings.harmonyHold}s</span>
       </div>
+      <label class="harm-linked" style="display:flex;align-items:center;gap:8px;font-size:12px;margin:10px 0 2px;cursor:pointer" title="Tracks you connected together (one person in the video) still glow as a harmony when two or more of them sing at once"><input type="checkbox" class="harm-link-cb"${recSettings.harmonyLinked !== false ? ' checked' : ''}> Connected tracks harmonise too</label>
       <div class="section-label">Colour flow speed</div>
       <div class="power-control" style="padding:0" title="How fast the gradient / rainbow colours slide from left to right. The same however many tracks are harmonising.">
         <input type="range" class="harm-sp" style="flex:1;width:auto" min="0" max="3" step="0.1" value="${recSettings.harmonySpeed == null ? 0.6 : recSettings.harmonySpeed}" aria-label="Harmony colour flow speed">
@@ -23524,6 +23528,7 @@
       tracks.forEach(t => { t._harmSvgKey = null; });
       refreshHarmonyNow();
     }));
+    pop.querySelector('.harm-link-cb').addEventListener('change', (e) => { recSettings.harmonyLinked = e.target.checked; resetHarmonyCache(); refreshHarmonyNow(); });   // (375)
     const wr = pop.querySelector('.harm-w'), wv = pop.querySelector('.harm-w-val');
     wr.addEventListener('input', () => {
       recSettings.harmonyWidth = Number(wr.value);
@@ -26068,7 +26073,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 374;                 // ← goes up by one with every published version
+  const SD_BUILD = 375;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
