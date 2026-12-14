@@ -19723,7 +19723,7 @@
       const calm = S.beatCalm !== false, sd = rnd() < 0.5 ? -1 : 1, q1 = rnd(), q2 = rnd();
       if(calm) tr = g.style === 'smooth' || type === prev ? 'glide' : 'cut';
       P.shots.push({ t0, t1, k, type, tr, e: calm ? Math.min(e, 0.6) : e, harm: info.harm, loud: info.loud, sing: info.sing,
-        side: calm ? (P.shots.length % 2 ? 1 : -1) : sd, r1: calm ? 0.5 : q1, r2: calm ? 0.5 : q2, flash: calm ? (type === 'harmony' && prev !== 'harmony') : (e > 0.45 || (harmy && !(prev === 'harmony'))) });
+        side: calm ? (type === prev && P.shots.length ? P.shots[P.shots.length - 1].side : (P.shots.length % 2 ? 1 : -1)) : sd, r1: calm ? 0.5 : q1, r2: calm ? 0.5 : q2, flash: calm ? (type === 'harmony' && prev !== 'harmony') : (e > 0.45 || (harmy && !(prev === 'harmony'))) });   // (381) a move that carries on keeps its side (a turn stays turned)
       prev = type; prevTr = tr;
       k += Math.max(1, Math.round((t1 - t0) / g.B));
     }
@@ -19871,6 +19871,7 @@
       rot: rot / wsum + (recSettings.beatTilt ? fl * Math.sin(T * 0.37) * 0.35 * Math.PI / 180 : 0),
       sx: c0 ? c0.sx * live : 0, sy: c0 ? c0.sy * live : 0, flash: c0 ? c0.flash : 0
     };
+    if(recSettings.beatCalm !== false){ const mo = beatMomentAt(T + 1.5) || beatMomentAt(T); if((mo && mo.type !== 'calm') || Math.abs(cam.rot) > 0.3) cam.moment = true; }   // (381)
     return cam;
   }
   function beatCameraRaw(T, geo){
@@ -19975,7 +19976,7 @@
     const top = geo.fitTop != null && isFinite(geo.fitTop) ? Math.min(bot - 40 * geo.u, Math.max(top0, geo.fitTop)) : top0;
     // (every track kept in: a tilt or a hard shake makes the camera zoom in to hide the frame's corners,
     //  which would crop the tracks — so they're calmed down to what the tracks leave room for)
-    if(geo.allIn){
+    if(geo.allIn && !cam.moment){   // (381) a big moment you set (a sideways turn, a spin…) is let through
       const s0 = Math.min(cam.s, Math.max(1, (bot - top) / Math.max(1, yB - yT))), sh0 = cam.soft ? 0 : Math.hypot(cam.sx || 0, cam.sy || 0);
       let kq = 1;
       while(kq > 0.02 && camNeedZoom(cam.rot * kq, sh0 * kq, geo.W, geo.H) * 1.002 + 0.015 > s0) kq *= 0.85;
@@ -26138,7 +26139,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 380;                 // ← goes up by one with every published version
+  const SD_BUILD = 381;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
