@@ -5898,7 +5898,10 @@
         <div class="rec-row" data-rec-row="introWhen" data-hl="images" title="One by one: each picture gets its own introduction. All at once: everyone is introduced together. (Also used by the Freedit styles' own intros.)"><span>Introduce</span><div class="seg" data-rec="introWhen"><button type="button" data-value="first">One by one</button><button type="button" data-value="all">All at once</button></div></div>
         <div class="rec-row" data-rec-row="introStart" data-hl="images" title="When they sing: each introduction comes as that person (or, for All at once, the first person) starts singing. From the start: the introductions play right at the start of the video, back to back. (Also used by the Freedit styles' own intros.)"><span>Starts</span><div class="seg" data-rec="introStart"><button type="button" data-value="sing">When they sing</button><button type="button" data-value="start">From the start</button></div></div>
         <div class="rec-row" data-rec-row="introStyle" data-hl="images"><span>Intro style</span><div class="seg" data-rec="introStyle"><button type="button" data-value="fun">Fun</button><button type="button" data-value="epic">Epic</button><button type="button" data-value="anime">Anime</button><button type="button" data-value="kings">Kings &amp; Queens</button><button type="button" data-value="polaroid">Polaroid</button><button type="button" data-value="spotlight">Spotlight</button><button type="button" data-value="cards">Trading cards</button><button type="button" data-value="comic">Comic</button></div></div>
- <label class="rec-row rec-toggle" data-rec-row="introNames" data-hl="images" title="Show each person's name with their picture in the introduction"><span>Show names in the introduction</span><span class="switch"><input type="checkbox" data-rec="introNames"><span class="track"></span><span class="knob"></span></span></label>
+ <label class="rec-row rec-toggle" data-rec-row="introFxFade" data-hl="images" title="After the set time the style's effects (confetti, rays, frames, names…) fade away and only the picture stays"><span>Fade the effects out, keep the picture</span><span class="switch"><input type="checkbox" data-rec="introFxFade"><span class="track"></span><span class="knob"></span></span></label>
+        <div class="rec-row rs" data-rec-row="introFxAt" data-hl="images" title="When the effects fade away (seconds into each introduction)"><span>Effects fade at</span><input type="range" min="0.5" max="30" step="0.1" data-rec="introFxAt"><span class="rec-val" data-rec-val="introFxAt"></span></div>
+        <div class="rec-row rs" data-rec-row="introOpacity" data-hl="images" title="How see-through the introduction is"><span>Introduction opacity</span><input type="range" min="5" max="100" step="1" data-rec="introOpacity"><span class="rec-val" data-rec-val="introOpacity"></span></div>
+        <label class="rec-row rec-toggle" data-rec-row="introNames" data-hl="images" title="Show each person's name with their picture in the introduction"><span>Show names in the introduction</span><span class="switch"><input type="checkbox" data-rec="introNames"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="introFly" data-hl="images" title="On: each picture flies out of its track into the introduction and back again, instead of showing on the track and in the intro at once"><span>Pictures fly out of the tracks</span><span class="switch"><input type="checkbox" data-rec="introFly"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="images" title="When tracks that have an image harmonise together, their images fly out of their lanes to a spot on screen and perform; they fly back when the harmony ends."><span>Image Collab</span><span class="switch"><input type="checkbox" data-rec="orbitOn"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-row beat-row" data-rec-row="orbitFrom" data-hl="images" title="Image Collab only starts from a time you mark: put the playhead there and press Start here"><span>Starts at</span><span class="rec-unit beat-end-txt" id="orbitFromTxt">the start</span><button type="button" class="rec-small-btn lit" id="orbitFromBtn" title="Image Collab starts where the playhead is now">Start here</button><button type="button" class="rec-small-btn" id="orbitFromClearBtn" title="Start from the beginning again" hidden>✕</button></div>
@@ -15606,7 +15609,9 @@
     introOn: false,            // Introduction: each singer's picture big in the middle the first time they sing
     introStyle: 'fun',         // 'fun' | 'epic' | 'anime' | 'kings' | 'polaroid' | 'spotlight' | 'cards' | 'comic'
     introLen: 2.5,             // s each introduction stays on screen (up to 60)
-    introNames: true,          // (373) the name under each picture in the introduction
+    introNames: true,
+    introFxFade: false, introFxAt: 2.5,   // (374) the style's effects fade out after this many seconds, leaving just the picture(s)
+    introOpacity: 100,         // (374) % opacity of the introduction          // (373) the name under each picture in the introduction
     introX: null, introY: null,   // (373) where the introduction sits (fraction of the frame; dragged in the preview), null = the middle
     orbit3D: false,            // orbit turns like a carousel (front bigger, back smaller)
     beatOn: false,             // Beat zoom: a tempo-synced zoom-edit camera
@@ -16630,7 +16635,7 @@
   }
   // "Pictures fly out of the tracks": while a person is being introduced their track picture is
   // hidden and the intro's picture flies in from where it sat on the track (and back at the end)
-  let INTRO_HIDE = null, INTRO_FLY = null;
+  let INTRO_HIDE = null, INTRO_FLY = null, INTRO_LAYER = null;
   function introFlyPrep(T, rs){
     INTRO_HIDE = null;
     const S = recSettings; if(!S.introFly) return;
@@ -16678,11 +16683,12 @@
     if(F && F.people.has(t) && t._rAvRect && t._rAvRect.m && t._rAvRect.seq >= renderFrameSeq - 2){
       const eo = (q) => 1 - Math.pow(1 - Math.max(0, Math.min(1, q)), 3);
       const m = ctx.getTransform(), k = Math.hypot(m.a, m.b) || 1, P = m.transformPoint(new DOMPoint(x, y)), ps = size * k;
-      if(F.out <= 0) t._iflyR = { x: P.x, y: P.y, s: ps };
-      const fin = eo((F.t - 0.05) / 0.6), back = F.out > 0 ? eo(F.out) : 0;
+      const io = (q) => { q = Math.max(0, Math.min(1, q)); return q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2; };   // (374) smooth start and landing
+      const rest = F.rest && F.rest.get(t), tgt = rest || { x: P.x, y: P.y, s: ps };
+      const fin = io((F.t - 0.05) / 0.8), back = F.out > 0 ? io(F.out) : 0;
       if(fin < 0.999 || back > 0.001){
         const L = t._rAvRect, lm = L.m, lk = Math.hypot(lm.a, lm.b) || 1, Lp = lm.transformPoint(new DOMPoint(L.x + L.a / 2, L.y + L.a / 2)), ls = L.a * lk;
-        const R = back > 0 ? (t._iflyR || { x: P.x, y: P.y, s: ps }) : { x: P.x, y: P.y, s: ps }, f = back > 0 ? 1 - back : fin;
+        const R = tgt, f = back > 0 ? 1 - back : fin;
         const arc = Math.sin(f * Math.PI) * Math.min(F.H, F.W) * 0.08 * F.k0;
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
         INTRO_FLY = null;
@@ -16952,16 +16958,30 @@
     const names = g.people.map(r => S.introNames === false ? '' : nameTagText(r));   // (373) names can be hidden
     hlAdd('intro', Math.min(...xs) - base * 0.55, Math.min(...ys) - base * 0.55, Math.max(...xs) - Math.min(...xs) + base * 1.1, Math.max(...ys) - Math.min(...ys) + base * 1.3);   // (373) draggable
     let F = null;
-    if(S.introFly){ const bm = ctx.getTransform(); F = INTRO_FLY = { people: new Set(g.people), drawn: new Set(), t, out, W, H, k0: Math.hypot(bm.a, bm.b) || 1 }; }
-    try{ drawIntroBody(ctx, u, T, P, g, t, len, out, outD, W, H, n, base, gapX, gapY, cx, cy, xs, ys, names); }
-    finally { INTRO_FLY = null; }
+    if(S.introFly){ const bm = ctx.getTransform(); F = INTRO_FLY = { people: new Set(g.people), drawn: new Set(), t, out, W, H, k0: Math.hypot(bm.a, bm.b) || 1, rest: new Map() };
+      g.people.forEach((r, i) => { const P0 = bm.transformPoint(new DOMPoint(xs[i], ys[i])); F.rest.set(r, { x: P0.x, y: P0.y, s: base * F.k0 }); }); }   // (374) fly to where the picture ends up, not to a spot that's still moving
+    // (374) the effects can fade away leaving only the picture, and the whole introduction can be see-through:
+    // then the style is drawn on its own layer and laid over with that opacity
+    const op = Math.max(0.05, Math.min(1, (S.introOpacity == null ? 100 : +S.introOpacity) / 100));
+    const fxOff = S.introFxFade ? Math.max(0, Math.min(1, ((T - g.t0) - (+S.introFxAt || 2.5)) / 0.6)) : 0;
+    const layered = op < 0.999 || fxOff > 0.001;
+    let dc = ctx, LC = null;
+    if(layered){ const cvs = ctx.canvas; INTRO_LAYER = INTRO_LAYER && INTRO_LAYER.width === cvs.width && INTRO_LAYER.height === cvs.height ? INTRO_LAYER : Object.assign(document.createElement('canvas'), { width: cvs.width, height: cvs.height });
+      LC = INTRO_LAYER.getContext('2d'); LC.setTransform(1, 0, 0, 1, 0, 0); LC.clearRect(0, 0, cvs.width, cvs.height); LC.setTransform(ctx.getTransform()); dc = LC; }
+    if(fxOff < 0.999){ try{ drawIntroBody(dc, u, T, P, g, t, len, out, outD, W, H, n, base, gapX, gapY, cx, cy, xs, ys, names); }
+      finally { INTRO_FLY = null; } }
+    INTRO_FLY = null;
+    if(layered){
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = op * (1 - fxOff); if(fxOff < 0.999) ctx.drawImage(INTRO_LAYER, 0, 0); ctx.restore();
+      if(fxOff > 0.001){ const e = 1 - Math.pow(1 - out, 2); ctx.save(); ctx.globalAlpha = op * fxOff; g.people.forEach((r, i) => introPic(ctx, r, xs[i], ys[i], base * (1 - 0.15 * e), 1 - e, 3 * u, u)); ctx.restore(); }
+      if(F) F.drawn = new Set(g.people);
+    }
     // (a style that isn't drawing someone's picture right now — just before it pops in, or while it
     //  shrinks away — still gets the picture flying out of / back into its track)
     if(F){
       g.people.forEach((r, i) => {
         if(F.drawn.has(r)) return;
-        const fin = 1 - Math.pow(1 - Math.max(0, Math.min(1, (t - 0.05) / 0.6)), 3);
-        if(out <= 0 && fin >= 0.999) return;
+        // (374) not drawn by the style yet: it keeps flying / sitting at its spot, so it never blinks out
         INTRO_FLY = F; ctx.save();
         try{ introPic(ctx, r, xs[i], ys[i], base, 1, 3 * u, u); } finally { ctx.restore(); INTRO_FLY = null; }
       });
@@ -22518,7 +22538,8 @@
       if(key === 'jvClimaxLen' || key === 'frBattleLen' || key === 'fsClimaxLen' || key === 'tdClimaxLen' || key === 'dvClimaxLen' || key === 'khClimaxLen' || key === 'sgClimaxLen' || key === 'jnClimaxLen' || key === 'szClimaxLen' || key === 'szDayLen' || key === 'dvSliceEvery'){ el.textContent = recSettings[key] + ' s'; return; }
       if(/^(f[rs]|td|dv|kh)[A-Z]/.test(key)){ el.textContent = recSettings[key] + '%'; return; }
       if(key.startsWith('jv')){ el.textContent = recSettings[key] + '%'; return; }
-      if(key === 'introLen'){ el.textContent = Number(recSettings[key]).toFixed(1) + ' s'; return; }
+      if(key === 'introLen' || key === 'introFxAt'){ el.textContent = Number(recSettings[key]).toFixed(1) + ' s'; return; }
+      if(key === 'introOpacity'){ el.textContent = Math.round(Number(recSettings[key])) + '%'; return; }   // (374)
       if(key === 'beatPulse'){ el.textContent = recSettings[key] ? recSettings[key] + '%' : 'off'; return; }
       el.textContent = recSettings[key] + (key === 'zoom' ? ' px/s' : key === 'orbitSpin' ? '°/s' : key === 'orbitHop' ? '/s' : key === 'audioFileOffset' ? ' ms' : (key === 'headerScale' || key === 'nameSize' || key === 'titleSize' || key === 'titleOpacity' || key === 'videoSize' || key === 'videoFeather' || key === 'videoBgDim' || key === 'lyricBounce' || key === 'lyricOpacity' || key === 'trackOpacity' || key === 'waveOpacity' || key === 'rulerOpacity' || key === 'panelOpacity' || key === 'orbitX' || key === 'orbitY' || key === 'orbitTilt' || key === 'orbitLift') ? '%' : 'px');
     });
@@ -25600,7 +25621,7 @@
       { id: 'check', t: 'Check the beat', ic: 'play', k: ['beatClick', 'beatNow'], closed: true },
     ],
     orbit: [
-      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly', 'introNames'] },
+      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly', 'introNames', 'introFxFade', 'introFxAt', 'introOpacity'] },
       { id: 'collab', t: 'Image Collab', ic: 'image', k: ['orbitOn', 'orbitFrom', 'orbitWhen', 'orbitStyle', 'orbitSolo', 'orbitNames'] },
       { id: 'pos', t: 'Position', ic: 'move', k: ['orbitX', 'orbitY'] },
       { id: 'circle', t: 'Circle & images', ic: 'size', k: ['orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitPerRow'] },
@@ -26047,7 +26068,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 373;                 // ← goes up by one with every published version
+  const SD_BUILD = 374;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

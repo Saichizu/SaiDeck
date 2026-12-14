@@ -1,6 +1,6 @@
 {
-  "build": 373,
+  "build": 374,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Introduction: up to 60 s long, drag it anywhere in the preview (Shift keeps it straight, double-click resets), and a switch to hide the names."
+  "notes": "Introduction: fade the effects out at a set time and keep just the picture, an opacity slider, and pictures now glide smoothly from their tracks into the introduction."
 }
