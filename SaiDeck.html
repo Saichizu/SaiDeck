@@ -5901,6 +5901,7 @@
  <label class="rec-row rec-toggle" data-rec-row="introFxFade" data-hl="images" title="After the set time the style's effects (confetti, rays, frames, names…) fade away and only the picture stays"><span>Fade the effects out, keep the picture</span><span class="switch"><input type="checkbox" data-rec="introFxFade"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-row rs" data-rec-row="introFxAt" data-hl="images" title="When the effects fade away (seconds into each introduction)"><span>Effects fade at</span><input type="range" min="0.5" max="30" step="0.1" data-rec="introFxAt"><span class="rec-val" data-rec-val="introFxAt"></span></div>
         <div class="rec-row rs" data-rec-row="introOpacity" data-hl="images" title="How see-through the introduction is"><span>Introduction opacity</span><input type="range" min="5" max="100" step="1" data-rec="introOpacity"><span class="rec-val" data-rec-val="introOpacity"></span></div>
+        <label class="rec-row rec-toggle" data-rec-row="introBehind" data-hl="images" title="The introduction (pictures and effects) goes behind the lyrics, so the words stay on top"><span>Introduction behind the lyrics</span><span class="switch"><input type="checkbox" data-rec="introBehind"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="introNames" data-hl="images" title="Show each person's name with their picture in the introduction"><span>Show names in the introduction</span><span class="switch"><input type="checkbox" data-rec="introNames"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="introFly" data-hl="images" title="On: each picture flies out of its track into the introduction and back again, instead of showing on the track and in the intro at once"><span>Pictures fly out of the tracks</span><span class="switch"><input type="checkbox" data-rec="introFly"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="images" title="When tracks that have an image harmonise together, their images fly out of their lanes to a spot on screen and perform; they fly back when the harmony ends."><span>Image Collab</span><span class="switch"><input type="checkbox" data-rec="orbitOn"><span class="track"></span><span class="knob"></span></span></label>
@@ -15612,6 +15613,7 @@
     introStyle: 'fun',         // 'fun' | 'epic' | 'anime' | 'kings' | 'polaroid' | 'spotlight' | 'cards' | 'comic'
     introLen: 2.5,             // s each introduction stays on screen (up to 60)
     introNames: true,
+    introBehind: false,        // (377) the introduction sits behind the lyrics
     introFxFade: false, introFxAt: 2.5,   // (374) the style's effects fade out after this many seconds, leaving just the picture(s)
     introOpacity: 100,         // (374) % opacity of the introduction          // (373) the name under each picture in the introduction
     introX: null, introY: null,   // (373) where the introduction sits (fraction of the frame; dragged in the preview), null = the middle
@@ -21568,6 +21570,8 @@
     drawSageMid(ctx, pt, u);                 // Freedit · Forest 2: sage grade, glow, dreamy blur
     drawSaichizuMid(ctx, pt, u);             // Freedit · Saichizu: night grade, aurora, stars
     { const G = fdGen(); if(G && G.mid) G.mid(ctx, pt, u); }   // an installed Freedit's own
+    const introBehind = !!S.introBehind && !lyrWithCam;   // (377) the introduction under the lyrics
+    if(introBehind) drawIntro(ctx, u, pt, rs);
     restoreLiteColors();                     // lyrics keep the singers' real colours
     if(lyrJvCam && laneCamM){
       // (60% of the camera's move: they drift, zoom and sway with the shot
@@ -21587,7 +21591,7 @@
     drawSageFront(ctx, pt, u);                         // motes, leaves, slashes, grain…
     drawSaichizuFront(ctx, pt, u);                     // bokeh, glints, grain…
     { const G = fdGen(); if(G && G.front) G.front(ctx, pt, u); }
-    drawIntro(ctx, u, pt, rs);
+    if(!introBehind) drawIntro(ctx, u, pt, rs);
     if(cam && cam.flash > 0.004){
       ctx.save();
       ctx.fillStyle = rT.dark ? `rgba(255,255,255,${cam.flash.toFixed(3)})` : `rgba(0,0,0,${(cam.flash * 0.6).toFixed(3)})`;
@@ -25634,7 +25638,7 @@
       { id: 'check', t: 'Check the beat', ic: 'play', k: ['beatClick', 'beatNow'], closed: true },
     ],
     orbit: [
-      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly', 'introNames', 'introFxFade', 'introFxAt', 'introOpacity'] },
+      { id: 'intro', t: 'Introduction', ic: 'play', k: ['introOn', 'introLen', 'introWhen', 'introStart', 'introStyle', 'introFly', 'introNames', 'introFxFade', 'introFxAt', 'introOpacity', 'introBehind'] },
       { id: 'collab', t: 'Image Collab', ic: 'image', k: ['orbitOn', 'orbitFrom', 'orbitWhen', 'orbitStyle', 'orbitSolo', 'orbitNames'] },
       { id: 'pos', t: 'Position', ic: 'move', k: ['orbitX', 'orbitY'] },
       { id: 'circle', t: 'Circle & images', ic: 'size', k: ['orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitPerRow'] },
@@ -26081,7 +26085,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 376;                 // ← goes up by one with every published version
+  const SD_BUILD = 377;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;

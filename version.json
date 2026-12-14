@@ -1,6 +1,6 @@
 {
-  "build": 376,
+  "build": 377,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Introduction: when the effects fade out, the picture stays fully visible (no more dip)."
+  "notes": "Introduction: a switch to put the introduction (pictures and effects) behind the lyrics."
 }
