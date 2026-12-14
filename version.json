@@ -1,6 +1,6 @@
 {
-  "build": 382,
+  "build": 383,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Beat zoom: a big moment now starts right where you set it, on the nearest beat (the shot before it is cut short)."
+  "notes": "Beat zoom: no empty gap under the header when the camera moves; no bouncing during big moments; with Controlled moves every change glides onto the beat (1 beat, or 2 for long moves and turns), no snaps."
 }

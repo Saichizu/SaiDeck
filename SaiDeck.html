@@ -19898,7 +19898,9 @@
       Bc = beatShotPath(g, sh, tau, geo);
       const smooth = g.style === 'smooth';
       const bigTurn = Math.abs(A.rot - Bc.rot) > 0.5;
-      if(bigTurn){ const d = g.B * (smooth ? 2 : g.style === 'hype' ? 0.9 : 1.2); e = easeIO(Math.min(1, tau / d)); }
+      if(S.beatCalm !== false){   // (383) controlled: every change glides, landing exactly on a beat (2 beats for a turn) — no snaps
+        const far = Math.abs(A.fy - Bc.fy) * Math.max(A.s, Bc.s) > geo.H * 0.15 || Math.abs(Math.log(A.s / Bc.s)) > 0.25; e = easeIO(Math.min(1, tau / (g.B * (bigTurn || far ? 2 : 1))));   // (a long way: 2 beats)
+      } else if(bigTurn){ const d = g.B * (smooth ? 2 : g.style === 'hype' ? 0.9 : 1.2); e = easeIO(Math.min(1, tau / d)); }
       else if(sh.tr === 'glide'){ const d = Math.min((sh.t1 - sh.t0) * 0.7, g.B * (smooth ? 2 : 1.2)); e = easeIO(Math.min(1, tau / d)); }
       else if(sh.tr === 'whip'){
         const d = g.B * 0.55; const x = Math.min(1, tau / d);
@@ -19911,7 +19913,8 @@
       fx: lerpN(A.fx, Bc.fx, e) - wx / Math.max(1, Bc.s), fy: lerpN(A.fy, Bc.fy, e), rot: lerpN(A.rot, Bc.rot, e),
       sx: 0, sy: 0, flash: 0
     };
-    if(!ended && T < g.end){
+    const inMoment = S.beatCalm !== false && (() => { const mo = beatMomentAt(T); return !!(mo && mo.type !== 'calm'); })();   // (383) no bounce during a big moment
+    if(!ended && T < g.end && !inMoment){
       // the hits: every beat (auto), or every point you tapped (manual)
       const rel = T - g.start;
       const k = g.manual ? i : Math.floor(rel / g.B + 1e-9), tb = g.manual ? tau : rel - k * g.B;
@@ -19999,7 +20002,13 @@
     const fitAxis = (v1, v2, lo, hi) => { const mn = Math.min(v1, v2), mx = Math.max(v1, v2); if(mx - mn > hi - lo) return (lo + hi) / 2 - (mn + mx) / 2; if(mn < lo) return lo - mn; if(mx > hi) return hi - mx; return 0; };
     const dx = fitAxis(a[0], b[0], pad, geo.W - pad) * wFit, dy = fitAxis(a[1], b[1], top + pad, bot - pad) * wFit;
     // a screen shift (dx, dy) = moving the focus the other way, turned back
-    return camKeepVideo(Object.assign({}, cam, { s, fx: cam.fx - (co * dx + si * dy) / s, fy: cam.fy - (-si * dx + co * dy) / s }), geo);
+    let fyN = cam.fy - (-si * dx + co * dy) / s;
+    // (383) Beat zoom: never let the first track come down off the header and leave an empty strip under it
+    if(recSettings.freeditMode === 'beat' && Math.abs(si) < 0.2 && s >= 1){
+      let yMin = Infinity; for(let i = 0; i < geo.n; i++){ const y = geo.laneTop(i); if(isFinite(y)) yMin = Math.min(yMin, y); }
+      if(isFinite(yMin)){ const lim = Math.max(top, yMin), scrTop = geo.cy + co * s * (yMin - fyN); if(scrTop > lim + 0.5) fyN = yMin - (lim - geo.cy) / (co * s); }   // (no lower than where it sits without the camera)
+    }
+    return camKeepVideo(Object.assign({}, cam, { s, fx: cam.fx - (co * dx + si * dy) / s, fy: fyN }), geo);
   }
   // how much the camera has to zoom in so a turn (and a shake) never shows past the frame's edge
   function camNeedZoom(rot, sh, W, H){
@@ -26142,7 +26151,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 382;                 // ← goes up by one with every published version
+  const SD_BUILD = 383;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
