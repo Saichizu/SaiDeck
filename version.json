@@ -1,6 +1,6 @@
 {
-  "build": 369,
+  "build": 370,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the gap above the message box matches the top bar gap; messages come up from the bottom like TikTok chat videos (switch in Settings › Layout, on by default)."
+  "notes": "Lyrics: 'Show a whole line at once' and 'One tap per line' (each P tap times a whole line). SaiDeck Link 1.3.0: choose Mixed (with BandLab's effects) or Raw clips when sending."
 }
