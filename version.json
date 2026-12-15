@@ -1,6 +1,6 @@
 {
-  "build": 392,
+  "build": 393,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the lyric timing strip now runs across the whole bottom of the screen."
+  "notes": "Saicord: the lyric timing strip looks and works like SaiDeck's (line bars, word blocks, time ruler, playhead in the middle, drag the empty space to scrub), slimmer; Lyric timing button sits right beside Lyrics."
 }
