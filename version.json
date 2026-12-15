@@ -1,6 +1,6 @@
 {
-  "build": 399,
+  "build": 400,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: while tapping lyrics, \u2190 / \u2192 work like SaiDeck: a tap nudges a quarter second, holding scrubs (speeding up), and the song carries on when you let go."
+  "notes": "Saicord: chats never show above the top bar or below the box (margins included); while the lyric zoom is on, the bar stays pinned to the top and the box to the bottom; the send animation for your song/picture plays even when it comes right after another message."
 }

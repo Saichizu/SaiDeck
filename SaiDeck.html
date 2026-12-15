@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 399;                 // ← goes up by one with every published version
+  const SD_BUILD = 400;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45808,8 +45808,8 @@
     const me = c.people[0].id; let nx = null, prevAt = -1e9;
     for(const m of scSorted()){ const a = scAt(m); if(a > T){ nx = m; break; } prevAt = a; }
     if(!nx || nx.who !== me || !(nx.kind === 'media' || nx.kind === 'audio')) return null;
-    const aud = nx.kind === 'audio', total = aud ? 2.8 : 1.45, at = scAt(nx), gap = at - prevAt; if(gap < 0.9) return null;
-    const sc = Math.min(1, gap * 0.9 / total), t = T - (at - total * sc); if(t < 0) return null; const u = t / sc;
+    const aud = nx.kind === 'audio', total = aud ? 2.8 : 1.45, at = scAt(nx), gap = at - prevAt; if(gap < 0.35) return null;
+    const sc = Math.min(1, gap * 0.92 / total), t = T - (at - total * sc); if(t < 0) return null; const u = t / sc;   // (400) a short gap: the same moves, just quicker
     const r = { m: nx, aud, up: 0, files: 0, tapTile: 0, tapFiles: 0, tapFile: 0, u };
     if(!aud){ r.up = u < 1.15 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 1.15) / 0.3); r.tapTile = u > 0.95 && u < 1.2 ? 1 : 0; }
     else { r.up = u < 2.35 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 2.35) / 0.35); r.tapFiles = u > 0.72 && u < 0.92 ? 1 : 0;
@@ -45964,9 +45964,9 @@
     const icon = (n, dx, top) => { const b = SC_UIIC[n], im = UI[n]; if(!im) return false; const x = dx != null ? dx : (b[0] * K > 540 ? RX(b[0] * K) : b[0] * K), y = top != null ? top + (b[1] - 2502) * K : b[1] * K; ctx.drawImage(im, x, y, b[2] * K, b[3] * K); return true; };   // (358)
     const font = (w, px) => `${w} ${px}px ${f.fam}, Inter, "Segoe UI", sans-serif`;
     ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
-    if(c.uiTop){
+    if(c.uiTop && SCD.chromeOnly !== 'bot'){
       ctx.save(); ctx.translate(mH, scMTop()); if(c.uiStatus === false) ctx.translate(0, -SC_SBH);   // (362) the margins push the bar in too   // (361) no status bar: the bar sits at the very top
-      { const y0 = c.uiStatus === false ? SC_SBH : 0, up = SCD.zoomNow ? 2000 : 0; ctx.fillStyle = th.bg; ctx.fillRect(0, y0 - up, VW, 258.2 - y0 + up); }   // (388) zoomed: nothing shows above the bar   // (362) not into the top margin
+      { const y0 = c.uiStatus === false ? SC_SBH : 0, up = (SCD.zoomNow ? 2000 : 0) + scMTop() + (c.uiStatus === false ? SC_SBH : 0); ctx.fillStyle = th.bg; ctx.fillRect(0, y0 - up, VW, 258.2 - y0 + up); }   // (388) zoomed: nothing shows above the bar   // (362) not into the top margin   // (400) the space above the bar (the top margin too) never shows the chat
       ctx.fillStyle = '#29292d'; ctx.fillRect(0, 257.4, VW, 2.5);
       // phone status bar: the time of the newest message so far, signal, wi-fi, battery
       if(c.uiStatus !== false){   // (360) the clock, signal, wi-fi and battery can be hidden
@@ -46009,12 +46009,12 @@
       else if(!icon('search')){ const x = RX(995), y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
       ctx.restore();
     }
-    if(c.uiBot){
+    if(c.uiBot && SCD.chromeOnly !== 'top'){
       const AT = scAttachAt(T);   // (390)
       if(AT){ ctx.save(); ctx.translate(mH, -scMBot()); scDrawAttach(ctx, VH, th, Object.assign({}, AT, { files: 0 }), font, RX); ctx.restore(); }
       ctx.save(); ctx.translate(mH, -scMBot() - (AT ? SC_BOXUP * AT.up : 0));   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
-      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0));   // (368) just behind the box, so a picture above it isn't cut
+      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0) + scMBot() + 2);   // (368) just behind the box, so a picture above it isn't cut   // (400) and below the box (the bottom margin)
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
       if(AT && AT.up > 0.5){ ctx.strokeStyle = '#dbdee1'; ctx.beginPath(); ctx.moveTo(113.6 - 15, cy - 15); ctx.lineTo(113.6 + 15, cy + 15); ctx.moveTo(113.6 + 15, cy - 15); ctx.lineTo(113.6 - 15, cy + 15); ctx.stroke(); ctx.strokeStyle = ic; }   // (390) + turns into ×
@@ -46043,7 +46043,7 @@
       }   // (389)
       ctx.restore();
     }
-    { const AT2 = scAttachAt(T); if(AT2 && AT2.files > 0.001){ ctx.save(); ctx.translate(scMH(), 0); scDrawAttach(ctx, VH, th, Object.assign({}, AT2, { up: 0 }), null, null); ctx.restore(); } }   // (390) the file browser goes over everything
+    if(SCD.chromeOnly !== 'top'){ const AT2 = scAttachAt(T); if(AT2 && AT2.files > 0.001){ ctx.save(); ctx.translate(scMH(), 0); scDrawAttach(ctx, VH, th, Object.assign({}, AT2, { up: 0 }), null, null); ctx.restore(); } }   // (390) the file browser goes over everything
     ctx.restore();
   }
   // (357) the app's top bar (phone status bar + the other person's name) and the message box at the bottom, measured
@@ -46572,8 +46572,8 @@
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
     { const CP = scComposeAt(T); if(CP) dyn.push('cp' + CP.n + (CP.press ? 'p' : '') + (Math.floor(T * 2.2) % 2)); }
-    { const Z = SCD.zoomNow; ctx.save(); if(Z){ ctx.translate(mH, 0); ctx.translate(Z.VWi / 2, VH / 2); ctx.scale(Z.k, Z.k); ctx.translate(-Z.Cx, -Z.Cy); ctx.translate(-mH, 0); }   // (388) the lyric zoom takes the top bar and the message box with it
-      scDrawChrome(ctx, VH, th, T); ctx.restore(); }   // (357)
+    { const Z = SCD.zoomNow; if(Z){ for(const part of ['top', 'bot']){ const ay = part === 'top' ? 0 : VH; ctx.save(); ctx.translate(mH, 0); ctx.translate(Z.VWi / 2, ay); ctx.scale(Z.k, Z.k); ctx.translate(-Z.Cx, -ay); ctx.translate(-mH, 0); SCD.chromeOnly = part; try{ scDrawChrome(ctx, VH, th, T); }finally{ SCD.chromeOnly = null; } ctx.restore(); } }   // (400) zoomed: the bar stays pinned to the top and the box to the bottom, both zoomed, so the chat never shows past them
+      else scDrawChrome(ctx, VH, th, T); }   // (357)
     if(scMBlack()){ const [bt, bb] = scBlackV(); ctx.fillStyle = '#000'; if(bt > 0) ctx.fillRect(0, 0, scVW(), bt); if(bb > 0) ctx.fillRect(0, VH - bb, scVW(), bb); }   // (364) top / bottom black, its own height, over everything
     if(scMBlackH()){ const bw = scBlackHW(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, bw, VH); ctx.fillRect(scVW() - bw, 0, bw, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
     ctx.restore();
