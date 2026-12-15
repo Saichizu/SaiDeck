@@ -1,6 +1,6 @@
 {
-  "build": 401,
+  "build": 402,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: sending your song: Files now shows just that song as one file row in the panel (no more phone file browser), tapped, then sent; the Photos/Poll/Thread/Apps/Files icons use the app's own icons from your Saicord icons folder."
+  "notes": "Saicord: \u22120.1s / \u22120.02 / +0.02 / +0.1s buttons next to Lyric timing nudge every lyric line; Auto timing leaves room before your own song/picture so the send animation can play."
 }
