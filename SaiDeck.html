@@ -26288,7 +26288,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 409;                 // ← goes up by one with every published version
+  const SD_BUILD = 410;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -27815,7 +27815,7 @@
   }
   // keep the sign-in Firebase just handed back (a new one comes after every password or username change)
   function acctAdopt(j){
-    chatLS('rt', j.refreshToken); chatLS('auid', j.localId); chatLS('vaultK', null);
+    chatLS('rt', j.refreshToken); chatLS('auid', j.localId); chatLS('vaultK', null); chatLS('devReg', null);   // (410) a fresh login: an old device registration can't log it out
     Object.assign(CHAT_AUTH, { tok: j.idToken, uid: j.localId, exp: Date.now() + (+j.expiresIn || 3600) * 1000, p: null });
     setTimeout(() => { try{ vaultSync(); }catch(e){} }, 50);
   }
@@ -34355,6 +34355,11 @@
       if(!go || typeof go.u !== 'string' || go.u === me) return;
       const k = await vaultGet(`vault/${encodeURIComponent(go.u)}/k`);
       if(typeof k !== 'string' || k.length < 20) return;          // (the main account hasn't opened this version yet — next time)
+      // (410) only switch if that saved sign-in still works: an old one (the main account's password changed since) used to
+      // switch the device onto a dead sign-in, which logged the person out a few seconds after every login
+      { const chk = await fetch(`https://securetoken.googleapis.com/v1/token?key=${CHAT_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(k) }).catch(() => null);
+        if(!chk || !chk.ok){ if(chk && chk.status === 400 && !chatLS('mgWarn')){ chatLS('mgWarn', '1'); toast(`🔗 This account is set to merge into ${go.n || 'another account'}, but that account needs to open SaiDeck once first. You stay logged in as you are.`, 6000); } return; }
+        chatLS('mgWarn', null); }
       // become the main account
       chatLS('rt', k); chatLS('auid', go.u); chatLS('name', String(go.n || chatName()).slice(0, CHAT_NAME_MAX)); chatLS('vaultK', null); chatLS('acct', null);
       Object.assign(CHAT_AUTH, { tok: '', exp: 0, uid: go.u, p: null });

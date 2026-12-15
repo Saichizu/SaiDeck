@@ -1,6 +1,6 @@
 {
-  "build": 409,
+  "build": 410,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Login fix: when the browser's storage was full (the profile-picture cache filled it), the login couldn't be saved and people were logged out after every login. The cache is now capped, the login makes room if needed, and a failed check or a network hiccup no longer logs you out."
+  "notes": "Login fix: an account set to merge into another one no longer switches onto a dead sign-in (which logged people out a few seconds after logging in); a fresh login can't be undone by an old device registration."
 }
