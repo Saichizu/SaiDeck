@@ -1,6 +1,6 @@
 {
-  "build": 396,
+  "build": 397,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Space plays/pauses after clicking the lyric timing strip, dragging the slider or pressing a button (still types a space while you're typing a message)."
+  "notes": "Saicord: lyric taps count from when the song actually starts (never before it), and the lyric timing is tied to the song card, so moving the song or changing the chat above keeps the lyrics on the beat. Space works after the lyric strip / slider."
 }

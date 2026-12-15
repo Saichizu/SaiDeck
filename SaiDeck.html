@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 396;                 // ← goes up by one with every published version
+  const SD_BUILD = 397;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46307,7 +46307,16 @@
   const scTw = (e) => scTwLoad(e).img;
   const scTwReady = (list) => Promise.race([Promise.all([...new Set(list)].map(e => scTwLoad(e).p)), new Promise(r => setTimeout(r, 6000))]);
   const scTwHtml = (e) => `<img class="tw" alt="${e}" src="${scTwUrl(e)}" draggable="false" onerror="this.replaceWith(this.alt)">`;
+  // (397) the lyric timing is tied to the song: if the song card moves (dragged, Auto timing, the chat above changes),
+  // every lyric line and word moves with it, so the taps stay on the beat
+  function scLyrFollowSong(){
+    const c = SCD.chat; if(!c || c.lyrSongAt == null) return; const am = scAudioMsg(); if(!am) return;
+    const d = +((am.at || 0) - c.lyrSongAt).toFixed(3); if(Math.abs(d) < 0.001) return;
+    for(const m of c.msgs) if(m.lyric){ m.at = +Math.max(0, m.at + d).toFixed(2); if(Array.isArray(m.wt)) m.wt = m.wt.map(v => v == null ? null : +(v + d).toFixed(2)); }
+    c.lyrSongAt = am.at || 0; SCD.lay = null; scSaveSoon();
+  }
   function scDraw(ctx, T, W, H){
+    try{ scLyrFollowSong(); }catch(e){}
     const c = SCD.chat, u = W / scVW(), th = SC_THEMES[c.theme] || SC_THEMES.midnight;
     scScale();
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -47293,6 +47302,7 @@ the line after (no name: the rule below)"></textarea>
         if(Array.isArray(o.wt) && o.wt.length === scLyrWords(nm).length) nm.wt = o.wt.slice(); t = Math.max(t, o.at); }   // same number of words: the word taps stay too
       c.msgs.push(nm); prevWho = who; t = Math.max(t, nm.at) + 2.4;
     }
+    if(am) c.lyrSongAt = am.at || 0;   // (397)
     scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(`${lines.length} lyric line${lines.length > 1 ? 's' : ''} added. Now tap the timing (▶ Tap the timing).`, 3500);
     return true;
   }
@@ -47302,7 +47312,7 @@ the line after (no name: the rule below)"></textarea>
     SCD.lyrUndo = L.map(m => [m, m.at, Array.isArray(m.wt) ? m.wt.slice() : null]);
     if(one){ delete one.wt; delete one.tapped; }
     else { const am = scAudioMsg(), lastN = scSorted().filter(m => !m.lyric).pop(); let t = Math.max(am ? scAudioAt(am) + 1.2 : 0.8, lastN ? lastN.at + 1 : 0);
-      for(const m of L){ m.at = +t.toFixed(2); delete m.wt; delete m.tapped; t += 2.4; } }
+      for(const m of L){ m.at = +t.toFixed(2); delete m.wt; delete m.tapped; t += 2.4; } if(am) c.lyrSongAt = am.at || 0; }
     scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); scFrame();
     toast(one ? 'Cleared that line\'s word timing. Ctrl+Z puts it back.' : 'Lyric timing cleared. Ctrl+Z puts it back.', 3000);
   }
@@ -47337,9 +47347,10 @@ the line after (no name: the rule below)"></textarea>
     const key = (e) => {
       if(!SCD.lyrTap) return; const k = e.key;
       if((k === 'p' || k === 'P') && !e.ctrlKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); const u = T.units[T.i]; if(!u) return;
-        const floor = (SCD.chat.msgs.filter(x => !x.lyric).reduce((a, x) => Math.max(a, +x.at || 0), 0)) + 0.3;   // (386) never above the conversation
+        const floor = am ? scAudioAt(am) + 0.05 : 0;   // (397) a tap counts from when the song is actually playing, never before it
         const at = Math.max(0, u.j === 0 ? floor : 0, +SCD.t.toFixed(2)), m = u.m; T.hist.push(T.list.map(x => [x.at, x.wt ? x.wt.slice() : null]));
         const n = scLyrWords(m).length; if(!Array.isArray(m.wt) || m.wt.length !== n) m.wt = new Array(n).fill(null);
+        if(am) c.lyrSongAt = am.at || 0;   // (397) the song card's time the taps were made against (the lyrics follow it if it moves)
         if(u.j === 0){ m.at = at; if(perLine) delete m.wt; else { m.wt = new Array(n).fill(null); m.wt[0] = at; }
           const li = T.list.indexOf(m); for(let j = li + 1, tt = at; j < T.list.length; j++){ tt += 0.3; if(T.list[j].at <= tt - 0.3 + 0.05){ T.list[j].at = +tt.toFixed(2); T.list[j].wt = null; } else break; } }   // later lines stay after it
         else { if(!Array.isArray(m.wt)) m.wt = new Array(n).fill(null); m.wt[u.j] = Math.max(m.at, at); }
