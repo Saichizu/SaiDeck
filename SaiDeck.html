@@ -3053,7 +3053,7 @@
   .scl-z{flex:1;} .scl-hud{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(20,21,26,.94);border:1px solid #5865f2;color:#dbdee1;font:500 12.5px Inter,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:80%;}
   .scl-hud b{color:#fff;} .scl-hud span{color:#8e929c;font-size:11.5px;} .scl-next{margin:6px 0 4px;color:#7d818c;font:600 15px Inter,sans-serif;} .scl-next .done{color:#c9cbd3;} .scl-next .now{color:#fff;background:#5865f2;border-radius:5px;padding:0 4px;}
   .sc-er.lyric .sc-er-t{color:#c9a7ff;}
-  .sc-lyrbar{flex:none;height:118px;margin:8px 10px 6px;border-radius:12px;overflow:hidden;border:1px solid #2a2b33;} .sc-lyrbar canvas{display:block;width:100%;height:100%;cursor:pointer;}
+  .sc-lyrbar{flex:none;height:150px;margin:0;border-radius:0;border:none;border-top:1px solid #2a2b33;} .sc-lyrbar{border-radius:12px;overflow:hidden;border:1px solid #2a2b33;} .sc-lyrbar canvas{display:block;width:100%;height:100%;cursor:pointer;}
   .sc-lyrbtn.on{background:rgba(88,101,242,.18);border-color:#5865f2;color:#fff;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 391;                 // ← goes up by one with every published version
+  const SD_BUILD = 392;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45879,11 +45879,12 @@
   // each word; drag a block to move the line, drag a mark to move a word, click to jump; scroll to zoom
   function scLyrBarSync(){
     const bar = SCD.el && SCD.el.querySelector('.sc-lyrbar'), c = SCD.chat; if(!bar || !c) return;
+    { const body = SCD.el.querySelector('.sc-body'); if(body && bar.previousElementSibling !== body) body.after(bar); }   // (392) across the whole bottom of the screen
     bar.hidden = !c.lyrBar; const b = SCD.el.querySelector('.sc-lyrbtn'); if(b) b.classList.toggle('on', !!c.lyrBar);
     if(!bar._wired){ bar._wired = true; scLyrBarWire(bar); }
     scFit();
   }
-  function scLyrBarView(cv){ const c = SCD.chat, span = Math.max(4, Math.min(120, SCD.lyrSpan || 14)), a = Math.max(0, SCD.t - span * 0.35); return { a, b: a + span, W: cv.clientWidth, H: cv.clientHeight }; }
+  function scLyrBarView(cv){ const c = SCD.chat, span = Math.max(4, Math.min(120, SCD.lyrSpan || 20)), a = Math.max(0, SCD.t - span * 0.35); return { a, b: a + span, W: cv.clientWidth, H: cv.clientHeight }; }
   function scLyrBarItems(){
     const c = SCD.chat, L = c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at), byId = new Map(c.people.map(p => [p.id, p]));
     return L.map((m, i) => { const wt = scLyrWT(m), nx = L[i + 1], end = Math.max(wt ? Math.max(...wt.filter(x => x != null)) + 0.5 : m.at + 1.5, m.at + 0.6); return { m, wt, t0: m.at, t1: nx ? Math.min(end, nx.at - 0.02) : end, p: byId.get(m.who) || {} }; });
@@ -45912,7 +45913,7 @@
   function scLyrBarWire(bar){
     const cv = bar.querySelector('canvas'); let D = null;
     const tAt = (e) => { const r = cv.getBoundingClientRect(), V = scLyrBarView(cv); return V.a + (e.clientX - r.left) / r.width * (V.b - V.a); };
-    cv.addEventListener('wheel', (e) => { e.preventDefault(); SCD.lyrSpan = Math.max(4, Math.min(120, (SCD.lyrSpan || 14) * (e.deltaY > 0 ? 1.15 : 0.87))); scLyrBarDraw(); }, { passive: false });
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); SCD.lyrSpan = Math.max(4, Math.min(120, (SCD.lyrSpan || 20) * (e.deltaY > 0 ? 1.15 : 0.87))); scLyrBarDraw(); }, { passive: false });
     cv.addEventListener('pointerdown', (e) => {
       const r = cv.getBoundingClientRect(), x = e.clientX - r.left, hits = SCD.lyrBarHit || [];
       const w = hits.filter(h => h.kind === 'word').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
