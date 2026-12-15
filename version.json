@@ -1,6 +1,6 @@
 {
-  "build": 406,
+  "build": 407,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord lyric zoom: with lyrics between normal messages, the camera eases out after a normal message and eases back in on the next lyric (no more instant jump); the zoom-out after the last line is smoother too."
+  "notes": "Texts \u203a Text overlays: add as many texts as you like, each on screen the whole video or between two times (set from the play line, with a fade), with font, size, colour, outline and a dark box; drag them in the preview."
 }

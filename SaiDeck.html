@@ -4654,6 +4654,11 @@
   .vl-chip{all:unset;cursor:pointer;box-sizing:border-box;max-width:min(170px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px;border-radius:999px;font:600 11.5px 'Inter',sans-serif;color:var(--text-dim);border:1px solid var(--border);border-left:4px solid var(--c);} .vl-chip.on{background:color-mix(in srgb, var(--c) 30%, transparent);color:#fff;border-color:var(--c);}
   .vl-num{display:flex;align-items:center;gap:6px;} .vl-num input{width:70px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 12px 'Inter',sans-serif;}
   .rec-tab{display:flex;align-items:center;gap:6px;}
+  .ovl-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px 6px;margin:0 0 8px;background:rgba(255,255,255,.02);}
+  .ovl-item textarea{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;}
+  .ovl-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text-dim);} .ovl-head .sp{flex:1;}
+  .ovl-time{display:flex;gap:6px;align-items:center;flex-wrap:wrap;} .ovl-time input[type=number]{width:70px;}
+  .ovl-item[data-always="1"] .ovl-time{display:none;}
   .rec-tab::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--sec, var(--accent));opacity:.45;flex:none;}
   .rec-tab.on::before{opacity:1;box-shadow:0 0 8px var(--sec, var(--accent));}
   .rec-tab.on{color:var(--sec, #fff);}
@@ -6045,6 +6050,18 @@
         <label class="rec-row rec-toggle" data-hl="opening"><span>ALL CAPS</span><span class="switch"><input type="checkbox" data-rec="openUpper"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-btn-row" data-hl="opening"><button type="button" class="rec-small-btn" id="openPreviewBtn">Play it from the start</button></div>
         <div class="rec-hint">Shows at the very start of the video, over everything else — the tracks, the lyrics and a Freedit's opening too.</div>
+      </div>
+    </section>
+    <section class="rec-card" data-sec="overlays" data-hl="opening">
+      <button type="button" class="rec-card-head" aria-expanded="true">
+        <span class="rec-card-ico"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm2 6h14v2H5zm-2 6h18v2H3z"/></svg></span>
+        <span class="rec-card-titles"><span class="rec-card-title">Text overlays</span><span class="rec-card-sum" id="ovlSum"></span></span>
+        <svg class="rec-card-chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
+      </button>
+      <div class="rec-card-body">
+        <div id="ovlList"></div>
+        <div class="rec-btn-row"><button type="button" class="rec-small-btn" id="ovlAddBtn">+ Add text</button></div>
+        <div class="rec-hint">Texts that stay on screen the whole video, or only between two times you set. Drag one in the preview to move it (double-click: back to the middle). Separate from the Opening text.</div>
       </div>
     </section>
     <section class="rec-card" data-sec="lyrics" data-hl="lyrics">
@@ -15634,6 +15651,7 @@
     beatCalm: true,            // (378) Beat zoom: controlled, even moves instead of the random mix
     beatMoments: '',           // (379) Beat zoom big moments: JSON [{ t, type }], each move runs until the next moment
     fdKeepInst: true,
+    textOvl: [],   // (407) Texts › Text overlays: [{ text, always, from, to, x, y, size, font, color, stroke, strokeColor, strokeW, bg, fade }]
     openOn: false, openText: '', openStyle: 'fade', openLen: 4, openDelay: 0, openFont: 'Poppins', openSize: 100, openPos: 'middle',
     openColor: '#ffffff', openAccent: '#e5484d', openDim: 35, openUpper: false,   // Texts › Opening text
     openStroke: false, openStrokeColor: '#000000', openStrokeW: 30,
@@ -16766,6 +16784,30 @@
   const oEase = (x) => { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
   const oSm = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
   function oSpring(x){ if(x <= 0) return 0; return 1 - Math.exp(-x * 7) * Math.cos(x * 15); }
+  // (407) Texts › Text overlays: texts on screen the whole video, or between two times; draggable in the preview
+  function ovlFontStr(f, px){ f = f || 'Poppins'; return `${fontWeightOf(f)} ${Math.round(px)}px "${f}", "Poppins", Inter, sans-serif`; }
+  function drawTextOverlays(ctx, u, T){
+    const L = recSettings.textOvl; if(!Array.isArray(L) || !L.length) return;
+    const W = RENDER_W, H = RENDER_H, live = !(renderState && renderState.active) && renderOfflineTime == null;
+    L.forEach((o, i) => {
+      const lines = String(o.text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean); if(!lines.length) return;
+      let a = 1;
+      if(!o.always){ const f = Number(o.from) || 0, t = Number(o.to), fd = Math.max(0, Number(o.fade != null ? o.fade : 0.3));
+        if(!(t > f) || T < f || T > t) return;
+        if(fd > 0) a = Math.min(1, (T - f) / fd, (t - T) / fd); }
+      if(a <= 0.001) return;
+      const px0 = 64 * u * Math.max(0.2, (Number(o.size) || 100) / 100), cx = (o.x != null ? o.x : 0.5) * W, cy = (o.y != null ? o.y : 0.12) * H;
+      ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      let px = px0; ctx.font = ovlFontStr(o.font, px); const maxW = W * 0.92; let mw = Math.max(...lines.map(l => ctx.measureText(l).width));
+      if(mw > maxW){ px *= maxW / mw; ctx.font = ovlFontStr(o.font, px); mw = maxW; }
+      const lh = px * 1.18, th = lh * lines.length, top = cy - th / 2;
+      if(o.bg){ const pad = px * 0.45; ctx.fillStyle = o.bgColor || 'rgba(0,0,0,.55)'; roundRectPath(ctx, cx - mw / 2 - pad, top - pad * 0.6, mw + pad * 2, th + pad * 1.2, px * 0.4); ctx.fill(); }
+      ctx.fillStyle = o.color || '#ffffff';
+      withTextStroke(o.stroke !== false, o.strokeColor || '#000000', o.strokeW != null ? o.strokeW : 35, () => { lines.forEach((l, k) => ctx.fillText(l, cx, top + lh * (k + 0.5))); });
+      ctx.restore();
+      if(live) dragRectsCur.push({ key: 'ovl', x: cx - mw / 2, y: top, w: mw, h: th, lt: i });
+    });
+  }
   function drawOpeningText(ctx, u, T, rs){
     const S = recSettings;
     if(!S.openOn) return;
@@ -21664,6 +21706,7 @@
       ctx.fillRect(0, 0, RENDER_W, RENDER_H);
       ctx.restore();
     }
+    try{ drawTextOverlays(ctx, u, pt); }catch(e){}   // (407) Texts › Text overlays
     withTextStroke(S.openStroke, S.openStrokeColor, S.openStrokeW, () => drawOpeningText(ctx, u, pt, rs));       // Texts › Opening text: over everything
     // Format › Fade in / Fade out: the whole picture fades from / to black (or white) at the ends
     { const fi = Number(S.renderFadeIn) || 0, fo = Number(S.renderFadeOut) || 0;
@@ -22588,7 +22631,49 @@
     }
   }
   document.addEventListener('click', (e) => { if(e.target && e.target.id === 'beatMomAdd'){ e.target.blur(); const t = isPlaying ? currentPlayheadTime() : playheadTime; const l = beatMoments().filter(m => Math.abs(m.t - t) > 0.05).concat([{ t, type: 'punch' }]); if(recSettings.beatCalm === false){ recSettings.beatCalm = true; } beatMomentsSet(l); syncRecControls(); } });   // (379)
+  // (407) Texts › Text overlays: the list
+  function ovlUI(){
+    const box = document.getElementById('ovlList'); if(!box) return;
+    if(!Array.isArray(recSettings.textOvl)) recSettings.textOvl = [];
+    const L = recSettings.textOvl, sum = document.getElementById('ovlSum'); if(sum) sum.textContent = L.length ? L.length + ' text' + (L.length > 1 ? 's' : '') : '';
+    if(box.contains(document.activeElement) && box.dataset.n == L.length) return;   // (don't rebuild under the cursor while typing)
+    box.dataset.n = L.length;
+    const fonts = (document.querySelector('[data-rec="openFont"]') || { innerHTML: '<option>Poppins</option>' }).innerHTML;
+    const f2 = (v) => (Math.round((Number(v) || 0) * 100) / 100).toFixed(2);
+    box.innerHTML = L.map((o, i) => `<div class="ovl-item" data-i="${i}" data-always="${o.always ? 1 : 0}">
+      <div class="ovl-head">Text ${i + 1}<span class="sp"></span><button type="button" class="rec-small-btn" data-ovl="del" title="Remove this text">Remove</button></div>
+      <textarea class="lyr-text" data-ovl="text" spellcheck="false" placeholder="Your text (more lines = more rows)">${escapeHtml(o.text || '')}</textarea>
+      <label class="rec-row rec-toggle"><span>On screen the whole video</span><span class="switch"><input type="checkbox" data-ovl="always" ${o.always ? 'checked' : ''}><span class="track"></span><span class="knob"></span></span></label>
+      <div class="rec-row ovl-time"><span>Shows</span><input type="number" step="0.1" min="0" data-ovl="from" value="${f2(o.from)}"><button type="button" class="rec-small-btn" data-ovl="fromNow" title="Set to the play line">⇤ here</button><span>to</span><input type="number" step="0.1" min="0" data-ovl="to" value="${f2(o.to)}"><button type="button" class="rec-small-btn" data-ovl="toNow" title="Set to the play line">here ⇥</button></div>
+      <div class="rec-row rs ovl-time"><span>Fade</span><input type="range" min="0" max="2" step="0.05" data-ovl="fade" value="${o.fade != null ? o.fade : 0.3}"><span class="rec-val">${(o.fade != null ? o.fade : 0.3)} s</span></div>
+      <div class="rec-row"><span>Font</span><select class="rec-select" data-ovl="font">${fonts}</select></div>
+      <div class="rec-row rs"><span>Size</span><input type="range" min="20" max="300" step="5" data-ovl="size" value="${o.size || 100}"><span class="rec-val">${o.size || 100}%</span></div>
+      <div class="rec-row"><span>Colour</span><input type="color" data-ovl="color" value="${o.color || '#ffffff'}"><span style="flex:1"></span><span>Outline</span><input type="checkbox" data-ovl="stroke" ${o.stroke !== false ? 'checked' : ''}><input type="color" data-ovl="strokeColor" value="${o.strokeColor || '#000000'}"></div>
+      <label class="rec-row rec-toggle"><span>Dark box behind</span><span class="switch"><input type="checkbox" data-ovl="bg" ${o.bg ? 'checked' : ''}><span class="track"></span><span class="knob"></span></span></label>
+    </div>`).join('');
+    box.querySelectorAll('[data-ovl="font"]').forEach((sel, i) => { sel.value = L[i].font || 'Poppins'; });
+  }
+  function ovlWire(){
+    const box = document.getElementById('ovlList'), add = document.getElementById('ovlAddBtn'); if(!box || box._w) return; box._w = true;
+    const save = () => { saveRecSettings(); try{ requestPreviewFrame && requestPreviewFrame(); }catch(e){} const sum = document.getElementById('ovlSum'); if(sum) sum.textContent = recSettings.textOvl.length ? recSettings.textOvl.length + ' text' + (recSettings.textOvl.length > 1 ? 's' : '') : ''; };
+    add.addEventListener('click', () => { if(!Array.isArray(recSettings.textOvl)) recSettings.textOvl = []; const t0 = Math.max(0, +playheadTime || 0);
+      recSettings.textOvl.push({ text: 'Your text', always: true, from: +t0.toFixed(2), to: +(t0 + 4).toFixed(2), x: 0.5, y: 0.12 + 0.08 * (recSettings.textOvl.length % 6), size: 100, font: 'Poppins', color: '#ffffff', stroke: true, strokeColor: '#000000', fade: 0.3, bg: false });
+      save(); ovlUI(); const ta = box.querySelector('.ovl-item:last-child textarea'); if(ta){ ta.focus(); ta.select(); } });
+    const upd = (e) => {
+      const el = e.target.closest('[data-ovl]'), it = e.target.closest('.ovl-item'); if(!el || !it) return; const o = recSettings.textOvl[+it.dataset.i]; if(!o) return; const k = el.dataset.ovl;
+      if(k === 'del'){ recSettings.textOvl.splice(+it.dataset.i, 1); save(); box.dataset.n = -1; ovlUI(); return; }
+      if(k === 'fromNow' || k === 'toNow'){ const t = +(+playheadTime || 0).toFixed(2); if(k === 'fromNow') o.from = t; else o.to = t; if(!(o.to > o.from)) o.to = +(o.from + 2).toFixed(2); o.always = false; save(); box.dataset.n = -1; ovlUI(); return; }
+      if(e.type === 'click') return;
+      if(el.type === 'checkbox') o[k] = el.checked; else if(el.type === 'number' || el.type === 'range') o[k] = +el.value; else o[k] = el.value;
+      if(k === 'always') it.dataset.always = el.checked ? 1 : 0;
+      if(el.type === 'range'){ const v = el.nextElementSibling; if(v) v.textContent = k === 'fade' ? el.value + ' s' : el.value + '%'; }
+      save();
+    };
+    box.addEventListener('input', upd); box.addEventListener('change', upd); box.addEventListener('click', upd);
+    box.addEventListener('keydown', (e) => e.stopPropagation());
+  }
   function syncRecControls(){
+    try{ ovlWire(); ovlUI(); }catch(e){}
     try{ beatMomentsUI(); }catch(e){}
     try{ skinPanelSync(); }catch(e){}
     try{ fdcEditSync(); }catch(e){}
@@ -24945,14 +25030,14 @@
       // the rectangles drawn last frame, merged per thing (opening / each lyric track)
       const m = new Map();
       for(const d of dragRectsLast){
-        const id = d.key === 'opening' || d.key === 'intro' ? d.key : 'lyr' + d.lt;
+        const id = d.key === 'opening' || d.key === 'intro' ? d.key : d.key === 'ovl' ? 'ovl' + d.lt : 'lyr' + d.lt;
         const g = m.get(id);
         if(!g) m.set(id, { id, key: d.key, lt: d.lt, l: d.x, t: d.y, r: d.x + d.w, b: d.y + d.h });
         else { g.l = Math.min(g.l, d.x); g.t = Math.min(g.t, d.y); g.r = Math.max(g.r, d.x + d.w); g.b = Math.max(g.b, d.y + d.h); }
       }
       return [...m.values()];
     };
-    const hitAt = (p) => { const gs = groups(); const pad = 10; const hit = gs.filter(g => p.x >= g.l - pad && p.x <= g.r + pad && p.y >= g.t - pad && p.y <= g.b + pad); return hit.find(g => g.key === 'opening') || hit.find(g => g.key === 'intro') || hit[hit.length - 1] || null; };
+    const hitAt = (p) => { const gs = groups(); const pad = 10; const hit = gs.filter(g => p.x >= g.l - pad && p.x <= g.r + pad && p.y >= g.t - pad && p.y <= g.b + pad); return hit.find(g => g.key === 'opening') || hit.filter(g => g.key === 'ovl').pop() || hit.find(g => g.key === 'intro') || hit[hit.length - 1] || null; };
     const showBox = (g, k, label) => {
       if(!g){ box.hidden = true; return; }
       const r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect(), ox = r.left - wr.left, oy = r.top - wr.top;
@@ -24963,18 +25048,19 @@
       tag.style.left = Math.max(0, 6 - bl) + 'px';
       tag.style.top = bt < 26 ? 'calc(100% + 4px)' : '-22px';
     };
-    const labelOf = (g) => { if(g.key === 'opening') return 'Opening text — drag to move'; if(g.key === 'intro') return 'Introduction — drag to move · hold Shift for straight lines'; const how = snapped(g) ? ' — drag onto a track' : ' — drag to move'; return (lyrTracks.length > 1 ? (lyrTracks[g.lt] || {}).name || 'Lyrics' : 'Lyrics') + how; };
+    const labelOf = (g) => { if(g.key === 'ovl') return 'Text — drag to move · hold Shift for straight lines'; if(g.key === 'opening') return 'Opening text — drag to move'; if(g.key === 'intro') return 'Introduction — drag to move · hold Shift for straight lines'; const how = snapped(g) ? ' — drag onto a track' : ' — drag to move'; return (lyrTracks.length > 1 ? (lyrTracks[g.lt] || {}).name || 'Lyrics' : 'Lyrics') + how; };
     // read / write the position of a thing (frame px of its centre)
     const lookNow = (g) => (g.key === 'lyrics' && (g.lt === lyrActive || g.lt < 0)) ? lyrLookAt(playheadTime) : null;
     const getPos = (g) => {
       { const k = lookNow(g); if(k){ const st = Object.assign({}, recSettings, lyrLooksAt(k.t)); if(st.lyricSnap) return { x: st.lyricPos === 'custom' ? st.lyricX * RENDER_W : (g.l + g.r) / 2, y: (g.t + g.b) / 2 }; return st.lyricPos === 'custom' ? { x: st.lyricX * RENDER_W, y: st.lyricY * RENDER_H } : { x: RENDER_W / 2, y: (g.t + g.b) / 2 }; } }
+      if(g.key === 'ovl'){ const o = (recSettings.textOvl || [])[g.lt] || {}; return { x: (o.x != null ? o.x : 0.5) * RENDER_W, y: (o.y != null ? o.y : 0.12) * RENDER_H }; }   // (407)
       if(g.key === 'intro') return { x: recSettings.introX != null ? recSettings.introX * RENDER_W : RENDER_W / 2, y: recSettings.introY != null ? recSettings.introY * RENDER_H : RENDER_H * 0.44 };   // (373)
       if(g.key === 'opening') return { x: recSettings.openPos === 'custom' ? recSettings.openX * RENDER_W : (g.l + g.r) / 2, y: recSettings.openPos === 'custom' ? recSettings.openY * RENDER_H : (g.t + g.b) / 2 };
       const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings;
       if(st.lyricSnap) return { x: st.lyricPos === 'custom' ? st.lyricX * RENDER_W : (g.l + g.r) / 2, y: (g.t + g.b) / 2 };   // (stuck to a track: where it's drawn)
       return st.lyricPos === 'custom' ? { x: st.lyricX * RENDER_W, y: st.lyricY * RENDER_H } : { x: RENDER_W / 2, y: (g.t + g.b) / 2 };
     };
-    const snapped = (g) => { if(g.key === 'opening' || g.key === 'intro') return false; const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings; return !!st.lyricSnap; };
+    const snapped = (g) => { if(g.key === 'opening' || g.key === 'intro' || g.key === 'ovl') return false; const st = g.lt === lyrActive || g.lt < 0 ? recSettings : (lyrTracks[g.lt] && lyrTracks[g.lt].style) || recSettings; return !!st.lyricSnap; };
     // the track whose lane is under a point of the preview (frame px), from where the lanes were drawn
     const laneAtY = (y) => {
       const k = cv.width / RENDER_W; let best = null, bd = Infinity;
@@ -24999,6 +25085,7 @@
       const fx = Math.round(x / RENDER_W * 10000) / 10000, fy = Math.round(y / RENDER_H * 10000) / 10000;
       if(g.key === 'opening'){ recSettings.openPos = 'custom'; recSettings.openX = fx; recSettings.openY = fy; return; }
       if(g.key === 'intro'){ recSettings.introX = fx; recSettings.introY = fy; return; }   // (373)
+      if(g.key === 'ovl'){ const o = (recSettings.textOvl || [])[g.lt]; if(o){ o.x = fx; o.y = fy; } return; }   // (407)
       if(g.lt === lyrActive || g.lt < 0){ recSettings.lyricPos = 'custom'; recSettings.lyricX = fx; recSettings.lyricY = fy; }
       else { const LT = lyrTracks[g.lt]; if(LT){ LT.style = Object.assign({}, LT.style || {}, { lyricPos: 'custom', lyricX: fx, lyricY: fy }); } }
     };
@@ -25104,6 +25191,7 @@
       // double-click: back to the middle of the frame, across
       const g = hitAt(toFrame(e)); if(!g) return;
       if(g.key === 'intro'){ recSettings.introX = recSettings.introY = null; saveRecSettings(); syncRecControls(); return; }   // (373) back to the middle
+      if(g.key === 'ovl'){ const o = (recSettings.textOvl || [])[g.lt]; if(o){ o.x = 0.5; saveRecSettings(); syncRecControls(); } return; }
       const pos = getPos(g); setPos(g, RENDER_W / 2, pos.y); saveRecSettings(); syncRecControls();
     });
   }
@@ -26158,7 +26246,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 406;                 // ← goes up by one with every published version
+  const SD_BUILD = 407;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
