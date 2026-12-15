@@ -1,6 +1,6 @@
 {
-  "build": 390,
+  "build": 391,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: sending your own picture/video/GIF/song now plays the attachment panel (and Files for songs) like the app; lyric zoom slider in Settings, zooms back out after the last word; Lyric timing strip under the playback to drag lines/words; Enter adds a new line in the editing list (Esc / Ctrl+Enter to finish); your typed lyric lines can still show word by word."
+  "notes": "Saicord: remaking the lyric messages (e.g. after changing who sends lines with no name) keeps every line's tapped timing and word taps."
 }

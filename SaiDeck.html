@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 390;                 // ← goes up by one with every published version
+  const SD_BUILD = 391;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -47253,13 +47253,17 @@ the line after (no name: the rule below)"></textarea>
     const byName = (n) => { n = n.trim().toLowerCase(); return P.find(p => (p.name || '').trim().toLowerCase() === n) || P.find(p => (p.name || '').toLowerCase().startsWith(n)); };
     // the song card goes first if there is a song
     let am = scAudioMsg(); if(!am && c.audio){ am = { id: scId(), who: (P[1] || P[0]).id, kind: 'audio', text: '', at: 0.6, dm: 0 }; c.msgs.push(am); }
+    const old = c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at);   // (391) remaking keeps each line's tapped timing (line by line, in order)
     c.msgs = c.msgs.filter(m => !m.lyric);
     const lastN = scSorted().filter(m => !m.lyric).pop();   // (386) the lyrics come after the whole conversation, at the bottom
     let t = Math.max(am ? scAudioAt(am) + 1.2 : 0.8, lastN ? lastN.at + 1 : 0), turn = 0, prevWho = null; const dm = lastN ? lastN.dm : am ? am.dm : 0;
     for(const raw of lines){
       let who = null, text = raw; const mm = /^([^:]{1,40}):\s*(.+)$/.exec(raw); if(mm){ const p = byName(mm[1]); if(p){ who = p.id; text = mm[2]; } }
       if(!who){ const r = c.lyrWho || 'turns'; who = r === 'same' ? (prevWho || P[0].id) : r === 'turns' ? P[turn++ % P.length].id : (P.find(p => p.id === r) || P[0]).id; }
-      c.msgs.push({ id: scId(), who, kind: 'text', text, at: +t.toFixed(2), dm, lyric: true, reacts: [] }); prevWho = who; t += 2.4;
+      const o = old[c.msgs.filter(m => m.lyric).length], nm = { id: scId(), who, kind: 'text', text, at: +t.toFixed(2), dm, lyric: true, reacts: [] };
+      if(o){ nm.id = o.id; nm.at = o.at; nm.dm = o.dm; nm.reacts = o.reacts || []; for(const k of ['tapped', 'dur']) if(o[k] != null) nm[k] = o[k];
+        if(Array.isArray(o.wt) && o.wt.length === scLyrWords(nm).length) nm.wt = o.wt.slice(); t = Math.max(t, o.at); }   // same number of words: the word taps stay too
+      c.msgs.push(nm); prevWho = who; t = Math.max(t, nm.at) + 2.4;
     }
     scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(`${lines.length} lyric line${lines.length > 1 ? 's' : ''} added. Now tap the timing (▶ Tap the timing).`, 3500);
     return true;
