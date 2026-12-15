@@ -26155,7 +26155,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 388;                 // ← goes up by one with every published version
+  const SD_BUILD = 389;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45787,6 +45787,17 @@
     }catch(e){} SCD.uiIc = out; if(Object.keys(out).length) setTimeout(() => { try{ scFrame(); }catch(e){} }, 0); return out; })();
     return SCD.uiIcP;
   }
+  // (389) you (the first person) type each of your messages into the message box and press send, instead of it just appearing
+  function scComposeAt(T){
+    const c = SCD.chat; if(!c || !c.uiBot || !c.people.length || SCD.noBars) return null;
+    const me = c.people[0].id, list = scSorted(); let nx = null, prevAt = -1e9;
+    for(const m of list){ const a = scAt(m); if(a > T){ nx = m; break; } prevAt = a; }
+    if(!nx || nx.who !== me || nx.kind !== 'text' || !(nx.text || '').trim()) return null;
+    const txt = nx.text, at = scAt(nx), dur = Math.min(Math.max(0.6, 0.3 + 0.045 * txt.length), 3, Math.max(0, (at - prevAt) * 0.85));
+    if(dur < 0.3 || T < at - dur) return null;
+    const q = Math.max(0, Math.min(1, (T - (at - dur)) / Math.max(0.1, dur - 0.18))), n = Math.round(txt.length * q);
+    return { m: nx, text: txt.slice(0, n), n, press: T > at - 0.14 };
+  }
   // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
   function scDrawChrome(ctx, VH, th, T){
     const c = SCD.chat; if(!c.uiTop && !c.uiBot) return;
@@ -45847,10 +45858,20 @@
       ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0));   // (368) just behind the box, so a picture above it isn't cut
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
+      const CP = scComposeAt(T);   // (389)
       ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = c.people.length > 2 ? 'Message ' + (c.groupName || c.people.slice(1).map(p => p.name || '?').join(', ')) : 'Message @' + (other.name || '');   // (388) a group: its name
       const maxW = RX(754.5) - 45 - 174.1; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
-      ctx.fillText(ph, 174.1, top + 85);
+      if(CP){ // what you're typing, the newest part in view, with the cursor
+        ctx.fillStyle = '#e3e5e8'; const boxR = RX(940) - 20, tw = ctx.measureText(CP.text).width, room = boxR - 174.1;
+        ctx.save(); ctx.beginPath(); ctx.rect(170, top + 20, room + 6, bh - 40); ctx.clip(); const x0 = 174.1 - Math.max(0, tw - room); ctx.fillText(CP.text, x0, top + 85);
+        if((Math.floor(T * 2.2) % 2 === 0) || CP.n) { ctx.fillStyle = '#e3e5e8'; ctx.fillRect(x0 + tw + 3, top + 52, 3, 42); } ctx.restore();
+      } else ctx.fillText(ph, 174.1, top + 85);
       ctx.fillStyle = ic;
+      if(CP){ // the send button (pressed just before the message goes)
+        const x = RX(966.4), y = cy, r = 34 * (CP.press ? 0.9 : 1); ctx.fillStyle = '#5865f2'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.save(); ctx.translate(x + 2, y); ctx.scale(r / 34, r / 34); ctx.beginPath(); ctx.moveTo(-15, -14); ctx.lineTo(17, 0); ctx.lineTo(-15, 14); ctx.lineTo(-11, 2); ctx.lineTo(4, 0); ctx.lineTo(-11, -2); ctx.closePath(); ctx.fill(); ctx.restore();
+        ctx.fillStyle = ic; if(!icon('emoji', null, top)){ const x2 = RX(860.5); ctx.beginPath(); ctx.arc(x2, cy, 22.5, 0, Math.PI * 2); ctx.fill(); }
+      } else {
       if(!icon('gift', null, top)){ const x = RX(754.5), y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
         ctx.fillStyle = '#242429'; ctx.fillRect(x - 2.5, y - 13, 5, 33); ctx.fillStyle = ic;
         ctx.lineWidth = 4; ctx.strokeStyle = ic; ctx.beginPath(); ctx.ellipse(x - 8, y - 18, 7.5, 5, 0.35, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.ellipse(x + 8, y - 18, 7.5, 5, -0.35, 0, Math.PI * 2); ctx.stroke(); }
@@ -45858,6 +45879,7 @@
         ctx.beginPath(); ctx.ellipse(x - 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(x + 7.5, y - 5, 3.4, 4.6, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.moveTo(x - 11, y + 5); ctx.quadraticCurveTo(x, y + 16, x + 11, y + 5); ctx.quadraticCurveTo(x, y + 9, x - 11, y + 5); ctx.fill(); ctx.fillStyle = ic; }
       if(!icon('mic', null, top)){ const x = RX(966.4), y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
+      }   // (389)
       ctx.restore();
     }
     ctx.restore();
@@ -46348,7 +46370,8 @@
     }
     // "… is typing" before the next message
     if(c.typing){
-      const nx = scInstant() ? null : lay.items.find(it => it.m.at > T);
+      let nx = lay.items.find(it => scAt(it.m) > T);
+      if(nx && c.uiBot && c.people[0] && nx.m.who === c.people[0].id) nx = null;   // (389) you type in the box instead
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
           const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
@@ -46373,6 +46396,7 @@
       ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
+    { const CP = scComposeAt(T); if(CP) dyn.push('cp' + CP.n + (CP.press ? 'p' : '') + (Math.floor(T * 2.2) % 2)); }
     { const Z = SCD.zoomNow; ctx.save(); if(Z){ ctx.translate(mH, 0); ctx.translate(Z.VWi / 2, VH / 2); ctx.scale(Z.k, Z.k); ctx.translate(-Z.Cx, -Z.Cy); ctx.translate(-mH, 0); }   // (388) the lyric zoom takes the top bar and the message box with it
       scDrawChrome(ctx, VH, th, T); ctx.restore(); }   // (357)
     if(scMBlack()){ const [bt, bb] = scBlackV(); ctx.fillStyle = '#000'; if(bt > 0) ctx.fillRect(0, 0, scVW(), bt); if(bb > 0) ctx.fillRect(0, VH - bb, scVW(), bb); }   // (364) top / bottom black, its own height, over everything
@@ -47093,8 +47117,11 @@ the line after (no name: the rule below)"></textarea>
   }
   // (387) a lyric line's word times: the tapped ones, else (with "type the words in") spread over the line like typing
   function scLyrWT(m){
+    { const c0 = SCD.chat; if(c0 && c0.uiBot && c0.people[0] && m.who === c0.people[0].id) return null; }
     if(Array.isArray(m.wt)) return m.wt;
-    const c = SCD.chat; if(!c || c.lyrType === false) return null;
+    const c = SCD.chat; if(!c) return null;
+    if(c.uiBot && c.people[0] && m.who === c.people[0].id) return null;   // (389) yours were typed in the box: sent whole
+    if(c.lyrType === false) return null;
     const ws = scLyrWords(m); if(ws.length < 2) return null;
     const nx = c.msgs.filter(x => x.lyric && x.at > m.at).reduce((a, x) => Math.min(a, x.at), Infinity);
     const key = m.at + '|' + m.text + '|' + nx; if(m._wtK === key) return m._wt;
