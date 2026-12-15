@@ -1,6 +1,6 @@
 {
-  "build": 398,
+  "build": 399,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the lyric timing strip counts from the song start (0:00 = song starts, before it is greyed out); Space plays/pauses after dragging the slider (listens first, and the slider lets go of focus)."
+  "notes": "Saicord: while tapping lyrics, \u2190 / \u2192 work like SaiDeck: a tap nudges a quarter second, holding scrubs (speeding up), and the song carries on when you let go."
 }

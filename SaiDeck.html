@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 398;                 // ← goes up by one with every published version
+  const SD_BUILD = 399;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -47361,11 +47361,23 @@ the line after (no name: the rule below)"></textarea>
         else { if(!Array.isArray(m.wt)) m.wt = new Array(n).fill(null); m.wt[u.j] = Math.max(m.at, at); }
         T.i++; SCD.lay = null; scSaveSoon(); show(); return; }
       if(k === ' ' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')){ e.preventDefault(); e.stopPropagation(); scToggle(); return; }   // (386) Space: play / pause while tapping
+      if(k === 'ArrowLeft' || k === 'ArrowRight'){ e.preventDefault(); e.stopPropagation();   // (399) like SaiDeck: a tap nudges a quarter second, holding scrubs (faster the longer it's held), the song pauses and carries on after
+        const dir = k === 'ArrowLeft' ? -1 : 1, L = scLength();
+        if(!T.scrub || T.scrub.dir !== dir){ const resume = T.scrub ? T.scrub.resume : SCD.playing; if(T.scrub) cancelAnimationFrame(T.scrub.raf); if(SCD.playing) scStop();
+          SCD.t = Math.max(0, Math.min(L, SCD.t + dir * 0.25)); scFrame();
+          const S = T.scrub = { dir, t0: performance.now(), last: 0, resume };
+          const step = (ts) => { if(T.scrub !== S) return; const dt = S.last ? Math.min(0.05, (ts - S.last) / 1000) : 0; S.last = ts; const held = (ts - S.t0) / 1000, sp = held < 0.6 ? 1.5 : held < 2 ? 3 : 6;
+            SCD.t = Math.max(0, Math.min(L, SCD.t + S.dir * sp * dt)); scFrame(); S.raf = requestAnimationFrame(step); };
+          S.raf = requestAnimationFrame(step); }
+        return; }
       if(k === 'Backspace'){ e.preventDefault(); e.stopPropagation(); const h = T.hist.pop(); if(h){ T.list.forEach((x, j) => { x.at = h[j][0]; x.wt = h[j][1]; }); T.i = Math.max(0, T.i - 1); SCD.lay = null; scSaveSoon(); show(); } return; }
       if(k === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(); }
     };
     const end = () => { for(const m of T.list) if(Array.isArray(m.wt) && !perLine){ let last = m.at; m.wt = m.wt.map((x, j) => { if(j === 0) return m.at; if(x == null) return null; last = Math.max(last, x); return last; }); if(m.wt.every((x, j) => j === 0 || x == null)) delete m.wt; else m.wt = m.wt.map(x => x == null ? null : +x.toFixed(2)); }
+      if(T.scrub){ cancelAnimationFrame(T.scrub.raf); T.scrub = null; } window.removeEventListener('keyup', keyUp, true);
       SCD.lyrTap = null; window.removeEventListener('keydown', key, true); hud.remove(); if(SCD.playing) scStop(); scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(T.i ? `Timed ${T.i} word${T.i > 1 ? 's' : ''}.` : 'Stopped.', 2000); };
+    const keyUp = (e) => { if(!SCD.lyrTap) return; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); const S = T.scrub; if(S && S.dir === (e.key === 'ArrowLeft' ? -1 : 1)){ cancelAnimationFrame(S.raf); T.scrub = null; if(S.resume && !SCD.playing) scPlay(); } } };   // (399)
+    window.addEventListener('keyup', keyUp, true);
     window.addEventListener('keydown', key, true); show(); scPlay();
   }
   // (366) My people: everyone set up in any Saicord chat (same name + look counted once), to reuse in another chat
