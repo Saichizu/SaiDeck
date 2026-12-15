@@ -1,6 +1,6 @@
 {
-  "build": 400,
+  "build": 401,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: chats never show above the top bar or below the box (margins included); while the lyric zoom is on, the bar stays pinned to the top and the box to the bottom; the send animation for your song/picture plays even when it comes right after another message."
+  "notes": "Saicord: sending your song: Files now shows just that song as one file row in the panel (no more phone file browser), tapped, then sent; the Photos/Poll/Thread/Apps/Files icons use the app's own icons from your Saicord icons folder."
 }
