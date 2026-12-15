@@ -1,6 +1,6 @@
 {
-  "build": 407,
+  "build": 408,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Texts \u203a Text overlays: add as many texts as you like, each on screen the whole video or between two times (set from the play line, with a fade), with font, size, colour, outline and a dark box; drag them in the preview."
+  "notes": "Render options: pages with more than one part get a second row of tabs at the top (Texts: Introduction | Texts | Lyrics \u00b7 Images: Introduction | Image Collab \u00b7 Format: Format | Margins \u00b7 Video: Video | More videos), in both the New and the Classic render window."
 }

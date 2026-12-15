@@ -4654,6 +4654,12 @@
   .vl-chip{all:unset;cursor:pointer;box-sizing:border-box;max-width:min(170px,100%);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:4px 9px;border-radius:999px;font:600 11.5px 'Inter',sans-serif;color:var(--text-dim);border:1px solid var(--border);border-left:4px solid var(--c);} .vl-chip.on{background:color-mix(in srgb, var(--c) 30%, transparent);color:#fff;border-color:var(--c);}
   .vl-num{display:flex;align-items:center;gap:6px;} .vl-num input{width:70px;padding:4px 6px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text);font:600 12px 'Inter',sans-serif;}
   .rec-tab{display:flex;align-items:center;gap:6px;}
+  .rec-subtabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:6px;margin:0 0 8px;border-radius:10px;background:#15161c;border:1px solid var(--border);box-shadow:0 6px 14px -8px rgba(0,0,0,.7);}
+  .rec-subtab{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--text-dim);font:600 12px 'Inter',sans-serif;padding:7px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .rec-subtab:hover{color:var(--text);background:rgba(255,255,255,.04);}
+  .rec-subtab.on{background:var(--bg-panel);color:#fff;box-shadow:inset 0 -2px 0 var(--sec, var(--accent));}
+  .sub-off{display:none !important;}
+  .rec-card-body > *:has([data-subrow]):not(:has([data-subrow]:not(.sub-off))){display:none !important;}   /* (408) a group box whose rows are all on the other tab */
   .ovl-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px 6px;margin:0 0 8px;background:rgba(255,255,255,.02);}
   .ovl-item textarea{width:100%;box-sizing:border-box;min-height:44px;resize:vertical;}
   .ovl-head{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-weight:600;font-size:12px;color:var(--text-dim);} .ovl-head .sp{flex:1;}
@@ -25569,6 +25575,42 @@
     };
   }
 
+  // (408) a second row of tabs at the top of the pages that hold more than one thing (Texts: Introduction | Texts | Lyrics …),
+  // showing one part at a time. Works the same in the Classic and the guided render window (they share the pages).
+  {
+    const SUBS = {
+      format: [['format', 'Format'], ['margins', 'Margins']],
+      images: [['@intro', 'Introduction'], ['@collab', 'Image Collab']],
+      video: [['video', 'Video'], ['morevideos', 'More videos']],
+      lyrics: [['opening', 'Introduction'], ['overlays', 'Texts'], ['lyrics', 'Lyrics']],
+    };
+    let subOn = {}; try{ subOn = JSON.parse(localStorage.getItem('saideck.recSubs') || '{}') || {}; }catch(e){}
+    // the Images page is one card: its rows are split into the introduction ones and the Image Collab ones
+    const imgCard = recPanel.querySelector('.rec-card[data-sec="orbit"]');
+    if(imgCard) imgCard.querySelectorAll(':scope > .rec-card-body > *').forEach(r => { const intro = r.matches('[data-rec-row^="intro"]') || !!r.querySelector('[data-rec^="intro"]'); r.dataset.subrow = intro ? '@intro' : '@collab'; });
+    const showSub = (page, key) => {
+      const list = SUBS[page.dataset.page]; if(!list) return; if(!list.some(x => x[0] === key)) key = list[0][0];
+      for(const [k] of list){
+        if(k[0] === '@') page.querySelectorAll(`[data-subrow="${k}"]`).forEach(r => r.classList.toggle('sub-off', k !== key));
+        else { const card = page.querySelector(`.rec-card[data-sec="${k}"]`); if(card) card.classList.toggle('sub-off', k !== key); }
+      }
+      page.querySelectorAll('.rec-subtab').forEach(b => { const on = b.dataset.sub === key; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+      subOn[page.dataset.page] = key; try{ localStorage.setItem('saideck.recSubs', JSON.stringify(subOn)); }catch(e){}
+    };
+    recPanel.querySelectorAll('.rec-page').forEach(page => {
+      const list = SUBS[page.dataset.page]; if(!list) return;
+      const bar = document.createElement('div'); bar.className = 'rec-subtabs'; bar.setAttribute('role', 'tablist');
+      bar.innerHTML = list.map(([k, n]) => `<button type="button" class="rec-subtab" role="tab" data-sub="${k}">${n}</button>`).join('');
+      page.prepend(bar);
+      bar.addEventListener('click', (e) => { const b = e.target.closest('.rec-subtab'); if(!b) return; b.blur(); showSub(page, b.dataset.sub); const body = page.closest('.rec-panel-body'); if(body) body.scrollTop = 0; });
+      showSub(page, subOn[page.dataset.page]);
+    });
+    // something pointing at a setting brings its part to the front too
+    const prev = window.__recShowSec;
+    window.__recShowSec = (sec) => { if(prev) prev(sec); const card = recPanel.querySelector(`.rec-card[data-sec="${sec}"]`), page = card && card.closest('.rec-page'); if(page && SUBS[page.dataset.page] && SUBS[page.dataset.page].some(x => x[0] === sec)) showSub(page, sec); };
+    window.__recShowSub = showSub;
+  }
+
   // ===================== Guided render (build 255): rail · inspector · preview · summary =====================
   // The "new" render window (the switch at the top goes back to Classic, the two side panels):
   //  · a rail of 8 sections on the far left, in two steps (Setup: Format, Timeline, Tracks, Colours · Style: Freedit,
@@ -26246,7 +26288,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 407;                 // ← goes up by one with every published version
+  const SD_BUILD = 408;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
