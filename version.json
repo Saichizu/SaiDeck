@@ -1,6 +1,6 @@
 {
-  "build": 385,
+  "build": 386,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Lyric chat — paste lyrics (one line per message, 'Name: line' picks the sender), tap P along with the song to time each line, and the camera leans in on the line being sung."
+  "notes": "Saicord Lyric chat: tap P on every word (Space plays / pauses); each word appears as it's sung and the camera follows the word; lyrics always come after the conversation, at the bottom."
 }

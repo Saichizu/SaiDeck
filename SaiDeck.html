@@ -3051,7 +3051,7 @@
   .sc-plit canvas{width:280px;height:37px;} .sc-plav{flex:none;width:36px;height:36px;border-radius:50%;background:#2a2b33 center/cover;color:#fff;font:700 15px Inter,sans-serif;display:flex;align-items:center;justify-content:center;}
   .scl{width:min(560px, 94vw);} .scl-t{width:100%;box-sizing:border-box;min-height:180px;resize:vertical;padding:10px 12px;border-radius:10px;border:1px solid #33343c;background:#16171b;color:#eceef1;font:500 13.5px/1.5 Inter,sans-serif;outline:none;margin:8px 0;}
   .scl-z{flex:1;} .scl-hud{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(20,21,26,.94);border:1px solid #5865f2;color:#dbdee1;font:500 12.5px Inter,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:80%;}
-  .scl-hud b{color:#fff;} .scl-hud span{color:#8e929c;font-size:11.5px;} .scl-next{margin:6px 0 4px;color:#fff;font:600 15px Inter,sans-serif;}
+  .scl-hud b{color:#fff;} .scl-hud span{color:#8e929c;font-size:11.5px;} .scl-next{margin:6px 0 4px;color:#7d818c;font:600 15px Inter,sans-serif;} .scl-next .done{color:#c9cbd3;} .scl-next .now{color:#fff;background:#5865f2;border-radius:5px;padding:0 4px;}
   .sc-er.lyric .sc-er-t{color:#c9a7ff;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
@@ -26155,7 +26155,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 385;                 // ← goes up by one with every published version
+  const SD_BUILD = 386;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46157,9 +46157,16 @@
       const z = Math.max(0, Math.min(0.8, (+c.lyricZoom || 0) / 100)), lyr = shown.filter(it => it.m.lyric);
       if(z > 0 && lyr.length && !SCD.noBars){
         const VWi = scVWin(), last = shown[shown.length - 1], cur = lyr[lyr.length - 1], prv = lyr[lyr.length - 2];
-        const ctr = (it) => { const yy = it.y - scroll + (it.textY || 0) + Math.max(it.h - (it.textY || 0), 40) / 2; let tw = 0; try{ for(const ln of it.lines || []){ let w = 0; for(const r of ln){ ctx.font = scRunFont(r); w += ctx.measureText(r.t).width; } tw = Math.max(tw, w); } }catch(e){} return [lay.cx + Math.min(tw, VWi - lay.cx) / 2 - 40, yy]; };
-        const a1 = scAt(cur.m), pin = scEase((T - a1) / 0.45), C1 = ctr(cur), C0 = prv ? ctr(prv) : C1;
-        let k = 1 + z * (prv ? 1 : pin), fx = C0[0] + (C1[0] - C0[0]) * pin, fy = C0[1] + (C1[1] - C0[1]) * pin;
+        // (386) the word being sung (or the line's middle when it isn't timed word by word)
+        const wordAt = (it, Tq) => { const wt = Array.isArray(it.m.wt) ? it.m.wt : null; let wi = 0, best = null, bt = -1; const a = scAt(it.m);
+          (it.lines || []).forEach((ln, i) => { let x = lay.cx; const yy = it.y - scroll + it.textY + SCL.text * (0.62 + i * SCL.lh); for(const r of ln){ ctx.font = scRunFont(r); const w = ctx.measureText(r.t).width; if(!r.sp){ const t0 = wi === 0 ? a : (wt ? wt[wi] : null); if(t0 != null && t0 <= Tq + 1e-6 && t0 >= bt){ bt = t0; best = [x + w / 2, yy, t0]; } wi++; } x += w; } });
+          return best; };
+        const ctr = (it) => { if(Array.isArray(it.m.wt)){ const b = wordAt(it, T); if(b) return [b[0], b[1]]; } const yy = it.y - scroll + (it.textY || 0) + Math.max(it.h - (it.textY || 0), 40) / 2; let tw = 0; try{ for(const ln of it.lines || []){ let w = 0; for(const r of ln){ ctx.font = scRunFont(r); w += ctx.measureText(r.t).width; } tw = Math.max(tw, w); } }catch(e){} return [lay.cx + Math.min(tw, VWi - lay.cx) / 2 - 40, yy]; };
+        // glide from the previous word (or line) to the current one
+        let a1 = scAt(cur.m), C0 = prv ? ctr(prv) : null;
+        if(Array.isArray(cur.m.wt)){ const b = wordAt(cur, T); if(b && b[2] > a1 + 1e-6){ a1 = b[2]; const pb = wordAt(cur, b[2] - 1e-4); if(pb) C0 = [pb[0], pb[1]]; } }
+        const pin = scEase((T - a1) / 0.3), C1 = ctr(cur); if(!C0) C0 = C1;
+        let k = 1 + z * (prv ? 1 : scEase((T - scAt(cur.m)) / 0.45)), fx = C0[0] + (C1[0] - C0[0]) * pin, fy = C0[1] + (C1[1] - C0[1]) * pin;
         if(!last.m.lyric){ const q = scEase((T - scAt(last.m)) / 0.6); k = 1 + (k - 1) * (1 - q); }   // a normal message after the lyrics: back out
         const w = (k - 1) / z || 0, Fx = VWi / 2 + (fx - VWi / 2) * Math.min(1, w), Fy = VH / 2 + (fy - VH / 2) * Math.min(1, w);
         // keep the edges of the frame from showing
@@ -46209,7 +46216,10 @@
         { const t = scTF(); ctx.font = `${t.ws} ${SCL.stamp * t.ks}px ${t.fam}, Inter, "Segoe UI", sans-serif`; } ctx.fillStyle = '#929195'; ctx.fillText(scClock(c.start, m.dm), nx, by);
       }
       ctx.font = scTextFont(); ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';   // (330/331) regular weight, white: crisp like the app
-      it.lines.forEach((ln, i) => { let x = cx; const by = y + it.textY + SCL.text * (1.02 + i * SCL.lh); for(const r of ln){ ctx.font = scRunFont(r); ctx.fillText(r.t, x, by); x += ctx.measureText(r.t).width; } });   // (356) bold / italic runs
+      { const wt = m.lyric && Array.isArray(m.wt) ? m.wt : null, a0 = ctx.globalAlpha; let wi = 0, carry = mAt;   // (untapped words come with the word before)   // (386) a lyric line timed word by word: each word appears as it's sung
+        it.lines.forEach((ln, i) => { let x = cx; const by = y + it.textY + SCL.text * (1.02 + i * SCL.lh); for(const r of ln){ ctx.font = scRunFont(r); const w = ctx.measureText(r.t).width;
+          if(wt && !r.sp){ const t0 = wi === 0 ? mAt : (wt[wi] != null ? wt[wi] : carry); carry = t0; wi++; if(t0 != null && T < t0){ x += w; continue; } if(t0 != null){ const q = Math.min(1, (T - t0) / 0.12); ctx.globalAlpha = a0 * q; if(q < 1) dyn.push('w' + m.id + wi + q.toFixed(2)); } }
+          ctx.fillText(r.t, x, by); ctx.globalAlpha = a0; x += w; } }); }   // (356) bold / italic runs
       ctx.font = scTextFont();
       if(it.media){
         const md = SCD.media.get(m.mediaId), f = scMediaFrame(md, T - mAt), my = y + it.media.y;
@@ -47030,7 +47040,7 @@ the line after (no name: the rule below)"></textarea>
       <div class="scv-row"><label>No name</label><select class="rec-select scl-who"><option value="turns">Take turns (People order)</option><option value="same">Same as the line before</option>${c.people.map(p => `<option value="${p.id}">Always ${escapeHtml(p.name || '?')}</option>`).join('')}</select></div>
       <div class="scv-row"><label>Zoom</label><input type="range" class="scl-z" min="0" max="60" step="1"><span class="scl-zv"></span></div>
       <div class="scv-hint scl-info"></div>
-      <div class="confirm-actions"><button type="button" class="scv-sync scl-close">Close</button><button type="button" class="scv-sync scl-tap" title="Plays the song: press P (or Space) the moment each line starts. Backspace undoes, Esc stops.">▶ Tap the timing</button><button type="button" class="cf-primary scl-make">Make the messages</button></div></div>`;
+      <div class="confirm-actions"><button type="button" class="scv-sync scl-close">Close</button><button type="button" class="scv-sync scl-tap" title="Plays the song: press P on each word as it's sung (Space still plays / pauses). Backspace undoes, Esc stops.">▶ Tap the timing</button><button type="button" class="cf-primary scl-make">Make the messages</button></div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), ta = q('.scl-t'), info = () => { const n = c.msgs.filter(m => m.lyric).length; q('.scl-info').textContent = n ? `${n} lyric message${n > 1 ? 's' : ''} in the chat. Edit a line in the editing list, right-click its picture to switch who sends it.` : 'No lyric messages yet.'; };
     ta.value = c.lyrText || c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at).map(m => `${(c.people.find(p => p.id === m.who) || {}).name || ''}: ${m.text}`).join('\n');
@@ -47052,7 +47062,8 @@ the line after (no name: the rule below)"></textarea>
     // the song card goes first if there is a song
     let am = scAudioMsg(); if(!am && c.audio){ am = { id: scId(), who: (P[1] || P[0]).id, kind: 'audio', text: '', at: 0.6, dm: 0 }; c.msgs.push(am); }
     c.msgs = c.msgs.filter(m => !m.lyric);
-    let t = am ? scAudioAt(am) + 1.2 : (scSorted().length ? scSorted().pop().at + 1 : 0.8), turn = 0, prevWho = null; const dm = am ? am.dm : 0;
+    const lastN = scSorted().filter(m => !m.lyric).pop();   // (386) the lyrics come after the whole conversation, at the bottom
+    let t = Math.max(am ? scAudioAt(am) + 1.2 : 0.8, lastN ? lastN.at + 1 : 0), turn = 0, prevWho = null; const dm = lastN ? lastN.dm : am ? am.dm : 0;
     for(const raw of lines){
       let who = null, text = raw; const mm = /^([^:]{1,40}):\s*(.+)$/.exec(raw); if(mm){ const p = byName(mm[1]); if(p){ who = p.id; text = mm[2]; } }
       if(!who){ const r = c.lyrWho || 'turns'; who = r === 'same' ? (prevWho || P[0].id) : r === 'turns' ? P[turn++ % P.length].id : (P.find(p => p.id === r) || P[0]).id; }
@@ -47061,23 +47072,33 @@ the line after (no name: the rule below)"></textarea>
     scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(`${lines.length} lyric line${lines.length > 1 ? 's' : ''} added. Now tap the timing (▶ Tap the timing).`, 3500);
     return true;
   }
+  const scLyrWords = (m) => String(m.text || '').replace(/\*+|_/g, '').split(/\s+/).filter(Boolean);
   function scLyrTapStart(){
     const c = SCD.chat, list = c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at); if(!list.length) return;
+    const units = []; list.forEach(m => scLyrWords(m).forEach((w, j) => units.push({ m, j, w })));   // (386) one tap per word
     const am = scAudioMsg(), t0 = am ? scAudioAt(am) : 0;
     if(SCD.playing) scStop(); SCD.t = Math.max(0, t0 - 0.2);
     const hud = document.createElement('div'); hud.className = 'scl-hud'; SCD.el.appendChild(hud);
-    const T = SCD.lyrTap = { list, i: 0, hist: [], hud };
-    const show = () => { const m = T.list[T.i]; hud.innerHTML = m ? `<b>Tap P</b> when this line starts · ${T.i + 1} of ${T.list.length}<div class="scl-next">“${escapeHtml(m.text)}”</div><span>Backspace: undo · Esc: stop</span>` : `<b>All lines tapped!</b> Esc to finish.`; };
+    const T = SCD.lyrTap = { list, units, i: 0, hist: [], hud };
+    const show = () => { const u = T.units[T.i]; if(!u){ hud.innerHTML = `<b>All words tapped!</b> Esc to finish.`; return; }
+      const ws = scLyrWords(u.m), li = T.list.indexOf(u.m) + 1;
+      hud.innerHTML = `<b>Tap P</b> on each word as it's sung · line ${li} of ${T.list.length}<div class="scl-next">${ws.map((w, j) => `<span class="${j < u.j ? 'done' : j === u.j ? 'now' : ''}">${escapeHtml(w)}</span>`).join(' ')}</div><span>Space: play / pause · Backspace: undo · Esc: stop</span>`; };
     const key = (e) => {
       if(!SCD.lyrTap) return; const k = e.key;
-      if(k === 'p' || k === 'P' || k === ' '){ e.preventDefault(); e.stopPropagation(); const m = T.list[T.i]; if(!m) return;
-        const at = Math.max(0, +SCD.t.toFixed(2)); T.hist.push(T.list.map(x => x.at)); m.at = at;
-        for(let j = T.i + 1, tt = at; j < T.list.length; j++){ tt += 0.3; if(T.list[j].at <= tt - 0.3 + 0.05) T.list[j].at = +tt.toFixed(2); else break; }   // later lines stay after it
+      if((k === 'p' || k === 'P') && !e.ctrlKey && !e.metaKey){ e.preventDefault(); e.stopPropagation(); const u = T.units[T.i]; if(!u) return;
+        const floor = (SCD.chat.msgs.filter(x => !x.lyric).reduce((a, x) => Math.max(a, +x.at || 0), 0)) + 0.3;   // (386) never above the conversation
+        const at = Math.max(0, u.j === 0 ? floor : 0, +SCD.t.toFixed(2)), m = u.m; T.hist.push(T.list.map(x => [x.at, x.wt ? x.wt.slice() : null]));
+        const n = scLyrWords(m).length; if(!Array.isArray(m.wt) || m.wt.length !== n) m.wt = new Array(n).fill(null);
+        if(u.j === 0){ m.at = at; m.wt = new Array(n).fill(null); m.wt[0] = at;
+          const li = T.list.indexOf(m); for(let j = li + 1, tt = at; j < T.list.length; j++){ tt += 0.3; if(T.list[j].at <= tt - 0.3 + 0.05){ T.list[j].at = +tt.toFixed(2); T.list[j].wt = null; } else break; } }   // later lines stay after it
+        else m.wt[u.j] = Math.max(m.at, at);
         T.i++; SCD.lay = null; scSaveSoon(); show(); return; }
-      if(k === 'Backspace'){ e.preventDefault(); e.stopPropagation(); const h = T.hist.pop(); if(h){ T.list.forEach((x, j) => x.at = h[j]); T.i = Math.max(0, T.i - 1); SCD.lay = null; scSaveSoon(); show(); } return; }
+      if(k === ' ' && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')){ e.preventDefault(); e.stopPropagation(); scToggle(); return; }   // (386) Space: play / pause while tapping
+      if(k === 'Backspace'){ e.preventDefault(); e.stopPropagation(); const h = T.hist.pop(); if(h){ T.list.forEach((x, j) => { x.at = h[j][0]; x.wt = h[j][1]; }); T.i = Math.max(0, T.i - 1); SCD.lay = null; scSaveSoon(); show(); } return; }
       if(k === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(); }
     };
-    const end = () => { SCD.lyrTap = null; window.removeEventListener('keydown', key, true); hud.remove(); if(SCD.playing) scStop(); scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(T.i ? `Timed ${T.i} line${T.i > 1 ? 's' : ''}.` : 'Stopped.', 2000); };
+    const end = () => { for(const m of T.list) if(Array.isArray(m.wt)){ let last = m.at; m.wt = m.wt.map((x, j) => { if(j === 0) return m.at; if(x == null) return null; last = Math.max(last, x); return last; }); if(m.wt.every((x, j) => j === 0 || x == null)) delete m.wt; else m.wt = m.wt.map(x => x == null ? null : +x.toFixed(2)); }
+      SCD.lyrTap = null; window.removeEventListener('keydown', key, true); hud.remove(); if(SCD.playing) scStop(); scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(T.i ? `Timed ${T.i} word${T.i > 1 ? 's' : ''}.` : 'Stopped.', 2000); };
     window.addEventListener('keydown', key, true); show(); scPlay();
   }
   // (366) My people: everyone set up in any Saicord chat (same name + look counted once), to reuse in another chat
