@@ -26158,7 +26158,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 402;                 // ← goes up by one with every published version
+  const SD_BUILD = 403;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45813,15 +45813,16 @@
     const sc = Math.min(1, gap * 0.92 / total), t = T - (at - total * sc); if(t < 0) return null; const u = t / sc;   // (400) a short gap: the same moves, just quicker
     const r = { m: nx, aud, up: 0, files: 0, tapTile: 0, tapFiles: 0, tapFile: 0, u };
     if(!aud){ r.up = u < 1.15 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 1.15) / 0.3); r.tapTile = u > 0.95 && u < 1.2 ? 1 : 0; }
-    else { r.up = u < 1.95 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 1.95) / 0.33); r.tapFiles = u > 0.6 && u < 0.85 ? 1 : 0;   // (401) Files shows your song right there in the panel
-      r.files = scEaseIO((u - 0.78) / 0.25); r.tapFile = u > 1.55 && u < 1.97 ? 1 : 0; }
+    else { r.up = u < 1.95 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 1.95) / 0.33); r.tapFiles = u > 0.42 && u < 0.62 ? 1 : 0;   // (401) Files shows your song right there in the panel
+      r.files = scEaseIO((u - 0.55) / 0.2); r.tapFile = u > 1.5 && u < 1.97 ? 1 : 0; }
     return r;
   }
-  const SC_PANEL = 780, SC_BOXUP = 770;   // the attachment panel's height, and how far the message box rides up with it (1080 units)
+  const SC_PANEL = 780, SC_BOXUP = 770;
+  const scBoxUp = (A) => Math.max(0, SC_PANEL * A.up + 22 - 85.8 - scMBot());   // (403) the box sits just above the panel (its bottom is 85.8 above the frame's bottom)   // the attachment panel's height, and how far the message box rides up with it (1080 units)
   function scDrawAttach(ctx, VH, th, A, font, RX){
     const VW = scVWin(), K = 1080 / 642, top = VH - SC_PANEL * A.up;   // (the phone recording was measured at 642 px wide)
     if(A.up > 0.001){
-      ctx.save(); ctx.fillStyle = '#1e1f23'; ctx.beginPath(); ctx.roundRect(0, top, VW, SC_PANEL + 40, [44, 44, 0, 0]); ctx.fill();
+      ctx.save(); ctx.fillStyle = '#1e1f23'; ctx.beginPath(); ctx.roundRect(0, top, VW, SC_PANEL + 400, [44, 44, 0, 0]); ctx.fill();
       ctx.fillStyle = '#4e5058'; ctx.beginPath(); ctx.roundRect(VW / 2 - 39, top + 27 * K - 4, 78, 8, 4); ctx.fill();
       // the grid: camera, then the picture you're sending, then the rest of the gallery (plain tiles)
       const tw = 147 * K, gp = 6 * K, gx = 18 * K, gy = top + 60 * K;
@@ -45831,9 +45832,10 @@
         const x = gx + col * (tw + gp), y = gy + row * (tw + gp), i = row * 4 + col; if(y > VH) continue;
         ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw, tw); ctx.clip();
         if(i === 0){ ctx.fillStyle = '#2b2d31'; ctx.fillRect(x, y, tw, tw); ctx.fillStyle = '#b5bac1'; const cx = x + tw / 2, cy = y + tw / 2; ctx.beginPath(); ctx.roundRect(cx - 36, cy - 22, 72, 50, 10); ctx.roundRect(cx - 14, cy - 32, 28, 14, 4); ctx.fill(); ctx.fillStyle = '#2b2d31'; ctx.beginPath(); ctx.arc(cx, cy + 3, 15, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#b5bac1'; ctx.beginPath(); ctx.arc(cx, cy + 3, 9, 0, Math.PI * 2); ctx.fill(); }
+        else if(i === 1 && !src){ ctx.restore(); continue; }
         else if(i === 1 && src){ const fw = src.videoWidth || src.width, fh = src.videoHeight || src.height, ss = Math.min(fw, fh); try{ ctx.drawImage(src, (fw - ss) / 2, (fh - ss) / 2, ss, ss, x, y, tw, tw); }catch(e){ ctx.fillStyle = '#34363d'; ctx.fillRect(x, y, tw, tw); }
           if(A.tapTile){ ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x, y, tw, tw); ctx.strokeStyle = '#5865f2'; ctx.lineWidth = 8; ctx.strokeRect(x + 4, y + 4, tw - 8, tw - 8); ctx.fillStyle = '#5865f2'; ctx.beginPath(); ctx.arc(x + tw - 30, y + 30, 18, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + tw - 39, y + 30); ctx.lineTo(x + tw - 32, y + 37); ctx.lineTo(x + tw - 21, y + 23); ctx.stroke(); } }
-        else { const sh = 38 + ((i * 37) % 22); ctx.fillStyle = `rgb(${sh},${sh + 1},${sh + 6})`; ctx.fillRect(x, y, tw, tw); }
+        else { ctx.restore(); continue; }   // (403) no empty placeholder tiles
         ctx.restore();
       }
       ctx.restore();
@@ -46006,8 +46008,7 @@
     }
     if(c.uiBot && SCD.chromeOnly !== 'top'){
       const AT = scAttachAt(T);   // (390)
-      if(AT){ ctx.save(); ctx.translate(mH, -scMBot()); scDrawAttach(ctx, VH, th, AT, font, RX); ctx.restore(); }
-      ctx.save(); ctx.translate(mH, -scMBot() - (AT ? SC_BOXUP * AT.up : 0));   // (362) the bottom margin lifts the box too
+      ctx.save(); ctx.translate(mH, -scMBot() - (AT ? scBoxUp(AT) : 0));   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
       ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0) + scMBot() + 2);   // (368) just behind the box, so a picture above it isn't cut   // (400) and below the box (the bottom margin)
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
@@ -46037,6 +46038,7 @@
       if(!icon('mic', null, top)){ const x = RX(966.4), y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
       }   // (389)
       ctx.restore();
+      if(AT){ ctx.save(); ctx.translate(mH, 0); scDrawAttach(ctx, VH, th, AT, font, RX); ctx.restore(); }   // (403) the panel goes right under the box, down to the bottom edge
     }
     ctx.restore();
   }
@@ -46351,7 +46353,7 @@
         if(q > 0 && q < 1) dyn.push('ls' + qe.toFixed(4));
       } else { const p = scEase((T - a) / 0.3); scroll = target(k - 1) + (target(k) - target(k - 1)) * p; }
     }
-    { const AT = scAttachAt(T); if(AT){ scroll += SC_BOXUP * AT.up; dyn.push('at' + AT.up.toFixed(3) + ':' + AT.files.toFixed(3) + AT.tapTile + AT.tapFiles + AT.tapFile); } }   // (390) the chat rides up with the attachment panel
+    { const AT = scAttachAt(T); if(AT){ scroll += scBoxUp(AT); dyn.push('at' + AT.up.toFixed(3) + ':' + AT.files.toFixed(3) + AT.tapTile + AT.tapFiles + AT.tapFile); } }   // (390) the chat rides up with the attachment panel
     scroll = Math.round(scroll * u) / u; dyn.push('s' + scroll + ':' + shown.length);
     { // (385) Lyric chat: the camera leans in on the line being sung, gliding from line to line, and back out after the last one
       const z = Math.max(0, Math.min(1, (c.lyricZoom != null ? +c.lyricZoom : 25) / 100)), lyr = shown.filter(it => it.m.lyric);

@@ -1,6 +1,6 @@
 {
-  "build": 402,
+  "build": 403,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: \u22120.1s / \u22120.02 / +0.02 / +0.1s buttons next to Lyric timing nudge every lyric line; Auto timing leaves room before your own song/picture so the send animation can play."
+  "notes": "Saicord send animation: the attachment panel sits right under the message box (no gap), runs to the bottom, no empty placeholder tiles, and Files shows your song's name sooner to pick and send."
 }
