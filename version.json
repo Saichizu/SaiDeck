@@ -1,6 +1,6 @@
 {
-  "build": 395,
+  "build": 396,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the playback runs the full height (bigger), and the play/pause bar sits centred under the editing panel."
+  "notes": "Saicord: Space plays/pauses after clicking the lyric timing strip, dragging the slider or pressing a button (still types a space while you're typing a message)."
 }

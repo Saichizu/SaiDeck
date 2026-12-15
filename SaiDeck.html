@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 395;                 // ← goes up by one with every published version
+  const SD_BUILD = 396;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46580,7 +46580,15 @@
   function scBuild(){
     const el = document.createElement('div'); el.className = 'sc-ov'; el.hidden = true;
     document.body.appendChild(el); SCD.el = el;
-    el.addEventListener('keydown', (e) => { e.stopPropagation(); if(e.key === ' ' && !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){ e.preventDefault(); scToggle(); } });
+    el.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    // (396) Space plays / pauses anywhere in Saicord (after clicking the lyric strip, dragging the slider, pressing a button…), only not while typing
+    if(!SCD.spaceWired){ SCD.spaceWired = true; document.addEventListener('keydown', (e) => {
+      if(e.key !== ' ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !SCD.el || !SCD.el.isConnected || SCD.el.offsetParent === null && getComputedStyle(SCD.el).position !== 'fixed') return;
+      if(document.querySelector('.scv-ov') || SCD.lyrTap) return;   // a dialog is open
+      const a = document.activeElement, tag = (a && a.tagName) || '';
+      if(a && (a.isContentEditable || tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !/^(range|checkbox|radio|button|submit|color)$/.test(a.type)))) return;
+      e.preventDefault(); e.stopImmediatePropagation(); if(a && a !== document.body && a.blur) a.blur(); scToggle();
+    }, true); }
     el.addEventListener('keyup', (e) => e.stopPropagation());
   }
   async function scShowList(){
