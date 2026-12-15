@@ -1,6 +1,6 @@
 {
-  "build": 394,
+  "build": 395,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: Clear timing for the lyrics (on the timing strip and in the Lyrics window), right-click a line on the strip to clear just that line, Ctrl+Z brings it back."
+  "notes": "Saicord: the playback runs the full height (bigger), and the play/pause bar sits centred under the editing panel."
 }

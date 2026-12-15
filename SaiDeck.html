@@ -3148,9 +3148,9 @@
   .sc-edtxt{font-family:Inter,"Segoe UI","Segoe UI Emoji",sans-serif;font-weight:350;white-space:pre-wrap;}
   .sc-edmark{position:absolute;left:0;right:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(88,101,242,.85);background:rgba(88,101,242,.07);pointer-events:none;transition:top .18s,height .18s;}
   .sc-msg.flash{box-shadow:0 0 0 2px var(--sc-acc);}
-  @media (max-width:1180px){ .sc-view-ed{display:none;} }
+  @media (max-width:1180px){ .sc-view-ed{flex:0 0 auto !important;position:absolute;left:16px;right:16px;bottom:16px;z-index:2;pointer-events:none;} .sc-view-ed > :not(.sc-ctl){display:none;} .sc-view-ed > .sc-ctl{pointer-events:auto;} .sc-views{padding-bottom:62px;} .sc-stage{position:relative;} }   /* (395) narrow: just the play bar under the playback */
   .sc-cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;} .sc-cv{flex:none;border-radius:16px;box-shadow:0 24px 70px rgba(0,0,0,.65),0 0 0 1px #2a2b33;}
-  .sc-ctl{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:999px;background:rgba(21,22,27,.85);border:1px solid var(--sc-line);max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;}
+  .sc-ctl{flex:none;display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:999px;background:rgba(21,22,27,.85);border:1px solid var(--sc-line);max-width:720px;width:100%;margin:0 auto;box-sizing:border-box;}
   .sc-play{all:unset;cursor:pointer;width:36px;height:36px;border-radius:50%;background:var(--sc-acc);color:#fff;display:flex;align-items:center;justify-content:center;} .sc-play:hover{filter:brightness(1.12);}
   .sc-scrub{flex:1;accent-color:var(--sc-acc);} .sc-time{font:600 12px 'JetBrains Mono',monospace;color:#a3a6b1;min-width:118px;text-align:right;}
   .sc-pop{position:fixed;z-index:2147481600;width:320px;max-height:380px;display:flex;flex-direction:column;border-radius:14px;background:#1b1c22;border:1px solid #33343d;box-shadow:0 18px 48px rgba(0,0,0,.6);animation:cfPop .18s cubic-bezier(.2,.9,.3,1.2);}
@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 394;                 // ← goes up by one with every published version
+  const SD_BUILD = 395;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46682,6 +46682,7 @@
     const q = (s) => el.querySelector(s);
     const edHit = (e) => { const cv = q('.sc-ed'), r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k;
       const L2 = scLayout().items; let it = null; L2.forEach((x, i) => { const pv = L2[i - 1]; if(!pv || yy >= (pv.y + pv.h + x.y) / 2) it = x; }); return it; };
+    { const ed = q('.sc-view-ed'), ctl = q('.sc-ctl'); if(ed && ctl) ed.appendChild(ctl); }   // (395) play / pause sits under the editing panel; the playback runs the full height
     scEdListWire();   // (349) the editing panel is a typing-friendly list now
     window.addEventListener('resize', () => { if(SCD.chat) scFit(); });
     const segs = (sel, val, on) => { const g = q(sel); g.querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === String(val)); b.onclick = () => { g.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); on(b.dataset.v); }; }); };
@@ -46818,7 +46819,7 @@
     const [W, H] = scDims(); SCD.fitKey = W + 'x' + H;
     { // (355) the playback column takes the width the frame's shape needs (wide frames get more room, tall ones leave it to the editor)
       const col = SCD.el.querySelector('.sc-view-pl'), views = SCD.el.querySelector('.sc-views'), ed = SCD.el.querySelector('.sc-view-ed');
-      if(col && views){ const vw = views.getBoundingClientRect().width, hh = wrap.getBoundingClientRect().height, edOn = ed && getComputedStyle(ed).display !== 'none';
+      if(col && views){ const vw = views.getBoundingClientRect().width, hh = wrap.getBoundingClientRect().height, edOn = ed && getComputedStyle(ed).display !== 'none' && getComputedStyle(ed).position !== 'absolute';
         const want = Math.round(Math.max(320, Math.min(edOn ? vw * 0.62 : vw, (hh - 8) * W / H + 8))); col.style.flex = edOn ? `0 0 ${want}px` : ''; }
       if(!SCD.fitRO && window.ResizeObserver){ let busy = 0; SCD.fitRO = new ResizeObserver(() => { if(busy) return; busy = requestAnimationFrame(() => { busy = 0; if(SCD.chat && SCD.el && SCD.el.isConnected) scFit(); }); }); SCD.fitRO.observe(SCD.el.querySelector('.sc-views') || wrap); }
       else if(SCD.fitRO && SCD.fitRO.el !== wrap){ try{ SCD.fitRO.disconnect(); SCD.fitRO.observe(SCD.el.querySelector('.sc-views') || wrap); }catch(e){} }
