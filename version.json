@@ -1,6 +1,6 @@
 {
-  "build": 384,
+  "build": 385,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Beat zoom: the beat bounce stays on during big moments, except the tilting ones (Sideways turn, Tilted, Spin)."
+  "notes": "Saicord: Lyric chat — paste lyrics (one line per message, 'Name: line' picks the sender), tap P along with the song to time each line, and the camera leans in on the line being sung."
 }
