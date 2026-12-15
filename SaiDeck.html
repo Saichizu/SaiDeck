@@ -26155,7 +26155,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 387;                 // ← goes up by one with every published version
+  const SD_BUILD = 388;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45777,7 +45777,7 @@
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scBlackHW() > 0 && !SCD.noBars; };
   // (358) the app's own icons, if they're in the SaiDeck folder's "Saicord icons" folder (cut from a phone screenshot; kept
   // out of SaiDeck itself like the fonts). Boxes are where each sits in a 1284 × 2778 screenshot.
-  const SC_UIIC = { back: [50, 190, 75, 62], chevron: [486, 205, 30, 45], call: [890, 194, 62, 61], video: [1019, 199, 67, 51], search: [1151, 191, 64, 64], plus: [102, 2556, 66, 65], gift: [864, 2556, 66, 65], emoji: [988, 2553, 70, 71], mic: [1117, 2556, 64, 65] };
+  const SC_UIIC = { pin: [1139, 183, 89, 81], back: [50, 190, 75, 62], chevron: [486, 205, 30, 45], call: [890, 194, 62, 61], video: [1019, 199, 67, 51], search: [1151, 191, 64, 64], plus: [102, 2556, 66, 65], gift: [864, 2556, 66, 65], emoji: [988, 2553, 70, 71], mic: [1117, 2556, 64, 65] };
   function scUiIcLoad(){
     if(SCD.uiIcP) return SCD.uiIcP;
     SCD.uiIcP = (async () => { const out = {}; try{ if(!projectFolderHandle) return out; let d = null;
@@ -45798,7 +45798,7 @@
     ctx.save(); ctx.setLineDash([]); ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     if(c.uiTop){
       ctx.save(); ctx.translate(mH, scMTop()); if(c.uiStatus === false) ctx.translate(0, -SC_SBH);   // (362) the margins push the bar in too   // (361) no status bar: the bar sits at the very top
-      { const y0 = c.uiStatus === false ? SC_SBH : 0; ctx.fillStyle = th.bg; ctx.fillRect(0, y0, VW, 258.2 - y0); }   // (362) not into the top margin
+      { const y0 = c.uiStatus === false ? SC_SBH : 0, up = SCD.zoomNow ? 2000 : 0; ctx.fillStyle = th.bg; ctx.fillRect(0, y0 - up, VW, 258.2 - y0 + up); }   // (388) zoomed: nothing shows above the bar   // (362) not into the top margin
       ctx.fillStyle = '#29292d'; ctx.fillRect(0, 257.4, VW, 2.5);
       // phone status bar: the time of the newest message so far, signal, wi-fi, battery
       if(c.uiStatus !== false){   // (360) the clock, signal, wi-fi and battery can be hidden
@@ -45812,32 +45812,43 @@
       // back arrow
       ctx.strokeStyle = ic; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if(!icon('back')){ ctx.beginPath(); ctx.moveTo(52, 188.5); ctx.lineTo(91, 188.5); ctx.moveTo(67, 172); ctx.lineTo(50.5, 188.5); ctx.lineTo(67, 205); ctx.stroke(); }
-      // the other person's picture with a status ring, then the name and a chevron
-      const ax = 181.3, ay = 188.8, ar = 40, bmp = scPic(other);
-      ctx.save(); ctx.beginPath(); ctx.arc(ax, ay, ar, 0, Math.PI * 2); ctx.clip();
-      if(bmp) ctx.drawImage(bmp, ax - ar, ay - ar, ar * 2, ar * 2); else { ctx.fillStyle = other.color && other.color !== '#f2f3f5' ? other.color : '#5865f2'; ctx.fillRect(ax - ar, ay - ar, ar * 2, ar * 2); ctx.fillStyle = '#fff'; ctx.font = font(700, 34); ctx.textAlign = 'center'; ctx.fillText((other.name || '?').slice(0, 1).toUpperCase(), ax, ay + 12); }
-      ctx.restore();
-      ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 13.5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#80848e'; ctx.beginPath(); ctx.arc(208.6, 217, 8.6, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 3.6, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#fbfbfb'; ctx.font = font(700, 37.9 * (f.gg ? 1 : 0.97)); const nw = ctx.measureText(other.name || '?').width; ctx.fillText(other.name || '?', 254.9, 201.5);
-      ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; if(!icon('chevron', chx - 7 * K)){ ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke(); }
+      // the other person's picture with a green "online" dot, then the name and a chevron
+      // (388) a group (3 or more people): two pictures overlapping, the group's name, and a pin instead of search
+      const group = c.people.length > 2, ax = 181.3, ay = 188.8;
+      const face = (p, x, y, r) => { const bmp = scPic(p); ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
+        if(bmp) ctx.drawImage(bmp, x - r, y - r, r * 2, r * 2); else { ctx.fillStyle = p.color && p.color !== '#f2f3f5' ? p.color : '#5865f2'; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.fillStyle = '#fff'; ctx.font = font(700, r * 0.85); ctx.textAlign = 'center'; ctx.fillText((p.name || '?').slice(0, 1).toUpperCase(), x, y + r * 0.3); ctx.textAlign = 'left'; }
+        ctx.restore(); };
+      if(group){ const pa = c.people[1], pb = c.people[2] || c.people[0];
+        face(pa, ax - 10, ay - 10, 30);
+        ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(ax + 14, ay + 15, 29, 0, Math.PI * 2); ctx.fill(); face(pb, ax + 14, ay + 15, 25);
+      } else {
+        face(other, ax, ay, 40);
+        ctx.fillStyle = th.bg; ctx.beginPath(); ctx.arc(208.6, 217, 13.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#23a55a'; ctx.beginPath(); ctx.arc(208.6, 217, 9, 0, Math.PI * 2); ctx.fill();   // (388) online
+      }
+      const title = group ? (c.groupName || c.people.slice(1).map(p => p.name || '?').join(', ')) : (other.name || '?');
+      ctx.fillStyle = '#fbfbfb'; ctx.font = font(700, 37.9 * (f.gg ? 1 : 0.97)); const nw = ctx.measureText(title).width, nMax = RX(774.2) - 60 - 254.9;
+      if(nw > nMax){ ctx.save(); ctx.beginPath(); ctx.rect(254.9, 140, nMax, 100); ctx.clip(); ctx.fillText(title, 254.9, 201.5); const gF = ctx.createLinearGradient(254.9 + nMax - 70, 0, 254.9 + nMax, 0); gF.addColorStop(0, th.bg + '00'); gF.addColorStop(1, th.bg); ctx.fillStyle = gF; ctx.fillRect(254.9 + nMax - 70, 150, 70, 80); ctx.restore(); }   // a long name fades out
+      else ctx.fillText(title, 254.9, 201.5);
+      ctx.strokeStyle = ic; ctx.lineWidth = 3.8; const chx = 254.9 + nw + 21; if(!group && !icon('chevron', chx - 7 * K)){ ctx.beginPath(); ctx.moveTo(chx, 178.4); ctx.lineTo(chx + 12, 191.4); ctx.lineTo(chx, 204.4); ctx.stroke(); }
       // call, video call, search
       ctx.fillStyle = ic; ctx.strokeStyle = ic;
       if(!icon('call')){ const x = RX(774.2), y = 188.8; ctx.save(); ctx.translate(x, y); ctx.rotate(-0.25); ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(2, 2, 14, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(-4, -14, 5.5, 4, -0.6, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.ellipse(-4, 18, 5.5, 4, 0.6, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         ctx.lineWidth = 3.4; for(const r of [9, 16]){ ctx.beginPath(); ctx.arc(x + 4, y - 4, r, -Math.PI / 2, 0); ctx.stroke(); } }
       if(!icon('video')){ const x = RX(885.3), y = 188.8; ctx.beginPath(); ctx.roundRect(x - 21.5, y - 14.5, 29, 29, 5); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 9, y - 3); ctx.lineTo(x + 21.5, y - 12); ctx.lineTo(x + 21.5, y + 12); ctx.lineTo(x + 9, y + 3); ctx.closePath(); ctx.fill(); }
-      if(!icon('search')){ const x = RX(995), y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
+      if(group){ if(!icon('pin')){ const x = RX(995), y = 188; ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI / 4); ctx.beginPath(); ctx.roundRect(-9, -22, 18, 6, 2); ctx.roundRect(-6, -18, 12, 16, 2); ctx.moveTo(-15, -2); ctx.lineTo(15, -2); ctx.lineTo(10, 6); ctx.lineTo(-10, 6); ctx.closePath(); ctx.fill(); ctx.fillRect(-1.6, 6, 3.2, 16); ctx.restore(); } }
+      else if(!icon('search')){ const x = RX(995), y = 187.6; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.arc(x - 3.5, y - 3.5, 14.5, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x + 7.5, y + 7.5); ctx.lineTo(x + 17, y + 17); ctx.stroke(); }
       ctx.restore();
     }
     if(c.uiBot){
       ctx.save(); ctx.translate(mH, -scMBot());   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
-      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4);   // (368) just behind the box, so a picture above it isn't cut
+      ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0));   // (368) just behind the box, so a picture above it isn't cut
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
       ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
-      ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = 'Message @' + (other.name || '');
-      const maxW = VW * 0.62; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
+      ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = c.people.length > 2 ? 'Message ' + (c.groupName || c.people.slice(1).map(p => p.name || '?').join(', ')) : 'Message @' + (other.name || '');   // (388) a group: its name
+      const maxW = RX(754.5) - 45 - 174.1; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
       ctx.fillText(ph, 174.1, top + 85);
       ctx.fillStyle = ic;
       if(!icon('gift', null, top)){ const x = RX(754.5), y = cy; ctx.beginPath(); ctx.roundRect(x - 18, y - 4, 36, 24, 3); ctx.fill(); ctx.beginPath(); ctx.roundRect(x - 21, y - 13, 42, 10, 3); ctx.fill();
@@ -46125,6 +46136,7 @@
     const mH = scMH(); ctx.save(); if(mH > 0){ ctx.beginPath(); ctx.rect(mH, 0, scVWin(), 1e6); ctx.clip(); ctx.translate(mH, 0); }   // (350) left / right margins
     const VH = H / u, lay = scLayout(ctx), byId = new Map(c.people.map(p => [p.id, p]));
     const shown = lay.items.filter(it => scAt(it.m) <= T);
+    SCD.zoomNow = null;
     const bottomPad = scBottomPad(), dyn = [];   // dyn: what moves in this frame (the render skips frames where nothing does)
     // scroll so the newest message stays in view, gliding over 0.3 s each time it moves
     const target0 = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
@@ -46171,7 +46183,7 @@
         const w = (k - 1) / z || 0, Fx = VWi / 2 + (fx - VWi / 2) * Math.min(1, w), Fy = VH / 2 + (fy - VH / 2) * Math.min(1, w);
         // keep the edges of the frame from showing
         const hx = VWi / 2 / k, hy = VH / 2 / k, Cx = Math.max(hx, Math.min(VWi - hx, Fx)), Cy = Math.max(hy, Math.min(VH - hy, Fy));
-        if(k > 1.0005){ ctx.translate(VWi / 2, VH / 2); ctx.scale(k, k); ctx.translate(-Cx, -Cy); dyn.push('z' + k.toFixed(4) + ':' + Cx.toFixed(1) + ':' + Cy.toFixed(1)); }
+        if(k > 1.0005){ SCD.zoomNow = { k, Cx, Cy, VWi }; ctx.translate(VWi / 2, VH / 2); ctx.scale(k, k); ctx.translate(-Cx, -Cy); dyn.push('z' + k.toFixed(4) + ':' + Cx.toFixed(1) + ':' + Cy.toFixed(1)); }
       }
     }
     const am = scAudioMsg(), aStart = am ? scAudioAt(am) : Infinity, adur = scAuLen();
@@ -46361,7 +46373,8 @@
       ctx.strokeStyle = '#25f4ee'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]); ctx.strokeRect(2, gy0, gw - 4, gy1 - gy0);
       ctx.setLineDash([]); ctx.font = '700 26px Inter, sans-serif'; ctx.fillStyle = '#25f4ee'; ctx.textBaseline = 'bottom'; ctx.fillText('TikTok comments view (your SaiDeck post)', 16, gy0 - 8); ctx.restore();
     }
-    scDrawChrome(ctx, VH, th, T);   // (357)
+    { const Z = SCD.zoomNow; ctx.save(); if(Z){ ctx.translate(mH, 0); ctx.translate(Z.VWi / 2, VH / 2); ctx.scale(Z.k, Z.k); ctx.translate(-Z.Cx, -Z.Cy); ctx.translate(-mH, 0); }   // (388) the lyric zoom takes the top bar and the message box with it
+      scDrawChrome(ctx, VH, th, T); ctx.restore(); }   // (357)
     if(scMBlack()){ const [bt, bb] = scBlackV(); ctx.fillStyle = '#000'; if(bt > 0) ctx.fillRect(0, 0, scVW(), bt); if(bb > 0) ctx.fillRect(0, VH - bb, scVW(), bb); }   // (364) top / bottom black, its own height, over everything
     if(scMBlackH()){ const bw = scBlackHW(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, bw, VH); ctx.fillRect(scVW() - bw, 0, bw, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
     ctx.restore();
@@ -46444,6 +46457,7 @@
             <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
               <label class="sc-sw sc-uistw" title="The phone's clock, signal, wi-fi and battery at the very top (the space stays)"><input type="checkbox" class="sc-uist"><span></span>Show the clock, wi-fi &amp; battery</label>
+              <div class="sc-f sc-gnf" title="The group's name in the top bar and the message box (3 or more people)"><label>Group name</label><input type="text" class="sc-gn" maxlength="60" spellcheck="false" placeholder="the people's names"></div>
               <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
             <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
               <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
@@ -46549,6 +46563,7 @@
         el.querySelectorAll('.sc-cutset').forEach(b => b.addEventListener('click', () => set(b.dataset.w === 'a' ? 'cutA' : 'cutB', SCD.t)));
         q('.sc-cutfull').addEventListener('click', () => set(null)); show(); SCD.cutShow = show; }
       for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); q('.sc-uistw').hidden = !c.uiTop; }); }   // (357)
+      { const gn = q('.sc-gn'), gf = q('.sc-gnf'); gn.value = c.groupName || ''; gf.hidden = false; gn.addEventListener('keydown', (e) => e.stopPropagation()); gn.addEventListener('input', () => { c.groupName = gn.value.trim() || undefined; scSaveSoon(); scFrame(); }); }   // (388)
       { const t = q('.sc-uist'); t.checked = c.uiStatus !== false; q('.sc-uistw').hidden = !c.uiTop; t.addEventListener('change', () => { c.uiStatus = t.checked ? undefined : false; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (360)
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; q('.sc-bhwf').hidden = !bh.checked; scSaveSoon(); scFrame(); });
       { const sl = q('.sc-bhw'), vv = q('.sc-bhwv'), upd = () => { vv.textContent = Math.round(scBlackHW()) + ''; vv.title = c.mBlackHW == null ? 'Following the margin' : 'Its own width (double-click the slider to follow the margin)'; }; sl.value = scBlackHW(); upd(); q('.sc-bhwf').hidden = c.mBlackH === false;   // (363)

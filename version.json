@@ -1,6 +1,6 @@
 {
-  "build": 387,
+  "build": 388,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord Lyric chat: words can type in by themselves (tap just each line), and Instant / Auto timing now only change the normal chat — the lyric lines keep their timing."
+  "notes": "Saicord: green online dot in the top bar; group chats (3+ people) show two overlapping pictures, a group name you set, and a pin icon; the lyric zoom now zooms the top bar and message box too, and nothing shows above the bar."
 }
