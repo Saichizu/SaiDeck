@@ -1,6 +1,6 @@
 {
-  "build": 386,
+  "build": 387,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord Lyric chat: tap P on every word (Space plays / pauses); each word appears as it's sung and the camera follows the word; lyrics always come after the conversation, at the bottom."
+  "notes": "Saicord Lyric chat: words can type in by themselves (tap just each line), and Instant / Auto timing now only change the normal chat — the lyric lines keep their timing."
 }
