@@ -1,6 +1,6 @@
 {
-  "build": 408,
+  "build": 409,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Render options: pages with more than one part get a second row of tabs at the top (Texts: Introduction | Texts | Lyrics \u00b7 Images: Introduction | Image Collab \u00b7 Format: Format | Margins \u00b7 Video: Video | More videos), in both the New and the Classic render window."
+  "notes": "Login fix: when the browser's storage was full (the profile-picture cache filled it), the login couldn't be saved and people were logged out after every login. The cache is now capped, the login makes room if needed, and a failed check or a network hiccup no longer logs you out."
 }

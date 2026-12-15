@@ -26288,7 +26288,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 408;                 // ← goes up by one with every published version
+  const SD_BUILD = 409;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -26903,7 +26903,14 @@
     return String(text || '').replace(/[^\s]+/g, (tok) => chatBad(tok) ? '•'.repeat(Math.min(6, tok.length)) : tok);
   }
   const CHAT = { es: null, msgs: new Map(), order: [], ready: false, open: false, unread: 0, status: 'off', retry: 0, cfg: {}, bans: {}, prof: new Map(), side: null, gm: { casino: false, bj: false }, gmLast: null };
-  const chatLS = (k, v) => { try{ if(v === undefined) return localStorage.getItem('sd.chat.' + k); if(v === null) localStorage.removeItem('sd.chat.' + k); else localStorage.setItem('sd.chat.' + k, String(v)); }catch(e){ return null; } };
+  // (409) storage full: make room (the picture cache and other caches go first) and try again, so the login always sticks
+  function lsMakeRoom(){
+    let freed = 0;
+    try{ for(const k of ['sdProfCache']){ const v = localStorage.getItem(k); if(v){ freed += v.length; localStorage.removeItem(k); } }
+      for(let i = localStorage.length - 1; i >= 0; i--){ const k = localStorage.key(i); if(k && (/^sdWin\./.test(k) || /^sd\.rwd\./.test(k))){ const v = localStorage.getItem(k) || ''; freed += v.length; localStorage.removeItem(k); } } }catch(e){}
+    return freed;
+  }
+  const chatLS = (k, v) => { try{ if(v === undefined) return localStorage.getItem('sd.chat.' + k); if(v === null) localStorage.removeItem('sd.chat.' + k); else { try{ localStorage.setItem('sd.chat.' + k, String(v)); }catch(e){ lsMakeRoom(); localStorage.setItem('sd.chat.' + k, String(v)); } } }catch(e){ return null; } };
   // ----- the anonymous chat sign-in -----
   // A refresh token kept in this browser gives a fresh 1-hour pass whenever
   // one is needed (only for sending: reading is open).
@@ -26919,7 +26926,7 @@
         if(rt){
           const r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${CHAT_KEY}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(rt) });
           if(r.ok){ const j = await r.json(); d = { tok: j.id_token, rt: j.refresh_token, uid: j.user_id, exp: +j.expires_in }; }
-          else if(r.status === 400){ setTimeout(() => acctSignedOut(chatLS('acct') === '1' ? 'other' : 'gone'), 0); const e = new Error('logged out'); e.notIn = true; throw e; }   // (that sign-in has ended: log in again)
+          else if(r.status === 400 && await r.clone().json().then(j => /TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_DISABLED|USER_NOT_FOUND/.test(JSON.stringify(j))).catch(() => false)){ setTimeout(() => acctSignedOut(chatLS('acct') === '1' ? 'other' : 'gone'), 0); const e = new Error('logged out'); e.notIn = true; throw e; }   // (409) only when the sign-in really ended   // (that sign-in has ended: log in again)
           else throw new Error('chat sign-in answered ' + r.status);
         }
         if(!d){ const e = new Error('not logged in'); e.notIn = true; throw e; }       // (accounts are made on the login screen now)
@@ -26975,7 +26982,12 @@
   // (pictures are kept for 6 hours and remembered between visits — re-downloading everyone's every 5 minutes added up)
   const PROF_TTL = 6 * 3600000;
   let profSaveT = 0;
-  function profRemember(){ clearTimeout(profSaveT); profSaveT = setTimeout(() => { try{ const o = {}; for(const [u, c] of CHAT.prof) if(c && !c.loading && c.at) o[u] = { p: c.p || null, at: c.at }; localStorage.setItem('sdProfCache', JSON.stringify(o)); }catch(e){} }, 2000); }
+  function profRemember(){ clearTimeout(profSaveT); profSaveT = setTimeout(() => { try{ const o = {}; for(const [u, c] of CHAT.prof) if(c && !c.loading && c.at) o[u] = { p: c.p || null, at: c.at }; 
+      // (409) capped: the pictures are big and the browser's storage is small (about 5 MB for everything). When it filled up,
+      // the login itself couldn't be saved and people were logged out after every login. Newest first, up to ~900 KB.
+      const ents = Object.entries(o).sort((a, b) => b[1].at - a[1].at), keep = {}; let size = 2;
+      for(const [u, v] of ents){ const n = u.length + (v.p ? v.p.length : 4) + 30; if(size + n > 900000) continue; keep[u] = v; size += n; }
+      try{ localStorage.setItem('sdProfCache', JSON.stringify(keep)); }catch(e2){ try{ localStorage.removeItem('sdProfCache'); }catch(e3){} } }catch(e){} }, 2000); }
   function profRestore(){ try{ const o = JSON.parse(localStorage.getItem('sdProfCache') || '{}'); for(const [u, c] of Object.entries(o)) if(c && c.at && !CHAT.prof.has(u)) CHAT.prof.set(u, { p: c.p, at: c.at }); }catch(e){} }
   function chatProfile(uid){
     if(!uid) return null;
@@ -27878,6 +27890,8 @@
         if(mode === 'login'){
           const j = await idtk('accounts:signInWithPassword', { email, password: p, returnSecureToken: true });
           acctAdopt(j); chatLS('acct', '1'); chatLS('justin', '1');
+          if(chatLS('rt') !== j.refreshToken){ lsMakeRoom(); acctAdopt(j); chatLS('acct', '1'); chatLS('justin', '1'); }   // (409)
+          if(chatLS('rt') !== j.refreshToken){ btn.disabled = false; btn.textContent = label; return err("Your browser's storage for SaiDeck is full or blocked, so the login can't be saved. Clear this site's data in the browser settings (or turn off private mode) and try again."); }
           // the account's own name comes from its points record
           let nm = u;
           try{ const r = await fetch(`${CHAT_DB}/scores/${encodeURIComponent(j.localId)}/n.json`, { cache: 'no-store' }); const v = r.ok ? await r.json() : null; if(typeof v === 'string' && v.trim()) nm = v.trim(); }catch(e){}
@@ -34293,7 +34307,9 @@
     const me = chatUid(); if(DEV.busy || !me || !chatName() || !chatLS('rt') || chatLS('acct') !== '1') return;
     DEV.busy = true;
     try{
-      const v = await vaultGet(`vault/${encodeURIComponent(me)}/dv/${devId()}`);
+      const tok = await chatAuth(), rr = await fetch(`${CHAT_DB}/vault/${encodeURIComponent(me)}/dv/${devId()}.json?auth=${encodeURIComponent(tok)}`, { cache: 'no-store' });
+      if(!rr.ok) return;   // (409) a failed check is not "removed"
+      const v = await rr.json();
       if(v == null && chatLS('devReg') === me){ chatLS('devReg', null); acctSignedOut('removed'); return; }
       await devBeat(v == null);
     }catch(e){} finally{ DEV.busy = false; }
