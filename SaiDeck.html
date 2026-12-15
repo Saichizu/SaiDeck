@@ -3053,6 +3053,8 @@
   .scl-z{flex:1;} .scl-hud{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(20,21,26,.94);border:1px solid #5865f2;color:#dbdee1;font:500 12.5px Inter,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:80%;}
   .scl-hud b{color:#fff;} .scl-hud span{color:#8e929c;font-size:11.5px;} .scl-next{margin:6px 0 4px;color:#7d818c;font:600 15px Inter,sans-serif;} .scl-next .done{color:#c9cbd3;} .scl-next .now{color:#fff;background:#5865f2;border-radius:5px;padding:0 4px;}
   .sc-er.lyric .sc-er-t{color:#c9a7ff;}
+  .sc-lyrbar{flex:none;height:118px;margin:8px 10px 6px;border-radius:12px;overflow:hidden;border:1px solid #2a2b33;} .sc-lyrbar canvas{display:block;width:100%;height:100%;cursor:pointer;}
+  .sc-lyrbtn.on{background:rgba(88,101,242,.18);border-color:#5865f2;color:#fff;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
   .sc-er-au button{flex:none;padding:3px 9px;border-radius:7px;border:1px solid rgba(88,101,242,.55);background:rgba(88,101,242,.14);color:#c9cdff;font:600 11.5px Inter,sans-serif;cursor:pointer;}
@@ -26155,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 389;                 // ← goes up by one with every published version
+  const SD_BUILD = 390;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45798,6 +45800,139 @@
     const q = Math.max(0, Math.min(1, (T - (at - dur)) / Math.max(0.1, dur - 0.18))), n = Math.round(txt.length * q);
     return { m: nx, text: txt.slice(0, n), n, press: T > at - 0.14 };
   }
+  // (390) sending your own picture / video / GIF / song like the app: + opens the attachment panel; a picture is tapped
+  // in the grid; a song goes through Files (the phone's file browser) and is tapped there; then it all slides away and sends
+  const scEaseIO = (q) => { q = Math.max(0, Math.min(1, q)); return q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; };
+  function scAttachAt(T){
+    const c = SCD.chat; if(!c || !c.uiBot || !c.people.length || SCD.noBars) return null;
+    const me = c.people[0].id; let nx = null, prevAt = -1e9;
+    for(const m of scSorted()){ const a = scAt(m); if(a > T){ nx = m; break; } prevAt = a; }
+    if(!nx || nx.who !== me || !(nx.kind === 'media' || nx.kind === 'audio')) return null;
+    const aud = nx.kind === 'audio', total = aud ? 2.8 : 1.45, at = scAt(nx), gap = at - prevAt; if(gap < 0.9) return null;
+    const sc = Math.min(1, gap * 0.9 / total), t = T - (at - total * sc); if(t < 0) return null; const u = t / sc;
+    const r = { m: nx, aud, up: 0, files: 0, tapTile: 0, tapFiles: 0, tapFile: 0, u };
+    if(!aud){ r.up = u < 1.15 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 1.15) / 0.3); r.tapTile = u > 0.95 && u < 1.2 ? 1 : 0; }
+    else { r.up = u < 2.35 ? scEaseIO(u / 0.35) : 1 - scEaseIO((u - 2.35) / 0.35); r.tapFiles = u > 0.72 && u < 0.92 ? 1 : 0;
+      r.files = u < 2.35 ? scEaseIO((u - 0.85) / 0.4) : 1 - scEaseIO((u - 2.35) / 0.35); r.tapFile = u > 2.1 && u < 2.38 ? 1 : 0; }
+    return r;
+  }
+  const SC_PANEL = 780, SC_BOXUP = 770;   // the attachment panel's height, and how far the message box rides up with it (1080 units)
+  function scDrawAttach(ctx, VH, th, A, font, RX){
+    const VW = scVWin(), K = 1080 / 642, top = VH - SC_PANEL * A.up;   // (the phone recording was measured at 642 px wide)
+    if(A.up > 0.001){
+      ctx.save(); ctx.fillStyle = '#1e1f23'; ctx.beginPath(); ctx.roundRect(0, top, VW, SC_PANEL + 40, [44, 44, 0, 0]); ctx.fill();
+      ctx.fillStyle = '#4e5058'; ctx.beginPath(); ctx.roundRect(VW / 2 - 39, top + 27 * K - 4, 78, 8, 4); ctx.fill();
+      // the grid: camera, then the picture you're sending, then the rest of the gallery (plain tiles)
+      const tw = 147 * K, gp = 6 * K, gx = 18 * K, gy = top + 60 * K;
+      const md = !A.aud && A.m.mediaId ? SCD.media.get(A.m.mediaId) : null, src = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp) || (md.v && md.v.readyState >= 2 ? md.v : null));
+      for(let row = 0; row < 3; row++) for(let col = 0; col < 4; col++){
+        const x = gx + col * (tw + gp), y = gy + row * (tw + gp), i = row * 4 + col; if(y > VH) continue;
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw, tw); ctx.clip();
+        if(i === 0){ ctx.fillStyle = '#2b2d31'; ctx.fillRect(x, y, tw, tw); ctx.fillStyle = '#b5bac1'; const cx = x + tw / 2, cy = y + tw / 2; ctx.beginPath(); ctx.roundRect(cx - 36, cy - 22, 72, 50, 10); ctx.roundRect(cx - 14, cy - 32, 28, 14, 4); ctx.fill(); ctx.fillStyle = '#2b2d31'; ctx.beginPath(); ctx.arc(cx, cy + 3, 15, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#b5bac1'; ctx.beginPath(); ctx.arc(cx, cy + 3, 9, 0, Math.PI * 2); ctx.fill(); }
+        else if(i === 1 && src){ const fw = src.videoWidth || src.width, fh = src.videoHeight || src.height, ss = Math.min(fw, fh); try{ ctx.drawImage(src, (fw - ss) / 2, (fh - ss) / 2, ss, ss, x, y, tw, tw); }catch(e){ ctx.fillStyle = '#34363d'; ctx.fillRect(x, y, tw, tw); }
+          if(A.tapTile){ ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(x, y, tw, tw); ctx.strokeStyle = '#5865f2'; ctx.lineWidth = 8; ctx.strokeRect(x + 4, y + 4, tw - 8, tw - 8); ctx.fillStyle = '#5865f2'; ctx.beginPath(); ctx.arc(x + tw - 30, y + 30, 18, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + tw - 39, y + 30); ctx.lineTo(x + tw - 32, y + 37); ctx.lineTo(x + tw - 21, y + 23); ctx.stroke(); } }
+        else { const sh = 38 + ((i * 37) % 22); ctx.fillStyle = `rgb(${sh},${sh + 1},${sh + 6})`; ctx.fillRect(x, y, tw, tw); }
+        ctx.restore();
+      }
+      // the floating bar: Photos, Poll, Thread, Apps, Files
+      const by = top + 327 * K, bx0 = 56 * K, bx1 = VW - 56 * K;
+      ctx.fillStyle = '#26272c'; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(bx0, by, bx1 - bx0, 100 * K, 50 * K); ctx.fill(); ctx.shadowBlur = 0;
+      const labs = ['Photos', 'Poll', 'Thread', 'Apps', 'Files'];
+      labs.forEach((lb, i) => { const x = bx0 + (bx1 - bx0) * (i + 0.5) / 5, y = by + 37 * K; const on = lb === 'Files' && A.tapFiles;
+        if(on){ ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.arc(x, y + 14, 70, 0, Math.PI * 2); ctx.fill(); }
+        ctx.fillStyle = '#dfe1e5'; ctx.strokeStyle = '#dfe1e5'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        if(i === 0){ ctx.beginPath(); ctx.roundRect(x - 22, y - 22, 44, 44, 7); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x - 17, y + 15); ctx.lineTo(x - 4, y - 2); ctx.lineTo(x + 5, y + 8); ctx.lineTo(x + 10, y + 2); ctx.lineTo(x + 18, y + 15); ctx.closePath(); ctx.fill(); }
+        else if(i === 1){ for(const [w, yy] of [[40, -14], [26, 0], [34, 14]]){ ctx.beginPath(); ctx.moveTo(x - 20, y + yy); ctx.lineTo(x - 20 + w, y + yy); ctx.stroke(); } }
+        else if(i === 2){ for(let k = 0; k < 4; k++){ ctx.beginPath(); ctx.moveTo(x - 22 + k * 9, y - 20); ctx.lineTo(x - 8 + k * 9, y + 20); ctx.stroke(); } }
+        else if(i === 3){ ctx.beginPath(); ctx.arc(x - 10, y - 10, 10, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(x + 11, y - 21); ctx.lineTo(x + 21, y - 10); ctx.lineTo(x + 11, y + 1); ctx.lineTo(x + 1, y - 10); ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(x - 10, y + 11, 10, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.roundRect(x + 1, y + 2, 19, 19, 4); ctx.fill(); }
+        else { ctx.save(); ctx.translate(x, y); ctx.rotate(-Math.PI / 4); ctx.beginPath(); ctx.moveTo(-6, 18); ctx.lineTo(-6, -12); ctx.arc(2, -12, 8, Math.PI, 0); ctx.lineTo(10, 14); ctx.arc(-1, 14, 11, 0, Math.PI); ctx.lineTo(-12, -16); ctx.stroke(); ctx.restore(); }
+        ctx.fillStyle = '#dfe1e5'; ctx.font = font(500, 26); ctx.textAlign = 'center'; ctx.fillText(lb, x, by + 82 * K); ctx.textAlign = 'left'; });
+      ctx.restore();
+    }
+    if(A.files > 0.001){   // the phone's file browser sliding up over everything
+      const sy = 118 + (VH - 118) * (1 - A.files), song = (SCD.chat.audio && SCD.chat.audio.name) || 'song.mp3';
+      ctx.save(); ctx.fillStyle = '#1c1c1e'; ctx.beginPath(); ctx.roundRect(0, sy, VW, VH - 118 + 40, [56, 56, 0, 0]); ctx.fill();
+      const sf = (w, px) => `${w} ${px}px -apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif`, oy = sy - 118;
+      ctx.fillStyle = '#2c2c2e'; for(const x of [104, VW - 251, VW - 108]){ ctx.beginPath(); ctx.arc(x, 249 + oy, 52, 0, Math.PI * 2); ctx.fill(); }
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(112, 231 + oy); ctx.lineTo(94, 249 + oy); ctx.lineTo(112, 267 + oy); ctx.stroke();
+      ctx.beginPath(); const xx = VW - 108; ctx.moveTo(xx - 17, 232 + oy); ctx.lineTo(xx + 17, 266 + oy); ctx.moveTo(xx + 17, 232 + oy); ctx.lineTo(xx - 17, 266 + oy); ctx.stroke();
+      ctx.lineWidth = 3.5; const gx2 = VW - 251; for(const [dx, dy] of [[-17, -17], [3, -17], [-17, 3], [3, 3]]){ ctx.beginPath(); ctx.roundRect(gx2 + dx, 249 + oy + dy, 14, 14, 3); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.font = sf(600, 40); ctx.textAlign = 'center'; ctx.fillText('On My iPhone', VW / 2, 263 + oy);
+      ctx.fillStyle = '#2c2c2e'; ctx.beginPath(); ctx.roundRect(50, 345 + oy, VW - 100, 79, 40); ctx.fill(); ctx.fillStyle = '#8e8e93'; ctx.font = sf(400, 34); ctx.textAlign = 'left'; ctx.fillText('Search', 140, 397 + oy);
+      ctx.strokeStyle = '#8e8e93'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(100, 381 + oy, 13, 0, Math.PI * 2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(110, 391 + oy); ctx.lineTo(120, 401 + oy); ctx.stroke();
+      const items = [['Documents', '5 items'], ['Downloads', '12 items'], ['Music', '8 items'], ['Pictures', '41 items'], ['Projects', '3 items'], [song, (SCD.chat.audio && SCD.chat.audio.sizeLabel) || ''], ['Recordings', '9 items'], ['Videos', '6 items'], ['Notes', '2 items']];
+      items.forEach(([nm, sub], i) => { const col = i % 3, row = Math.floor(i / 3), x = [190, VW / 2, VW - 190][col], y = 530 + oy + row * 463; if(y > VH) return;
+        const isSong = nm === song && i === 5;
+        if(isSong){ ctx.fillStyle = '#e9e9ec'; ctx.fillRect(x - 104, y - 18, 208, 208); ctx.fillStyle = '#a7a7ad'; ctx.font = '120px "Segoe UI Symbol", "Apple Symbols", sans-serif'; ctx.textAlign = 'center'; ctx.fillText('♫', x, y + 135);
+          if(A.tapFile){ ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x - 104, y - 18, 208, 208); } }
+        else { const fw = 195, fh = 156, g = ctx.createLinearGradient(0, y, 0, y + fh); g.addColorStop(0, '#5ec4f7'); g.addColorStop(1, '#3a9fe4'); ctx.fillStyle = '#4fb3ef'; ctx.beginPath(); ctx.roundRect(x - fw / 2, y, fw * 0.42, 30, 10); ctx.fill(); ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x - fw / 2, y + 16, fw, fh - 16, 14); ctx.fill(); }
+        ctx.fillStyle = '#fff'; ctx.font = sf(500, 31); ctx.textAlign = 'center'; let n2 = nm; while(n2.length > 4 && ctx.measureText(n2).width > 300) n2 = n2.slice(0, -2) + '…'; ctx.fillText(n2, x, y + 230);
+        ctx.fillStyle = '#8e8e93'; ctx.font = sf(400, 27); ctx.fillText(sub, x, y + 270); ctx.textAlign = 'left'; });
+      // Recents · Shared · Browse
+      const py = VH - 197 + (VH - 118) * (1 - A.files) * 0; ctx.fillStyle = 'rgba(44,44,46,.96)'; ctx.beginPath(); ctx.roundRect(202, py + oy * 0 + (sy - 118), VW - 404, 140, 70); ctx.fill();
+      ctx.font = sf(500, 27); ctx.textAlign = 'center'; [['Recents', 322], ['Shared', VW / 2], ['Browse', VW - 322]].forEach(([nm, x], i) => { const y0 = py + (sy - 118); if(i === 2){ ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.beginPath(); ctx.roundRect(x - 120, y0 + 8, 240, 124, 62); ctx.fill(); }
+        ctx.fillStyle = i === 2 ? '#0a84ff' : '#fff'; ctx.beginPath(); ctx.roundRect(x - 22, y0 + 30, 44, 34, 6); ctx.fill(); ctx.fillText(nm, x, y0 + 106); });
+      ctx.textAlign = 'left'; ctx.restore();
+    }
+  }
+  // (390) the lyric timing strip under the playback: every lyric line as a block (its sender's colour) with a mark for
+  // each word; drag a block to move the line, drag a mark to move a word, click to jump; scroll to zoom
+  function scLyrBarSync(){
+    const bar = SCD.el && SCD.el.querySelector('.sc-lyrbar'), c = SCD.chat; if(!bar || !c) return;
+    bar.hidden = !c.lyrBar; const b = SCD.el.querySelector('.sc-lyrbtn'); if(b) b.classList.toggle('on', !!c.lyrBar);
+    if(!bar._wired){ bar._wired = true; scLyrBarWire(bar); }
+    scFit();
+  }
+  function scLyrBarView(cv){ const c = SCD.chat, span = Math.max(4, Math.min(120, SCD.lyrSpan || 14)), a = Math.max(0, SCD.t - span * 0.35); return { a, b: a + span, W: cv.clientWidth, H: cv.clientHeight }; }
+  function scLyrBarItems(){
+    const c = SCD.chat, L = c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at), byId = new Map(c.people.map(p => [p.id, p]));
+    return L.map((m, i) => { const wt = scLyrWT(m), nx = L[i + 1], end = Math.max(wt ? Math.max(...wt.filter(x => x != null)) + 0.5 : m.at + 1.5, m.at + 0.6); return { m, wt, t0: m.at, t1: nx ? Math.min(end, nx.at - 0.02) : end, p: byId.get(m.who) || {} }; });
+  }
+  function scLyrBarDraw(){
+    const bar = SCD.el && SCD.el.querySelector('.sc-lyrbar'); if(!bar || bar.hidden) return;
+    const cv = bar.querySelector('canvas'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; if(!W) return;
+    if(cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const V = scLyrBarView(cv), X = (t) => (t - V.a) / (V.b - V.a) * W;
+    g.fillStyle = '#121317'; g.fillRect(0, 0, W, H);
+    // seconds ruler
+    g.fillStyle = '#5c6069'; g.font = '600 10px JetBrains Mono, monospace'; const step = Math.max(1, [1, 2, 5, 10, 15, 30].find(k => (V.b - V.a) / k * 34 < W) || 30);
+    for(let t = Math.ceil(V.a / step) * step; t < V.b; t += step){ const x = X(t); g.fillRect(x, 0, 1, 6); g.fillText(Math.floor(t / 60) + ':' + String(Math.round(t % 60)).padStart(2, '0'), x + 3, 11); }
+    const its = scLyrBarItems(); SCD.lyrBarHit = [];
+    for(const it of its){ const x0 = X(it.t0), x1 = X(it.t1); if(x1 < 0 || x0 > W) continue;
+      const col = it.p.color && it.p.color !== '#f2f3f5' ? it.p.color : '#5865f2';
+      g.fillStyle = col + '55'; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x0, 18, Math.max(4, x1 - x0), H - 26, 6); g.fill(); g.stroke();
+      g.save(); g.beginPath(); g.rect(x0 + 2, 18, Math.max(0, x1 - x0 - 4), H - 26); g.clip(); g.fillStyle = '#fff'; g.font = '600 11px Inter, sans-serif'; g.fillText((it.p.name ? it.p.name + ': ' : '') + scMdPlain(it.m.text || ''), x0 + 6, 32); g.restore();
+      SCD.lyrBarHit.push({ kind: 'line', it, x0, x1 });
+      if(it.wt){ const ws = scLyrWords(it.m); it.wt.forEach((t, j) => { if(t == null) return; const x = X(j === 0 ? it.t0 : t); g.fillStyle = j === 0 ? '#fff' : '#ffffffcc'; g.fillRect(x - 1, 38, 2, H - 48); g.fillStyle = '#cfd2d8'; g.font = '500 9.5px Inter, sans-serif'; g.fillText(ws[j] || '', x + 3, H - 12); if(j > 0) SCD.lyrBarHit.push({ kind: 'word', it, j, x }); }); }
+    }
+    if(!its.length){ g.fillStyle = '#8e929c'; g.font = '500 12px Inter, sans-serif'; g.fillText('No lyric lines yet: press 🎤 Lyrics to add them.', 12, H / 2 + 4); }
+    const px = X(SCD.t); g.fillStyle = '#ff4d6d'; g.fillRect(px - 1, 0, 2, H);
+  }
+  function scLyrBarWire(bar){
+    const cv = bar.querySelector('canvas'); let D = null;
+    const tAt = (e) => { const r = cv.getBoundingClientRect(), V = scLyrBarView(cv); return V.a + (e.clientX - r.left) / r.width * (V.b - V.a); };
+    cv.addEventListener('wheel', (e) => { e.preventDefault(); SCD.lyrSpan = Math.max(4, Math.min(120, (SCD.lyrSpan || 14) * (e.deltaY > 0 ? 1.15 : 0.87))); scLyrBarDraw(); }, { passive: false });
+    cv.addEventListener('pointerdown', (e) => {
+      const r = cv.getBoundingClientRect(), x = e.clientX - r.left, hits = SCD.lyrBarHit || [];
+      const w = hits.filter(h => h.kind === 'word').sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0];
+      const ln = hits.find(h => h.kind === 'line' && x >= h.x0 && x <= h.x1);
+      if(w && Math.abs(w.x - x) < 5){ D = { kind: 'word', it: w.it, j: w.j }; }
+      else if(ln){ D = { kind: 'line', it: ln.it, t0: tAt(e), at0: ln.it.m.at, wt0: ln.it.m.wt ? ln.it.m.wt.slice() : null }; }
+      else { SCD.t = Math.max(0, tAt(e)); scFrame(); return; }
+      if(SCD.playing) scStop(); cv.setPointerCapture(e.pointerId); D.moved = false;
+    });
+    cv.addEventListener('pointermove', (e) => {
+      if(!D) return; const t = tAt(e); D.moved = true; const m = D.it.m;
+      if(D.kind === 'line'){ const d = t - D.t0; m.at = Math.max(0, +(D.at0 + d).toFixed(2)); if(D.wt0) m.wt = D.wt0.map(x => x == null ? null : +(x + d).toFixed(2)); SCD.t = m.at + 0.05; }
+      else { if(!Array.isArray(m.wt)){ const base = scLyrWT(m); m.wt = base ? base.slice() : scLyrWords(m).map((_, j) => j ? null : m.at); }
+        const lo = m.at + 0.02 * D.j, prev = m.wt.slice(0, D.j).filter(x => x != null).pop() || m.at, next = m.wt.slice(D.j + 1).find(x => x != null);
+        m.wt[D.j] = +Math.max(prev + 0.02, Math.min(next != null ? next - 0.02 : 1e9, Math.max(lo, t))).toFixed(2); SCD.t = m.wt[D.j] + 0.02; }
+      SCD.lay = null; scFrame();
+    });
+    const up = () => { if(!D) return; const moved = D.moved; D = null; if(moved){ scSaveSoon(); scRenderMsgs(); scFit(); } };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  }
   // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
   function scDrawChrome(ctx, VH, th, T){
     const c = SCD.chat; if(!c.uiTop && !c.uiBot) return;
@@ -45853,11 +45988,15 @@
       ctx.restore();
     }
     if(c.uiBot){
-      ctx.save(); ctx.translate(mH, -scMBot());   // (362) the bottom margin lifts the box too
+      const AT = scAttachAt(T);   // (390)
+      if(AT){ ctx.save(); ctx.translate(mH, -scMBot()); scDrawAttach(ctx, VH, th, Object.assign({}, AT, { files: 0 }), font, RX); ctx.restore(); }
+      ctx.save(); ctx.translate(mH, -scMBot() - (AT ? SC_BOXUP * AT.up : 0));   // (362) the bottom margin lifts the box too
       const top = VH - 232.2, bx = 40.4, bw = VW - 80.8, bh = 146.4, cy = top + 73.2;
       ctx.fillStyle = th.bg; ctx.fillRect(0, top - 4, VW, VH - top + 4 + (SCD.zoomNow ? 2000 : 0));   // (368) just behind the box, so a picture above it isn't cut
       ctx.fillStyle = '#242429'; ctx.strokeStyle = '#2a2a2f'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.roundRect(bx, top, bw, bh, 38.7); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round'; if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
+      ctx.strokeStyle = ic; ctx.lineWidth = 4.2; ctx.lineCap = 'round';
+      if(AT && AT.up > 0.5){ ctx.strokeStyle = '#dbdee1'; ctx.beginPath(); ctx.moveTo(113.6 - 15, cy - 15); ctx.lineTo(113.6 + 15, cy + 15); ctx.moveTo(113.6 + 15, cy - 15); ctx.lineTo(113.6 - 15, cy + 15); ctx.stroke(); ctx.strokeStyle = ic; }   // (390) + turns into ×
+      else if(!icon('plus', null, top)){ ctx.beginPath(); ctx.moveTo(113.6 - 19, cy); ctx.lineTo(113.6 + 19, cy); ctx.moveTo(113.6, cy - 19); ctx.lineTo(113.6, cy + 19); ctx.stroke(); }
       const CP = scComposeAt(T);   // (389)
       ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = c.people.length > 2 ? 'Message ' + (c.groupName || c.people.slice(1).map(p => p.name || '?').join(', ')) : 'Message @' + (other.name || '');   // (388) a group: its name
       const maxW = RX(754.5) - 45 - 174.1; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
@@ -45882,6 +46021,7 @@
       }   // (389)
       ctx.restore();
     }
+    { const AT2 = scAttachAt(T); if(AT2 && AT2.files > 0.001){ ctx.save(); ctx.translate(scMH(), 0); scDrawAttach(ctx, VH, th, Object.assign({}, AT2, { up: 0 }), null, null); ctx.restore(); } }   // (390) the file browser goes over everything
     ctx.restore();
   }
   // (357) the app's top bar (phone status bar + the other person's name) and the message box at the bottom, measured
@@ -46186,9 +46326,10 @@
         if(q > 0 && q < 1) dyn.push('ls' + qe.toFixed(4));
       } else { const p = scEase((T - a) / 0.3); scroll = target(k - 1) + (target(k) - target(k - 1)) * p; }
     }
+    { const AT = scAttachAt(T); if(AT){ scroll += SC_BOXUP * AT.up; dyn.push('at' + AT.up.toFixed(3) + ':' + AT.files.toFixed(3) + AT.tapTile + AT.tapFiles + AT.tapFile); } }   // (390) the chat rides up with the attachment panel
     scroll = Math.round(scroll * u) / u; dyn.push('s' + scroll + ':' + shown.length);
     { // (385) Lyric chat: the camera leans in on the line being sung, gliding from line to line, and back out after the last one
-      const z = Math.max(0, Math.min(0.8, (+c.lyricZoom || 0) / 100)), lyr = shown.filter(it => it.m.lyric);
+      const z = Math.max(0, Math.min(1, (c.lyricZoom != null ? +c.lyricZoom : 25) / 100)), lyr = shown.filter(it => it.m.lyric);
       if(z > 0 && lyr.length && !SCD.noBars){
         const VWi = scVWin(), last = shown[shown.length - 1], cur = lyr[lyr.length - 1], prv = lyr[lyr.length - 2];
         // (386) the word being sung (or the line's middle when it isn't timed word by word)
@@ -46202,6 +46343,9 @@
         const pin = scEase((T - a1) / 0.3), C1 = ctr(cur); if(!C0) C0 = C1;
         let k = 1 + z * (prv ? 1 : scEase((T - scAt(cur.m)) / 0.45)), fx = C0[0] + (C1[0] - C0[0]) * pin, fy = C0[1] + (C1[1] - C0[1]) * pin;
         if(!last.m.lyric){ const q = scEase((T - scAt(last.m)) / 0.6); k = 1 + (k - 1) * (1 - q); }   // a normal message after the lyrics: back out
+        else if(!c.msgs.some(m => m.lyric && m.at > cur.m.at)){   // (390) the last line: once its last word is in, everything zooms back out
+          const wt = scLyrWT(cur.m), lastW = wt ? Math.max(...wt.filter(x => x != null)) : scAt(cur.m); const q = scEase((T - lastW - 0.9) / 0.7); if(q > 0) k = 1 + (k - 1) * (1 - q);
+        }
         const w = (k - 1) / z || 0, Fx = VWi / 2 + (fx - VWi / 2) * Math.min(1, w), Fy = VH / 2 + (fy - VH / 2) * Math.min(1, w);
         // keep the edges of the frame from showing
         const hx = VWi / 2 / k, hy = VH / 2 / k, Cx = Math.max(hx, Math.min(VWi - hx, Fx)), Cy = Math.max(hy, Math.min(VH - hy, Fy));
@@ -46481,6 +46625,7 @@
             <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
             <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
               <label class="sc-sw sc-uistw" title="The phone's clock, signal, wi-fi and battery at the very top (the space stays)"><input type="checkbox" class="sc-uist"><span></span>Show the clock, wi-fi &amp; battery</label>
+ <div class="sc-f" title="How far the camera leans in on the lyric line being sung (0 = no zoom)"><label>Lyric zoom</label><input type="range" class="sc-lz" min="0" max="100" step="1"><span class="sc-lzv sc-val"></span></div>
               <div class="sc-f sc-gnf" title="The group's name in the top bar and the message box (3 or more people)"><label>Group name</label><input type="text" class="sc-gn" maxlength="60" spellcheck="false" placeholder="the people's names"></div>
               <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
             <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
@@ -46512,8 +46657,8 @@
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
       <div class="sc-stage"><div class="sc-views">
-          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· type in any message · drag to move · right-click for more · <b>**bold**</b> <i>*italic*</i> (Ctrl+B / Ctrl+I)</span></div><div class="sc-edwrap sc-edwrap2"><div class="sc-edlist" title=""></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-fmt" data-mk="**" title="Bold (Ctrl+B): select text in any message, or the word you're on"><b>B</b></button><button type="button" class="sc-fmt" data-mk="*" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add alt" data-add="lyrics" title="Lyric chat: the song's lyrics sent as messages, line by line, as they're sung">🎤 Lyrics</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
-          <div class="sc-view sc-view-pl"><div class="sc-vh">Playback</div><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div></div>
+          <div class="sc-view sc-view-ed"><div class="sc-vh">Editing <span>· type in any message · drag to move · right-click for more · <b>**bold**</b> <i>*italic*</i> (Ctrl+B / Ctrl+I)</span></div><div class="sc-edwrap sc-edwrap2"><div class="sc-edlist" title=""></div></div><div class="sc-addbar sc-addbar-ed"><div class="sc-comp"><button type="button" class="sc-compav" title="Who's sending: click to switch (or press Tab in the box)"></button><input type="text" class="sc-cin" spellcheck="false" maxlength="2000"><button type="button" class="sc-fmt" data-mk="**" title="Bold (Ctrl+B): select text in any message, or the word you're on"><b>B</b></button><button type="button" class="sc-fmt" data-mk="*" title="Italic (Ctrl+I)"><i>I</i></button><button type="button" class="sc-csend" title="Send (Enter)"><svg viewBox="0 0 24 24"><path d="M3 20.5 21 12 3 3.5l.01 6.6L15 12 3.01 13.9z"/></svg></button></div><button type="button" class="sc-add alt" data-add="media"><b>+</b> GIF</button><button type="button" class="sc-add alt" data-add="file" title="A picture (JPG, PNG, WebP…) or a video clip (MP4, WebM, MOV) from your computer"><b>+</b> Photo / Video</button><button type="button" class="sc-add alt" data-add="audio"><b>+</b> Song</button><button type="button" class="sc-add alt" data-add="lyrics" title="Lyric chat: the song's lyrics sent as messages, line by line, as they're sung">🎤 Lyrics</button><button type="button" class="sc-add ghost sc-lyrbtn" data-add="lyrbar" title="Show the lyric timing strip under the playback, to adjust or fix the lyric timing">⏱ Lyric timing</button><button type="button" class="sc-add ghost" data-add="auto" title="Spaces the messages out by how long they take to read">Auto timing</button><button type="button" class="sc-add ghost sc-inst" data-add="instant" title="Show every message at once from the first frame (your timings are kept; press again to go back)">Instant</button></div></div>
+          <div class="sc-view sc-view-pl"><div class="sc-vh">Playback</div><div class="sc-cvwrap"><canvas class="sc-cv"></canvas></div><div class="sc-lyrbar" hidden title="Lyric timing: drag a line to move it, drag a word mark to move that word, click to jump there · scroll to zoom"><canvas></canvas></div></div>
         </div>
         <div class="sc-ctl"><button type="button" class="sc-play" title="Play / pause (Space)"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button><input type="range" class="sc-scrub" min="0" max="1000" value="0"><span class="sc-time">0:00.0</span></div></div></div>`;
     const q = (s) => el.querySelector(s);
@@ -46587,6 +46732,7 @@
         el.querySelectorAll('.sc-cutset').forEach(b => b.addEventListener('click', () => set(b.dataset.w === 'a' ? 'cutA' : 'cutB', SCD.t)));
         q('.sc-cutfull').addEventListener('click', () => set(null)); show(); SCD.cutShow = show; }
       for(const [cls, key] of [['.sc-uitop', 'uiTop'], ['.sc-uibot', 'uiBot']]){ const t = q(cls); t.checked = !!c[key]; t.addEventListener('change', () => { c[key] = t.checked || undefined; SCD.lay = null; scSaveSoon(); scFit(); q('.sc-uistw').hidden = !c.uiTop; }); }   // (357)
+      { const lz = q('.sc-lz'), lv = q('.sc-lzv'), cur = () => (c.lyricZoom != null ? c.lyricZoom : 25); lz.value = cur(); lv.textContent = cur() + '%'; lz.addEventListener('input', () => { c.lyricZoom = +lz.value; lv.textContent = lz.value + '%'; scSaveSoon(); scFrame(); }); }   // (390)
       { const gn = q('.sc-gn'), gf = q('.sc-gnf'); gn.value = c.groupName || ''; gf.hidden = false; gn.addEventListener('keydown', (e) => e.stopPropagation()); gn.addEventListener('input', () => { c.groupName = gn.value.trim() || undefined; scSaveSoon(); scFrame(); }); }   // (388)
       { const t = q('.sc-uist'); t.checked = c.uiStatus !== false; q('.sc-uistw').hidden = !c.uiTop; t.addEventListener('change', () => { c.uiStatus = t.checked ? undefined : false; SCD.lay = null; scSaveSoon(); scFit(); }); }   // (360)
       const bh = q('.sc-mblkh'); bh.checked = c.mBlackH !== false; bh.addEventListener('change', () => { c.mBlackH = bh.checked ? undefined : false; q('.sc-bhwf').hidden = !bh.checked; scSaveSoon(); scFrame(); });
@@ -46750,7 +46896,7 @@
     box.addEventListener('input', (e) => { const ta = e.target; if(!ta.classList.contains('sc-er-tx')) return; const m = mOf(ta); if(!m) return; m.text = ta.value; ta.classList.toggle('opt', m.kind !== 'text' && !ta.value); ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; scSaveSoon(); SCD.lay = null;
       const rr = SCD.el.querySelector(`.sc-msg[data-id="${m.id}"] textarea`); if(rr) rr.value = m.text; scFrame(); });
     box.addEventListener('focusin', (e) => { if(!e.target.classList.contains('sc-er-tx')) return; const m = mOf(e.target); if(m && !SCD.playing && !scInstant()){ SCD.t = m.at + 0.45; scFrame(); } });
-    box.addEventListener('keydown', (e) => { if(!e.target.classList.contains('sc-er-tx')) return; e.stopPropagation(); if((e.key === 'Enter' && !e.shiftKey) || e.key === 'Escape'){ e.preventDefault(); e.target.blur(); } });
+    box.addEventListener('keydown', (e) => { if(!e.target.classList.contains('sc-er-tx')) return; e.stopPropagation(); if(e.key === 'Escape' || (e.key === 'Enter' && (e.ctrlKey || e.metaKey))){ e.preventDefault(); e.target.blur(); } });   // (390) Enter makes a new line; Esc or Ctrl+Enter finishes
     box.addEventListener('click', (e) => {
       const m = mOf(e.target); if(!m) return;
       if(e.target.closest('.sc-er-react')){ addReact(m, e.target.closest('.sc-er-react')); return; }
@@ -46981,6 +47127,7 @@
       const C = scVidClip(m, md, SCD.t); md.v.muted = !(m.vsnd && SCD.playing); md.v.volume = Math.max(0, Math.min(1, m.vvol == null ? 1 : +m.vvol));   // (340) its own sound while playing
       if(C.still){ md.v.pause(); if(Math.abs(md.v.currentTime - C.t) > 0.04) md.v.currentTime = C.t; } else scSeekVideo(md, C.t, false); } } }
     scDraw(ctx, SCD.t, cv.width, cv.height);
+    try{ const lb = SCD.el.querySelector('.sc-lyrbar'); if(lb && lb.hidden === !!SCD.chat.lyrBar){ scLyrBarSync(); return; } scLyrBarDraw(); }catch(e){}   // (390)
     const L = scLength();
     SCD.el.querySelector('.sc-scrub').value = String(Math.round(SCD.t / L * 1000));
     { const [cA, cB] = scCut(); SCD.el.querySelector('.sc-time').textContent = `${fmtTime(SCD.t)} / ${fmtTime(L)}` + (cA > 0 || cB < L - 0.05 ? ` · video ${fmtTime(cA)}–${fmtTime(cB)}` : ''); }
@@ -47077,8 +47224,9 @@
 ${escapeHtml(names[1] || names[0] || 'Name')}: the next line
 the line after (no name: the rule below)"></textarea>
       <div class="scv-row"><label>No name</label><select class="rec-select scl-who"><option value="turns">Take turns (People order)</option><option value="same">Same as the line before</option>${c.people.map(p => `<option value="${p.id}">Always ${escapeHtml(p.name || '?')}</option>`).join('')}</select></div>
-      <div class="scv-row"><label>Zoom</label><input type="range" class="scl-z" min="0" max="60" step="1"><span class="scl-zv"></span></div>
+      <div class="scv-row"><label>Zoom</label><input type="range" class="scl-z" min="0" max="100" step="1"><span class="scl-zv"></span></div>
       <div class="scv-row"><label>Typing</label><label class="sc-sw" title="Each line's words type in by themselves over the line (words you tapped one by one keep your timing)"><input type="checkbox" class="scl-type"><span></span>Type the words in by themselves</label></div>
+      <div class="scv-row"><label>Your lines</label><select class="rec-select scl-send" title="Lines you (the first person) type in the message box: once sent, show the words one by one as they're sung, or the whole line at once"><option value="words">Typed, then the words show one by one</option><option value="whole">Typed, then the whole line at once</option></select></div>
       <div class="scv-row"><label>Tap</label><select class="rec-select scl-tapm"><option value="word">Every word (P on each word)</option><option value="line">Just each line (P when a line starts)</option></select></div>
       <div class="scv-hint scl-info"></div>
       <div class="confirm-actions"><button type="button" class="scv-sync scl-close">Close</button><button type="button" class="scv-sync scl-tap" title="Plays the song: press P on each word as it's sung (Space still plays / pauses). Backspace undoes, Esc stops.">▶ Tap the timing</button><button type="button" class="cf-primary scl-make">Make the messages</button></div></div>`;
@@ -47088,6 +47236,7 @@ the line after (no name: the rule below)"></textarea>
     q('.scl-who').value = c.lyrWho || 'turns';
     const zs = q('.scl-z'), zv = q('.scl-zv'); zs.value = c.lyricZoom != null ? c.lyricZoom : 25; zv.textContent = zs.value + '%';
     { const ty = q('.scl-type'); ty.checked = c.lyrType !== false; ty.onchange = () => { c.lyrType = ty.checked ? undefined : false; scSaveSoon(); scFrame(); };
+      const sd = q('.scl-send'); sd.value = c.lyrSend || 'words'; sd.onchange = () => { c.lyrSend = sd.value === 'whole' ? 'whole' : undefined; SCD.lay = null; scSaveSoon(); scFrame(); };   // (390)
       const tm = q('.scl-tapm'); tm.value = c.lyrTapMode || (c.lyrType === false ? 'word' : 'line'); tm.onchange = () => { c.lyrTapMode = tm.value; scSaveSoon(); }; }
     zs.addEventListener('input', () => { c.lyricZoom = +zs.value; zv.textContent = zs.value + '%'; scSaveSoon(); scFrame(); });
     ta.addEventListener('keydown', (e) => e.stopPropagation());
@@ -47117,10 +47266,9 @@ the line after (no name: the rule below)"></textarea>
   }
   // (387) a lyric line's word times: the tapped ones, else (with "type the words in") spread over the line like typing
   function scLyrWT(m){
-    { const c0 = SCD.chat; if(c0 && c0.uiBot && c0.people[0] && m.who === c0.people[0].id) return null; }
+    { const c0 = SCD.chat; if(c0 && c0.uiBot && c0.people[0] && m.who === c0.people[0].id && c0.lyrSend === 'whole') return null; }   // (390) yours: words one by one after sending, unless set to all at once
     if(Array.isArray(m.wt)) return m.wt;
     const c = SCD.chat; if(!c) return null;
-    if(c.uiBot && c.people[0] && m.who === c.people[0].id) return null;   // (389) yours were typed in the box: sent whole
     if(c.lyrType === false) return null;
     const ws = scLyrWords(m); if(ws.length < 2) return null;
     const nx = c.msgs.filter(x => x.lyric && x.at > m.at).reduce((a, x) => Math.min(a, x.at), Infinity);
@@ -47506,6 +47654,7 @@ the line after (no name: the rule below)"></textarea>
     const nextWho = last ? (c.people.find(p => p.id !== last.who) || c.people[0]).id : c.people[0].id;
     const base = { id: scId(), who: nextWho, at: last ? +(last.at + 1.4).toFixed(1) : 0.6, dm: last ? last.dm : 0 };
     if(kind === 'lyrics'){ scLyrDialog(); return; }   // (385)
+    if(kind === 'lyrbar'){ c.lyrBar = !c.lyrBar || undefined; scSaveSoon(); scLyrBarSync(); return; }   // (390)
     if(kind === 'mypeople'){ scPeoplePick(SCD.el.querySelector('.sc-plibb'), (q) => { const np = Object.assign({ id: scId() }, scPCopy(q)); c.people.push(np); scSaveSoon(); scFontsReady([np]).then(() => { SCD.lay = null; scRenderPeople(); scRenderMsgs(); scFit(); }); }, { add: true }); return; }   // (366)
     if(kind === 'person'){ c.people.push({ id: scId(), name: 'friend', color: '#f2f3f5', tag: '', pic: null }); scSaveSoon(); scRenderPeople(); scRenderMsgs(); return; }
     if(kind === 'auto'){ scAutoTime(); return; }
