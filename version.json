@@ -1,6 +1,6 @@
 {
-  "build": 403,
+  "build": 404,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord send animation: the attachment panel sits right under the message box (no gap), runs to the bottom, no empty placeholder tiles, and Files shows your song's name sooner to pick and send."
+  "notes": "Saicord: the attachment / Files panel stays inside the side and bottom margins, like the message box."
 }

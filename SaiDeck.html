@@ -26158,7 +26158,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 403;                 // ← goes up by one with every published version
+  const SD_BUILD = 404;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45818,7 +45818,7 @@
     return r;
   }
   const SC_PANEL = 780, SC_BOXUP = 770;
-  const scBoxUp = (A) => Math.max(0, SC_PANEL * A.up + 22 - 85.8 - scMBot());   // (403) the box sits just above the panel (its bottom is 85.8 above the frame's bottom)   // the attachment panel's height, and how far the message box rides up with it (1080 units)
+  const scBoxUp = (A) => Math.max(0, SC_PANEL * A.up + 22 - 85.8);   // (403) the box sits just above the panel (its bottom is 85.8 above the frame's bottom)   // the attachment panel's height, and how far the message box rides up with it (1080 units)
   function scDrawAttach(ctx, VH, th, A, font, RX){
     const VW = scVWin(), K = 1080 / 642, top = VH - SC_PANEL * A.up;   // (the phone recording was measured at 642 px wide)
     if(A.up > 0.001){
@@ -46038,7 +46038,7 @@
       if(!icon('mic', null, top)){ const x = RX(966.4), y = cy; ctx.beginPath(); ctx.roundRect(x - 8.5, y - 21, 17, 27, 8.5); ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = ic; ctx.beginPath(); ctx.arc(x, y - 4, 14, 0.05 * Math.PI, 0.95 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.moveTo(x, y + 10); ctx.lineTo(x, y + 20); ctx.stroke(); }
       }   // (389)
       ctx.restore();
-      if(AT){ ctx.save(); ctx.translate(mH, 0); scDrawAttach(ctx, VH, th, AT, font, RX); ctx.restore(); }   // (403) the panel goes right under the box, down to the bottom edge
+      if(AT){ ctx.save(); ctx.translate(mH, -scMBot()); ctx.beginPath(); ctx.rect(0, -4000, scVWin(), VH + 4000); ctx.clip(); scDrawAttach(ctx, VH, th, AT, font, RX); ctx.restore(); }   // (404) inside the margins like the box: the side margins and the bottom margin
     }
     ctx.restore();
   }
