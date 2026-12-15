@@ -3053,7 +3053,7 @@
   .scl-z{flex:1;} .scl-hud{position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:30;padding:10px 16px;border-radius:12px;background:rgba(20,21,26,.94);border:1px solid #5865f2;color:#dbdee1;font:500 12.5px Inter,sans-serif;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.5);max-width:80%;}
   .scl-hud b{color:#fff;} .scl-hud span{color:#8e929c;font-size:11.5px;} .scl-next{margin:6px 0 4px;color:#7d818c;font:600 15px Inter,sans-serif;} .scl-next .done{color:#c9cbd3;} .scl-next .now{color:#fff;background:#5865f2;border-radius:5px;padding:0 4px;}
   .sc-er.lyric .sc-er-t{color:#c9a7ff;}
-  .sc-lyrbar{flex:none;height:78px;margin:6px 10px 8px;border-radius:9px;border:1px solid #26272f;background:#0c0d12;} .sc-lyrbar{border-radius:12px;overflow:hidden;border:1px solid #2a2b33;} .sc-lyrbar canvas{display:block;width:100%;height:100%;cursor:pointer;}
+  .sc-lyrbar{flex:none;height:78px;margin:6px 10px 8px;border-radius:9px;border:1px solid #26272f;background:#0c0d12;} .sc-lyrbar{border-radius:12px;overflow:hidden;border:1px solid #2a2b33;} .sc-lyrbar{position:relative;} .sc-lyrclr{position:absolute;right:6px;top:4px;font:600 10px Inter,sans-serif;color:#c9cbd3;background:rgba(12,13,18,.85);border:1px solid #2c2d36;border-radius:6px;padding:2px 8px;cursor:pointer;} .sc-lyrclr:hover{color:#fff;border-color:#e5484d;} .sc-lyrbar canvas{display:block;width:100%;height:100%;cursor:pointer;}
   .sc-lyrbtn.on,.sc-add.alt.sc-lyrbtn.on{background:rgba(88,101,242,.18);border-color:#5865f2;color:#fff;}
   .sc-er-badge{position:absolute;left:8px;bottom:8px;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px Inter,sans-serif;line-height:1.4;}
   .sc-er-au{align-self:flex-start;display:flex;align-items:center;gap:8px;max-width:100%;padding:8px 10px;border-radius:12px;background:#22232a;border:1px solid #2e2f38;color:#c9cbd3;font:500 13px Inter,sans-serif;cursor:pointer;} .sc-er-au b{font-weight:600;color:#eceef1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .sc-er-au i{font-style:normal;color:#8e929c;font-size:12px;flex:none;}
@@ -26157,7 +26157,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 393;                 // ← goes up by one with every published version
+  const SD_BUILD = 394;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45945,6 +45945,10 @@
       if(d.h){ scSaveSoon(); scRenderMsgs(); scFit(); } scFrame(); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', () => { if(!D){ SCD.lyrHov = null; scLyrBarDraw(); } });
+    cv.addEventListener('contextmenu', (e) => { e.preventDefault(); const [x, y] = XY(e), h = scLyrBarHitAt(x, y); if(h) scLyrClear(h.it.m); });   // (394) right-click a line: clear its word timing
+    const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'sc-lyrclr'; cb.textContent = 'Clear timing'; cb.title = 'Wipe the timing of every lyric line (right-click one line to clear just that line)';
+    cb.onclick = () => { if(!SCD.chat.msgs.some(m => m.lyric)) return; if(confirm('Clear the timing of every lyric line? The lines stay, spread out evenly.')) scLyrClear(); }; bar.appendChild(cb);
+    document.addEventListener('keydown', (e) => { if((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && SCD.lyrUndo && SCD.el && SCD.el.isConnected && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '') && !(document.activeElement || {}).isContentEditable){ e.preventDefault(); e.stopPropagation(); scLyrUndoClear(); } }, true);
   }
 
   // (357) draw the top bar and the message box (in 1080-wide units, over everything else)
@@ -47243,7 +47247,7 @@ the line after (no name: the rule below)"></textarea>
       <div class="scv-row"><label>Your lines</label><select class="rec-select scl-send" title="Lines you (the first person) type in the message box: once sent, show the words one by one as they're sung, or the whole line at once"><option value="words">Typed, then the words show one by one</option><option value="whole">Typed, then the whole line at once</option></select></div>
       <div class="scv-row"><label>Tap</label><select class="rec-select scl-tapm"><option value="word">Every word (P on each word)</option><option value="line">Just each line (P when a line starts)</option></select></div>
       <div class="scv-hint scl-info"></div>
-      <div class="confirm-actions"><button type="button" class="scv-sync scl-close">Close</button><button type="button" class="scv-sync scl-tap" title="Plays the song: press P on each word as it's sung (Space still plays / pauses). Backspace undoes, Esc stops.">▶ Tap the timing</button><button type="button" class="cf-primary scl-make">Make the messages</button></div></div>`;
+      <div class="confirm-actions"><button type="button" class="scv-sync scl-close">Close</button><button type="button" class="scv-sync scl-clr" title="Wipe the tapped timing of every lyric line (the lines stay, spread out evenly again)">Clear timing</button><button type="button" class="scv-sync scl-tap" title="Plays the song: press P on each word as it's sung (Space still plays / pauses). Backspace undoes, Esc stops.">▶ Tap the timing</button><button type="button" class="cf-primary scl-make">Make the messages</button></div></div>`;
     document.body.appendChild(ov);
     const q = (x) => ov.querySelector(x), ta = q('.scl-t'), info = () => { const n = c.msgs.filter(m => m.lyric).length; q('.scl-info').textContent = n ? `${n} lyric message${n > 1 ? 's' : ''} in the chat. Edit a line in the editing list, right-click its picture to switch who sends it.` : 'No lyric messages yet.'; };
     ta.value = c.lyrText || c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at).map(m => `${(c.people.find(p => p.id === m.who) || {}).name || ''}: ${m.text}`).join('\n');
@@ -47256,6 +47260,7 @@ the line after (no name: the rule below)"></textarea>
     ta.addEventListener('keydown', (e) => e.stopPropagation());
     info();
     q('.scl-close').onclick = () => ov.remove();
+    q('.scl-clr').onclick = () => { if(!c.msgs.some(m => m.lyric)){ toast('No lyric lines yet.'); return; } if(!confirm('Clear the timing of every lyric line? The lines stay, spread out evenly.')) return; scLyrClear(); info(); };   // (394)
     q('.scl-make').onclick = () => { c.lyrText = ta.value; c.lyrWho = q('.scl-who').value; if(c.lyricZoom == null) c.lyricZoom = +zs.value; if(scLyrMake()) info(); };
     q('.scl-tap').onclick = () => { if(!c.msgs.some(m => m.lyric)){ c.lyrText = ta.value; c.lyrWho = q('.scl-who').value; if(!scLyrMake()) return; } ov.remove(); scLyrTapStart(); };
     try{ scDraggable(ov.querySelector('.scl'), ov.querySelector('.confirm-title'), 'lyr'); }catch(e){}
@@ -47282,6 +47287,17 @@ the line after (no name: the rule below)"></textarea>
     scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(`${lines.length} lyric line${lines.length > 1 ? 's' : ''} added. Now tap the timing (▶ Tap the timing).`, 3500);
     return true;
   }
+  // (394) clear the lyric timing: every line (or just one) loses its taps and goes back to the even spacing
+  function scLyrClear(one){
+    const c = SCD.chat, L = c.msgs.filter(m => m.lyric).sort((a, b) => a.at - b.at); if(!L.length) return;
+    SCD.lyrUndo = L.map(m => [m, m.at, Array.isArray(m.wt) ? m.wt.slice() : null]);
+    if(one){ delete one.wt; delete one.tapped; }
+    else { const am = scAudioMsg(), lastN = scSorted().filter(m => !m.lyric).pop(); let t = Math.max(am ? scAudioAt(am) + 1.2 : 0.8, lastN ? lastN.at + 1 : 0);
+      for(const m of L){ m.at = +t.toFixed(2); delete m.wt; delete m.tapped; t += 2.4; } }
+    scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); scFrame();
+    toast(one ? 'Cleared that line\'s word timing. Ctrl+Z puts it back.' : 'Lyric timing cleared. Ctrl+Z puts it back.', 3000);
+  }
+  function scLyrUndoClear(){ const U = SCD.lyrUndo; if(!U) return false; for(const [m, at, wt] of U){ m.at = at; if(wt) m.wt = wt; else delete m.wt; } SCD.lyrUndo = null; scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); scFrame(); toast('Lyric timing back.', 1500); return true; }
   // (387) a lyric line's word times: the tapped ones, else (with "type the words in") spread over the line like typing
   function scLyrWT(m){
     { const c0 = SCD.chat; if(c0 && c0.uiBot && c0.people[0] && m.who === c0.people[0].id && c0.lyrSend === 'whole') return null; }   // (390) yours: words one by one after sending, unless set to all at once

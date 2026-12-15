@@ -1,6 +1,6 @@
 {
-  "build": 393,
+  "build": 394,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the lyric timing strip looks and works like SaiDeck's (line bars, word blocks, time ruler, playhead in the middle, drag the empty space to scrub), slimmer; Lyric timing button sits right beside Lyrics."
+  "notes": "Saicord: Clear timing for the lyrics (on the timing strip and in the Lyrics window), right-click a line on the strip to clear just that line, Ctrl+Z brings it back."
 }
