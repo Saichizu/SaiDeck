@@ -1,6 +1,6 @@
 {
-  "build": 397,
+  "build": 398,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: lyric taps count from when the song actually starts (never before it), and the lyric timing is tied to the song card, so moving the song or changing the chat above keeps the lyrics on the beat. Space works after the lyric strip / slider."
+  "notes": "Saicord: the lyric timing strip counts from the song start (0:00 = song starts, before it is greyed out); Space plays/pauses after dragging the slider (listens first, and the slider lets go of focus)."
 }
