@@ -1,6 +1,6 @@
 {
-  "build": 405,
+  "build": 406,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the attachment panel is shorter: one row, then the Photos/Poll/Thread/Apps/Files bar right under it (no empty band)."
+  "notes": "Saicord lyric zoom: with lyrics between normal messages, the camera eases out after a normal message and eases back in on the next lyric (no more instant jump); the zoom-out after the last line is smoother too."
 }
