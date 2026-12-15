@@ -26158,7 +26158,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 404;                 // ← goes up by one with every published version
+  const SD_BUILD = 405;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45817,7 +45817,7 @@
       r.files = scEaseIO((u - 0.55) / 0.2); r.tapFile = u > 1.5 && u < 1.97 ? 1 : 0; }
     return r;
   }
-  const SC_PANEL = 780, SC_BOXUP = 770;
+  const SC_PANEL = 578, SC_BOXUP = 770;   // (405) one row of tiles, then the bar: no empty band
   const scBoxUp = (A) => Math.max(0, SC_PANEL * A.up + 22 - 85.8);   // (403) the box sits just above the panel (its bottom is 85.8 above the frame's bottom)   // the attachment panel's height, and how far the message box rides up with it (1080 units)
   function scDrawAttach(ctx, VH, th, A, font, RX){
     const VW = scVWin(), K = 1080 / 642, top = VH - SC_PANEL * A.up;   // (the phone recording was measured at 642 px wide)
@@ -45828,7 +45828,7 @@
       const tw = 147 * K, gp = 6 * K, gx = 18 * K, gy = top + 60 * K;
       const md = !A.aud && A.m.mediaId ? SCD.media.get(A.m.mediaId) : null, src = md && (md.bmp || (md.frames && md.frames[0] && md.frames[0].bmp) || (md.v && md.v.readyState >= 2 ? md.v : null));
       ctx.save(); ctx.globalAlpha = 1 - A.files;
-      for(let row = 0; row < 3; row++) for(let col = 0; col < 4; col++){
+      for(let row = 0; row < 1; row++) for(let col = 0; col < 4; col++){
         const x = gx + col * (tw + gp), y = gy + row * (tw + gp), i = row * 4 + col; if(y > VH) continue;
         ctx.save(); ctx.beginPath(); ctx.rect(x, y, tw, tw); ctx.clip();
         if(i === 0){ ctx.fillStyle = '#2b2d31'; ctx.fillRect(x, y, tw, tw); ctx.fillStyle = '#b5bac1'; const cx = x + tw / 2, cy = y + tw / 2; ctx.beginPath(); ctx.roundRect(cx - 36, cy - 22, 72, 50, 10); ctx.roundRect(cx - 14, cy - 32, 28, 14, 4); ctx.fill(); ctx.fillStyle = '#2b2d31'; ctx.beginPath(); ctx.arc(cx, cy + 3, 15, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#b5bac1'; ctx.beginPath(); ctx.arc(cx, cy + 3, 9, 0, Math.PI * 2); ctx.fill(); }
@@ -45854,7 +45854,7 @@
         ctx.restore();
       }
       // the floating bar: Photos, Poll, Thread, Apps, Files
-      const by = top + 327 * K, bx0 = 56 * K, bx1 = VW - 56 * K;
+      const by = top + 221 * K, bx0 = 56 * K, bx1 = VW - 56 * K;
       ctx.fillStyle = '#26272c'; ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(bx0, by, bx1 - bx0, 100 * K, 50 * K); ctx.fill(); ctx.shadowBlur = 0;
       const labs = ['Photos', 'Poll', 'Thread', 'Apps', 'Files'];
       labs.forEach((lb, i) => { const x = bx0 + (bx1 - bx0) * (i + 0.5) / 5, y = by + 37 * K; const on = lb === 'Files' && A.tapFiles;

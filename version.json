@@ -1,6 +1,6 @@
 {
-  "build": 404,
+  "build": 405,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: the attachment / Files panel stays inside the side and bottom margins, like the message box."
+  "notes": "Saicord: the attachment panel is shorter: one row, then the Photos/Poll/Thread/Apps/Files bar right under it (no empty band)."
 }
