@@ -5752,6 +5752,9 @@
       <div class="rec-card-body">
         <div class="rec-row rs" data-rec-row="marginTop" data-hl="margins"><span>Top margin</span><input type="range" min="0" max="800" step="10" data-rec="marginTop"><span class="rec-val" data-rec-val="marginTop"></span></div>
         <div class="rec-row rs" data-rec-row="marginBottom" data-hl="margins"><span>Bottom margin</span><input type="range" min="0" max="800" step="10" data-rec="marginBottom"><span class="rec-val" data-rec-val="marginBottom"></span></div>
+        <div class="rec-row rs" data-rec-row="marginLeft" data-hl="margins" title="The left edge a taller phone crops off: the icon panel stretches out to it (its icons move in), and the header / footer items move in too"><span>Left margin</span><input type="range" min="0" max="300" step="2" data-rec="marginLeft"><span class="rec-val" data-rec-val="marginLeft"></span></div>
+        <div class="rec-row rs" data-rec-row="marginRight" data-hl="margins" title="The right edge a taller phone crops off: the header / footer items on the right move in (the tracks still run to the edge)"><span>Right margin</span><input type="range" min="0" max="300" step="2" data-rec="marginRight"><span class="rec-val" data-rec-val="marginRight"></span></div>
+        <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recSides916Btn" title="For a 1080×1920 (9:16) video: TikTok on a tall phone zooms it to fill the screen and cuts about 100 px off each side">9:16 on TikTok: sides 100 px</button></div>
         <label class="rec-row rec-toggle" data-hl="margins" title="Grey out the margin bands in the preview (with their dashed line and label) so you can see where they are. Never in the video."><span>Grey out the margins in the preview</span><span class="switch"><input type="checkbox" data-rec="marginShade"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="margins" title="On: a Freedit's scene (its background picture — the shield, the city, the moon…) moves up as you make the bottom margin bigger (and down with the top margin), so it stays centred in the space that's left. Off: it stays where it is in the frame, whatever the margins."><span>Freedit design moves with the margins</span><span class="switch"><input type="checkbox" data-rec="fdFollowMargin"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recNoMarginBtn">No margins</button></div>
@@ -15580,6 +15583,7 @@
     fdFollowMargin: false, // a Freedit's scene moves up / down to stay centred between the margins (off: it stays where it is in the frame)
     marginTop: 0,         // empty band kept clear at the top (px at 1080), e.g. for TikTok's top tabs
     marginBottom: 0,      // ...and at the bottom, for TikTok's caption & buttons
+    marginLeft: 0, marginRight: 0,   // (411) the sides a taller phone crops off a 9:16 video: the panel, header and footer items move in, their backgrounds stay at the edges
     align: 'top',         // where the block of tracks sits: top / center / bottom
     bg: '#08080a',
     bgGrad: '',           // a gradient template instead of the plain colour ('' = plain)
@@ -16028,18 +16032,20 @@
   }
   var rClipBaseAlpha = null;   // (inside a see-through clip: the alpha the track image is drawn with)
   function drawRenderTrackCell(ctx, t, x, y, w, h, u, iconSize, harm){ withOpac(ctx, rOpac('panelOpacity'), () => drawRenderTrackCell0(ctx, t, x, y, w, h, u, iconSize, harm)); }
+  var CELL_L = 0, SAFE_L = 0, SAFE_R = 0;   // (411) CELL_L: how far the cell's background reaches left of x (to the frame's edge); SAFE_L/R: the side margins
   function drawRenderTrackCell0(ctx, t, x, y, w, h, u, iconSize, harm){
     if(skinOn()) return skCell(ctx, t, x, y, w, h, u, recSettings.skinSel !== false && tracks[0] === t);
+    const pl = CELL_L || 0;
     ctx.save();
     ctx.fillStyle = rT.cell;
-    ctx.fillRect(x, y, w, h);
+    ctx.fillRect(x - pl, y, w + pl, h);
     ctx.fillStyle = rT.ov(.035);
-    ctx.fillRect(x, y, w, Math.max(1, u));
+    ctx.fillRect(x - pl, y, w + pl, Math.max(1, u));
     ctx.fillStyle = t.color;
-    ctx.fillRect(x, y, Math.max(3, 5*u), h);
+    ctx.fillRect(x - pl, y, Math.max(3, 5*u), h);
     const live = renderIsLive() ? isTrackSounding(t, renderNowTime) && effectiveGain(t) > 0 : true;
     ctx.globalAlpha = live ? 1 : 0.55;
-    const stripe = Math.max(3, 5*u);
+    const stripe = Math.max(0, Math.max(3, 5*u) - pl);
     drawRenderIconBox(ctx, t, x + stripe + (w - stripe - iconSize)/2, y + (h - iconSize)/2, iconSize);
     hlAdd('icons', x + stripe + (w - stripe - iconSize)/2, y + (h - iconSize)/2, iconSize, iconSize);
     ctx.restore();
@@ -16194,7 +16200,7 @@
     const pad = 22 * u * hs;
     const size = h * 0.64;
     const cy = y0 + h / 2;
-    let x = pad;
+    let x = pad + SAFE_L;   // (411)
     for(const t of renderPeople()){
       const img = t._renderAvatarImg;
       const hasImg = t.avatarDataUrl && img && img.complete && img.naturalWidth;
@@ -16222,16 +16228,16 @@
       ctx.restore();
       hlAdd('images', sx, sy, size, size);
       x += size + 10 * u * hs;
-      if(x > RENDER_W * 0.72) break;
+      if(x > (RENDER_W - SAFE_R) * 0.72) break;
     }
     ctx.fillStyle = rT.text;
     ctx.font = `700 ${Math.round(24 * u * hs)}px "JetBrains Mono", monospace`;
     ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
     const clockTxt = fmtTime(S.clock === 'song' ? pt : pt - rs);
-    ctx.fillText(clockTxt, RENDER_W - pad, cy);
+    ctx.fillText(clockTxt, RENDER_W - pad - SAFE_R, cy);
     if(hlFrame){
       const tw = ctx.measureText(clockTxt).width, cfs = 24 * u * hs;
-      hlAdd('clock', RENDER_W - pad - tw - 8*u, cy - cfs * 0.75, tw + 16*u, cfs * 1.5);
+      hlAdd('clock', RENDER_W - pad - SAFE_R - tw - 8*u, cy - cfs * 0.75, tw + 16*u, cfs * 1.5);
     }
     ctx.restore();
   }
@@ -20354,15 +20360,18 @@
     ctx.save(); ctx.fillStyle = SK_BG; ctx.fillRect(0, y, RENDER_W, h);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let fs = Math.round(40 * u * k); ctx.font = `700 ${fs}px ${SK_FONT}`;
-    const maxW = RENDER_W * 0.62; while(fs > 12 && ctx.measureText(name).width > maxW){ fs -= 2; ctx.font = `700 ${fs}px ${SK_FONT}`; }
-    ctx.fillText(name, RENDER_W / 2, y + 59 * u * k);
+    const maxW = (RENDER_W - SAFE_L - SAFE_R) * 0.62; while(fs > 12 && ctx.measureText(name).width > maxW){ fs -= 2; ctx.font = `700 ${fs}px ${SK_FONT}`; }
+    ctx.fillText(name, (RENDER_W + SAFE_L - SAFE_R) / 2, y + 59 * u * k);
     ctx.restore();
   }
   // ----- header: back · tab switcher · upload -----
   function skHeader(ctx, y, h, u){
-    const k = h / (SK_H.header * u), cy = y + 63 * u * k, U = u * k, W = RENDER_W, mid = W / 2;
+    const W = RENDER_W;
     ctx.save();
     ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
+    // (411) side margins: the background stays edge to edge; the items are fitted between the margins (shrunk to the safe width)
+    { const sf = (W - SAFE_L - SAFE_R) / W; if(sf < 0.999){ ctx.translate(SAFE_L, y + h * (1 - sf) / 2); ctx.scale(sf, sf); ctx.translate(0, -y); } }
+    const k = h / (SK_H.header * u), cy = y + 63 * u * k, U = u * k, mid = W / 2;
     skIcon(ctx, 'back', 81 * U, cy, 49 * U, 50 * U, '#ffffff', 5 * U);
     skIcon(ctx, 'cloud', W - 81 * U, cy - U, 55 * U, 46 * U, '#ffffff', 4.6 * U);
     skPill(ctx, mid - 216.5 * U, cy - 44 * U, 433 * U, 88 * U, SK_PILL);
@@ -20394,13 +20403,14 @@
     const T = Math.max(0, recSettings.clock === 'song' ? pt : pt - rs), m = Math.floor(T / 60), s = Math.floor(T % 60), d = Math.floor((T * 10) % 10);
     ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.font = `400 ${Math.round(28 * U)}px ${SK_FONT}`;
     const main = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`, ty = y + 29 * U;
-    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, Math.max(colW, 150 * U), h);
-    ctx.fillStyle = '#ffffff'; ctx.fillText(main, 18.5 * U, ty);
-    const mw = ctx.measureText(main).width; ctx.fillStyle = SK_GREY; ctx.fillText('.' + d, 18.5 * U + mw, ty);
+    const L = SAFE_L, Rt = SAFE_R;   // (411)
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, Math.max(colW, 150 * U + L), h);
+    ctx.fillStyle = '#ffffff'; ctx.fillText(main, L + 18.5 * U, ty);
+    const mw = ctx.measureText(main).width; ctx.fillStyle = SK_GREY; ctx.fillText('.' + d, L + 18.5 * U + mw, ty);
     // the chips
-    const cx0 = Math.max(151 * U, 18.5 * U + mw + ctx.measureText('.' + d).width + 12 * U);
+    const cx0 = L + Math.max(151 * U, 18.5 * U + mw + ctx.measureText('.' + d).width + 12 * U);
     skPill(ctx, cx0, y + 3 * U, 96 * U, 50 * U, SK_CHIP); skIcon(ctx, 'node', cx0 + 48 * U, y + 28 * U, 38 * U, 30 * U, '#ffffff', 3.6 * U);
-    skPill(ctx, W - 114 * U, y + 3 * U, 104 * U, 54 * U, SK_PILL); skIcon(ctx, 'snap', W - 62 * U, y + 30 * U, 34 * U, 36 * U, '#ffffff', 3.6 * U);
+    skPill(ctx, W - Rt - 114 * U, y + 3 * U, 104 * U, 54 * U, SK_PILL); skIcon(ctx, 'snap', W - Rt - 62 * U, y + 30 * U, 34 * U, 36 * U, '#ffffff', 3.6 * U);
     if(recSettings.showPlayhead){ const px = M(playheadX); ctx.fillStyle = '#ffffff'; ctx.fillRect(px - 1.2 * U, y + 50 * U, 2.4 * U, h - 50 * U); ctx.beginPath(); ctx.arc(px, y + 56 * U, 8 * U, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
   }
@@ -20408,7 +20418,7 @@
   function skCell(ctx, t, x, y, w, h, u, sel){
     ctx.save();
     const col = isHex6(t.color) ? t.color : '#b000ff';
-    if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.52); ctx.fillRect(x, y, w + Math.max(1, u), h); }
+    if(sel){ ctx.fillStyle = mixHex('#000000', col, 0.52); ctx.fillRect(x - (CELL_L || 0), y, w + (CELL_L || 0) + Math.max(1, u), h); }
     const vocal = t.icon === 'mic' || !t.icon, s = Math.min(1, h / (171 * u)), cy = y + h / 2, cx = x + 70 * u * Math.min(1, w / (141 * u));
     if(vocal) skIcon(ctx, 'cellMic', cx, cy, 40 * u * s, 55 * u * s, col, 5 * u * s);
     else { const g = 50 * u * s; ctx.save(); ctx.translate(cx - g / 2, cy - g / 2); ctx.scale(g / 24, g / 24); ctx.fillStyle = col; for(const p of getRenderIconPaths(t.icon)) ctx.fill(p.path, p.rule); ctx.restore(); }
@@ -20428,9 +20438,11 @@
   }
   // ----- the footer (yTop = its top; it's 352 tall at 1080) -----
   function skFooter(ctx, u, yTop, playing){
-    const W = RENDER_W, y = yTop, h = SK_H.footer * u;
+    const W0 = RENDER_W, y = yTop, h = SK_H.footer * u;
     ctx.save();
-    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W, h);
+    ctx.fillStyle = SK_BG; ctx.fillRect(0, y, W0, h);
+    // (411) side margins: the background stays edge to edge; the items are fitted between the margins (shrunk to the safe width)
+    const W = W0; { const sf = (W0 - SAFE_L - SAFE_R) / W0; if(sf < 0.999){ ctx.translate(SAFE_L, y + h * (1 - sf) / 2); ctx.scale(sf, sf); ctx.translate(0, -y); } }
     const r1 = y + 58 * u, r2 = y + 195 * u;
     skPill(ctx, 20 * u, r1 - 45 * u, 510 * u, 90 * u, SK_PILL);
     skIcon(ctx, 'mic', 80 * u, r1, 33 * u, 45 * u, '#ffffff', 4.2 * u);
@@ -20455,7 +20467,7 @@
   }
   // the round add-a-track button over the footer (its centre 460 above the bottom at 1080)
   function skFab(ctx, u, yFooter){
-    const cx = RENDER_W - 101 * u, cy = yFooter - 108 * u;
+    const cx = RENDER_W - SAFE_R - 101 * u, cy = yFooter - 108 * u;
     ctx.save(); ctx.fillStyle = SK_PILL; ctx.beginPath(); ctx.arc(cx, cy, 60 * u, 0, Math.PI * 2); ctx.fill();
     skIcon(ctx, 'note', cx, cy, 50 * u, 50 * u, '#ffffff', 4.4 * u); ctx.restore();
   }
@@ -20651,6 +20663,8 @@
     let mT = Math.max(0, (S.marginTop || 0) * u), mB = Math.max(0, (S.marginBottom || 0) * u);
     if(mT + mB > RENDER_H * 0.7){ const k2 = RENDER_H * 0.7 / (mT + mB); mT *= k2; mB *= k2; }
     const skFootH = skFooterH(u); mB += skFootH;      // (297) the Studio skin's footer sits above the bottom margin
+    // (411) side margins: SAFE_L / SAFE_R (frame px) — the things near the sides (panel icons, header, footer, the skin) move in by these
+    { let mL = Math.max(0, (Number(S.marginLeft) || 0) * u), mR = Math.max(0, (Number(S.marginRight) || 0) * u); if(mL + mR > RENDER_W * 0.4){ const k3 = RENDER_W * 0.4 / (mL + mR); mL *= k3; mR *= k3; } SAFE_L = mL; SAFE_R = mR; }
     const contentBottom = RENDER_H - mB;
     const contentH = contentBottom - mT;
     let vidW = 0, vidH = 0, vidSlot = null;
@@ -20726,8 +20740,8 @@
     else if(typeof vidSlot === 'number') vidY = lanesTop + vidSlot*(laneH + gap);
     // Icon column on the left; the lanes run from its edge to the frame's
     // right edge with nothing in between.
-    const colW = S.showIcons ? Math.max(20*u, (S.panelWidth || 96) * u) : 0;
-    const iconSize = S.showIcons ? Math.max(6*u, Math.min((S.iconSize || 44) * u, laneH * 0.92, colW * 0.86)) : 0;
+    const colW = S.showIcons ? Math.max(20*u, (S.panelWidth || 96) * u) + SAFE_L : 0;   // (411) the panel reaches out to the left edge; its icons sit SAFE_L in
+    const iconSize = S.showIcons ? Math.max(6*u, Math.min((S.iconSize || 44) * u, laneH * 0.92, (colW - SAFE_L) * 0.86)) : 0;
     const clipX0 = colW;
     const waveW = Math.max(40*u, RENDER_W - clipX0);
     rAvLaneW = waveW;
@@ -21101,7 +21115,7 @@
       const fdNoCell = !!(fdSp && (fdSp.cell === false || (fdSp.cell == null && fdSp.pic === false)));   // (build 268: picture and panel cell separately)
       if(S.showIcons && !fdNoCell){
         if(stickOn) stuckCells.push({ t, laneTop, harm, M: ctx.getTransform(), sc: laneScNow });     // drawn over the lanes, below
-        else drawRenderTrackCell(ctx, t, 0, laneTop, colW - Math.max(1, u), laneH, u, iconSize, harm);
+        else { CELL_L = SAFE_L; try{ drawRenderTrackCell(ctx, t, SAFE_L, laneTop, colW - SAFE_L - Math.max(1, u), laneH, u, iconSize, harm); }finally{ CELL_L = 0; } }
       }
       let ux0 = Infinity, ux1 = -Infinity;
       let anySplit = false;
@@ -21444,7 +21458,7 @@
         // (a lane growing in the big moment grows from the middle: place its
         // cell so that, grown, it still lands on the column)
         const sx = camStickX(c.laneTop + laneH / 2), sc = c.sc || 1;
-        drawRenderTrackCell(ctx, c.t, RENDER_W / 2 + (sx - RENDER_W / 2) / sc, c.laneTop, colW - Math.max(1, u), laneH, u, iconSize, c.harm);
+        CELL_L = SAFE_L; try{ drawRenderTrackCell(ctx, c.t, RENDER_W / 2 + (sx - RENDER_W / 2) / sc + SAFE_L, c.laneTop, colW - SAFE_L - Math.max(1, u), laneH, u, iconSize, c.harm); }finally{ CELL_L = 0; }
         ctx.restore();
       }
     }
@@ -23390,6 +23404,7 @@
     });
   }
   // the margin sliders: stop the drag / key press and ask first
+  { const b = document.getElementById('recSides916Btn'); if(b) b.addEventListener('click', () => { recSettings.marginLeft = 100; recSettings.marginRight = 100; saveRecSettings(); syncRecControls(); toast('Sides set to 100 px each: what TikTok cuts off a 9:16 video on a tall phone.', 3000); }); }   // (411)
   recPanel.querySelectorAll('input[data-rec="marginTop"], input[data-rec="marginBottom"]').forEach(inp => {
     const guard = (e) => {
       if(!tiktokMarginsGuarded()) return;
@@ -23411,7 +23426,7 @@
   $('recNoMarginBtn').addEventListener('click', async (e) => {
     e.currentTarget.blur();
     if(tiktokMarginsGuarded() && !(await askTiktokMargins())) return;
-    recSettings.marginTop = 0; recSettings.marginBottom = 0;
+    recSettings.marginTop = 0; recSettings.marginBottom = 0; recSettings.marginLeft = 0; recSettings.marginRight = 0;
     saveRecSettings(); syncRecControls();
   });
   $('recMatchZoomBtn').addEventListener('click', () => {
@@ -25478,7 +25493,7 @@
     set('orbit', S.orbitOn ? `${S.orbitStyle === 'bounce' ? 'Bouncing' : S.orbitStyle === 'fight' ? 'Fighting' : 'Orbit'} · ${S.orbitWhen === 'always' ? 'always' : 'when harmonising'}` : 'Off');
     set('beat', !S.beatOn ? 'Off' : S.freeditMode === 'junnyy' ? 'Junnyy · late night drive home' : S.freeditMode === 'jvke' ? 'JVKE · autumn & butterflies' + (S.jvClimax >= 0 ? ' · big moment ' + fmtTime(S.jvClimax) : '') : S.freeditMode === 'frieren' ? 'Frieren · calm journey, epic fights' : S.freeditMode === 'forest' ? "Forest's · midnight haze, velvet night" : S.freeditMode === 'todoh' ? 'Todoh · bedroom core' + (S.tdClimax >= 0 ? ' · lights out ' + fmtTime(S.tdClimax) : '') : S.freeditMode === 'david' ? 'David · fire & sakura' : S.freeditMode === 'khaii' ? 'Khaii · catboy noir' : S.freeditMode === 'forest2' ? 'Forest 2 · the three-sword swordsman' : S.freeditMode === 'saichizu' ? 'Saichizu · the signature edit' : FD_GEN[S.freeditMode] ? (FD_NAMES[S.freeditMode] || S.freeditMode) + (S[FD_GEN[S.freeditMode].px + 'Climax'] >= 0 ? ' · big moment ' + fmtTime(S[FD_GEN[S.freeditMode].px + 'Climax']) : '') : S.beatMode === 'manual' ? `Manual · ${beatMarksList().length} marks · ${(S.beatStyle || 'punchy').replace(/^./, c => c.toUpperCase())}`
       : `${S.beatBpm} BPM · from ${fmtTime(S.beatStart || 0)} · ${(S.beatStyle || 'punchy').replace(/^./, c => c.toUpperCase())}`);
-    set('margins', (S.marginTop || S.marginBottom) ? `Top ${S.marginTop}px · Bottom ${S.marginBottom}px` : 'Off');
+    set('margins', (S.marginTop || S.marginBottom || S.marginLeft || S.marginRight) ? `Top ${S.marginTop || 0} · Bottom ${S.marginBottom || 0}` + ((S.marginLeft || S.marginRight) ? ` · Sides ${S.marginLeft || 0}/${S.marginRight || 0}` : '') + ' px' : 'Off');
     if(!S.videoSpace) set('video', projVideo ? 'Off · ' + projVideo.name : 'Off');
     else if(S.videoBg) set('video', `${projVideo ? projVideo.name : 'No video yet'} · as the background · zoom ${S.videoZoom}%`);
     else set('video', `${projVideo ? projVideo.name : 'Placeholder'} · ${S.videoFit === 'fill' ? 'fills empty space' : (S.videoRatio === 'video' ? 'video ratio' : S.videoRatio)} · ${S.videoScale === 'contain' ? 'whole video' : 'cropped to fill'}`);
@@ -25814,7 +25829,7 @@
       { id: 'sound', t: 'Sound', ic: 'sound', k: ['audioSource', 'audioFileOffset', 'audioKbps'] },
     ],
     margins: [
-      { id: 'margins', t: 'Empty space', ic: 'size', k: ['marginTop', 'marginBottom'] },
+      { id: 'margins', t: 'Empty space', ic: 'size', k: ['marginTop', 'marginBottom', 'marginLeft', 'marginRight'] },
       { id: 'mview', t: 'Options', ic: 'gear', k: ['marginShade', 'fdFollowMargin'] },
     ],
     timeline: [
@@ -26288,7 +26303,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 410;                 // ← goes up by one with every published version
+  const SD_BUILD = 411;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
