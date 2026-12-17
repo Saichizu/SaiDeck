@@ -20682,12 +20682,12 @@
     const share = (y) => { ctx.beginPath(); ctx.moveTo(...P(40, y - 6)); ctx.lineTo(...P(4, y - 38)); ctx.lineTo(...P(4, y - 20)); ctx.bezierCurveTo(...P(-26, y - 18), ...P(-40, y + 6), ...P(-38, y + 30)); ctx.bezierCurveTo(...P(-26, y + 12), ...P(-12, y + 6), ...P(4, y + 6)); ctx.lineTo(...P(4, y + 26)); ctx.closePath(); ctx.fill(); };
     const avatar = (y, plus) => { ctx.save(); ctx.fillStyle = 'rgba(120,120,130,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(60), 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = D(5); ctx.stroke();
       if(plus){ ctx.fillStyle = '#fe2c55'; ctx.beginPath(); ctx.arc(X(cx), Y(y + 62), D(24), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(...P(-11, y + 62)); ctx.lineTo(...P(11, y + 62)); ctx.moveTo(...P(0, y + 51)); ctx.lineTo(...P(0, y + 73)); ctx.stroke(); } ctx.restore(); };
-    const disc = (y) => { ctx.save(); ctx.fillStyle = 'rgba(50,50,56,.92)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(55), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(90,90,98,.95)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(22), 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+    const disc = (y) => { ctx.save(); const g = ctx.createRadialGradient(X(cx - 18), Y(y - 18), D(4), X(cx), Y(y), D(56)); g.addColorStop(0, 'rgba(95,95,100,.95)'); g.addColorStop(1, 'rgba(28,28,32,.95)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(56), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(20,20,24,.95)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(14), 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
     if(true){   // (415) the Home feed's column (the same for both sizes)
       avatar(1345, false);
-      heart(1540); txt('Like', cx, 1608, 34, 600, 'center');
-      bubble(1722); txt('Add 1st', cx, 1790, 34, 600, 'center');
-      mark(1905); txt('Save', cx, 1975, 34, 600, 'center');
+      heart(1540); txt('Like', cx, 1608, 36, 600, 'center');
+      bubble(1722); txt('Add 1st', cx, 1790, 36, 600, 'center');
+      mark(1905); txt('Save', cx, 1975, 36, 600, 'center');
       for(const d of [-28, 0, 28]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(2091), D(10), 0, Math.PI * 2); ctx.fill(); }
       disc(2250);
     } else {
@@ -20702,10 +20702,12 @@
     // bottom left: who can see it, the name, the progress line
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(X(35), Y(2172), D(330), D(60), D(14)); ctx.fill(); ctx.restore();
     ctx.save(); ctx.beginPath(); ctx.arc(X(66), Y(2192), D(10), 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(X(66), Y(2222), D(17), Math.PI, 0); ctx.fill(); ctx.restore();
-    txt('Followers only', 98, 2203, 36, 700);
-    txt('username', 35, 2287, 46, 600); txt('· 1s ago', 330, 2287, 40, 500, 'left', 0.65);
+    txt('Followers only', 98, 2203, 38, 700);
+    txt('username', 35, 2287, 48, 600); txt('· 1s ago', 330, 2287, 42, 500, 'left', 0.65);
     if(true){ ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillRect(X(35), Y(2335), D(1122), Math.max(1, D(5))); ctx.restore(); ctx.beginPath(); ctx.arc(X(52), Y(2337), D(12), 0, Math.PI * 2); ctx.fill(); }
     // TikTok's bottom bar (over the bottom of a tall frame; under a 9:16 one)
+    if(!tall){ ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,216,77,.95)'; ctx.fillRect(0, H - Math.max(2, D(6)), W, Math.max(2, D(6)));
+      ctx.font = `800 ${Math.max(9, D(26))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('▼ Home · Shop · + · Inbox · Profile bar starts right under the video', W / 2, H - D(12)); ctx.restore(); }
     if(tall){
       const y0 = Y(VA); ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(0, y0, W, H - y0); ctx.restore();
       dash(0, y0, W, y0);
@@ -26408,7 +26410,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 415;                 // ← goes up by one with every published version
+  const SD_BUILD = 416;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
