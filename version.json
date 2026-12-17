@@ -1,6 +1,6 @@
 {
-  "build": 422,
+  "build": 423,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Patch notes: Saichizu's own account can post them (and tidy the everyone chat), not only the admin account."
+  "notes": "Patch notes: if the starter notes can't be posted, Saichizu now sees why instead of a blank panel."
 }
