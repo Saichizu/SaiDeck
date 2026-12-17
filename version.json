@@ -1,6 +1,6 @@
 {
-  "build": 419,
+  "build": 420,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Start screen: a side panel with Saichizu's patch notes and an everyone chat (guests too, 5 s between messages); finishing a SaiDeck or Saicord video posts it there (once every 10 min). The Great Deflation notice no longer pops up."
+  "notes": "The patch notes panel starts with the last 10 updates (builds 406\u2013419), posted once from Saichizu's SaiDeck when the notes are still empty."
 }

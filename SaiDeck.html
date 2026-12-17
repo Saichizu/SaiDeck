@@ -26470,7 +26470,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 419;                 // ← goes up by one with every published version
+  const SD_BUILD = 420;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40151,6 +40151,14 @@
   const HUB = { news: [], msgs: [], t: 0, lastM: 0, poll: 0, newsAt: 0 };
   const hubMe = () => ({ uid: lgUid(), name: lgIsUser() ? chatName() : lgGuestName(lgUid()), user: lgIsUser() });
   const hubIsAdmin = () => lgIsUser() && chatUid() === HUB_ADMIN;
+  // (420) the first patch notes (builds 406–419): posted once by Saichizu's own SaiDeck when the notes are still empty
+  const HUB_SEED = [{"id": "seed406", "t": 1797324600000, "tag": "Build 406", "h": "Smoother lyric zoom", "b": "When lyrics sit between normal messages in Saicord, the camera now **eases out** after a message and **eases back in** on the next line, instead of jumping.\n\nAfter the last line it glides back out slowly too."}, {"id": "seed407", "t": 1797344400000, "tag": "Build 407", "h": "Text overlays", "b": "New in **Texts › Text overlays**: add as many texts as you like.\n\n- On screen the whole video, or between two times you set\n- Fade in and out\n- Font, size, colour, outline and a dark box\n- Drag them around in the preview"}, {"id": "seed408", "t": 1797345600000, "tag": "Build 408", "h": "Tabs inside the render pages", "b": "Pages with more than one part now have a second row of tabs at the top:\n\n- Texts: Introduction · Texts · Lyrics\n- Images: Introduction · Image Collab\n- Format: Format · Margins\n- Video: Video · More videos"}, {"id": "seed409", "t": 1797346680000, "tag": "Build 409", "h": "Logins that stick", "b": "Some of you got logged out right after logging in. The picture cache was filling the browser's storage, so the login couldn't be saved.\n\nThe cache is smaller now, and SaiDeck makes room before saving your login."}, {"id": "seed410", "t": 1797347400000, "tag": "Build 410", "h": "No more surprise logouts", "b": "Accounts merged into another one no longer get kicked out a few seconds after logging in.\n\nA hiccup on the network won't log you out either."}, {"id": "seed411", "t": 1797472800000, "tag": "Build 411", "h": "Side margins for 9:16", "b": "**Format › Margins** now has Left and Right margins.\n\nThe icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items stay inside the margins. Great for posting 1080×1920 without TikTok cutting the sides."}, {"id": "seed412", "t": 1797473700000, "tag": "Build 412", "h": "TikTok screen guide", "b": "Turn on **TikTok screen guide** in Format › Margins to see where TikTok's buttons, search bar and caption land on your video.\n\nIt's preview only and never ends up in the render. The Studio skin's footer is also shorter now."}, {"id": "seed413-417", "t": 1797476100000, "tag": "Builds 413–417", "h": "The guide, matched to the real app", "b": "The TikTok guide is now measured from real screenshots of the Home feed:\n\n- 9:16: about **52 px** cut off each side\n- Best for TikTok: the top **106 px** is cut, the bottom sits under TikTok's bar\n- The preview grows so the Home · Shop · Inbox bar shows whole"}, {"id": "seed418", "t": 1797477600000, "tag": "Build 418", "h": "New Studio skin icons", "b": "The Studio skin now uses my **own icon set** by default.\n\nYou can still swap them with Load icons… if you have your own."}, {"id": "seed419", "t": 1797484800000, "tag": "Build 419", "h": "Patch notes & the everyone chat", "b": "Hi! This panel is new: **patch notes** up here, and a chat for **everyone** down below, guests too.\n\n- 5 seconds between messages, so no spam\n- When you finish a video in SaiDeck or Saicord, it shows up in the chat\n- The Great Deflation popup is gone, it's been long enough"}];
+  async function hubSeed(L){
+    if(!hubIsAdmin() || HUB.news.length || HUB.seeding) return; HUB.seeding = true;
+    try{ const tok = await chatAuth(), body = {}; for(const n of HUB_SEED) body[`news/${n.id}`] = { t: n.t, h: n.h, b: n.b, tag: n.tag };
+      const r = await fetch(`${CHAT_DB}/.json?auth=${encodeURIComponent(tok)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      if(r.ok){ toast('Posted the first ' + HUB_SEED.length + ' patch notes.', 2600); await hubRefresh(L, true); } }catch(e){}
+  }
   const hubId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   function hubAgo(t){ const s = Math.max(0, (Date.now() + ((PRES && PRES.offset) || 0) - t) / 1000); return s < 50 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
   function hubCol(u){ let h = 0; for(const c of String(u)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 75% 72%)`; }
@@ -40188,7 +40196,7 @@
   }
   async function hubRefresh(L, news){
     try{ const o = await hubGet('hub/msgs', 80); HUB.msgs = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(m => m && m.t && m.n).sort((a, b) => a.t - b.t); hubRenderMsgs(L); }catch(e){ const b = L.querySelector('.hub-msgs'); if(b && !HUB.msgs.length) b.innerHTML = '<p class="hub-empty">The chat is offline right now.</p>'; }
-    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
+    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); if(!HUB.news.length) hubSeed(L); }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
   }
   // post into the everyone chat (k 'm') or tell everyone you made a video (k 'v'); the rules hold the cooldowns
   async function hubPost(k, data){
