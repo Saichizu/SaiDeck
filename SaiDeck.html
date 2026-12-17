@@ -20625,14 +20625,23 @@
   // (412) TikTok screen guide: TikTok's buttons, search bar, caption and comment box where they land on a phone
   // (measured from real 1080×1920 and 1080×2340 posts on a 19.5:9 phone, in the screenshot's 1191×2576 space).
   // A 9:16 frame fills the screen's height there, so its sides are cut off: they're shaded. Preview only.
+  function tiktokGuideGeo(w, h){
+    const W = w || RENDER_W, H = h || RENDER_H; if(H <= W) return null;
+    const SW = 1190, SH = 2576, VA = 2345, tall = H / W > 2.05, f = tall ? W / SW : H / VA;
+    return { W, H, SW, SH, VA, tall, f, ox: tall ? 0 : (W - SW * f) / 2, oy: tall ? (H - VA * f) / 2 : 0 };
+  }
+  // how far below the frame the phone's screen goes (frame px), for the preview only
+  function tiktokGuideExtra(w, h){
+    if(!recSettings.tiktokGuide || (renderState && renderState.active)) return 0;
+    const G = tiktokGuideGeo(w, h); if(!G) return 0;
+    return Math.max(0, Math.ceil(G.oy + G.SH * G.f - G.H));
+  }
   function drawTiktokGuide(ctx){
     const W = RENDER_W, H = RENDER_H; if(H <= W) return;
     // Measured from the user's phone screenshots (1190×2576 points; TikTok's bottom bar starts at 2345). The video is
     // fitted to the space above that bar: a 9:16 frame fills its height (sides cut), a Best for TikTok frame fills its
     // width (top and bottom cut). (413/414)
-    const SW = 1190, SH = 2576, VA = 2345, tall = H / W > 2.05;
-    const f = tall ? W / SW : H / VA;                               // frame px per screen point
-    const ox = tall ? 0 : (W - SW * f) / 2, oy = tall ? (H - VA * f) / 2 : 0;
+    const { SW, SH, VA, tall, f, ox, oy } = tiktokGuideGeo();   // f: frame px per screen point
     const X = (x) => ox + x * f, Y = (y) => oy + y * f, D = (v) => v * f;
     ctx.save();
     // what the phone cuts off
@@ -20643,7 +20652,9 @@
     };
     const dash = (x0, y0, x1, y1) => { ctx.save(); ctx.strokeStyle = 'rgba(255,90,120,.85)'; ctx.lineWidth = Math.max(1, D(4)); ctx.setLineDash([D(18), D(12)]); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); };
     if(!tall && ox > 0){ cut(0, 0, ox, H, true); cut(W - ox, 0, ox, H, true); dash(ox, 0, ox, H); dash(W - ox, 0, W - ox, H); }
-    if(tall && oy < 0){ cut(0, 0, W, -oy); dash(0, -oy, W, -oy); }
+    if(tall && oy > 0){ cut(0, 0, W, oy); dash(0, oy, W, oy); }   // (417) a tall frame: its top is above the phone's screen
+    // (417) below the frame: the rest of the phone (preview only — the preview grows for it)
+    const yEnd = Y(SH); if(yEnd > H){ ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, H, W, yEnd - H); ctx.restore(); }
     const WH = 'rgba(255,255,255,.93)';
     ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = D(10); ctx.fillStyle = WH; ctx.strokeStyle = WH; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const txt = (t, x, y, px, w8, al, a) => { ctx.save(); if(a != null) ctx.globalAlpha *= a; ctx.font = `${w8 || 600} ${D(px)}px -apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, X(x), Y(y)); ctx.restore(); };
@@ -20706,11 +20717,11 @@
     txt('username', 35, 2287, 48, 600); txt('· 1s ago', 330, 2287, 42, 500, 'left', 0.65);
     if(true){ ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillRect(X(35), Y(2335), D(1122), Math.max(1, D(5))); ctx.restore(); ctx.beginPath(); ctx.arc(X(52), Y(2337), D(12), 0, Math.PI * 2); ctx.fill(); }
     // TikTok's bottom bar (over the bottom of a tall frame; under a 9:16 one)
-    if(!tall){ ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(255,216,77,.95)'; ctx.fillRect(0, H - Math.max(2, D(6)), W, Math.max(2, D(6)));
-      ctx.font = `800 ${Math.max(9, D(26))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillText('▼ Home · Shop · + · Inbox · Profile bar starts right under the video', W / 2, H - D(12)); ctx.restore(); }
-    if(tall){
-      const y0 = Y(VA); ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(0, y0, W, H - y0); ctx.restore();
+    { // (417) both sizes: the bar is drawn where it is on the phone (over a tall frame's bottom; under a 9:16 one, in the grown preview)
+      const y0 = Y(VA); ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.86)'; ctx.fillRect(0, y0, W, Math.max(H, yEnd) - y0); ctx.restore();
       dash(0, y0, W, y0);
+      { ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,216,77,.9)'; ctx.lineWidth = Math.max(1, D(3)); ctx.setLineDash([D(10), D(8)]); ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(W, H); ctx.stroke(); ctx.setLineDash([]);
+        ctx.restore(); }
       const ic = (x, k) => { const y = 2400; ctx.lineWidth = D(6);
         if(k === 'home'){ ctx.beginPath(); ctx.moveTo(...[X(x - 28), Y(y + 26)]); ctx.lineTo(X(x - 28), Y(y - 6)); ctx.lineTo(X(x), Y(y - 30)); ctx.lineTo(X(x + 28), Y(y - 6)); ctx.lineTo(X(x + 28), Y(y + 26)); ctx.closePath(); ctx.fill(); }
         else if(k === 'shop'){ ctx.beginPath(); ctx.roundRect(X(x - 26), Y(y - 14), D(52), D(44), D(6)); ctx.stroke(); ctx.beginPath(); ctx.arc(X(x), Y(y - 14), D(14), Math.PI, 0); ctx.stroke(); }
@@ -20721,7 +20732,7 @@
     }
     // label
     ctx.shadowBlur = 0; ctx.fillStyle = '#ffd84d'; ctx.font = `800 ${Math.max(9, D(24))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(tall ? `TIKTOK GUIDE · Best for TikTok (about ${Math.round(-oy)} px cut top and bottom) · preview only` : `TIKTOK GUIDE · 9:16 (about ${Math.round(ox)} px cut each side) · preview only`, W / 2, Y(282));
+    ctx.fillText(tall ? `TIKTOK GUIDE · top ${Math.round(oy)} px cut off · bottom ${Math.round(H - Y(VA))} px under TikTok's bar · yellow line = end of the video` : `TIKTOK GUIDE · about ${Math.round(ox)} px cut each side · yellow line = end of the video`, W / 2, Y(282));
     ctx.restore();
   }
   function renderFrameDrawInner(ctx, dtSec){
@@ -22638,8 +22649,9 @@
     const cs = getComputedStyle(stage);
     const availW = Math.max(120, stage.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
     const availH = Math.max(90, stage.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom));
-    let h = availH, w = h * p.w / p.h;
-    if(w > availW){ w = availW; h = w * p.h / p.w; }
+    const ph = p.h + tiktokGuideExtra(p.w, p.h);   // (417) the TikTok guide grows the preview (not the video)
+    let h = availH, w = h * p.w / ph;
+    if(w > availW){ w = availW; h = w * ph / p.w; }
     const ow = parseFloat(recPreviewWrap.style.width) || 0, oh = parseFloat(recPreviewWrap.style.height) || 0;
     recPreviewWrap.style.width = Math.floor(w) + 'px';
     recPreviewWrap.style.height = Math.floor(h) + 'px';
@@ -23661,6 +23673,7 @@
     }
   }
   var vcropActive = false;   // the video Crop window is open (preview rests)
+  var recGuideGx = 0;
   function recPreviewDraw(ts){
     const dt = recPreviewLast ? Math.min(0.05, (ts - recPreviewLast) / 1000) : 0;
     recPreviewLast = ts;
@@ -23673,10 +23686,14 @@
       // ...then scaled down by the Preview 1 / ½ / ¼ choice (the browser
       // stretches it back up — far fewer pixels to paint on a CPU).
       const sf = Math.min(1, (cssW * Math.min(2, window.devicePixelRatio || 1)) / RENDER_W) * previewRes;
-      const cw = Math.max(1, Math.round(RENDER_W * sf)), ch = Math.max(1, Math.round(RENDER_H * sf));
+      // (417) the TikTok guide: the preview grows down to the phone's bottom edge (the video doesn't)
+      const gx = tiktokGuideExtra();
+      if(gx !== recGuideGx){ recGuideGx = gx; try{ sizeRecPreview(); }catch(e){} }
+      const cw = Math.max(1, Math.round(RENDER_W * sf)), ch = Math.max(1, Math.round((RENDER_H + gx) * sf));
       if(recPreviewCanvas.width !== cw) recPreviewCanvas.width = cw;
       if(recPreviewCanvas.height !== ch) recPreviewCanvas.height = ch;
       const ctx = recPreviewCanvas.getContext('2d');
+      if(gx > 0){ ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch); }
       ctx.setTransform(sf, 0, 0, sf, 0, 0);
       renderFrameDraw(ctx, dt);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -25153,7 +25170,7 @@
     const gV = document.createElement('div'); gV.className = 'drag-guide v'; gV.hidden = true;
     const gH = document.createElement('div'); gH.className = 'drag-guide h'; gH.hidden = true;
     wrap.append(box, gV, gH);
-    const toFrame = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * RENDER_W, y: (e.clientY - r.top) / r.height * RENDER_H, k: r.width / RENDER_W }; };
+    const toFrame = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * RENDER_W, y: (e.clientY - r.top) / r.width * RENDER_W, k: r.width / RENDER_W }; };
     const groups = () => {
       // the rectangles drawn last frame, merged per thing (opening / each lyric track)
       const m = new Map();
@@ -26410,7 +26427,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 416;                 // ← goes up by one with every published version
+  const SD_BUILD = 417;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -45342,7 +45359,7 @@
   }
   // free videos can be dragged in the preview (and resized from their bottom-right corner)
   { const cv = recPreviewCanvas; let D = null;
-    const toF = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * RENDER_W, y: (e.clientY - r.top) / r.height * RENDER_H, k: r.width / RENDER_W }; };
+    const toF = (e) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * RENDER_W, y: (e.clientY - r.top) / r.width * RENDER_W, k: r.width / RENDER_W }; };
     const hit = (p) => { for(let i = VL.list.length - 1; i >= 0; i--){ const L = VL.list[i], b = L._box; if(!L.on || L.mode !== 'free' || !b) continue; const pad = 8 / p.k; if(p.x >= b.x - pad && p.x <= b.x + b.w + pad && p.y >= b.y - pad && p.y <= b.y + b.h + pad) return { L, corner: p.x > b.x + b.w - 22 / p.k && p.y > b.y + b.h - 22 / p.k }; } return null; };
     cv.addEventListener('pointerdown', (e) => {
       if(e.button !== 0) return; const p = toF(e), h = hit(p); if(!h) return;
