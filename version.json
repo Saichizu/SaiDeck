@@ -1,6 +1,6 @@
 {
-  "build": 420,
+  "build": 421,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "The patch notes panel starts with the last 10 updates (builds 406\u2013419), posted once from Saichizu's SaiDeck when the notes are still empty."
+  "notes": "Everyone chat: a new guest keeps the same Guest number from their very first message."
 }

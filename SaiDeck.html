@@ -26470,7 +26470,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 420;                 // ← goes up by one with every published version
+  const SD_BUILD = 421;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40200,8 +40200,8 @@
   }
   // post into the everyone chat (k 'm') or tell everyone you made a video (k 'v'); the rules hold the cooldowns
   async function hubPost(k, data){
+    const tok = await lgAuth(), uid = lgUid(), id = hubId();   // (421) signed in first, so a new guest's number is right from the first message
     const me = hubMe(); if(!me.name) throw new Error('no name');
-    const tok = await lgAuth(), uid = lgUid(), id = hubId();
     const body = { [`hub/msgs/${id}`]: Object.assign({ u: uid, n: String(me.name).slice(0, 20), t: { '.sv': 'timestamp' }, k }, data), [`hub/last/${uid}/${k}`]: { '.sv': 'timestamp' } };
     const r = await fetch(`${CHAT_DB}/.json?auth=${encodeURIComponent(tok)}`, { method: 'PATCH', body: JSON.stringify(body) });
     if(!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'slow' : 'net');
