@@ -1,6 +1,6 @@
 {
-  "build": 417,
+  "build": 418,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "TikTok guide: while it's on, the preview grows down to the phone's bottom edge (only the preview \u2014 the video renders at its normal size), so TikTok's Home \u00b7 Shop \u00b7 + \u00b7 Inbox \u00b7 Profile bar shows whole, on 9:16 too (under the video), with a yellow line where the video ends. Best for TikTok: the top 106 px is what's cut off; the bottom sits under TikTok's bar."
+  "notes": "Studio skin: Saichizu's own icon set is now built in as the default icons (a 'skin icons' folder or Load icons\u2026 still replace them)."
 }
