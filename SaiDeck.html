@@ -20651,7 +20651,7 @@
     txt('10:24', 205, 70, 50, 700, 'center');
     ctx.beginPath(); ctx.roundRect(X(1015), Y(50), D(76), D(42), D(12)); ctx.fill(); ctx.save(); ctx.fillStyle = '#000'; ctx.shadowBlur = 0; txt('93', 1053, 71, 32, 800, 'center'); ctx.restore();
     ctx.lineWidth = D(8); for(const r of [12, 27, 42]){ ctx.beginPath(); ctx.arc(X(962), Y(90), D(r), -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); }
-    if(tall){
+    if(true){   // (415) both sizes: TikTok's Home feed
       // the feed's top row: LIVE · Community | Friends · Following · For You | search
       ctx.lineWidth = D(5); ctx.beginPath(); ctx.roundRect(X(46), Y(170), D(64), D(46), D(8)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(66), Y(158)); ctx.lineTo(X(78), Y(168)); ctx.lineTo(X(90), Y(158)); ctx.stroke();
       txt('LIVE', 78, 194, 26, 900, 'center');
@@ -20683,11 +20683,12 @@
     const avatar = (y, plus) => { ctx.save(); ctx.fillStyle = 'rgba(120,120,130,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(60), 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = D(5); ctx.stroke();
       if(plus){ ctx.fillStyle = '#fe2c55'; ctx.beginPath(); ctx.arc(X(cx), Y(y + 62), D(24), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.beginPath(); ctx.moveTo(...P(-11, y + 62)); ctx.lineTo(...P(11, y + 62)); ctx.moveTo(...P(0, y + 51)); ctx.lineTo(...P(0, y + 73)); ctx.stroke(); } ctx.restore(); };
     const disc = (y) => { ctx.save(); ctx.fillStyle = 'rgba(50,50,56,.92)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(55), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(90,90,98,.95)'; ctx.beginPath(); ctx.arc(X(cx), Y(y), D(22), 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
-    if(tall){
+    if(true){   // (415) the Home feed's column (the same for both sizes)
       avatar(1345, false);
       heart(1540); txt('Like', cx, 1608, 34, 600, 'center');
       bubble(1722); txt('Add 1st', cx, 1790, 34, 600, 'center');
       mark(1905); txt('Save', cx, 1975, 34, 600, 'center');
+      for(const d of [-28, 0, 28]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(2091), D(10), 0, Math.PI * 2); ctx.fill(); }
       disc(2250);
     } else {
       ctx.save(); ctx.fillStyle = 'rgba(40,40,46,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(1132), D(48), 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = D(7); ctx.beginPath(); ctx.ellipse(X(cx), Y(1132), D(28), D(24), 0, 0, Math.PI * 2); ctx.stroke(); for(const d of [-9, 9]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(1130), D(5), 0, Math.PI * 2); ctx.fill(); } ctx.restore();
@@ -20703,7 +20704,7 @@
     ctx.save(); ctx.beginPath(); ctx.arc(X(66), Y(2192), D(10), 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.arc(X(66), Y(2222), D(17), Math.PI, 0); ctx.fill(); ctx.restore();
     txt('Followers only', 98, 2203, 36, 700);
     txt('username', 35, 2287, 46, 600); txt('· 1s ago', 330, 2287, 40, 500, 'left', 0.65);
-    if(tall){ ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillRect(X(35), Y(2335), D(1122), Math.max(1, D(5))); ctx.restore(); ctx.beginPath(); ctx.arc(X(52), Y(2337), D(12), 0, Math.PI * 2); ctx.fill(); }
+    if(true){ ctx.save(); ctx.globalAlpha *= 0.45; ctx.fillRect(X(35), Y(2335), D(1122), Math.max(1, D(5))); ctx.restore(); ctx.beginPath(); ctx.arc(X(52), Y(2337), D(12), 0, Math.PI * 2); ctx.fill(); }
     // TikTok's bottom bar (over the bottom of a tall frame; under a 9:16 one)
     if(tall){
       const y0 = Y(VA); ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(0,0,0,.78)'; ctx.fillRect(0, y0, W, H - y0); ctx.restore();
@@ -26407,7 +26408,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 414;                 // ← goes up by one with every published version
+  const SD_BUILD = 415;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
