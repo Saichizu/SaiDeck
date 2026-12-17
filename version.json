@@ -1,6 +1,6 @@
 {
-  "build": 412,
+  "build": 413,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Format \u203a Margins: 'TikTok screen guide' (preview only, never rendered) draws TikTok's buttons, search bar, caption and comment box over the frame \u2014 the 9:16 view with the cut-off sides shaded, or the Best for TikTok view. Side margins show dashed lines too. Studio skin: less black under the record button (footer 352 \u2192 282)."
+  "notes": "TikTok screen guide fixed: a 9:16 post fills the screen only down to TikTok's bottom bar, so the guide (and the side cut) is placed for that \u2014 about 52 px cut each side; the button is now '9:16 on TikTok: sides 52 px'. TikTok's icons drawn closer to the real ones."
 }

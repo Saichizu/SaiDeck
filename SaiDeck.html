@@ -5754,7 +5754,7 @@
         <div class="rec-row rs" data-rec-row="marginBottom" data-hl="margins"><span>Bottom margin</span><input type="range" min="0" max="800" step="10" data-rec="marginBottom"><span class="rec-val" data-rec-val="marginBottom"></span></div>
         <div class="rec-row rs" data-rec-row="marginLeft" data-hl="margins" title="The left edge a taller phone crops off: the icon panel stretches out to it (its icons move in), and the header / footer items move in too"><span>Left margin</span><input type="range" min="0" max="300" step="2" data-rec="marginLeft"><span class="rec-val" data-rec-val="marginLeft"></span></div>
         <div class="rec-row rs" data-rec-row="marginRight" data-hl="margins" title="The right edge a taller phone crops off: the header / footer items on the right move in (the tracks still run to the edge)"><span>Right margin</span><input type="range" min="0" max="300" step="2" data-rec="marginRight"><span class="rec-val" data-rec-val="marginRight"></span></div>
-        <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recSides916Btn" title="For a 1080×1920 (9:16) video: TikTok on a tall phone zooms it to fill the screen and cuts about 100 px off each side">9:16 on TikTok: sides 100 px</button></div>
+        <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recSides916Btn" title="For a 1080×1920 (9:16) video: TikTok on a tall phone zooms it to fill the screen above its bottom bar and cuts about 52 px off each side">9:16 on TikTok: sides 52 px</button></div>
         <label class="rec-row rec-toggle" data-hl="margins" title="Grey out the margin bands in the preview (with their dashed line and label) so you can see where they are. Never in the video."><span>Grey out the margins in the preview</span><span class="switch"><input type="checkbox" data-rec="marginShade"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="margins" title="On: a Freedit's scene (its background picture — the shield, the city, the moon…) moves up as you make the bottom margin bigger (and down with the top margin), so it stays centred in the space that's left. Off: it stays where it is in the frame, whatever the margins."><span>Freedit design moves with the margins</span><span class="switch"><input type="checkbox" data-rec="fdFollowMargin"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="margins" title="Draws TikTok's own buttons, search bar, caption and comment box over the preview where they land on a phone, so you can keep things clear of them. Portrait only. Never in the video."><span>TikTok screen guide (preview only)</span><span class="switch"><input type="checkbox" data-rec="tiktokGuide"><span class="track"></span><span class="knob"></span></span></label>
@@ -20628,7 +20628,8 @@
   function drawTiktokGuide(ctx){
     const W = RENDER_W, H = RENDER_H; if(H <= W) return;
     const SW = 1191, SH = 2576, tall = H / W > 2.05;
-    const f = tall ? W / SW : H / SH, ox = tall ? 0 : (W - SW * f) / 2, oy = tall ? (H - SH * f) / 2 : 0;
+    // (413) a 9:16 post: the video fills the screen above TikTok's bottom bar (2345 of 2576), so ~52 px of each side are cut
+    const VH9 = 2345, f = tall ? W / SW : H / VH9, ox = tall ? 0 : (W - SW * f) / 2, oy = tall ? 0 : 0;
     const X = (x) => ox + x * f, Y = (y) => oy + y * f, D = (v) => v * f;
     ctx.save();
     if(!tall && ox > 0){   // what a tall phone cuts off
@@ -20642,7 +20643,7 @@
     ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = D(10); ctx.fillStyle = WH; ctx.strokeStyle = WH; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const txt = (t, x, y, px, w8, al) => { ctx.font = `${w8 || 600} ${D(px)}px -apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, X(x), Y(y)); };
     // status bar
-    txt('10:07', 205, 72, 50, 700, 'center');
+    txt('10:07', 205, 72, 50, 700, 'center');   // status bar
     ctx.beginPath(); ctx.roundRect(X(1015), Y(50), D(76), D(42), D(12)); ctx.fill(); ctx.save(); ctx.fillStyle = '#000'; ctx.shadowBlur = 0; txt('96', 1053, 72, 32, 800, 'center'); ctx.restore();
     ctx.lineWidth = D(8); for(const r of [14, 30, 46]){ ctx.beginPath(); ctx.arc(X(962), Y(92), D(r), -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); }
     // back + search bar
@@ -20656,10 +20657,17 @@
     const cx = 1105;
     ctx.save(); ctx.fillStyle = 'rgba(120,120,130,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(1300), D(60), 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = D(5); ctx.stroke(); ctx.restore();
     if(!tall){ ctx.save(); ctx.fillStyle = '#fe2c55'; ctx.beginPath(); ctx.arc(X(cx), Y(1362), D(24), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = D(5); ctx.beginPath(); ctx.moveTo(X(cx - 11), Y(1362)); ctx.lineTo(X(cx + 11), Y(1362)); ctx.moveTo(X(cx), Y(1351)); ctx.lineTo(X(cx), Y(1373)); ctx.stroke(); ctx.restore(); }
-    const heart = (y) => { const s = D(40), x0 = X(cx), y0 = Y(y); ctx.beginPath(); ctx.moveTo(x0, y0 + s * 0.95); ctx.bezierCurveTo(x0 - s * 1.5, y0 - s * 0.05, x0 - s * 0.85, y0 - s * 1.1, x0, y0 - s * 0.35); ctx.bezierCurveTo(x0 + s * 0.85, y0 - s * 1.1, x0 + s * 1.5, y0 - s * 0.05, x0, y0 + s * 0.95); ctx.fill(); };
-    const bubble = (y) => { ctx.beginPath(); ctx.ellipse(X(cx), Y(y), D(40), D(34), 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(X(cx - 10), Y(y + 28)); ctx.lineTo(X(cx + 16), Y(y + 46)); ctx.lineTo(X(cx + 10), Y(y + 24)); ctx.fill(); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 0; for(const d of [-16, 0, 16]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(y), D(5), 0, Math.PI * 2); ctx.fill(); } ctx.restore(); };
-    const mark = (y) => { ctx.beginPath(); ctx.moveTo(X(cx - 30), Y(y - 36)); ctx.lineTo(X(cx + 30), Y(y - 36)); ctx.lineTo(X(cx + 30), Y(y + 36)); ctx.lineTo(X(cx), Y(y + 14)); ctx.lineTo(X(cx - 30), Y(y + 36)); ctx.closePath(); ctx.fill(); };
-    const share = (y) => { ctx.beginPath(); ctx.moveTo(X(cx + 38), Y(y - 4)); ctx.lineTo(X(cx + 2), Y(y - 38)); ctx.lineTo(X(cx + 2), Y(y - 20)); ctx.quadraticCurveTo(X(cx - 40), Y(y - 18), X(cx - 40), Y(y + 30)); ctx.quadraticCurveTo(X(cx - 22), Y(y + 6), X(cx + 2), Y(y + 8)); ctx.lineTo(X(cx + 2), Y(y + 28)); ctx.closePath(); ctx.fill(); };
+    // (413) closer to TikTok's own: a plump heart, a round bubble with three dots, a bookmark, a curved share arrow
+    const P = (x, y) => [X(cx + x), Y(y)];
+    const heart = (y) => { const k = 0.95; ctx.beginPath(); ctx.moveTo(...P(0, y + 34 * k));
+      ctx.bezierCurveTo(...P(-14 * k, y + 22 * k), ...P(-44 * k, y + 2 * k), ...P(-44 * k, y - 16 * k)); ctx.bezierCurveTo(...P(-44 * k, y - 36 * k), ...P(-28 * k, y - 44 * k), ...P(-18 * k, y - 44 * k));
+      ctx.bezierCurveTo(...P(-8 * k, y - 44 * k), ...P(-2 * k, y - 38 * k), ...P(0, y - 32 * k)); ctx.bezierCurveTo(...P(2 * k, y - 38 * k), ...P(8 * k, y - 44 * k), ...P(18 * k, y - 44 * k));
+      ctx.bezierCurveTo(...P(28 * k, y - 44 * k), ...P(44 * k, y - 36 * k), ...P(44 * k, y - 16 * k)); ctx.bezierCurveTo(...P(44 * k, y + 2 * k), ...P(14 * k, y + 22 * k), ...P(0, y + 34 * k)); ctx.fill(); };
+    const bubble = (y) => { ctx.beginPath(); ctx.ellipse(X(cx), Y(y - 4), D(41), D(34), 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(...P(14, y + 22)); ctx.quadraticCurveTo(...P(30, y + 42), ...P(36, y + 40)); ctx.quadraticCurveTo(...P(30, y + 30), ...P(30, y + 14)); ctx.fill();
+      ctx.save(); ctx.shadowBlur = 0; ctx.fillStyle = 'rgba(40,40,46,.9)'; for(const d of [-17, 0, 17]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(y - 4), D(6), 0, Math.PI * 2); ctx.fill(); } ctx.restore(); };
+    const mark = (y) => { ctx.beginPath(); ctx.moveTo(...P(-27, y - 34)); ctx.lineTo(...P(27, y - 34)); ctx.quadraticCurveTo(...P(30, y - 34), ...P(30, y - 30)); ctx.lineTo(...P(30, y + 36)); ctx.lineTo(...P(0, y + 16)); ctx.lineTo(...P(-30, y + 36)); ctx.lineTo(...P(-30, y - 30)); ctx.quadraticCurveTo(...P(-30, y - 34), ...P(-27, y - 34)); ctx.closePath(); ctx.fill(); };
+    const share = (y) => { ctx.beginPath(); ctx.moveTo(...P(40, y - 6)); ctx.lineTo(...P(4, y - 38)); ctx.lineTo(...P(4, y - 20)); ctx.bezierCurveTo(...P(-26, y - 18), ...P(-40, y + 6), ...P(-38, y + 30)); ctx.bezierCurveTo(...P(-26, y + 12), ...P(-12, y + 6), ...P(4, y + 6)); ctx.lineTo(...P(4, y + 26)); ctx.closePath(); ctx.fill(); };
+    if(!tall){ ctx.save(); ctx.fillStyle = 'rgba(40,40,46,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(1132), D(48), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = WH; ctx.lineWidth = D(7); ctx.beginPath(); ctx.ellipse(X(cx), Y(1132), D(28), D(24), 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = WH; for(const d of [-9, 9]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(1130), D(5), 0, Math.PI * 2); ctx.fill(); } ctx.restore(); }
     const L = tall ? ['244', '88', '43', '16'] : ['Like', 'Add 1st', 'Save', 'Share'];
     heart(1495); txt(L[0], cx, 1563, 34, 600, 'center');
     bubble(1678); txt(L[1], cx, 1747, 34, 600, 'center');
@@ -20671,10 +20679,7 @@
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(X(35), Y(2172), D(330), D(60), D(14)); ctx.fill(); ctx.restore();
       txt('Followers only', 98, 2203, 36, 700);
       txt('username · 3m ago', 35, 2287, 46, 600);
-      ctx.save(); ctx.globalAlpha = 0.35; ctx.fillRect(X(0), Y(2344), D(SW), Math.max(1, D(2))); ctx.restore();
-      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(X(35), Y(2390), D(1122), D(108), D(54)); ctx.fill(); ctx.restore();
-      ctx.globalAlpha = 0.75; txt('Add comment…', 82, 2444, 42, 500); ctx.globalAlpha = 1;
-      ctx.lineWidth = D(5); ctx.beginPath(); ctx.roundRect(X(843), Y(2418), D(52), D(52), D(6)); ctx.stroke(); ctx.beginPath(); ctx.arc(X(978), Y(2444), D(28), 0, Math.PI * 2); ctx.stroke(); txt('@', 1090, 2444, 56, 600, 'center');
+      // (413) TikTok's comment box sits under the video (not over it), so nothing more to show down here
     } else {
       // a 1080×2340 post (your own view): floating comments, name + caption, views bar
       for(const [y, w] of [[1510, 808], [1683, 342], [1855, 605]]){
@@ -20691,7 +20696,7 @@
     }
     // label
     ctx.shadowBlur = 0; ctx.globalAlpha = 0.85; ctx.fillStyle = '#ffd84d'; ctx.font = `800 ${Math.max(9, D(26))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(tall ? 'TIKTOK GUIDE · Best for TikTok · preview only' : 'TIKTOK GUIDE · 9:16 on a tall phone · preview only', W / 2, Y(285));
+    ctx.fillText(tall ? 'TIKTOK GUIDE · Best for TikTok · preview only' : 'TIKTOK GUIDE · 9:16 on a tall phone (about 52 px cut each side) · preview only', W / 2, Y(285));
     ctx.restore();
   }
   function renderFrameDrawInner(ctx, dtSec){
@@ -23481,7 +23486,7 @@
     });
   }
   // the margin sliders: stop the drag / key press and ask first
-  { const b = document.getElementById('recSides916Btn'); if(b) b.addEventListener('click', () => { recSettings.marginLeft = 100; recSettings.marginRight = 100; saveRecSettings(); syncRecControls(); toast('Sides set to 100 px each: what TikTok cuts off a 9:16 video on a tall phone.', 3000); }); }   // (411)
+  { const b = document.getElementById('recSides916Btn'); if(b) b.addEventListener('click', () => { recSettings.marginLeft = 52; recSettings.marginRight = 52; saveRecSettings(); syncRecControls(); toast('Sides set to 52 px each: what TikTok cuts off a 9:16 video on a tall phone.', 3000); }); }   // (411)
   recPanel.querySelectorAll('input[data-rec="marginTop"], input[data-rec="marginBottom"]').forEach(inp => {
     const guard = (e) => {
       if(!tiktokMarginsGuarded()) return;
@@ -26380,7 +26385,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 412;                 // ← goes up by one with every published version
+  const SD_BUILD = 413;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
