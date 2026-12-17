@@ -3167,6 +3167,45 @@
   .sc-gbody{padding:0 12px 12px;overflow:auto;min-height:120px;} .sc-gq{width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid var(--sc-line);background:#111217;color:#fff;font:600 13px 'Inter',sans-serif;outline:none;margin-bottom:9px;} .sc-gq:focus{border-color:var(--sc-acc);}
   .sc-ggrid{columns:3;column-gap:6px;} .sc-ggrid button{all:unset;cursor:pointer;display:block;width:100%;margin-bottom:6px;border-radius:8px;overflow:hidden;background:#26272f;break-inside:avoid;} .sc-ggrid img{display:block;width:100%;} .sc-ggrid button:hover{outline:2px solid #8ea1ff;}
   .sc-gby{display:block;margin-top:6px;text-align:right;font:800 10.5px 'Inter',sans-serif;letter-spacing:.08em;color:#8b8e99;} .sc-gkey{display:flex;flex-direction:column;gap:8px;color:#a3a6b1;} .sc-gkey a{color:#8ea1ff;}
+  /* (419) the side panel: patch notes + everyone chat */
+  .sd-launch.has-side{padding-left:min(380px, 31vw);box-sizing:border-box;}
+  .sdl-side{position:absolute;z-index:3;left:16px;top:16px;bottom:16px;width:min(350px, calc(31vw - 30px));display:grid;grid-template-rows:1fr 1fr;gap:12px;animation:sdlUp .6s cubic-bezier(.2,.8,.3,1) .1s backwards;}
+  .sdl-side > section{min-height:0;display:flex;flex-direction:column;border-radius:18px;background:rgba(14,12,24,.72);border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);backdrop-filter:blur(14px);overflow:hidden;}
+  .hub-h{flex:none;display:flex;align-items:baseline;gap:8px;padding:13px 16px 9px;border-bottom:1px solid rgba(255,255,255,.06);}
+  .hub-h b{font:900 19px 'Playfair Display',Georgia,serif;letter-spacing:.01em;background:linear-gradient(135deg,#fff,#c9b8ff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hub-sub{font:600 10.5px 'Manrope','Inter',sans-serif;color:rgba(255,255,255,.45);letter-spacing:.06em;text-transform:uppercase;}
+  .hub-news-list,.hub-msgs{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent;}
+  .hub-news-list{padding:10px 14px 14px;display:flex;flex-direction:column;gap:12px;}
+  .hub-note{position:relative;padding:12px 14px 10px;border-radius:14px;background:linear-gradient(160deg,rgba(139,107,255,.12),rgba(255,95,162,.06));border:1px solid rgba(255,255,255,.07);}
+  .hub-note h4{margin:0 0 6px;font:900 17px/1.2 'Playfair Display',Georgia,serif;color:#fff;}
+  .hub-tag{display:inline-block;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:rgba(139,107,255,.25);color:#d9ceff;font:700 10px 'JetBrains Mono',monospace;letter-spacing:.04em;}
+  .hub-body{font:500 13px/1.55 'Manrope','Inter',sans-serif;color:rgba(255,255,255,.82);}
+  .hub-body p{margin:0 0 7px;} .hub-body ul{margin:0 0 7px;padding-left:18px;} .hub-body li{margin:2px 0;} .hub-body b{color:#fff;}
+  .hub-note footer{display:flex;align-items:center;gap:8px;font:600 10.5px 'JetBrains Mono',monospace;color:rgba(255,255,255,.4);}
+  .hub-note footer em{margin-left:auto;font:700 16px 'Caveat',cursive;color:#ffb3d4;font-style:normal;}
+  .hub-msgs{padding:8px 10px;display:flex;flex-direction:column;gap:2px;}
+  .hub-m{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;padding:5px 8px;border-radius:10px;font:500 13px/1.4 'Manrope','Inter',sans-serif;color:rgba(255,255,255,.88);}
+  .hub-m:hover{background:rgba(255,255,255,.04);}
+  .hub-m b{font-weight:800;} .hub-tx{word-break:break-word;flex:1 1 60%;min-width:0;}
+  .hub-m time{margin-left:auto;font:600 10px 'JetBrains Mono',monospace;color:rgba(255,255,255,.3);}
+  .hub-m.vid{background:linear-gradient(90deg,rgba(88,101,242,.16),rgba(255,95,162,.1));border:1px solid rgba(255,255,255,.06);margin:3px 0;}
+  .hub-m.vid i{font-style:normal;font-weight:800;color:#c9b8ff;}
+  .hub-vi{font-size:15px;}
+  .hub-x{all:unset;cursor:pointer;margin-left:4px;width:18px;height:18px;display:none;place-items:center;border-radius:6px;color:rgba(255,255,255,.5);font:700 14px 'Inter',sans-serif;}
+  .hub-m:hover .hub-x, .hub-note:hover .hub-x{display:grid;} .hub-x:hover{background:rgba(229,72,77,.3);color:#fff;}
+  .hub-empty{margin:auto;padding:16px;text-align:center;font:500 12.5px 'Manrope',sans-serif;color:rgba(255,255,255,.4);}
+  .hub-send,.hub-post{flex:none;display:flex;gap:6px;padding:9px 10px;border-top:1px solid rgba(255,255,255,.06);}
+  .hub-post{flex-wrap:wrap;} .hub-post .hub-ph{flex:1 1 60%;} .hub-post .hub-pt{flex:1 1 25%;} .hub-post textarea{flex:1 1 100%;resize:vertical;}
+  .hub-send input,.hub-post input,.hub-post textarea{min-width:0;flex:1;box-sizing:border-box;padding:8px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.3);color:#fff;font:500 13px 'Manrope','Inter',sans-serif;outline:none;}
+  .hub-send input:focus,.hub-post input:focus,.hub-post textarea:focus{border-color:rgba(139,107,255,.7);}
+  .hub-btn{flex:none;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:linear-gradient(135deg,#8b6bff,#ff5fa2);color:#fff;font:800 12.5px 'Manrope','Inter',sans-serif;min-width:62px;}
+  .hub-btn:disabled{opacity:.55;cursor:default;}
+  .hub-post[hidden]{display:none !important;}
+  .hub-post .hub-ph{flex:1 1 58%;} .hub-post .hub-pt{flex:1 1 28%;} .hub-post .hub-pb{flex:1 1 100%;min-height:70px;} .hub-post .hub-btn{flex:1 1 100%;}
+  .hub-m.vid > span:not(.hub-vi){flex:1 1 70%;min-width:0;}
+  .sdl-sidebtn{display:none;}
+  @media (max-width:900px){ .sd-launch.has-side{padding-left:0;} .sdl-side{width:min(360px, calc(100vw - 32px));transform:translateX(calc(-100% - 24px));transition:transform .35s cubic-bezier(.2,.8,.3,1);animation:none;} .sdl-side.open{transform:none;}
+    .sdl-sidebtn{display:grid;place-items:center;position:absolute;z-index:4;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;font-size:20px;background:linear-gradient(135deg,#8b6bff,#ff5fa2);box-shadow:0 10px 24px -8px rgba(0,0,0,.6);} }
   .sdl-wins.three{grid-template-columns:1fr 1fr 1fr;} .sdl-new{margin-left:auto;padding:2px 7px;border-radius:999px;background:linear-gradient(135deg,#5865f2,#ff5fa2);color:#fff;font:800 9.5px 'Inter',sans-serif;letter-spacing:.08em;}
   .sdl-sc{background:#17161c;}
   /* (281) Track Images panel */
@@ -22543,6 +22582,7 @@
     const ext = st.ext || 'mp4';
     const rangeTag = st.customRange ? `_${fmtTime(st.rangeStart).replace(/[:.]/g, '-')}_to_${fmtTime(st.rangeEnd).replace(/[:.]/g, '-')}` : '';
     const filename = sanitizeFileName(st.fileName || sessionName || 'session') + rangeTag + `_${RENDER_W}x${RENDER_H}` + '.' + ext;
+    try{ hubAnnounce(st.saicord ? 'saicord' : 'saideck', st.saicord ? st.fileName : (sessionName || st.fileName)); }catch(e){}   // (419) "made a video" in the everyone chat
     if(window.saiforge){ FORGE.result = true; blob.arrayBuffer().then(buf => window.saiforge.done({ name: filename, ext, data: buf })).catch(e => window.saiforge.fail(String(e))); URL.revokeObjectURL(url); return; }
 
     renderTitleText.textContent = 'Render complete';
@@ -26430,7 +26470,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 418;                 // ← goes up by one with every published version
+  const SD_BUILD = 419;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -35427,7 +35467,7 @@
         const r = await fetch(q(''), { method: 'PATCH', body: JSON.stringify({ [`scores/${me}/p`]: p1, [`scores/${me}/s`]: p1 - b1, [`scores/${me}/inf`]: { i: cfg.i, b0, p0, b1, p1 }, [`scores/${me}/t`]: { '.sv': 'timestamp' } }) });
         if(r.ok){ SC.p = p1; SC.s = p1 - b1; try{ chatRenderArcade(); dockRender(); }catch(e){} }
       }
-      if(force || chatLS('inflSeen') !== cfg.i + '.' + INFL_SHOW){ if(!SC.loaded) await scLoad(); inflShow(cfg); }
+      if(force){ if(!SC.loaded) await scLoad(); inflShow(cfg); }   // (419) the announcement no longer pops up by itself
     }catch(e){ console.warn('inflation', e); }
     finally{ INFL.busy = false; }
   }
@@ -40055,7 +40095,9 @@
     try{ lgPause(); }catch(e){}
         const L = document.createElement('div'); L.className = 'sd-launch'; L.setAttribute('role', 'dialog'); L.setAttribute('aria-label', 'SaiDeck — choose Studio, Lounge or Saicord');
     const online = (() => { try{ const now = Date.now() + (PRES.offset || 0); return Object.values(PRES.list || {}).filter(p => p && p.x !== false && typeof p.t === 'number' && now - p.t < 150000).length; }catch(e){ return 0; } })();
+    L.classList.add('has-side');
     L.innerHTML = `<div class="sdl-bg" aria-hidden="true"><i></i><i></i><i></i></div>${sdlTopBtn()}
+      ${hubSideHtml()}
       <div class="sdl-in">
         <div class="sdl-head"><span class="dash-logo"></span><b>SaiDeck</b><span class="sdl-hi">Where to?</span></div>
         <div class="sdl-wins three">
@@ -40079,6 +40121,7 @@
       </div>`;
     try{ L.querySelector('.dash-logo').appendChild(Object.assign(new Image(), { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SD_EMBLEM_SVG), alt: '' })); }catch(e){}
     document.body.appendChild(L); SDL.el = L; SDL.busy = false; SDL.hot = null;
+    try{ hubWire(L); }catch(e){ console.warn('hub', e); }   // (419)
     const wins = [...L.querySelectorAll('.sdl-win')];
     const setHot = (w) => { SDL.hot = w; wins.forEach(x => { x.classList.toggle('hot', x === w); x.classList.toggle('dim', !!w && x !== w); }); };
     wins.forEach((w, i) => {
@@ -40093,12 +40136,109 @@
     });
     L.addEventListener('keydown', (e) => {
       e.stopPropagation();
+      if(e.target.closest && e.target.closest('.sdl-side')) return;   // (419) typing in the side panel
       if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); const i = Math.max(0, wins.indexOf(SDL.hot)), w = wins[Math.max(0, Math.min(wins.length - 1, i + (e.key === 'ArrowLeft' ? -1 : 1)))]; setHot(w); w.focus({ preventScroll: true }); }
       else if((e.key === 'Enter' || e.key === ' ') && SDL.hot){ e.preventDefault(); sdLaunchGo(SDL.hot); }
     });
     L.addEventListener('keyup', (e) => e.stopPropagation());
     setTimeout(() => { if(sdLaunchIsOn() && !document.querySelector('.sd-welcome')) wins[0].focus({ preventScroll: true }); }, 700);
   }
+  // ===================== (419) The start screen's side panel: patch notes (Saichizu posts) + the everyone chat =====================
+  // news/{id} = { t, h, b, tag }           — only the admin account can write (rules); everyone can read
+  // hub/msgs/{id} = { u, n, t, k, m | v,x } — k 'm' = a message, 'v' = "made a video" (v: 'saicord' | 'saideck', x: its name)
+  // hub/last/{uid}/{m|v} = when you last posted one: the rules only take a new post 5 s (message) / 10 min (video) after it
+  const HUB_ADMIN = 'XC2fg2WGUPhsspn1lSIVNRZLh8o2';
+  const HUB = { news: [], msgs: [], t: 0, lastM: 0, poll: 0, newsAt: 0 };
+  const hubMe = () => ({ uid: lgUid(), name: lgIsUser() ? chatName() : lgGuestName(lgUid()), user: lgIsUser() });
+  const hubIsAdmin = () => lgIsUser() && chatUid() === HUB_ADMIN;
+  const hubId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  function hubAgo(t){ const s = Math.max(0, (Date.now() + ((PRES && PRES.offset) || 0) - t) / 1000); return s < 50 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
+  function hubCol(u){ let h = 0; for(const c of String(u)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 75% 72%)`; }
+  // a little markdown for the notes: **bold**, *italic*, "- " bullets, blank line = new paragraph
+  function hubMd(txt){
+    const inl = (x) => escapeHtml(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*(?!\s)(.+?)\*/g, '$1<i>$2</i>');
+    return String(txt || '').split(/\n{2,}/).map(par => { const ls = par.split('\n'); if(ls.every(l => /^\s*[-•]\s+/.test(l))) return '<ul>' + ls.map(l => '<li>' + inl(l.replace(/^\s*[-•]\s+/, '')) + '</li>').join('') + '</ul>'; return '<p>' + ls.map(inl).join('<br>') + '</p>'; }).join('');
+  }
+  function hubSideHtml(){
+    return `<aside class="sdl-side" aria-label="Patch notes and the everyone chat">
+      <section class="hub-news"><div class="hub-h"><b>Patch notes</b><span class="hub-sub">from Saichizu</span></div>
+        <div class="hub-news-list" aria-live="polite"><p class="hub-empty">Loading…</p></div>
+        <form class="hub-post" hidden><input class="hub-ph" maxlength="90" placeholder="Title (e.g. Build 419: the everyone chat)"><input class="hub-pt" maxlength="20" placeholder="Tag (optional)"><textarea class="hub-pb" maxlength="4000" rows="4" placeholder="What changed… **bold**, *italic*, - bullets"></textarea><button type="submit" class="hub-btn">Post the patch note</button></form>
+      </section>
+      <section class="hub-chat"><div class="hub-h"><b>Everyone</b><span class="hub-sub">guests too · be nice</span></div>
+        <div class="hub-msgs" aria-live="polite"><p class="hub-empty">Loading…</p></div>
+        <form class="hub-send"><input class="hub-in" maxlength="200" placeholder="Say something to everyone…" autocomplete="off"><button type="submit" class="hub-btn">Send</button></form>
+      </section>
+    </aside><button type="button" class="sdl-sidebtn" aria-label="Patch notes and chat">💬</button>`;
+  }
+  async function hubGet(path, q){ const r = await fetch(`${CHAT_DB}/${path}.json?orderBy=%22t%22&limitToLast=${q}`, { cache: 'no-store' }); if(!r.ok) throw new Error(r.status); return (await r.json()) || {}; }
+  function hubRenderNews(L){
+    const box = L.querySelector('.hub-news-list'); if(!box) return; const adm = hubIsAdmin();
+    box.innerHTML = HUB.news.length ? HUB.news.map(n => `<article class="hub-note" data-id="${escapeHtml(n.id)}">${n.tag ? `<span class="hub-tag">${escapeHtml(n.tag)}</span>` : ''}<h4>${escapeHtml(n.h)}</h4><div class="hub-body">${hubMd(n.b)}</div><footer><span>${new Date(n.t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}</span><em>— Saichizu</em>${adm ? '<button type="button" class="hub-x" data-del="news" title="Delete">×</button>' : ''}</footer></article>`).join('') : '<p class="hub-empty">No patch notes yet.</p>';
+  }
+  function hubRenderMsgs(L){
+    const box = L.querySelector('.hub-msgs'); if(!box) return; const me = hubMe().uid, adm = hubIsAdmin();
+    const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    box.innerHTML = HUB.msgs.length ? HUB.msgs.map(m => {
+      const nm = `<b style="color:${hubCol(m.u)}">${escapeHtml(m.n)}</b>`, x = (adm || m.u === me) ? '<button type="button" class="hub-x" data-del="msg" title="Delete">×</button>' : '';
+      if(m.k === 'v') return `<div class="hub-m vid" data-id="${escapeHtml(m.id)}"><span class="hub-vi">🎬</span><span>${nm} made a video with <i>${m.v === 'saicord' ? 'Saicord' : 'SaiDeck'}</i>${m.x ? `: “${escapeHtml(m.x)}”` : ''}</span><time>${hubAgo(m.t)}</time>${x}</div>`;
+      return `<div class="hub-m" data-id="${escapeHtml(m.id)}">${nm}<span class="hub-tx">${escapeHtml(m.m)}</span><time>${hubAgo(m.t)}</time>${x}</div>`;
+    }).join('') : '<p class="hub-empty">No messages yet. Say hi!</p>';
+    if(atEnd || !HUB.scrolled){ box.scrollTop = box.scrollHeight; HUB.scrolled = true; }
+  }
+  async function hubRefresh(L, news){
+    try{ const o = await hubGet('hub/msgs', 80); HUB.msgs = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(m => m && m.t && m.n).sort((a, b) => a.t - b.t); hubRenderMsgs(L); }catch(e){ const b = L.querySelector('.hub-msgs'); if(b && !HUB.msgs.length) b.innerHTML = '<p class="hub-empty">The chat is offline right now.</p>'; }
+    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
+  }
+  // post into the everyone chat (k 'm') or tell everyone you made a video (k 'v'); the rules hold the cooldowns
+  async function hubPost(k, data){
+    const me = hubMe(); if(!me.name) throw new Error('no name');
+    const tok = await lgAuth(), uid = lgUid(), id = hubId();
+    const body = { [`hub/msgs/${id}`]: Object.assign({ u: uid, n: String(me.name).slice(0, 20), t: { '.sv': 'timestamp' }, k }, data), [`hub/last/${uid}/${k}`]: { '.sv': 'timestamp' } };
+    const r = await fetch(`${CHAT_DB}/.json?auth=${encodeURIComponent(tok)}`, { method: 'PATCH', body: JSON.stringify(body) });
+    if(!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'slow' : 'net');
+    return id;
+  }
+  // (called when a video finishes) — at most one every 10 minutes per person, and never for the background renderer
+  async function hubAnnounce(app, title){
+    try{
+      if(window.saiforge) return;
+      const k = 'sd.hub.lastv'; const last = +(localStorage.getItem(k) || 0); if(Date.now() - last < 600000) return;
+      await hubPost('v', { v: app === 'saicord' ? 'saicord' : 'saideck', x: String(title || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60) });
+      localStorage.setItem(k, String(Date.now()));
+      if(sdLaunchIsOn()) hubRefresh(SDL.el, false);
+    }catch(e){}
+  }
+  function hubWire(L){
+    const side = L.querySelector('.sdl-side'); if(!side) return;
+    L.querySelector('.sdl-sidebtn').addEventListener('click', () => side.classList.toggle('open'));
+    side.addEventListener('keydown', (e) => { e.stopPropagation(); });
+    // admin: write patch notes
+    const pf = side.querySelector('.hub-post');
+    if(hubIsAdmin()){ pf.hidden = false;
+      pf.addEventListener('submit', async (e) => { e.preventDefault(); const h = pf.querySelector('.hub-ph').value.trim(), b = pf.querySelector('.hub-pb').value.trim(), tag = pf.querySelector('.hub-pt').value.trim(); if(!h || !b){ toast('Give it a title and some text.'); return; }
+        const btn = pf.querySelector('.hub-btn'); btn.disabled = true;
+        try{ const tok = await chatAuth(), r = await fetch(`${CHAT_DB}/news/${hubId()}.json?auth=${encodeURIComponent(tok)}`, { method: 'PUT', body: JSON.stringify(Object.assign({ t: { '.sv': 'timestamp' }, h, b }, tag ? { tag } : {})) });
+          if(!r.ok) throw new Error(r.status); pf.reset(); toast('Patch note posted.'); await hubRefresh(L, true); }catch(err){ toast("Couldn't post it: " + err.message, 3500); }
+        btn.disabled = false; }); }
+    // chat
+    const sf = side.querySelector('.hub-send'), inp = sf.querySelector('.hub-in'), sb = sf.querySelector('.hub-btn');
+    const cool = () => { const left = Math.ceil((HUB.lastM + 5000 - Date.now()) / 1000); if(left > 0){ sb.disabled = true; sb.textContent = left + 's'; setTimeout(cool, 250); } else { sb.disabled = false; sb.textContent = 'Send'; } };
+    inp.addEventListener('keydown', (e) => { if(e.key === 'Enter' && !e.isComposing){ e.preventDefault(); e.stopPropagation(); sf.requestSubmit(); } });   // (Enter is taken by the page otherwise)
+    sf.addEventListener('submit', async (e) => { e.preventDefault(); const m = inp.value.trim(); if(!m) return; if(Date.now() - HUB.lastM < 5000){ cool(); return; }
+      sb.disabled = true;
+      try{ await hubPost('m', { m: m.slice(0, 200) }); inp.value = ''; HUB.lastM = Date.now(); cool(); await hubRefresh(L, false); }
+      catch(err){ sb.disabled = false; toast(err.message === 'slow' ? "Slow down a little (5 seconds between messages), or the message has a word that isn't allowed." : "Couldn't send it — check your connection.", 3500); } });
+    // delete (yours, or anything for the admin)
+    side.addEventListener('click', async (e) => { const x = e.target.closest('.hub-x'); if(!x) return; const row = x.closest('[data-id]'), id = row && row.dataset.id; if(!id) return;
+      const path = x.dataset.del === 'news' ? `news/${id}` : `hub/msgs/${id}`;
+      try{ const tok = x.dataset.del === 'news' || hubIsAdmin() ? await chatAuth() : await lgAuth(); const r = await fetch(`${CHAT_DB}/${path}.json?auth=${encodeURIComponent(tok)}`, { method: 'DELETE' }); if(!r.ok) throw new Error(r.status); row.remove(); }catch(err){ toast("Couldn't delete it."); } });
+    // live: chat every 4 s while this screen is up, the notes every minute
+    HUB.scrolled = false; hubRefresh(L, true);
+    clearInterval(HUB.poll); let tick = 0;
+    HUB.poll = setInterval(() => { if(!sdLaunchIsOn()){ clearInterval(HUB.poll); return; } if(document.hidden) return; tick++; hubRefresh(L, tick % 15 === 0); }, 4000);
+  }
+
   // pick one: the window zooms in to fill the screen, the app opens underneath, then the start screen fades away
   function sdLaunchGo(w){
     if(SDL.busy || !sdLaunchIsOn()) return; SDL.busy = true;
@@ -48178,7 +48318,7 @@ the line after (no name: the rule below)"></textarea>
     if(c.uiTop || c.uiBot) try{ await scUiIcLoad(); }catch(e){}   // (358)
     const [W, H] = scDims(), fps = c.fps || 30, [cutA, cutB, Lf] = scCut(), L = cutB - cutA, totalFrames = Math.max(1, Math.round(L * fps)), SR = 48000;
     renderOverlay.style.zIndex = '2147482000';
-    const st = renderState = { active: true, cancelled: false, offline: true, rangeStart: 0, rangeEnd: L, customRange: false, mimeType: 'video/mp4', ext: 'mp4', fileName: c.name || 'Saicord chat' };
+    const st = renderState = { active: true, cancelled: false, offline: true, rangeStart: 0, rangeEnd: L, customRange: false, mimeType: 'video/mp4', ext: 'mp4', fileName: c.name || 'Saicord chat', saicord: true };
     let videoEncoder = null, audioEncoder = null, failure = null;
     try{
       RENDER_W = W; RENDER_H = H; renderCanvas.width = W; renderCanvas.height = H; renderCanvas.parentElement.style.aspectRatio = W + '/' + H;

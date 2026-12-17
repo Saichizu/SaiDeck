@@ -1,6 +1,6 @@
 {
-  "build": 418,
+  "build": 419,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Studio skin: Saichizu's own icon set is now built in as the default icons (a 'skin icons' folder or Load icons\u2026 still replace them)."
+  "notes": "Start screen: a side panel with Saichizu's patch notes and an everyone chat (guests too, 5 s between messages); finishing a SaiDeck or Saicord video posts it there (once every 10 min). The Great Deflation notice no longer pops up."
 }
