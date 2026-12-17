@@ -1,6 +1,6 @@
 {
-  "build": 413,
+  "build": 414,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "TikTok screen guide fixed: a 9:16 post fills the screen only down to TikTok's bottom bar, so the guide (and the side cut) is placed for that \u2014 about 52 px cut each side; the button is now '9:16 on TikTok: sides 52 px'. TikTok's icons drawn closer to the real ones."
+  "notes": "TikTok screen guide for Best for TikTok redone from the feed: the frame fills the phone's width and sits centred above TikTok's bottom bar, so about 106 px are cut at the top and bottom (shaded); the guide shows the LIVE \u00b7 Community \u00b7 Friends \u00b7 Following \u00b7 For You row, the right column, Followers only, the name, the progress line and the Home \u00b7 Shop \u00b7 + \u00b7 Inbox \u00b7 Profile bar."
 }
