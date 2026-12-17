@@ -26470,7 +26470,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 422;                 // ← goes up by one with every published version
+  const SD_BUILD = 423;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40158,7 +40158,10 @@
     if(!hubIsAdmin() || HUB.news.length || HUB.seeding) return; HUB.seeding = true;
     try{ const tok = await chatAuth(), body = {}; for(const n of HUB_SEED) body[`news/${n.id}`] = { t: n.t, h: n.h, b: n.b, tag: n.tag };
       const r = await fetch(`${CHAT_DB}/.json?auth=${encodeURIComponent(tok)}`, { method: 'PATCH', body: JSON.stringify(body) });
-      if(r.ok){ toast('Posted the first ' + HUB_SEED.length + ' patch notes.', 2600); await hubRefresh(L, true); } }catch(e){}
+      if(r.ok){ toast('Posted the first ' + HUB_SEED.length + ' patch notes.', 2600); await hubRefresh(L, true); }
+      else toast(`Couldn't post the starter patch notes: the database said ${r.status}${r.status === 401 || r.status === 403 ? ' (not allowed — publish the new Firebase rules first, then reload)' : ''}.`, 7000);
+    }catch(e){ toast("Couldn't post the starter patch notes: " + e.message, 5000); }
+    HUB.seeding = false;
   }
   const hubId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   function hubAgo(t){ const s = Math.max(0, (Date.now() + ((PRES && PRES.offset) || 0) - t) / 1000); return s < 50 ? 'now' : s < 3600 ? Math.round(s / 60) + 'm' : s < 86400 ? Math.round(s / 3600) + 'h' : Math.round(s / 86400) + 'd'; }
@@ -40197,7 +40200,7 @@
   }
   async function hubRefresh(L, news){
     try{ const o = await hubGet('hub/msgs', 80); HUB.msgs = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(m => m && m.t && m.n).sort((a, b) => a.t - b.t); hubRenderMsgs(L); }catch(e){ const b = L.querySelector('.hub-msgs'); if(b && !HUB.msgs.length) b.innerHTML = '<p class="hub-empty">The chat is offline right now.</p>'; }
-    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); if(!HUB.news.length) hubSeed(L); }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
+    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); if(!HUB.news.length){ if(hubIsAdmin()){ const b = L.querySelector('.hub-news-list'); if(b) b.innerHTML = '<p class="hub-empty">You\'re signed in as Saichizu: the first notes post themselves now. If nothing shows up, publish the new Firebase rules and reload.</p>'; } hubSeed(L); } }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
   }
   // post into the everyone chat (k 'm') or tell everyone you made a video (k 'v'); the rules hold the cooldowns
   async function hubPost(k, data){
