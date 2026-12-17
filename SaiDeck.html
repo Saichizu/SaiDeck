@@ -26493,7 +26493,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 424;                 // ← goes up by one with every published version
+  const SD_BUILD = 425;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46532,8 +46532,8 @@
       ctx.fillStyle = '#96979e'; ctx.font = font(f.gg ? 400 : 400, 33.6); let ph = c.people.length > 2 ? 'Message ' + (c.groupName || c.people.slice(1).map(p => p.name || '?').join(', ')) : 'Message @' + (other.name || '');   // (388) a group: its name
       const maxW = RX(754.5) - 45 - 174.1; while(ph.length > 10 && ctx.measureText(ph).width > maxW) ph = ph.slice(0, -2) + '…';
       if(CP){ // what you're typing, the newest part in view, with the cursor
-        ctx.fillStyle = '#e3e5e8'; const boxR = RX(940) - 20, tw = ctx.measureText(CP.text).width, room = boxR - 174.1;
-        ctx.save(); ctx.beginPath(); ctx.rect(170, top + 20, room + 6, bh - 40); ctx.clip(); const x0 = 174.1 - Math.max(0, tw - room); ctx.fillText(CP.text, x0, top + 85);
+        ctx.fillStyle = '#e3e5e8'; const boxR = RX(860.5) - 46, tw = ctx.measureText(CP.text).width, room = boxR - 174.1;
+        ctx.save(); ctx.beginPath(); ctx.rect(170, top + 20, room + 10, bh - 40); ctx.clip(); const x0 = 174.1 - Math.max(0, tw - room); ctx.fillText(CP.text, x0, top + 85);
         if((Math.floor(T * 2.2) % 2 === 0) || CP.n) { ctx.fillStyle = '#e3e5e8'; ctx.fillRect(x0 + tw + 3, top + 52, 3, 42); } ctx.restore();
       } else ctx.fillText(ph, 174.1, top + 85);
       ctx.fillStyle = ic;
