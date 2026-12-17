@@ -1,6 +1,6 @@
 {
-  "build": 411,
+  "build": 412,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Format \u203a Margins: Left and Right margins (and a '9:16 on TikTok: sides 100 px' button) for posting 1080\u00d71920 without TikTok's side crop on tall phones: the icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items move inside the margins while their backgrounds stay edge to edge."
+  "notes": "Format \u203a Margins: 'TikTok screen guide' (preview only, never rendered) draws TikTok's buttons, search bar, caption and comment box over the frame \u2014 the 9:16 view with the cut-off sides shaded, or the Best for TikTok view. Side margins show dashed lines too. Studio skin: less black under the record button (footer 352 \u2192 282)."
 }

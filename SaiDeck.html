@@ -5757,6 +5757,7 @@
         <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recSides916Btn" title="For a 1080×1920 (9:16) video: TikTok on a tall phone zooms it to fill the screen and cuts about 100 px off each side">9:16 on TikTok: sides 100 px</button></div>
         <label class="rec-row rec-toggle" data-hl="margins" title="Grey out the margin bands in the preview (with their dashed line and label) so you can see where they are. Never in the video."><span>Grey out the margins in the preview</span><span class="switch"><input type="checkbox" data-rec="marginShade"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-hl="margins" title="On: a Freedit's scene (its background picture — the shield, the city, the moon…) moves up as you make the bottom margin bigger (and down with the top margin), so it stays centred in the space that's left. Off: it stays where it is in the frame, whatever the margins."><span>Freedit design moves with the margins</span><span class="switch"><input type="checkbox" data-rec="fdFollowMargin"><span class="track"></span><span class="knob"></span></span></label>
+        <label class="rec-row rec-toggle" data-hl="margins" title="Draws TikTok's own buttons, search bar, caption and comment box over the preview where they land on a phone, so you can keep things clear of them. Portrait only. Never in the video."><span>TikTok screen guide (preview only)</span><span class="switch"><input type="checkbox" data-rec="tiktokGuide"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-btn-row" data-hl="margins"><button type="button" class="rec-small-btn" id="recNoMarginBtn">No margins</button></div>
         <div class="rec-hint">Keeps the top and bottom of the frame empty so TikTok's tabs, caption and buttons don't cover anything. <b>Best for TikTok</b> (in Format) sets the right ones for you. Greyed out in the preview only (if that's on).</div>
       </div>
@@ -15583,7 +15584,8 @@
     fdFollowMargin: false, // a Freedit's scene moves up / down to stay centred between the margins (off: it stays where it is in the frame)
     marginTop: 0,         // empty band kept clear at the top (px at 1080), e.g. for TikTok's top tabs
     marginBottom: 0,      // ...and at the bottom, for TikTok's caption & buttons
-    marginLeft: 0, marginRight: 0,   // (411) the sides a taller phone crops off a 9:16 video: the panel, header and footer items move in, their backgrounds stay at the edges
+    marginLeft: 0, marginRight: 0,
+    tiktokGuide: false,   // (412) preview only: TikTok's on-screen buttons drawn over the frame   // (411) the sides a taller phone crops off a 9:16 video: the panel, header and footer items move in, their backgrounds stay at the edges
     align: 'top',         // where the block of tracks sits: top / center / bottom
     bg: '#08080a',
     bgGrad: '',           // a gradient template instead of the plain colour ('' = plain)
@@ -20287,7 +20289,7 @@
     return true;
   }
   const SK_BG = '#000000', SK_PILL = '#1c1e22', SK_CHIP = '#3a3a3c', SK_GREY = '#8e8e93', SK_DIM = '#4c4c50';
-  const SK_H = { title: 118, header: 126, ruler: 66, footer: 352 };   // (px at 1080)
+  const SK_H = { title: 118, header: 126, ruler: 66, footer: 282 };   // (px at 1080; 412: footer 352 -> 282, less black under the record button — the bottom margin adds space if you want it)
   const SK_FONT = '"SF Pro Display", "Segoe UI", Inter, system-ui, sans-serif';
   const skFooterH = (u) => (skinOn() && recSettings.skinFooter !== false) ? SK_H.footer * u : 0;
   const SK_PRESET = { widthMode: 'zoom', follow: true, center: true, zoom: 220, trackHeight: 171, gap: 11, fillFrame: false, panelWidth: 141,
@@ -20436,7 +20438,7 @@
     }
     ctx.restore();
   }
-  // ----- the footer (yTop = its top; it's 352 tall at 1080) -----
+  // ----- the footer (yTop = its top; it's 282 tall at 1080) -----
   function skFooter(ctx, u, yTop, playing){
     const W0 = RENDER_W, y = yTop, h = SK_H.footer * u;
     ctx.save();
@@ -20616,8 +20618,81 @@
       ctx.setTransform(M0f); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       if(VL.list.length){ try{ vlDrawFree(ctx, renderNowTime, 'front'); }catch(e){ console.error(e); } }
       try{ mstApply(ctx); }catch(e){ console.error(e); }
+      if(recSettings.tiktokGuide && !(renderState && renderState.active) && renderOfflineTime == null){ ctx.setTransform(M0f); try{ drawTiktokGuide(ctx); }catch(e){ console.error(e); } }   // (412) preview only
     }
     finally{ restoreLiteColors(); fxLiteFrame = false; }
+  }
+  // (412) TikTok screen guide: TikTok's buttons, search bar, caption and comment box where they land on a phone
+  // (measured from real 1080×1920 and 1080×2340 posts on a 19.5:9 phone, in the screenshot's 1191×2576 space).
+  // A 9:16 frame fills the screen's height there, so its sides are cut off: they're shaded. Preview only.
+  function drawTiktokGuide(ctx){
+    const W = RENDER_W, H = RENDER_H; if(H <= W) return;
+    const SW = 1191, SH = 2576, tall = H / W > 2.05;
+    const f = tall ? W / SW : H / SH, ox = tall ? 0 : (W - SW * f) / 2, oy = tall ? (H - SH * f) / 2 : 0;
+    const X = (x) => ox + x * f, Y = (y) => oy + y * f, D = (v) => v * f;
+    ctx.save();
+    if(!tall && ox > 0){   // what a tall phone cuts off
+      ctx.fillStyle = 'rgba(255,40,80,.16)'; ctx.fillRect(0, 0, ox, H); ctx.fillRect(W - ox, 0, ox, H);
+      ctx.strokeStyle = 'rgba(255,90,120,.8)'; ctx.lineWidth = Math.max(1, D(4)); ctx.setLineDash([D(18), D(12)]);
+      ctx.beginPath(); ctx.moveTo(ox, 0); ctx.lineTo(ox, H); ctx.moveTo(W - ox, 0); ctx.lineTo(W - ox, H); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.fillStyle = 'rgba(255,120,140,.9)'; ctx.font = `700 ${Math.max(9, D(30))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for(const x of [ox / 2, W - ox / 2]){ ctx.save(); ctx.translate(x, H / 2); ctx.rotate(-Math.PI / 2); ctx.fillText('CUT OFF ON TALL PHONES', 0, 0); ctx.restore(); } ctx.restore();
+    }
+    const WH = 'rgba(255,255,255,.92)';
+    ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = D(10); ctx.fillStyle = WH; ctx.strokeStyle = WH; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const txt = (t, x, y, px, w8, al) => { ctx.font = `${w8 || 600} ${D(px)}px -apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, X(x), Y(y)); };
+    // status bar
+    txt('10:07', 205, 72, 50, 700, 'center');
+    ctx.beginPath(); ctx.roundRect(X(1015), Y(50), D(76), D(42), D(12)); ctx.fill(); ctx.save(); ctx.fillStyle = '#000'; ctx.shadowBlur = 0; txt('96', 1053, 72, 32, 800, 'center'); ctx.restore();
+    ctx.lineWidth = D(8); for(const r of [14, 30, 46]){ ctx.beginPath(); ctx.arc(X(962), Y(92), D(r), -Math.PI * 0.75, -Math.PI * 0.25); ctx.stroke(); }
+    // back + search bar
+    ctx.lineWidth = D(7); ctx.beginPath(); ctx.moveTo(X(76), Y(168)); ctx.lineTo(X(50), Y(192)); ctx.lineTo(X(76), Y(216)); ctx.stroke();
+    ctx.lineWidth = D(4); ctx.beginPath(); ctx.roundRect(X(135), Y(145), D(1010), D(95), D(30)); ctx.stroke();
+    ctx.lineWidth = D(6); ctx.beginPath(); ctx.arc(X(192), Y(188), D(20), 0, Math.PI * 2); ctx.moveTo(X(207), Y(203)); ctx.lineTo(X(222), Y(218)); ctx.stroke();
+    ctx.globalAlpha = 0.8; txt(tall ? 'Search on TikTok' : 'Find related content', 240, 192, 40, 600); ctx.globalAlpha = 1;
+    ctx.lineWidth = D(2); ctx.beginPath(); ctx.moveTo(X(940), Y(165)); ctx.lineTo(X(940), Y(220)); ctx.stroke();
+    txt('Search', 1043, 192, 40, 700, 'center');
+    // the right column
+    const cx = 1105;
+    ctx.save(); ctx.fillStyle = 'rgba(120,120,130,.85)'; ctx.beginPath(); ctx.arc(X(cx), Y(1300), D(60), 0, Math.PI * 2); ctx.fill(); ctx.lineWidth = D(5); ctx.stroke(); ctx.restore();
+    if(!tall){ ctx.save(); ctx.fillStyle = '#fe2c55'; ctx.beginPath(); ctx.arc(X(cx), Y(1362), D(24), 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = D(5); ctx.beginPath(); ctx.moveTo(X(cx - 11), Y(1362)); ctx.lineTo(X(cx + 11), Y(1362)); ctx.moveTo(X(cx), Y(1351)); ctx.lineTo(X(cx), Y(1373)); ctx.stroke(); ctx.restore(); }
+    const heart = (y) => { const s = D(40), x0 = X(cx), y0 = Y(y); ctx.beginPath(); ctx.moveTo(x0, y0 + s * 0.95); ctx.bezierCurveTo(x0 - s * 1.5, y0 - s * 0.05, x0 - s * 0.85, y0 - s * 1.1, x0, y0 - s * 0.35); ctx.bezierCurveTo(x0 + s * 0.85, y0 - s * 1.1, x0 + s * 1.5, y0 - s * 0.05, x0, y0 + s * 0.95); ctx.fill(); };
+    const bubble = (y) => { ctx.beginPath(); ctx.ellipse(X(cx), Y(y), D(40), D(34), 0, 0, Math.PI * 2); ctx.fill(); ctx.beginPath(); ctx.moveTo(X(cx - 10), Y(y + 28)); ctx.lineTo(X(cx + 16), Y(y + 46)); ctx.lineTo(X(cx + 10), Y(y + 24)); ctx.fill(); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 0; for(const d of [-16, 0, 16]){ ctx.beginPath(); ctx.arc(X(cx + d), Y(y), D(5), 0, Math.PI * 2); ctx.fill(); } ctx.restore(); };
+    const mark = (y) => { ctx.beginPath(); ctx.moveTo(X(cx - 30), Y(y - 36)); ctx.lineTo(X(cx + 30), Y(y - 36)); ctx.lineTo(X(cx + 30), Y(y + 36)); ctx.lineTo(X(cx), Y(y + 14)); ctx.lineTo(X(cx - 30), Y(y + 36)); ctx.closePath(); ctx.fill(); };
+    const share = (y) => { ctx.beginPath(); ctx.moveTo(X(cx + 38), Y(y - 4)); ctx.lineTo(X(cx + 2), Y(y - 38)); ctx.lineTo(X(cx + 2), Y(y - 20)); ctx.quadraticCurveTo(X(cx - 40), Y(y - 18), X(cx - 40), Y(y + 30)); ctx.quadraticCurveTo(X(cx - 22), Y(y + 6), X(cx + 2), Y(y + 8)); ctx.lineTo(X(cx + 2), Y(y + 28)); ctx.closePath(); ctx.fill(); };
+    const L = tall ? ['244', '88', '43', '16'] : ['Like', 'Add 1st', 'Save', 'Share'];
+    heart(1495); txt(L[0], cx, 1563, 34, 600, 'center');
+    bubble(1678); txt(L[1], cx, 1747, 34, 600, 'center');
+    mark(1860); txt(L[2], cx, 1930, 34, 600, 'center');
+    share(2048); txt(L[3], cx, 2115, 34, 600, 'center');
+    ctx.save(); ctx.fillStyle = 'rgba(60,60,70,.9)'; ctx.beginPath(); ctx.arc(X(cx), Y(2250), D(55), 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(160,160,170,.9)'; ctx.beginPath(); ctx.arc(X(cx), Y(2250), D(28), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    if(!tall){
+      // a 9:16 post (as others see it): "followers only" chip, name, comment box
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.roundRect(X(35), Y(2172), D(330), D(60), D(14)); ctx.fill(); ctx.restore();
+      txt('Followers only', 98, 2203, 36, 700);
+      txt('username · 3m ago', 35, 2287, 46, 600);
+      ctx.save(); ctx.globalAlpha = 0.35; ctx.fillRect(X(0), Y(2344), D(SW), Math.max(1, D(2))); ctx.restore();
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(X(35), Y(2390), D(1122), D(108), D(54)); ctx.fill(); ctx.restore();
+      ctx.globalAlpha = 0.75; txt('Add comment…', 82, 2444, 42, 500); ctx.globalAlpha = 1;
+      ctx.lineWidth = D(5); ctx.beginPath(); ctx.roundRect(X(843), Y(2418), D(52), D(52), D(6)); ctx.stroke(); ctx.beginPath(); ctx.arc(X(978), Y(2444), D(28), 0, Math.PI * 2); ctx.stroke(); txt('@', 1090, 2444, 56, 600, 'center');
+    } else {
+      // a 1080×2340 post (your own view): floating comments, name + caption, views bar
+      for(const [y, w] of [[1510, 808], [1683, 342], [1855, 605]]){
+        ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.roundRect(X(35), Y(y), D(w), D(137), D(68)); ctx.fill();
+        ctx.fillStyle = 'rgba(200,200,210,.9)'; ctx.beginPath(); ctx.arc(X(100), Y(y + 68), D(54), 0, Math.PI * 2); ctx.fill(); ctx.restore();
+        ctx.globalAlpha = 0.7; txt('Name', 174, y + 42, 30, 700); ctx.globalAlpha = 1; txt(w > 400 ? 'A comment shows here' : '♥♥♥', 174, y + 92, 36, 500);
+      }
+      txt('username · 2d ago', 35, 2152, 44, 700);
+      txt('Your caption shows here, two lines at most, then', 35, 2232, 38, 500);
+      txt('it gets cut off with "more"', 35, 2289, 38, 500);
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.fillRect(X(35), Y(2338), D(1122), Math.max(1, D(5))); ctx.restore();
+      ctx.lineWidth = D(6); ctx.beginPath(); ctx.moveTo(X(58), Y(2392)); ctx.lineTo(X(92), Y(2414)); ctx.lineTo(X(58), Y(2436)); ctx.closePath(); ctx.stroke(); txt('1201 views', 118, 2414, 40, 700);
+      ctx.save(); ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.beginPath(); ctx.roundRect(X(795), Y(2370), D(362), D(88), D(44)); ctx.fill(); ctx.restore(); txt('More insights', 976, 2414, 38, 700, 'center');
+    }
+    // label
+    ctx.shadowBlur = 0; ctx.globalAlpha = 0.85; ctx.fillStyle = '#ffd84d'; ctx.font = `800 ${Math.max(9, D(26))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tall ? 'TIKTOK GUIDE · Best for TikTok · preview only' : 'TIKTOK GUIDE · 9:16 on a tall phone · preview only', W / 2, Y(285));
+    ctx.restore();
   }
   function renderFrameDrawInner(ctx, dtSec){
     const S = recSettings;
@@ -21655,6 +21730,8 @@
         };
         if(mT > 0) band(0, mT, 'TOP MARGIN · preview only', mT);
         if(mB > 0) band(contentBottom, mB, 'BOTTOM MARGIN · preview only', contentBottom);
+        // (412) the side margins: a dashed line where each one ends
+        for(const [x0, w0] of [[0, SAFE_L], [RENDER_W - SAFE_R, SAFE_R]]) if(w0 > 0){ ctx.fillStyle = rT.ov(.035); ctx.fillRect(x0, 0, w0, RENDER_H); ctx.strokeStyle = rT.ov(.4); ctx.lineWidth = Math.max(1, 2*u); ctx.setLineDash([12*u, 9*u]); const lx = x0 === 0 ? w0 : x0; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, RENDER_H); ctx.stroke(); ctx.setLineDash([]); }
         ctx.restore();
       }
     }
@@ -26303,7 +26380,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 411;                 // ← goes up by one with every published version
+  const SD_BUILD = 412;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
