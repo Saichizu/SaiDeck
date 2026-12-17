@@ -1,6 +1,6 @@
 {
-  "build": 421,
+  "build": 422,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Everyone chat: a new guest keeps the same Guest number from their very first message."
+  "notes": "Patch notes: Saichizu's own account can post them (and tidy the everyone chat), not only the admin account."
 }
