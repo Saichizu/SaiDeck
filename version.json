@@ -1,6 +1,6 @@
 {
-  "build": 427,
+  "build": 428,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord saves get real names (chat folders named after the chat, media keeps its file names; old folders are renamed when Saicord opens). Start screen: connect your SaiDeck folder before the Studio or Saicord. Saicord settings in tabs, separate left/right margins, 'is typing' follows the bottom margin, new chats show just the time, lyric Backspace fix. Patch notes for 424-427."
+  "notes": "Saicord margins: Link buttons turn top & bottom (and left & right) into one slider; new Chat-only margins move just the messages, not the top bar or message box."
 }

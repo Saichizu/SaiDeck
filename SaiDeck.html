@@ -3108,6 +3108,10 @@
   .sc-setp .sc-gn{flex:1;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--sc-line);background:#0f1014;color:#e9eaee;font:500 12.5px 'Inter',sans-serif;outline:none;} .sc-setp .sc-gn:focus{border-color:var(--sc-acc);}
   .sc-setp .sc-tt{margin:0 0 12px;} .sc-setp .sc-tt + .sc-tt{margin-top:0;}
   .sc-setp input[type=range]{accent-color:#5865f2;}
+  .sc-setp .sc-sub{display:flex;align-items:center;gap:6px;} .sc-setp .sc-sub .sc-link:first-of-type{margin-left:auto;}
+  .sc-link{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;font:600 10.5px 'Inter',sans-serif;letter-spacing:0;text-transform:none;color:#a3a6b1;background:#0f1014;border:1px solid var(--sc-line);} .sc-link:hover{color:#fff;border-color:#3a3c48;}
+  .sc-link.on{color:#fff;background:rgba(88,101,242,.22);border-color:rgba(88,101,242,.7);}
+  .sc-setp .sc-f[hidden]{display:none;} .sc-setp section[data-sec="margins"] .sc-f > label{width:112px;white-space:nowrap;}
   .sc-setp .sc-card2 h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--sc-line);}
   .sc-setp .sc-f{min-height:34px;margin-bottom:12px;} .sc-setp .sc-f > label{width:96px;}
   .sc-setp .sc-f[hidden]{display:none;}
@@ -26514,7 +26518,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 427;                 // ← goes up by one with every published version
+  const SD_BUILD = 428;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40228,7 +40232,7 @@
   // (420) the first patch notes (builds 406–419): posted once by Saichizu's own SaiDeck when the notes are still empty
   const HUB_SEED = [{"id": "seed406", "t": 1797324600000, "tag": "Build 406", "h": "Smoother lyric zoom", "b": "When lyrics sit between normal messages in Saicord, the camera now **eases out** after a message and **eases back in** on the next line, instead of jumping.\n\nAfter the last line it glides back out slowly too."}, {"id": "seed407", "t": 1797344400000, "tag": "Build 407", "h": "Text overlays", "b": "New in **Texts › Text overlays**: add as many texts as you like.\n\n- On screen the whole video, or between two times you set\n- Fade in and out\n- Font, size, colour, outline and a dark box\n- Drag them around in the preview"}, {"id": "seed408", "t": 1797345600000, "tag": "Build 408", "h": "Tabs inside the render pages", "b": "Pages with more than one part now have a second row of tabs at the top:\n\n- Texts: Introduction · Texts · Lyrics\n- Images: Introduction · Image Collab\n- Format: Format · Margins\n- Video: Video · More videos"}, {"id": "seed409", "t": 1797346680000, "tag": "Build 409", "h": "Logins that stick", "b": "Some of you got logged out right after logging in. The picture cache was filling the browser's storage, so the login couldn't be saved.\n\nThe cache is smaller now, and SaiDeck makes room before saving your login."}, {"id": "seed410", "t": 1797347400000, "tag": "Build 410", "h": "No more surprise logouts", "b": "Accounts merged into another one no longer get kicked out a few seconds after logging in.\n\nA hiccup on the network won't log you out either."}, {"id": "seed411", "t": 1797472800000, "tag": "Build 411", "h": "Side margins for 9:16", "b": "**Format › Margins** now has Left and Right margins.\n\nThe icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items stay inside the margins. Great for posting 1080×1920 without TikTok cutting the sides."}, {"id": "seed412", "t": 1797473700000, "tag": "Build 412", "h": "TikTok screen guide", "b": "Turn on **TikTok screen guide** in Format › Margins to see where TikTok's buttons, search bar and caption land on your video.\n\nIt's preview only and never ends up in the render. The Studio skin's footer is also shorter now."}, {"id": "seed413-417", "t": 1797476100000, "tag": "Builds 413–417", "h": "The guide, matched to the real app", "b": "The TikTok guide is now measured from real screenshots of the Home feed:\n\n- 9:16: about **52 px** cut off each side\n- Best for TikTok: the top **106 px** is cut, the bottom sits under TikTok's bar\n- The preview grows so the Home · Shop · Inbox bar shows whole"}, {"id": "seed418", "t": 1797477600000, "tag": "Build 418", "h": "New Studio skin icons", "b": "The Studio skin now uses my **own icon set** by default.\n\nYou can still swap them with Load icons… if you have your own."}, {"id": "seed419", "t": 1797484800000, "tag": "Build 419", "h": "Patch notes & the everyone chat", "b": "Hi! This panel is new: **patch notes** up here, and a chat for **everyone** down below, guests too.\n\n- 5 seconds between messages, so no spam\n- When you finish a video in SaiDeck or Saicord, it shows up in the chat\n- The Great Deflation popup is gone, it's been long enough"}];
   // (427) newer patch notes: Saichizu's SaiDeck posts each one once if it isn't on the board yet
-  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}];
+  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}, {"id": "b428", "t": 1797561600000, "tag": "Build 428", "h": "Linked margins + chat-only margins", "b": "Saicord › Settings › Margins:\n\n- A **Link** button for top & bottom and for left & right. Linked, the pair becomes **one slider** that sets both\n- New **Chat only** margins (top, bottom, left, right): they move just the messages, while the top bar, message box and background stay where they are. These can be linked too"}];
   async function hubAutoNotes(L){
     if(!hubIsAdmin() || HUB.autoing) return; const have = new Set(HUB.news.map(n => n.id));
     const todo = HUB_NOTES.filter(n => !have.has(n.id) && !(() => { try{ return localStorage.getItem('sd.hub.posted.' + n.id); }catch(e){ return null; } })()); if(!todo.length) return;
@@ -46318,11 +46322,11 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scHdrH() + ':' + scMH() + ':' + scMR() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scHdrH() + ':' + scMH() + ':' + scMR() + ':' + scCL() + ':' + scCR() + ':' + scCT() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
-    const c = SCD.chat, VW = scVWin(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
-    let y = scMTop() + scHdrH(), prev = null;   // (357) under the top bar
+    const c = SCD.chat, VW = scChatW(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];   // (428) the chat field's own margins
+    let y = scMTop() + scHdrH() + scCT(), prev = null;   // (357) under the top bar
     ctx.save(); ctx.font = scTextFont();   // (330) regular weight, like the app
     for(const m of scSorted()){
       const rp = scReplyOf(m);
@@ -46409,6 +46413,10 @@
   const scMH = () => scMSide('mL');   // (350) the left margin: everything is drawn this far in
   const scMR = () => scMSide('mR');
   const scVWin = () => Math.max(300, scVW() - scMH() - scMR());
+  // (428) margins of the chat field only (the messages): the top bar, message box and background stay where they are
+  const scCM = (k, max) => { const c = SCD.chat, v = c && c[k]; return v == null ? 0 : Math.max(0, Math.min(max, +v)); };
+  const scCL = () => scCM('cL', 400), scCR = () => scCM('cR', 400), scCT = () => scCM('cT', 800), scCB = () => scCM('cB', 800);
+  const scChatW = () => Math.max(260, scVWin() - scCL() - scCR());
   const scBlackHW2 = () => { const c = SCD.chat; return c && c.mBlackHW != null ? [Math.max(0, Math.min(400, +c.mBlackHW)), Math.max(0, Math.min(400, +c.mBlackHW))] : [scMH(), scMR()]; };
   const scBlackHW = () => Math.max(...scBlackHW2());   // (363) its own width (follows the margins until set)
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scBlackHW() > 0 && !SCD.noBars; };
@@ -46681,7 +46689,7 @@
   const SC_SBH = 110;   // (361) the phone status bar's height: the top bar moves up by this when it's hidden
   const scHdrH = () => SCD.chat && SCD.chat.uiTop ? 258.2 - (SCD.chat.uiStatus === false ? SC_SBH : 0) + 22 : 0;   // (362) + a little room under the bar
   const scCompH = () => SCD.chat && SCD.chat.uiBot ? 232.2 + 22 + (SCD.chat.typing !== false ? 40 : 0) : 0;   // (368) the same gap as under the top bar, + a slim line for "is typing…" when it's on
-  const scBottomPad = () => scMBot() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
+  const scBottomPad = () => scMBot() + scCB() + scCompH() + (SCD.chat.typing && !SCD.chat.uiBot ? 70 : 0);   // (359) with the message box, "is typing" sits in the gap above it and doesn't push the chat up
   // (344) once a margin has been changed, what's outside it is black in the video (a toggle keeps the chat's colour)
   const scMBlack = () => { const c = SCD.chat; return !!c && c.mBlack !== false && (c.mTop != null || c.mBot != null || c.mBlackVW != null) && !SCD.noBars; };
   const scBlackV = () => { const c = SCD.chat; if(c && c.mBlackVW != null){ const v = Math.max(0, Math.min(1200, +c.mBlackVW)); return [v, v]; } return [scMTop(), scMBot()]; };   // (364) its own height (follows the margins until set)
@@ -46957,6 +46965,7 @@
     ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
     ctx.scale(u, u);
     const mH = scMH(); ctx.save(); if(mH > 0){ ctx.beginPath(); ctx.rect(mH, 0, scVWin(), 1e6); ctx.clip(); ctx.translate(mH, 0); }   // (350) left / right margins
+    const cL = scCL(); if(cL > 0) ctx.translate(cL, 0);   // (428) the chat field's left margin (only the messages)
     const VH = H / u, lay = scLayout(ctx), byId = new Map(c.people.map(p => [p.id, p]));
     const shown = lay.items.filter(it => scAt(it.m) <= T);
     SCD.zoomNow = null;
@@ -46964,7 +46973,7 @@
     // scroll so the newest message stays in view, gliding over 0.3 s each time it moves
     const target0 = (k) => { if(k < 0) return 0; const it = lay.items[k]; return Math.max(0, it.y + it.h - (VH - bottomPad)); };
     // (328) "Keep centered": while the messages so far fit between the margins, the block sits in the middle; once it's taller, it scrolls as usual
-    const vC = !!c.vCenter, mT = scMTop() + scHdrH();
+    const vC = !!c.vCenter, mT = scMTop() + scHdrH() + scCT();
     const vB = !vC && c.vBottom !== false;   // (369) like the apps: the messages sit at the bottom and stack upwards
     const target = (k) => {
       if(vB){ if(!lay.items.length) return 0; if(k < 0) k = 0; const it = lay.items[k]; return it.y + it.h - (VH - bottomPad); }
@@ -47016,7 +47025,7 @@
         const w = (k - 1) / z || 0, Fx = VWi / 2 + (fx - VWi / 2) * Math.min(1, w), Fy = VH / 2 + (fy - VH / 2) * Math.min(1, w);
         // keep the edges of the frame from showing
         const hx = VWi / 2 / k, hy = VH / 2 / k, Cx = Math.max(hx, Math.min(VWi - hx, Fx)), Cy = Math.max(hy, Math.min(VH - hy, Fy));
-        if(k > 1.0005){ SCD.zoomNow = { k, Cx, Cy, VWi }; ctx.translate(VWi / 2, VH / 2); ctx.scale(k, k); ctx.translate(-Cx, -Cy); dyn.push('z' + k.toFixed(4) + ':' + Cx.toFixed(1) + ':' + Cy.toFixed(1)); }
+        if(k > 1.0005){ SCD.zoomNow = { k, Cx: Cx + cL, Cy, VWi }; ctx.translate(VWi / 2 - cL, VH / 2); ctx.scale(k, k); ctx.translate(-Cx, -Cy); dyn.push('z' + k.toFixed(4) + ':' + Cx.toFixed(1) + ':' + Cy.toFixed(1)); }
       }
     }
     const am = scAudioMsg(), aStart = am ? scAudioAt(am) : Infinity, adur = scAuLen();
@@ -47027,7 +47036,7 @@
       ctx.globalAlpha = p;
       const who = byId.get(m.who) || { name: '?', color: '#f2f3f5' }, cx = lay.cx, y0 = y + (it.h0 || 0);
       // (307) a reply to you: the soft gold band with its bar on the left
-      if(it.hl){ ctx.fillStyle = 'rgba(240,178,50,.085)'; ctx.fillRect(0, y - 14, scVWin(), it.h + 26); ctx.fillStyle = '#f0b232'; ctx.fillRect(0, y - 14, 5, it.h + 26); }
+      if(it.hl){ ctx.fillStyle = 'rgba(240,178,50,.085)'; ctx.fillRect(-cL, y - 14, scVWin(), it.h + 26); ctx.fillStyle = '#f0b232'; ctx.fillRect(-cL, y - 14, 5, it.h + 26); }
       // (307) the message it replies to: a curved line from the picture, a small picture, @name, tag, one line of what they said
       if(it.rep){
         const rm = it.rep, rw = byId.get(rm.who) || { name: '?', color: '#f2f3f5' }, ry = y + SCL.rep * 0.4, axc = SCL.side + SCL.av / 2, R = 16;
@@ -47044,7 +47053,7 @@
         let q = rm.kind === 'audio' ? ((c.audio && c.audio.name) || 'audio') : scMdPlain(rm.text || '').replace(/\s+/g, ' ').trim();
         const italic = !q && rm.kind === 'media'; if(italic) q = 'Click to see attachment';
         ctx.font = `${italic ? 'italic ' : ''}500 ${SCL.repText}px Inter, "Segoe UI", "Segoe UI Emoji", sans-serif`; ctx.fillStyle = '#b5bac1';
-        const maxW = scVWin() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
+        const maxW = scChatW() - SCL.side - rx; if(maxW > 40){ let t2 = q; if(ctx.measureText(t2).width > maxW){ while(t2.length > 1 && ctx.measureText(t2 + '…').width > maxW) t2 = t2.slice(0, -1); t2 += '…'; } ctx.fillText(t2, rx, rb); }
       }
       if(it.head){
         // the round picture, the name, the clock
@@ -47185,11 +47194,11 @@
       if(nx && c.uiBot && c.people[0] && nx.m.who === c.people[0].id) nx = null;   // (389) you type in the box instead
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : VH - scMBot() - 18, yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : VH - scMBot() - scCB() - 18, yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const top0 = c.uiBot ? yb - 36 : yb - 46, g = ctx.createLinearGradient(0, top0 - 32, 0, top0); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
-            if(!c.uiBot){ ctx.fillStyle = g; ctx.fillRect(0, top0 - 32, scVWin(), 32); } ctx.fillStyle = th.bg; ctx.fillRect(0, top0, scVWin(), VH - top0); }   // (368) slimmer with the message box
+            if(!c.uiBot){ ctx.fillStyle = g; ctx.fillRect(-cL, top0 - 32, scVWin(), 32); } ctx.fillStyle = th.bg; ctx.fillRect(-cL, top0, scVWin(), VH - top0); }   // (368) slimmer with the message box
           // (327) every frame, with a soft wave (it used to step 8 times a second, which looked choppy)
           dyn.push('ty' + nx.m.id + ':' + T.toFixed(3) + ':' + a.toFixed(2));
           for(let i = 0; i < 3; i++){ const w = (1 - Math.cos(T * 2 * Math.PI / 1.25 - i * 0.75)) / 2, ph = w * w * (3 - 2 * w);
@@ -47296,16 +47305,22 @@
             <div class="sc-f" title="How far the camera leans in on the lyric line being sung (0 = no zoom)"><label>Lyric zoom</label><input type="range" class="sc-lz" min="0" max="100" step="1"><span class="sc-lzv sc-val"></span></div>
           </section>
           <section class="sc-card2" data-sec="margins"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M7 7h10v10H7z" stroke-dasharray="2 2"/></svg></span>Margins<small>space around the chat</small></h4>
-            <div class="sc-sub">Top &amp; bottom</div>
+            <div class="sc-sub">Top &amp; bottom<button type="button" class="sc-link" data-pair="v" title="Link: one slider for both"></button></div>
             <div class="sc-f" title="Space at the top: pushes the top bar and the first message down (double-click to reset)"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
             <div class="sc-f" title="Space at the bottom: lifts the message box and the newest message up (double-click to reset)"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v sc-val"></span></div>
             <div class="sc-sws"><div class="sc-sws"><label class="sc-sw" title="Once you change the top or bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div></div>
             <div class="sc-f sc-bvwf" title="How tall the black at the top and bottom is, separate from the margin (double-click: follow the margin again)"><label>Black height</label><input type="range" class="sc-bvw" min="0" max="800" step="2"><span class="sc-bvwv sc-val"></span></div>
-            <div class="sc-sub">Left &amp; right</div>
+            <div class="sc-sub">Left &amp; right<button type="button" class="sc-link" data-pair="h" title="Link: one slider for both"></button></div>
             <div class="sc-f" title="Space on the left of the chat (double-click to reset)"><label>Left margin</label><input type="range" class="sc-ml" min="0" max="400" step="2"><span class="sc-mlv sc-val"></span></div>
             <div class="sc-f" title="Space on the right of the chat (double-click to reset)"><label>Right margin</label><input type="range" class="sc-mr" min="0" max="400" step="2"><span class="sc-mrv sc-val"></span></div>
             <div class="sc-sws"><div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div></div>
             <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
+            <div class="sc-sub">Chat only<button type="button" class="sc-link" data-pair="cv" title="Link top &amp; bottom: one slider for both"></button><button type="button" class="sc-link" data-pair="ch" title="Link left &amp; right: one slider for both"></button></div>
+            <div class="sc-hint2">Moves only the messages. The top bar, the message box and the background stay where they are.</div>
+            <div class="sc-f" title="Space above the first message, under the top bar (double-click to reset)"><label>Chat top</label><input type="range" class="sc-ct" min="0" max="600" step="2"><span class="sc-ctv sc-val"></span></div>
+            <div class="sc-f" title="Space under the newest message, above the message box (double-click to reset)"><label>Chat bottom</label><input type="range" class="sc-cb" min="0" max="600" step="2"><span class="sc-cbv sc-val"></span></div>
+            <div class="sc-f" title="Space on the left of the messages (double-click to reset)"><label>Chat left</label><input type="range" class="sc-cl" min="0" max="300" step="2"><span class="sc-clv sc-val"></span></div>
+            <div class="sc-f" title="Space on the right of the messages (double-click to reset)"><label>Chat right</label><input type="range" class="sc-cr" min="0" max="300" step="2"><span class="sc-crv sc-val"></span></div>
           </section>
           <section class="sc-card2" data-sec="phone"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM10 18.5h4"/></svg></span>Phone screen<small>the app around the chat</small></h4>
             <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
@@ -47415,12 +47430,26 @@
       const vc = q('.sc-vc'), vb = q('.sc-vb'), vbw = q('.sc-vbw'); vc.checked = !!c.vCenter; vb.checked = c.vBottom !== false; vbw.hidden = !!c.vCenter;
       vc.addEventListener('change', () => { c.vCenter = vc.checked; vbw.hidden = vc.checked; scSaveSoon(); scFit(); });
       vb.addEventListener('change', () => { c.vBottom = vb.checked ? undefined : false; scSaveSoon(); scFit(); });   // (369)
-      for(const [cls, keys, get] of [['mt', ['mTop'], scMTop], ['mb2', ['mBot'], scMBot], ['ml', ['mL'], scMH], ['mr', ['mR'], scMR]]){   // (350) one slider for top & bottom, one for the sides
-        const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'), upd = () => { vv.textContent = Math.round(get()) + ''; };
-        sl.value = get(); upd();
-        sl.addEventListener('input', () => { for(const k of keys) c[k] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
-        sl.addEventListener('dblclick', () => { for(const k of keys) delete c[k]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
+      // (428) every margin slider; a linked pair (🔗) becomes one slider that sets both
+      const MS = { mt: ['mTop', scMTop], mb2: ['mBot', scMBot], ml: ['mL', scMH], mr: ['mR', scMR], ct: ['cT', scCT], cb: ['cB', scCB], cl: ['cL', scCL], cr: ['cR', scCR] };
+      const PAIRS = { v: ['mt', 'mb2', 'Top & bottom'], h: ['ml', 'mr', 'Left & right'], cv: ['ct', 'cb', 'Chat top+bottom'], ch: ['cl', 'cr', 'Chat sides'] };
+      const pairOf = (cls) => Object.keys(PAIRS).find(id => PAIRS[id][0] === cls || PAIRS[id][1] === cls);
+      const linked = (id) => !!(c.mLink && c.mLink[id]);
+      const updAll = () => { for(const [cls, [, get]] of Object.entries(MS)){ const sl = q('.sc-' + cls); sl.value = get(); q('.sc-' + cls + 'v').textContent = Math.round(get()) + ''; }
+        if(c.mBlackVW == null){ const v = scBlackV()[0]; q('.sc-bvw').value = v; q('.sc-bvwv').textContent = Math.round(v) + ''; }   // the black follows the margins until it has its own size
+        if(c.mBlackHW == null){ const v = scBlackHW(); q('.sc-bhw').value = v; q('.sc-bhwv').textContent = Math.round(v) + ''; } };
+      const showLinks = () => { for(const [id, [a, b, both]] of Object.entries(PAIRS)){ const on = linked(id), ra = q('.sc-' + a).closest('.sc-f'), rb = q('.sc-' + b).closest('.sc-f'), btn = q(`.sc-link[data-pair="${id}"]`);
+        if(!ra.dataset.lbl) ra.dataset.lbl = ra.querySelector('label').textContent; ra.querySelector('label').textContent = on ? both : ra.dataset.lbl; rb.hidden = on;
+        btn.classList.toggle('on', on); btn.innerHTML = (on ? '🔗 ' : '⛓️‍💥 ') + (id === 'cv' ? 'top · bottom' : id === 'ch' ? 'left · right' : on ? 'Linked' : 'Link'); btn.title = on ? 'Linked: one slider for both. Click to set them apart' : 'Link: one slider for both'; } };
+      for(const [cls, [key, get]] of Object.entries(MS)){
+        const sl = q('.sc-' + cls);
+        sl.addEventListener('input', () => { const pr = pairOf(cls); c[key] = +sl.value; if(pr && linked(pr)){ const o = PAIRS[pr][0] === cls ? PAIRS[pr][1] : PAIRS[pr][0]; c[MS[o][0]] = +sl.value; } SCD.lay = null; updAll(); scSaveSoon(); scFit(); });
+        sl.addEventListener('dblclick', () => { const pr = pairOf(cls); delete c[key]; if(pr && linked(pr)){ const o = PAIRS[pr][0] === cls ? PAIRS[pr][1] : PAIRS[pr][0]; delete c[MS[o][0]]; } SCD.lay = null; updAll(); scSaveSoon(); scFit(); });
       }
+      el.querySelectorAll('.sc-link').forEach(btn => btn.onclick = () => { const id = btn.dataset.pair, [a, b] = PAIRS[id]; c.mLink = Object.assign({}, c.mLink); c.mLink[id] = !c.mLink[id];
+        if(c.mLink[id]){ const v = MS[a][1](); c[MS[a][0]] = v; c[MS[b][0]] = v; } if(!Object.values(c.mLink).some(Boolean)) delete c.mLink;   // linking: the second takes the first one's value
+        SCD.lay = null; updAll(); showLinks(); scSaveSoon(); scFit(); });
+      updAll(); showLinks();
       { const th = q('.sc-tth'); th.checked = !!c.ttHome; th.addEventListener('change', () => { c.ttHome = th.checked || undefined; scSaveSoon(); scFit(); }); }   // (426)
       { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
         q('.sc-ttup').addEventListener('click', () => scTTLineUp());
