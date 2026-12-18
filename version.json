@@ -1,6 +1,6 @@
 {
-  "build": 426,
+  "build": 427,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord: a TikTok screen guide (Settings, above TikTok comment zoom) draws TikTok's Home feed over the preview at any size, auto height too, and shades what a phone cuts off. Preview only."
+  "notes": "Saicord saves get real names (chat folders named after the chat, media keeps its file names; old folders are renamed when Saicord opens). Start screen: connect your SaiDeck folder before the Studio or Saicord. Saicord settings in tabs, separate left/right margins, 'is typing' follows the bottom margin, new chats show just the time, lyric Backspace fix. Patch notes for 424-427."
 }

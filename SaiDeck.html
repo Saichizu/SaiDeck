@@ -847,6 +847,14 @@
   .sdl-cap{display:flex;flex-direction:column;gap:3px;padding:14px 16px 16px;background:linear-gradient(180deg, #17142a, #120f1e);flex:none;}
   .sdl-cap b{font-size:20px;color:#fff;} .sdl-cap span{font-size:13px;color:rgba(241,236,255,.62);}
   .sdl-win.hot .sdl-cap b{color:color-mix(in srgb, var(--acc) 55%, #fff);}
+  /* (427) the folder has to be connected before the Studio / Saicord */
+  .sdl-folder{display:flex;align-items:center;gap:14px;max-width:min(760px,92vw);margin:2px auto 0;padding:12px 14px 12px 16px;border-radius:16px;background:linear-gradient(120deg,rgba(255,196,77,.16),rgba(160,107,255,.16));border:1px solid rgba(255,206,110,.55);box-shadow:0 10px 40px rgba(255,180,60,.15),inset 0 1px 0 rgba(255,255,255,.08);animation:sdlUp .6s .1s backwards;}
+  .sdl-folder[hidden]{display:none !important;} .sdl-folder.shake{animation:sdlShake .45s;}
+  @keyframes sdlShake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  .sdlf-ic{font-size:26px;flex:none;} .sdlf-t{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0;text-align:left;} .sdlf-t b{font:700 15px Inter,sans-serif;color:#fff;} .sdlf-t small{font:500 12px/1.4 Inter,sans-serif;color:rgba(241,236,255,.72);}
+  .sdlf-btn{flex:none;padding:10px 18px;border-radius:11px;border:0;cursor:pointer;font:700 13.5px Inter,sans-serif;color:#1a1206;background:linear-gradient(135deg,#ffd36e,#ffb347);box-shadow:0 6px 18px rgba(255,180,60,.35);} .sdlf-btn:hover{filter:brightness(1.07);}
+  .sdl-lock{display:none;position:absolute;inset:0;z-index:2;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:rgba(10,8,18,.72);backdrop-filter:blur(3px);font:700 13px Inter,sans-serif;color:#ffe2a6;text-align:center;padding:10px;} .sdl-lock b{font-size:28px;}
+  .need-folder .sdl-win[data-go="studio"] .sdl-lock, .need-folder .sdl-win[data-go="saicord"] .sdl-lock{display:flex;}
   .sdl-foot{font-size:12px;color:rgba(241,236,255,.45);display:flex;gap:6px;align-items:center;animation:sdlUp .6s .4s backwards;}
   .sdl-foot kbd{font:600 11px 'JetBrains Mono',monospace;padding:2px 6px;border-radius:5px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);}
   @keyframes sdlUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
@@ -3088,6 +3096,18 @@
   .scv-barsv{flex:none;min-width:40px;font:600 11.5px 'JetBrains Mono',monospace;color:#c9cbd3;} .sc-date{width:132px;} .sc-date[hidden]{display:none;} .sc-clkst button{padding-left:8px;padding-right:8px;font-size:11.5px;white-space:nowrap;}
   /* (333) tidy settings: one label column, even rows, values in small boxes, room between switches */
   .sc-setp .sc-card2{padding:16px 16px 6px;}
+  /* (427) the settings: a sticky section bar, cards with an icon and a short subtitle */
+  .sc-setp{position:relative;padding-top:0;} .sc-setp section[hidden]{display:none;}
+  .sc-secnav{position:sticky;top:0;z-index:3;display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:4px;margin:0 -14px 12px;padding:10px 14px;background:linear-gradient(var(--sc-panel) 82%,transparent);}
+  .sc-secnav button{all:unset;cursor:pointer;flex:1 0 auto;text-align:center;padding:5px 7px;border-radius:999px;font:600 11px 'Inter',sans-serif;color:#a3a6b1;background:#1b1c22;border:1px solid var(--sc-line);transition:background .15s,color .15s,border-color .15s;}
+  .sc-secnav button:hover{color:#fff;border-color:#3a3c48;} .sc-secnav button.on{color:#fff;background:rgba(88,101,242,.2);border-color:rgba(88,101,242,.65);}
+  .sc-setp .sc-card2 h4{display:flex;align-items:center;gap:9px;letter-spacing:.02em;text-transform:none;font:700 13.5px 'Inter',sans-serif;color:#eceef3;}
+  .sc-setp .sc-card2 h4 .sc-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(88,101,242,.14);} .sc-setp .sc-card2 h4 .sc-ic svg{width:17px !important;height:17px !important;fill:none;stroke:#9aa2ff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+  .sc-setp .sc-card2 h4 small{margin-left:auto;font:500 11.5px 'Inter',sans-serif;color:#6f7280;}
+  .sc-setp .sc-sub{margin:2px 0 10px;font:700 10.5px 'Inter',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6f7280;} .sc-setp .sc-sub ~ .sc-sub{margin-top:14px;padding-top:12px;border-top:1px dashed var(--sc-line);}
+  .sc-setp .sc-gn{flex:1;min-width:0;padding:7px 10px;border-radius:9px;border:1px solid var(--sc-line);background:#0f1014;color:#e9eaee;font:500 12.5px 'Inter',sans-serif;outline:none;} .sc-setp .sc-gn:focus{border-color:var(--sc-acc);}
+  .sc-setp .sc-tt{margin:0 0 12px;} .sc-setp .sc-tt + .sc-tt{margin-top:0;}
+  .sc-setp input[type=range]{accent-color:#5865f2;}
   .sc-setp .sc-card2 h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--sc-line);}
   .sc-setp .sc-f{min-height:34px;margin-bottom:12px;} .sc-setp .sc-f > label{width:96px;}
   .sc-setp .sc-f[hidden]{display:none;}
@@ -26494,7 +26514,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 426;                 // ← goes up by one with every published version
+  const SD_BUILD = 427;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40151,10 +40171,11 @@
       ${hubSideHtml()}
       <div class="sdl-in">
         <div class="sdl-head"><span class="dash-logo"></span><b>SaiDeck</b><span class="sdl-hi">Where to?</span></div>
+        <div class="sdl-folder" hidden></div>
         <div class="sdl-wins three">
           <button type="button" class="sdl-win" data-go="studio" aria-label="Open the Studio — make song videos">
             <div class="sdl-tb"><i></i><i></i><i></i><span>SaiDeck Studio</span><b class="sdl-faces" data-app="studio"></b></div>
-            <div class="sdl-view"><img alt="" draggable="false" src="data:image/jpeg;base64,${SDL_STUDIO_JPG}"></div>
+            <div class="sdl-view"><img alt="" draggable="false" src="data:image/jpeg;base64,${SDL_STUDIO_JPG}"><span class="sdl-lock"><b>📁</b>Connect your SaiDeck folder first</span></div>
             <div class="sdl-cap"><b>🎛️ Studio</b><span>Make song videos: your projects, tracks, lyrics and renders</span></div>
           </button>
           <button type="button" class="sdl-win" data-go="lounge" aria-label="Open the Lounge — hang out and play">
@@ -40164,7 +40185,7 @@
           </button>
           <button type="button" class="sdl-win" data-go="saicord" aria-label="Open Saicord — make chat videos">
             <div class="sdl-tb"><i></i><i></i><i></i><span>Saicord</span><b class="sdl-faces" data-app="saicord"></b><em class="sdl-new">NEW</em></div>
-            <div class="sdl-view sdl-sc"><img alt="" draggable="false" src="data:image/jpeg;base64,${SDL_SAICORD_JPG}"></div>
+            <div class="sdl-view sdl-sc"><img alt="" draggable="false" src="data:image/jpeg;base64,${SDL_SAICORD_JPG}"><span class="sdl-lock"><b>📁</b>Connect your SaiDeck folder first</span></div>
             <div class="sdl-cap"><b>💬 Saicord</b><span>Make chat videos with GIFs and your song</span></div>
           </button>
         </div>
@@ -40173,6 +40194,7 @@
     try{ L.querySelector('.dash-logo').appendChild(Object.assign(new Image(), { src: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(SD_EMBLEM_SVG), alt: '' })); }catch(e){}
     document.body.appendChild(L); SDL.el = L; SDL.busy = false; SDL.hot = null;
     try{ hubWire(L); }catch(e){ console.warn('hub', e); }   // (419)
+    sdlFolderSync(L); L._fold = setInterval(() => { if(!L.isConnected) return clearInterval(L._fold); sdlFolderSync(L); }, 1000);   // (427)
     const wins = [...L.querySelectorAll('.sdl-win')];
     const setHot = (w) => { SDL.hot = w; wins.forEach(x => { x.classList.toggle('hot', x === w); x.classList.toggle('dim', !!w && x !== w); }); };
     wins.forEach((w, i) => {
@@ -40205,6 +40227,19 @@
   const hubIsAdmin = () => lgIsUser() && HUB_POSTERS.includes(chatUid());
   // (420) the first patch notes (builds 406–419): posted once by Saichizu's own SaiDeck when the notes are still empty
   const HUB_SEED = [{"id": "seed406", "t": 1797324600000, "tag": "Build 406", "h": "Smoother lyric zoom", "b": "When lyrics sit between normal messages in Saicord, the camera now **eases out** after a message and **eases back in** on the next line, instead of jumping.\n\nAfter the last line it glides back out slowly too."}, {"id": "seed407", "t": 1797344400000, "tag": "Build 407", "h": "Text overlays", "b": "New in **Texts › Text overlays**: add as many texts as you like.\n\n- On screen the whole video, or between two times you set\n- Fade in and out\n- Font, size, colour, outline and a dark box\n- Drag them around in the preview"}, {"id": "seed408", "t": 1797345600000, "tag": "Build 408", "h": "Tabs inside the render pages", "b": "Pages with more than one part now have a second row of tabs at the top:\n\n- Texts: Introduction · Texts · Lyrics\n- Images: Introduction · Image Collab\n- Format: Format · Margins\n- Video: Video · More videos"}, {"id": "seed409", "t": 1797346680000, "tag": "Build 409", "h": "Logins that stick", "b": "Some of you got logged out right after logging in. The picture cache was filling the browser's storage, so the login couldn't be saved.\n\nThe cache is smaller now, and SaiDeck makes room before saving your login."}, {"id": "seed410", "t": 1797347400000, "tag": "Build 410", "h": "No more surprise logouts", "b": "Accounts merged into another one no longer get kicked out a few seconds after logging in.\n\nA hiccup on the network won't log you out either."}, {"id": "seed411", "t": 1797472800000, "tag": "Build 411", "h": "Side margins for 9:16", "b": "**Format › Margins** now has Left and Right margins.\n\nThe icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items stay inside the margins. Great for posting 1080×1920 without TikTok cutting the sides."}, {"id": "seed412", "t": 1797473700000, "tag": "Build 412", "h": "TikTok screen guide", "b": "Turn on **TikTok screen guide** in Format › Margins to see where TikTok's buttons, search bar and caption land on your video.\n\nIt's preview only and never ends up in the render. The Studio skin's footer is also shorter now."}, {"id": "seed413-417", "t": 1797476100000, "tag": "Builds 413–417", "h": "The guide, matched to the real app", "b": "The TikTok guide is now measured from real screenshots of the Home feed:\n\n- 9:16: about **52 px** cut off each side\n- Best for TikTok: the top **106 px** is cut, the bottom sits under TikTok's bar\n- The preview grows so the Home · Shop · Inbox bar shows whole"}, {"id": "seed418", "t": 1797477600000, "tag": "Build 418", "h": "New Studio skin icons", "b": "The Studio skin now uses my **own icon set** by default.\n\nYou can still swap them with Load icons… if you have your own."}, {"id": "seed419", "t": 1797484800000, "tag": "Build 419", "h": "Patch notes & the everyone chat", "b": "Hi! This panel is new: **patch notes** up here, and a chat for **everyone** down below, guests too.\n\n- 5 seconds between messages, so no spam\n- When you finish a video in SaiDeck or Saicord, it shows up in the chat\n- The Great Deflation popup is gone, it's been long enough"}];
+  // (427) newer patch notes: Saichizu's SaiDeck posts each one once if it isn't on the board yet
+  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}];
+  async function hubAutoNotes(L){
+    if(!hubIsAdmin() || HUB.autoing) return; const have = new Set(HUB.news.map(n => n.id));
+    const todo = HUB_NOTES.filter(n => !have.has(n.id) && !(() => { try{ return localStorage.getItem('sd.hub.posted.' + n.id); }catch(e){ return null; } })()); if(!todo.length) return;
+    HUB.autoing = true;
+    try{ const tok = await chatAuth(), body = {}; const nowS = Date.now() + ((PRES && PRES.offset) || 0) - 60000; for(const n of todo) body[`news/${n.id}`] = { t: Math.min(n.t, nowS), h: n.h, b: n.b, tag: n.tag };
+      const r = await fetch(`${CHAT_DB}/.json?auth=${encodeURIComponent(tok)}`, { method: 'PATCH', body: JSON.stringify(body) });
+      if(r.ok){ for(const n of todo) try{ localStorage.setItem('sd.hub.posted.' + n.id, '1'); }catch(e){} toast(`Posted ${todo.length} new patch note${todo.length > 1 ? 's' : ''}.`, 2600); HUB.autoing = false; await hubRefresh(L, true); return; }
+      toast(`Couldn't post the new patch notes: the database said ${r.status}.`, 5000);
+    }catch(e){ console.warn('hub notes', e); }
+    HUB.autoing = false;
+  }
   async function hubSeed(L){
     if(!hubIsAdmin() || HUB.news.length || HUB.seeding) return; HUB.seeding = true;
     try{ const tok = await chatAuth(), body = {}; for(const n of HUB_SEED) body[`news/${n.id}`] = { t: n.t, h: n.h, b: n.b, tag: n.tag };
@@ -40264,7 +40299,7 @@
   async function hubRefresh(L, news){
     try{ hubFaces(L); }catch(e){}
     try{ const o = await hubGet('hub/msgs', 80); HUB.msgs = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(m => m && m.t && m.n).sort((a, b) => a.t - b.t); hubRenderMsgs(L); }catch(e){ const b = L.querySelector('.hub-msgs'); if(b && !HUB.msgs.length) b.innerHTML = '<p class="hub-empty">The chat is offline right now.</p>'; }
-    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); if(!HUB.news.length){ if(hubIsAdmin()){ const b = L.querySelector('.hub-news-list'); if(b) b.innerHTML = '<p class="hub-empty">You\'re signed in as Saichizu: the first notes post themselves now. If nothing shows up, publish the new Firebase rules and reload.</p>'; } hubSeed(L); } }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
+    if(news){ try{ const o = await hubGet('news', 25); HUB.news = Object.entries(o).map(([id, v]) => Object.assign({ id }, v)).filter(n => n && n.h).sort((a, b) => b.t - a.t); hubRenderNews(L); if(HUB.news.length) hubAutoNotes(L); if(!HUB.news.length){ if(hubIsAdmin()){ const b = L.querySelector('.hub-news-list'); if(b) b.innerHTML = '<p class="hub-empty">You\'re signed in as Saichizu: the first notes post themselves now. If nothing shows up, publish the new Firebase rules and reload.</p>'; } hubSeed(L); } }catch(e){ const b = L.querySelector('.hub-news-list'); if(b && !HUB.news.length) b.innerHTML = '<p class="hub-empty">Couldn\'t load the patch notes.</p>'; } }
   }
   // post into the everyone chat (k 'm') or tell everyone you made a video (k 'v'); the rules hold the cooldowns
   async function hubPost(k, data){
@@ -40317,8 +40352,26 @@
   }
 
   // pick one: the window zooms in to fill the screen, the app opens underneath, then the start screen fades away
+  // (427) the Studio and Saicord keep everything in the SaiDeck folder: they open only once it's connected
+  const sdlNeedFolder = () => FS_ACCESS_SUPPORTED && !projectFolderHandle;
+  function sdlFolderSync(L){
+    const need = sdlNeedFolder(), bar = L && L.querySelector('.sdl-folder'); if(!bar) return;
+    L.classList.toggle('need-folder', need); const key = need ? (pendingProjectFolderHandle ? 'p:' + (pendingProjectFolderHandle.name || '') : 'n') : 'ok';
+    if(bar.dataset.k === key) return; bar.dataset.k = key; bar.hidden = !need; if(!need){ bar.innerHTML = ''; return; }
+    const pend = pendingProjectFolderHandle;
+    bar.innerHTML = `<span class="sdlf-ic">📁</span><span class="sdlf-t"><b>${pend ? `Reconnect “${escapeHtml(pend.name || 'your SaiDeck folder')}”` : 'Connect your SaiDeck folder'}</b><small>${pend ? 'Your browser asks once each time SaiDeck opens.' : 'Pick the folder SaiDeck keeps your projects, songs and chats in.'} The Studio and Saicord open after this.</small></span><button type="button" class="sdlf-btn">${pend ? 'Reconnect' : 'Choose folder…'}</button>`;
+    bar.querySelector('.sdlf-btn').addEventListener('click', () => sdlAskFolder(null));
+  }
+  async function sdlAskFolder(w){
+    try{ await connectProjectFolder(); }catch(e){ console.warn(e); }
+    const L = SDL.el; if(L) sdlFolderSync(L);
+    if(projectFolderHandle){ if(w) sdLaunchGo(w); }
+    else if(L){ const bar = L.querySelector('.sdl-folder'); if(bar){ bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); } }
+  }
   function sdLaunchGo(w){
-    if(SDL.busy || !sdLaunchIsOn()) return; SDL.busy = true;
+    if(SDL.busy || !sdLaunchIsOn()) return;
+    if(w.dataset.go !== 'lounge' && sdlNeedFolder()){ sdlAskFolder(w); return; }   // (427)
+    SDL.busy = true;
     const L = SDL.el, go = w.dataset.go, r = w.getBoundingClientRect();
     L.classList.add('going'); w.classList.add('zoom');
     const s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.04, dx = innerWidth / 2 - (r.left + r.width / 2), dy = innerHeight / 2 - (r.top + r.height / 2);
@@ -45923,6 +45976,7 @@
     // (355) chats lined up by build 353 kept a black 855 px block at the bottom (and no way back): put the margins back
     if(c && !c.ttPrev && c.hMode === 'manual' && +c.h === 2340 && +c.mTop === 0 && +c.mBot >= 600 && !(c.msgs || []).some(m => m.band)){ delete c.mTop; delete c.mBot; delete c.mBlack; delete c.ttGuide; c.vCenter = c.vCenter || undefined; }
     if(c.zoom == null) c.zoom = 1;
+    if(c.mSide != null){ if(c.mL == null) c.mL = c.mSide; if(c.mR == null) c.mR = c.mSide; delete c.mSide; }   // (427) left / right are separate now
     if(!c.hMode){ const sz = SC_SIZES[c.size]; c.hMode = sz ? 'manual' : 'auto'; c.h = sz ? sz[1] : 1920; }
     for(const p of c.people){ if(!p.font) p.font = 'gg'; if(!p.fx) p.fx = 'solid'; if(!p.color2) p.color2 = '#8ea1ff'; if(p.badge && !p.badge.img) p.badge = null; if(p.badge === undefined) p.badge = null; }
     return c;
@@ -45945,27 +45999,78 @@
   // (355) Saicord chats are also saved in the SaiDeck folder (when one is connected): Saicord/<chat id>/chat.json and
   // Saicord/<chat id>/media/<file>.bin + .json. Chats found there that this browser doesn't have (or older copies) are loaded back in.
   const scFsOk = async () => { if(!projectFolderHandle) return false; try{ return (await projectFolderHandle.queryPermission({ mode: 'readwrite' })) === 'granted'; }catch(e){ return false; } };
-  async function scFsDir(id, create){ try{ const r = await projectFolderHandle.getDirectoryHandle('Saicord', { create }); return id ? await r.getDirectoryHandle(id, { create }) : r; }catch(e){ return null; } }
-  const scFsSafe = (x) => String(x).replace(/[^\w.-]+/g, '_');
+  // (427) readable names, like SaiDeck's saves: Saicord/<chat name>/chat.json, its pictures / songs as
+  // Saicord/<chat name>/media/<their own file name>, and media.json (in the chat's folder) saying which file is which.
+  // Folders from before (named by a code, media as .bin) are renamed and converted when Saicord opens (scFsSync).
+  SCD.fsDir = SCD.fsDir || new Map();   // chat id -> its folder's name
+  const scFsQ = (fn) => (SCD.fsQ = (SCD.fsQ || Promise.resolve()).then(fn, fn));   // one folder job at a time (no half-written index)
+  const scFsRoot = async (create) => { try{ return await projectFolderHandle.getDirectoryHandle('Saicord', { create }); }catch(e){ return null; } };
+  const scFsClean = (x, max) => String(x || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/^[. ]+|[. ]+$/g, '').slice(0, max || 80);
+  const scFsName = (c) => scFsClean(c && c.name) || 'Untitled chat';
+  const scFsCode = (nm, id) => nm === id || /^[a-z0-9]{11,16}$/.test(nm);   // an old folder named by the chat's code
+  const scFsFits = (nm, c) => { const w = scFsName(c); return nm === w || (nm.startsWith(w + ' (') && /^ \(\d+\)$/.test(nm.slice(w.length))); };
+  const scFsExists = async (dir, nm, kind) => { try{ await (kind === 'file' ? dir.getFileHandle(nm) : dir.getDirectoryHandle(nm)); return true; }catch(e){ return false; } };
+  async function scFsFree(dir, base, kind, ext){ ext = ext || ''; for(let i = 1; i < 500; i++){ const nm = i === 1 ? base + ext : `${base} (${i})${ext}`; if(!(await scFsExists(dir, nm, kind))) return nm; } return base + ' ' + Date.now() + ext; }
+  const scReadJson = async (dir, nm) => { try{ return JSON.parse(await (await (await dir.getFileHandle(nm)).getFile()).text()); }catch(e){ return null; } };
   async function scFsWrite(dir, name, data){ const fh = await dir.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(data); await w.close(); }
-  const scChatMedia = (cid) => scTx('media', 'readonly', st => st.getAll(IDBKeyRange.bound(cid + ':', cid + ':\uffff')));
+  const SC_EXT = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/webp': '.webp', 'image/avif': '.avif', 'video/mp4': '.mp4', 'video/webm': '.webm', 'video/quicktime': '.mov', 'audio/wav': '.wav', 'audio/x-wav': '.wav', 'audio/mpeg': '.mp3', 'audio/mp4': '.m4a', 'audio/ogg': '.ogg', 'audio/flac': '.flac' };
+  function scMediaFileName(meta){   // the media's own file name (its extension kept or added from its type)
+    let nm = scFsClean(meta && meta.name, 120), ext = '';
+    const m = nm.match(/(\.[A-Za-z0-9]{1,5})$/); if(m){ ext = m[1]; nm = nm.slice(0, -ext.length).trim(); }
+    if(!ext) ext = SC_EXT[(meta && meta.type) || ''] || ((meta && meta.type || '').startsWith('audio') ? '.wav' : (meta && meta.type || '').startsWith('video') ? '.mp4' : '.png');
+    return [nm || ((meta && meta.type || '').split('/')[0] || 'file'), ext];
+  }
+  const scChatById = async (id) => (SCD.chat && SCD.chat.id === id) ? SCD.chat : await scTx('chats', 'readonly', st => st.get(id)).catch(() => null);
+  // the chat's folder (made, named after the chat, when create is on)
+  async function scFsDir(id, create){
+    const root = await scFsRoot(create); if(!root) return null; if(!id) return root;
+    const nm = SCD.fsDir.get(id); if(nm){ try{ return await root.getDirectoryHandle(nm); }catch(e){ SCD.fsDir.delete(id); } }
+    try{ const h = await root.getDirectoryHandle(id); SCD.fsDir.set(id, id); return h; }catch(e){}   // not converted yet
+    if(!create) return null;
+    const c = await scChatById(id), fresh = await scFsFree(root, scFsName(c || { name: '' }), 'dir');
+    SCD.fsDir.set(id, fresh); return await root.getDirectoryHandle(fresh, { create: true });
+  }
   async function scFsPutChat(c){
     if(!c || !c.id || !(await scFsOk())) return;
-    try{ const d = await scFsDir(c.id, true); if(d) await scFsWrite(d, 'chat.json', JSON.stringify(c)); }catch(e){ console.warn('Saicord folder save', e); }
+    return scFsQ(async () => { try{ const d = await scFsDir(c.id, true); if(d) await scFsWrite(d, 'chat.json', JSON.stringify(c)); }catch(e){ console.warn('Saicord folder save', e); } });
   }
   async function scFsPutMedia(m){
     const i = m && m.id ? m.id.indexOf(':') : -1; if(i < 1 || /^(skinicon|badge)$/.test(m.id.slice(0, i)) || !m.blob || !(await scFsOk())) return;
-    try{
-      const d = await scFsDir(m.id.slice(0, i), true), md = d && await d.getDirectoryHandle('media', { create: true }), base = scFsSafe(m.id.slice(i + 1)); if(!md) return;
-      try{ await md.getFileHandle(base + '.json'); return; }catch(e){}   // already saved (a media file never changes)
-      await scFsWrite(md, base + '.bin', m.blob); await scFsWrite(md, base + '.json', JSON.stringify({ id: m.id, type: m.type, name: m.name }));
-    }catch(e){ console.warn('Saicord folder media', e); }
+    return scFsQ(async () => { try{
+      const d = await scFsDir(m.id.slice(0, i), true); if(!d) return;
+      const idx = (await scReadJson(d, 'media.json')) || {}; if(idx[m.id]) return;   // already saved (a media file never changes)
+      const md = await d.getDirectoryHandle('media', { create: true }), [b, ext] = scMediaFileName(m), file = await scFsFree(md, b, 'file', ext);
+      await scFsWrite(md, file, m.blob); idx[m.id] = { file, type: m.type || '', name: m.name || '' }; await scFsWrite(d, 'media.json', JSON.stringify(idx, null, 1));
+    }catch(e){ console.warn('Saicord folder media', e); } });
   }
   async function scFsGetMedia(id){
     const i = id.indexOf(':'); if(i < 1 || !(await scFsOk())) return null;
-    try{ const d = await scFsDir(id.slice(0, i), false), md = d && await d.getDirectoryHandle('media'), base = scFsSafe(id.slice(i + 1)); if(!md) return null;
-      const meta = JSON.parse(await (await (await md.getFileHandle(base + '.json')).getFile()).text()), f = await (await md.getFileHandle(base + '.bin')).getFile();
+    try{ const d = await scFsDir(id.slice(0, i), false); if(!d) return null; const md = await d.getDirectoryHandle('media');
+      const idx = await scReadJson(d, 'media.json'), e = idx && idx[id]; let f, meta;
+      if(e){ f = await (await md.getFileHandle(e.file)).getFile(); meta = e; }
+      else { const base = String(id.slice(i + 1)).replace(/[^\w.-]+/g, '_'); meta = JSON.parse(await (await (await md.getFileHandle(base + '.json')).getFile()).text()); f = await (await md.getFileHandle(base + '.bin')).getFile(); }   // the old way
       const rec = { id, blob: new Blob([f], { type: meta.type || '' }), type: meta.type, name: meta.name }; await scMediaPutDb(rec); return rec; }catch(e){ return null; }
+  }
+  // (427) an old-style or misnamed chat folder: copy it into "<chat name>" with real file names, then remove the old one
+  async function scFsFix(root, nm, h, c){
+    const want = scFsFits(nm, c) ? nm : await scFsFree(root, scFsName(c), 'dir'), same = want === nm;
+    let md = null; try{ md = await h.getDirectoryHandle('media'); }catch(e){}
+    const oldIdx = (await scReadJson(h, 'media.json')) || {}, items = [];
+    if(md) for await (const [fn, fh] of md.entries()){
+      if(fh.kind !== 'file') continue;
+      if(fn.endsWith('.json') && !fn.endsWith('.bin')){ const meta = await scReadJson(md, fn); if(!meta || !meta.id) continue;
+        try{ items.push({ id: meta.id, meta, blob: await (await md.getFileHandle(fn.slice(0, -5) + '.bin')).getFile(), drop: [fn, fn.slice(0, -5) + '.bin'] }); }catch(e){} }
+    }
+    if(same && !items.length) return nm;   // nothing to do
+    const nd = same ? h : await root.getDirectoryHandle(want, { create: true }), nmd = await nd.getDirectoryHandle('media', { create: !!(items.length || Object.keys(oldIdx).length) }).catch(() => null);
+    const idx = {};
+    if(!same && md) for(const [mid, e] of Object.entries(oldIdx)){ try{ const f = await (await md.getFileHandle(e.file)).getFile(); const [b0, x0] = scMediaFileName({ name: e.file, type: e.type }), file = await scFsFree(nmd, b0, 'file', x0); await scFsWrite(nmd, file, f); idx[mid] = Object.assign({}, e, { file }); }catch(err){} }
+    if(same) Object.assign(idx, oldIdx);
+    for(const it of items){ const [b, ext] = scMediaFileName(it.meta), file = await scFsFree(nmd, b, 'file', ext); await scFsWrite(nmd, file, it.blob); idx[it.id] = { file, type: it.meta.type || '', name: it.meta.name || '' }; }
+    await scFsWrite(nd, 'chat.json', JSON.stringify(c)); if(Object.keys(idx).length) await scFsWrite(nd, 'media.json', JSON.stringify(idx, null, 1));
+    if(same){ for(const it of items) for(const x of it.drop){ try{ await md.removeEntry(x); }catch(e){} } }
+    else { try{ await root.removeEntry(nm, { recursive: true }); }catch(e){ console.warn('Saicord: old folder kept', nm, e); } }
+    return want;
   }
   const scPut = (c) => scPutDb(c).then(r => { scFsPutChat(c); return r; });
   const scMediaPut = (m) => scMediaPutDb(m).then(r => { scFsPutMedia(m); return r; });
@@ -45976,15 +46081,18 @@
     try{
       const root = await scFsDir(null, true); if(!root) return 0;
       const mine = new Map(((await scGetAll()) || []).map(c => [c.id, c])), seen = new Set();
-      for await (const [nm, h] of root.entries()){
-        if(h.kind !== 'directory') continue;
+      const dirs = []; for await (const [nm, h] of root.entries()) if(h.kind === 'directory') dirs.push([nm, h]);
+      for(const [nm, h] of dirs){
         try{ const c = JSON.parse(await (await (await h.getFileHandle('chat.json')).getFile()).text()); if(!c || !c.id || !Array.isArray(c.msgs)) continue; seen.add(c.id);
-          const have = mine.get(c.id); if(!have || (c.updated || 0) > (have.updated || 0)){ await scPutDb(c); mine.set(c.id, c); n++; } }catch(e){}
+          const have = mine.get(c.id); if(!have || (c.updated || 0) > (have.updated || 0)){ await scPutDb(c); mine.set(c.id, c); n++; }
+          SCD.fsDir.set(c.id, nm);
+          const best = mine.get(c.id) || c;   // (427) readable names: old code folders and renamed chats get their folder (re)named
+          try{ const got = await scFsQ(() => scFsFix(root, nm, h, best)); if(got && got !== nm){ SCD.fsDir.set(c.id, got); SCD.fsRenamed = (SCD.fsRenamed || 0) + 1; } }catch(e){ console.warn('Saicord rename', nm, e); } }catch(e){}
       }
       SCD.fsOut = SCD.fsOut || new Set();
       for(const c of mine.values()){
         if(SCD.fsOut.has(c.id) && seen.has(c.id)) continue; SCD.fsOut.add(c.id);
-        let fc = null; if(seen.has(c.id)){ try{ fc = JSON.parse(await (await (await (await scFsDir(c.id, false)).getFileHandle('chat.json')).getFile()).text()); }catch(e){} }
+        let fc = null; if(seen.has(c.id)){ try{ fc = await scReadJson(await scFsDir(c.id, false), 'chat.json'); }catch(e){} }
         if(!fc || (c.updated || 0) > (fc.updated || 0)) await scFsPutChat(c);
         for(const m of (await scChatMedia(c.id)) || []) await scFsPutMedia(m);
       }
@@ -45994,13 +46102,13 @@
   async function scDeleteChat(c){
     await scTx('chats', 'readwrite', st => st.delete(c.id));
     await scTx('media', 'readwrite', st => st.delete(IDBKeyRange.bound(c.id + ':', c.id + ':￿')));
-    if(await scFsOk()){ try{ const r = await scFsDir(null, false); if(r) await r.removeEntry(c.id, { recursive: true }); }catch(e){} }   // (355) and its copy in the folder
+    if(await scFsOk()){ await scFsQ(async () => { try{ const r = await scFsRoot(false), nm = SCD.fsDir.get(c.id) || c.id; if(r) await r.removeEntry(nm, { recursive: true }); SCD.fsDir.delete(c.id); }catch(e){} }); }   // (355) and its copy in the folder
   }
   function scSaveSoon(){ SCD.ver++; SCD.lay = null; if(!SCD.chat) return; SCD.chat.updated = Date.now(); clearTimeout(SCD.saveT); const c = SCD.chat; SCD.saveT = setTimeout(() => scPut(c).catch(e => console.error(e)), 500); }
   const scPerson = (name, extra) => Object.assign({ id: scId(), name, color: '#f2f3f5', color2: '#8ea1ff', font: 'gg', fx: 'solid', tag: '', badge: null, pic: null }, extra || {});
   function scNewChat(){
     const p1 = scPerson('Saichizu', { pic: SC_SAICHIZU }), p2 = scPerson('Anonymous');
-    return { id: scId(), name: 'New chat', start: '02:28', zoom: 1, hMode: 'auto', h: 1920, fps: 30, theme: 'midnight', typing: true, people: [p1, p2],
+    return { id: scId(), name: 'New chat', start: '02:28', zoom: 1, hMode: 'auto', h: 1920, fps: 30, theme: 'midnight', clock: 'time', typing: true, people: [p1, p2],
       msgs: [{ id: scId(), who: p2.id, kind: 'text', text: 'hey', at: 0.6, dm: 0 }, { id: scId(), who: p1.id, kind: 'text', text: 'what\'s up?', at: 2, dm: 0 }],
       audio: null, updated: Date.now() };
   }
@@ -46210,7 +46318,7 @@
   const scVW = () => 1080 / Math.max(0.4, Math.min(2.5, SCD.chat.zoom || 1));   // the layout's width: zooming in = fewer units across
   function scLayout(ctx){
     scScale();
-    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scHdrH() + ':' + scMH() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
+    const key = SCD.ver + ':' + SCD.media.size + ':' + [...SCD.media.values()].filter(m => m.ready).length + ':' + SCD.chat.zoom + ':' + SCL.text + ':' + SCL.name + ':' + SCD.chat.people.length + ':' + scMTop() + ':' + scHdrH() + ':' + scMH() + ':' + scMR() + ':' + scGG() + ':' + (SCD.chat.textFont || '');
     if(SCD.lay && SCD.layKey === key) return SCD.lay;
     ctx = ctx || (SCD.mctx || (SCD.mctx = document.createElement('canvas').getContext('2d')));
     const c = SCD.chat, VW = scVWin(), cx = SCL.side + SCL.av + SCL.gap, cw = VW - cx - SCL.side, items = [];
@@ -46296,9 +46404,13 @@
     G.ea = Math.max(0, Math.ceil(-G.oy)); G.eb = Math.max(0, Math.ceil(G.oy + SH * f - H)); return G;
   }
   const SC_TT = { ar: 627 / 1080, top: 788 / 2340, bot: 1415 / 2340 };
-  const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
-  const scVWin = () => Math.max(300, scVW() - 2 * scMH());
-  const scBlackHW = () => { const c = SCD.chat; return c && c.mBlackHW != null ? Math.max(0, Math.min(400, +c.mBlackHW)) : scMH(); };   // (363) its own width (follows the margin until set)
+  // (427) left and right margins are separate (older chats: mSide = both)
+  const scMSide = (k) => { const c = SCD.chat; if(!c) return 0; const v = c[k] != null ? c[k] : c.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };
+  const scMH = () => scMSide('mL');   // (350) the left margin: everything is drawn this far in
+  const scMR = () => scMSide('mR');
+  const scVWin = () => Math.max(300, scVW() - scMH() - scMR());
+  const scBlackHW2 = () => { const c = SCD.chat; return c && c.mBlackHW != null ? [Math.max(0, Math.min(400, +c.mBlackHW)), Math.max(0, Math.min(400, +c.mBlackHW))] : [scMH(), scMR()]; };
+  const scBlackHW = () => Math.max(...scBlackHW2());   // (363) its own width (follows the margins until set)
   const scMBlackH = () => { const c = SCD.chat; return !!c && c.mBlackH !== false && scBlackHW() > 0 && !SCD.noBars; };
   // (358) the app's own icons, if they're in the SaiDeck folder's "Saicord icons" folder (cut from a phone screenshot; kept
   // out of SaiDeck itself like the fonts). Boxes are where each sits in a 1284 × 2778 screenshot.
@@ -47073,7 +47185,7 @@
       if(nx && c.uiBot && c.people[0] && nx.m.who === c.people[0].id) nx = null;   // (389) you type in the box instead
       if(nx){ const prevAt = k >= 0 ? lay.items[k].m.at : -1e9, lead = Math.min(1.6, Math.max(0, (nx.m.at - prevAt) * 0.7));
         if(lead > 0.35 && T > nx.m.at - lead){
-          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : (scMBlack() ? VH - scMBot() - 18 : VH - 62), yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
+          const who = byId.get(nx.m.who) || { name: '?' }, lastIt = k >= 0 ? lay.items[k] : null, ybBase = c.uiBot ? VH - scMBot() - 232.2 - 14 : VH - scMBot() - 18, yb = vC && lastIt ? Math.min(ybBase, lastIt.y + lastIt.h - scroll + 74) : ybBase, a = Math.min(1, (T - (nx.m.at - lead)) / 0.2);
           ctx.globalAlpha = a; ctx.textBaseline = 'alphabetic';
           { // (320) a strip of background behind it, so text scrolling underneath doesn't show through
             const top0 = c.uiBot ? yb - 36 : yb - 46, g = ctx.createLinearGradient(0, top0 - 32, 0, top0); g.addColorStop(0, th.bg + '00'); g.addColorStop(1, th.bg);
@@ -47099,7 +47211,7 @@
     { const Z = SCD.zoomNow; if(Z){ for(const part of ['top', 'bot']){ const ay = part === 'top' ? 0 : VH; ctx.save(); ctx.translate(mH, 0); ctx.translate(Z.VWi / 2, ay); ctx.scale(Z.k, Z.k); ctx.translate(-Z.Cx, -ay); ctx.translate(-mH, 0); SCD.chromeOnly = part; try{ scDrawChrome(ctx, VH, th, T); }finally{ SCD.chromeOnly = null; } ctx.restore(); } }   // (400) zoomed: the bar stays pinned to the top and the box to the bottom, both zoomed, so the chat never shows past them
       else scDrawChrome(ctx, VH, th, T); }   // (357)
     if(scMBlack()){ const [bt, bb] = scBlackV(); ctx.fillStyle = '#000'; if(bt > 0) ctx.fillRect(0, 0, scVW(), bt); if(bb > 0) ctx.fillRect(0, VH - bb, scVW(), bb); }   // (364) top / bottom black, its own height, over everything
-    if(scMBlackH()){ const bw = scBlackHW(); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, bw, VH); ctx.fillRect(scVW() - bw, 0, bw, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
+    if(scMBlackH()){ const [bl, br] = scBlackHW2(); ctx.fillStyle = '#000'; if(bl > 0) ctx.fillRect(0, 0, bl, VH); if(br > 0) ctx.fillRect(scVW() - br, 0, br, VH); }   // (363) the side black, its own width, over everything   // (344) black outside the margins
     ctx.restore();
     return dyn.join('|');
   }
@@ -47135,7 +47247,7 @@
       <div class="sc-home"><h2>Chat videos</h2><p>Make a chat that plays like a video: messages pop in one by one, with GIFs and your song as a voice file.</p><p class="sc-saved"></p><div class="sc-grid"><button type="button" class="sc-card sc-newc" data-a="new"><span>+</span><b>New chat</b></button><div class="sc-wait">Loading…</div></div></div>`;
     el.querySelector('[data-a=home]').addEventListener('click', scHome);
     el.querySelector('[data-a=new]').addEventListener('click', async () => { const c = scNewChat(); await scPut(c); scEdit(c); });
-    try{ const got = await scFsSync(); if(got) toast(`Loaded ${got} chat${got > 1 ? 's' : ''} from your SaiDeck folder.`, 2500); }catch(e){}   // (355)
+    try{ SCD.fsRenamed = 0; const got = await scFsSync(); if(got) toast(`Loaded ${got} chat${got > 1 ? 's' : ''} from your SaiDeck folder.`, 2500); if(SCD.fsRenamed) toast(`Tidied ${SCD.fsRenamed} chat folder${SCD.fsRenamed > 1 ? 's' : ''} in Saicord: they're named after the chats now.`, 3500); }catch(e){}   // (355)
     let list = []; try{ list = (await scGetAll()) || []; }catch(e){ console.error(e); }
     list.sort((a, b) => (b.updated || 0) - (a.updated || 0)); SCD.list = list;
     { const sv = el.querySelector('.sc-saved'); if(sv) sv.textContent = (await scFsOk()) ? '💾 Saved in this browser and in your SaiDeck folder › Saicord.' : '💾 Saved in this browser. Connect your SaiDeck folder to keep a copy there too.'; }
@@ -47167,7 +47279,8 @@
         <div class="sc-pane" data-pane="msgs"><div class="sc-msgs"></div></div>
         <div class="sc-pane" data-pane="people"><div class="sc-people"></div><div class="sc-prow"><button type="button" class="sc-add wide" data-add="person">+ Add person</button><button type="button" class="sc-add wide sc-plibb" data-add="mypeople" title="Everyone you've set up in any Saicord chat, with their name, colours, font, effect, tag and picture">👥 My people</button></div></div>
         <div class="sc-pane sc-setp" data-pane="set">
-          <div class="sc-card2"><h4>Video</h4>
+          <nav class="sc-secnav"><button type="button" data-go="video">Video</button><button type="button" data-go="layout">Layout</button><button type="button" data-go="margins">Margins</button><button type="button" data-go="phone">Phone</button><button type="button" data-go="text">Text</button><button type="button" data-go="chat">Chat</button><button type="button" data-go="sound">Sounds</button><button type="button" data-go="tiktok">TikTok</button></nav>
+          <section class="sc-card2" data-sec="video"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M3 6.5h12v11H3zM15 10l6-3.5v11L15 14"/></svg></span>Video<small>size, length, frame rate</small></h4>
             <div class="sc-f"><label>Width</label><div class="sc-seg sc-wsel"><button type="button" data-v="1080">1080p</button><button type="button" data-v="1284">1284p</button></div><span class="sc-wnote sc-unit"></span></div>
             <div hidden><span class="sc-wcus"><input type="number" class="sc-w"></span><input type="range" class="sc-wsl" min="480" max="2160" step="2"><span class="sc-wslv"></span></div>
             <div class="sc-f"><label>Height</label><div class="sc-seg sc-hmode"><button type="button" data-v="auto">Auto</button><button type="button" data-v="manual">Manual</button></div><input type="number" class="sc-h" min="480" max="4096" step="10"><span class="sc-unit">px</span></div>
@@ -47175,49 +47288,58 @@
             <div class="sc-f sc-cutf" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video starts</label><div class="sc-cut"><input type="number" class="sc-cuta" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="a" title="Start the video where the playhead is">Use playhead</button></div></div>
             <div class="sc-f" title="Only this part of the chat becomes the video (the song's own cut is separate)"><label>Video ends</label><div class="sc-cut"><input type="number" class="sc-cutb" min="0" step="0.1"><span>s</span><button type="button" class="sc-cutset" data-w="b" title="End the video where the playhead is">Use playhead</button><button type="button" class="sc-cutfull" title="The whole chat, start to end">Full</button></div></div>
             <div class="sc-f"><label>Frame rate</label><div class="sc-seg sc-fps"><button type="button" data-v="30">30 fps</button><button type="button" data-v="60">60 fps</button></div></div>
-          </div>
-          <div class="sc-card2"><h4>Layout</h4>
+          </section>
+          <section class="sc-card2" data-sec="layout"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M9 9v11"/></svg></span>Layout<small>where the chat sits</small></h4>
             <label class="sc-sw" title="With a manual height, the chat sits in the middle of the video. A long chat that doesn't fit still scrolls down as usual."><input type="checkbox" class="sc-vc"><span></span>Keep the chat centered vertically</label>
             <label class="sc-sw sc-vbw" title="Like TikTok chat videos and the apps: messages sit at the bottom and push the older ones up. Off: they start at the top."><input type="checkbox" class="sc-vb"><span></span>Messages come up from the bottom</label>
+            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv sc-val"></span></div>
+            <div class="sc-f" title="How far the camera leans in on the lyric line being sung (0 = no zoom)"><label>Lyric zoom</label><input type="range" class="sc-lz" min="0" max="100" step="1"><span class="sc-lzv sc-val"></span></div>
+          </section>
+          <section class="sc-card2" data-sec="margins"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3z"/><path d="M7 7h10v10H7z" stroke-dasharray="2 2"/></svg></span>Margins<small>space around the chat</small></h4>
+            <div class="sc-sub">Top &amp; bottom</div>
             <div class="sc-f" title="Space at the top: pushes the top bar and the first message down (double-click to reset)"><label>Top margin</label><input type="range" class="sc-mt" min="0" max="800" step="2"><span class="sc-mtv sc-val"></span></div>
             <div class="sc-f" title="Space at the bottom: lifts the message box and the newest message up (double-click to reset)"><label>Bottom margin</label><input type="range" class="sc-mb2" min="0" max="800" step="2"><span class="sc-mb2v sc-val"></span></div>
-            <div class="sc-sws"><label class="sc-sw" title="Once you change the top or bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div>
+            <div class="sc-sws"><div class="sc-sws"><label class="sc-sw" title="Once you change the top or bottom margin, the space above and below it is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblk"><span></span>Black above &amp; below</label></div></div>
             <div class="sc-f sc-bvwf" title="How tall the black at the top and bottom is, separate from the margin (double-click: follow the margin again)"><label>Black height</label><input type="range" class="sc-bvw" min="0" max="800" step="2"><span class="sc-bvwv sc-val"></span></div>
-            <div class="sc-f" title="Space on the left and right of the chat; the messages wrap narrower (double-click to reset)"><label>Left &amp; right margin</label><input type="range" class="sc-mside" min="0" max="400" step="2"><span class="sc-msidev sc-val"></span></div>
-            <div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div>
+            <div class="sc-sub">Left &amp; right</div>
+            <div class="sc-f" title="Space on the left of the chat (double-click to reset)"><label>Left margin</label><input type="range" class="sc-ml" min="0" max="400" step="2"><span class="sc-mlv sc-val"></span></div>
+            <div class="sc-f" title="Space on the right of the chat (double-click to reset)"><label>Right margin</label><input type="range" class="sc-mr" min="0" max="400" step="2"><span class="sc-mrv sc-val"></span></div>
+            <div class="sc-sws"><div class="sc-sws"><label class="sc-sw" title="The space left and right of the side margin is black in the video. Turn this off to keep the chat's colour there."><input type="checkbox" class="sc-mblkh"><span></span>Black on the sides</label></div></div>
             <div class="sc-f sc-bhwf" title="How wide the black on each side is, separate from the margin (double-click: follow the margin again)"><label>Black width</label><input type="range" class="sc-bhw" min="0" max="400" step="2"><span class="sc-bhwv sc-val"></span></div>
+          </section>
+          <section class="sc-card2" data-sec="phone"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M7 2.5h10a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 20V4A1.5 1.5 0 0 1 7 2.5zM10 18.5h4"/></svg></span>Phone screen<small>the app around the chat</small></h4>
             <div class="sc-sws"><label class="sc-sw" title="The app's top bar: phone status bar, the other person's picture and name, call / video / search"><input type="checkbox" class="sc-uitop"><span></span>Show the top bar</label>
-              <label class="sc-sw sc-uistw" title="The phone's clock, signal, wi-fi and battery at the very top (the space stays)"><input type="checkbox" class="sc-uist"><span></span>Show the clock, wi-fi &amp; battery</label>
- <div class="sc-f" title="How far the camera leans in on the lyric line being sung (0 = no zoom)"><label>Lyric zoom</label><input type="range" class="sc-lz" min="0" max="100" step="1"><span class="sc-lzv sc-val"></span></div>
-              <div class="sc-f sc-gnf" title="The group's name in the top bar and the message box (3 or more people)"><label>Group name</label><input type="text" class="sc-gn" maxlength="60" spellcheck="false" placeholder="the people's names"></div>
-              <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
-            <div class="sc-tt"><b>TikTok screen guide</b><p>Draws TikTok's Home feed (tabs, buttons, caption, bottom bar) over the preview where it lands on a phone, and shades what the phone cuts off. Preview only, never in the video.</p>
-              <div class="sc-sws"><label class="sc-sw"><input type="checkbox" class="sc-tth"><span></span>Show the TikTok screen</label></div></div>
-            <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
-              <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
-              <button type="button" class="sc-ttup" title="Sets 1080 × 2340 and moves the margins so the full-width video lands in the comments view">Set up 1080 × 2340 &amp; line it up</button><button type="button" class="sc-ttup sc-ttoff" hidden title="Every video back to normal size and the size and margins back to how they were">Turn it off (undo)</button></div>
-            <div class="sc-f"><label>Zoom</label><input type="range" class="sc-zoom" min="50" max="200" step="5" data-default="100"><span class="sc-zv sc-val"></span></div>
-          </div>
-          <div class="sc-card2"><h4>Text</h4>
+            <label class="sc-sw sc-uistw" title="The phone's clock, signal, wi-fi and battery at the very top (the space stays)"><input type="checkbox" class="sc-uist"><span></span>Show the clock, wi-fi &amp; battery</label></div>
+            <div class="sc-f sc-gnf" title="The group's name in the top bar and the message box (3 or more people)"><label>Group name</label><input type="text" class="sc-gn" maxlength="60" spellcheck="false" placeholder="the people's names"></div>
+            <div class="sc-sws"><label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
+          </section>
+          <section class="sc-card2" data-sec="text"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M5 6V4.5h14V6M12 4.5v15M9 19.5h6"/></svg></span>Text<small>fonts and sizes</small></h4>
             <div class="sc-f" title="The font of the messages (names and clocks follow it). Auto uses gg sans when it's available, otherwise Inter. Fonts you put in the fonts folder of your SaiDeck folder show up here too."><label>Font</label><select class="sc-tfont"></select></div>
             <div class="sc-f"><label>Text size</label><input type="range" class="sc-tk" min="60" max="180" step="5" data-default="100"><span class="sc-tkv sc-val"></span></div>
             <div class="sc-f"><label>Name size</label><input type="range" class="sc-nk" min="60" max="180" step="5" data-default="100"><span class="sc-nkv sc-val"></span></div>
             <div class="sc-hint2 sc-ggn"></div>
-          </div>
-          <div class="sc-card2"><h4>Chat</h4>
+          </section>
+          <section class="sc-card2" data-sec="chat"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Chat<small>time, look, typing</small></h4>
             <div class="sc-f"><label>Starts at</label><input type="time" class="sc-start"><input type="date" class="sc-date" title="The date shown next to the time"></div>
-            <div class="sc-f"><label>Time shows</label><div class="sc-seg sc-clkst"><button type="button" data-v="date">11/3/26, 11:45 PM</button><button type="button" data-v="today">Today at…</button><button type="button" data-v="time">11:45 PM</button></div></div>
+            <div class="sc-f"><label>Time shows</label><div class="sc-seg sc-clkst"><button type="button" data-v="time">11:45 PM</button><button type="button" data-v="today">Today at…</button><button type="button" data-v="date">11/3/26, 11:45 PM</button></div></div>
             <div class="sc-f"><label>Look</label><div class="sc-seg sc-theme">${Object.entries(SC_THEMES).map(([k, v]) => `<button type="button" data-v="${k}"><i style="background:${v.bg}"></i>${v.name}</button>`).join('')}</div></div>
             <div class="sc-sws">
               <label class="sc-sw"><input type="checkbox" class="sc-typing"><span></span>Show “is typing…” before messages</label>
               <label class="sc-sw" title="Replies to the first person in the chat get a soft gold background with a bar on the left, the way a reply to you looks"><input type="checkbox" class="sc-hlrep"><span></span>Highlight replies to the first person</label>
             </div>
-          </div>
-          <div class="sc-card2"><h4>Message sounds</h4>
+          </section>
+          <section class="sc-card2" data-sec="sound"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M4 9.5h4l5-4v13l-5-4H4zM16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/></svg></span>Message sounds<small>a pop for each message</small></h4>
             <div class="sc-f sc-sfxf" title="A soft pop each time a message arrives (in the preview and the video). Not used with Instant."><label>Volume</label><input type="range" class="sc-sfx" min="0" max="100" step="5" data-default="50"><span class="sc-sfxv sc-val"></span></div>
             <div class="sc-f sc-sfxf" title="Sent = messages from the first person in the People list. Received = everyone else."><label>Sound</label><div class="sc-seg sc-sfxst">${Object.entries(SC_SFX).map(([k, v]) => `<button type="button" data-v="${k}">${v.name}</button>`).join('')}</div></div>
             <div class="sc-f sc-sfxf"><label>Preview</label><button type="button" class="sc-sfxs sc-sfxb" title="Hear the sound for the first person's messages">▶ Sent</button><button type="button" class="sc-sfxt sc-sfxb" title="Hear the sound for everyone else's messages">▶ Received</button></div>
-          </div>
+          </section>
+          <section class="sc-card2" data-sec="tiktok"><h4><span class="sc-ic"><svg viewBox="0 0 24 24"><path d="M13 3v11.5a3.5 3.5 0 1 1-3-3.46M13 3c.5 2.5 2.5 4.3 5 4.5"/></svg></span>TikTok<small>preview guides, never in the video</small></h4>
+            <div class="sc-tt"><b>TikTok screen guide</b><p>Draws TikTok's Home feed (tabs, buttons, caption, bottom bar) over the preview where it lands on a phone, and shades what the phone cuts off. Preview only, never in the video.</p>
+              <div class="sc-sws"><label class="sc-sw"><input type="checkbox" class="sc-tth"><span></span>Show the TikTok screen</label></div></div>
+            <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
+              <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
+              <button type="button" class="sc-ttup" title="Sets 1080 × 2340 and moves the margins so the full-width video lands in the comments view">Set up 1080 × 2340 &amp; line it up</button><button type="button" class="sc-ttup sc-ttoff" hidden title="Every video back to normal size and the size and margins back to how they were">Turn it off (undo)</button></div>
+          </section>
         </div>
         <input type="file" class="sc-file-media" accept="image/*,video/*,.mov,.mkv" hidden><input type="file" class="sc-file-audio" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden><input type="file" class="sc-file-pic" accept="image/*" hidden>
       </div>
@@ -47229,7 +47351,14 @@
     const q = (s) => el.querySelector(s);
     const edHit = (e) => { const cv = q('.sc-ed'), r = cv.getBoundingClientRect(), k = r.width / scVW(), yy = (e.clientY - r.top) / k;
       const L2 = scLayout().items; let it = null; L2.forEach((x, i) => { const pv = L2[i - 1]; if(!pv || yy >= (pv.y + pv.h + x.y) / 2) it = x; }); return it; };
-    { const ed = q('.sc-view-ed'), ctl = q('.sc-ctl'); if(ed && ctl) ed.appendChild(ctl); }   // (395) play / pause sits under the editing panel; the playback runs the full height
+    { const ed = q('.sc-view-ed'), ctl = q('.sc-ctl'); if(ed && ctl) ed.appendChild(ctl); }
+    { // (427) the settings' section bar: each button shows only its own settings (no long scroll); the last one is remembered
+      const pane = q('.sc-setp'), nav = q('.sc-secnav');
+      const show = (k) => { if(!pane.querySelector(`section[data-sec="${k}"]`)) k = 'video'; try{ localStorage.setItem('sd.sc.sec', k); }catch(e){}
+        pane.querySelectorAll('section[data-sec]').forEach(sc => sc.hidden = sc.dataset.sec !== k);
+        nav.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.go === k)); pane.scrollTop = 0; };
+      nav.addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if(b) show(b.dataset.go); });
+      let k0 = 'video'; try{ k0 = localStorage.getItem('sd.sc.sec') || 'video'; }catch(e){} show(k0); }   // (395) play / pause sits under the editing panel; the playback runs the full height
     el.querySelectorAll('.sc-lynudge [data-ln]').forEach(b => b.addEventListener('click', () => { const c = SCD.chat, d = +b.dataset.ln, L = c.msgs.filter(m => m.lyric); if(!L.length){ toast('No lyric lines yet.'); return; }   // (402) nudge every lyric line
       for(const m of L){ m.at = +Math.max(0, m.at + d).toFixed(3); if(Array.isArray(m.wt)) m.wt = m.wt.map(v => v == null ? null : +Math.max(0, v + d).toFixed(3)); }
       SCD.lyrNudge = +((SCD.lyrNudge || 0) + d).toFixed(3); SCD.lay = null; scSaveSoon(); scRenderMsgs(); scFrame(); toast(`Lyrics moved ${d > 0 ? 'later' : 'earlier'} by ${Math.abs(d)} s (total ${SCD.lyrNudge > 0 ? '+' : ''}${SCD.lyrNudge} s).`, 1600); b.blur(); }));
@@ -47286,7 +47415,7 @@
       const vc = q('.sc-vc'), vb = q('.sc-vb'), vbw = q('.sc-vbw'); vc.checked = !!c.vCenter; vb.checked = c.vBottom !== false; vbw.hidden = !!c.vCenter;
       vc.addEventListener('change', () => { c.vCenter = vc.checked; vbw.hidden = vc.checked; scSaveSoon(); scFit(); });
       vb.addEventListener('change', () => { c.vBottom = vb.checked ? undefined : false; scSaveSoon(); scFit(); });   // (369)
-      for(const [cls, keys, get] of [['mt', ['mTop'], scMTop], ['mb2', ['mBot'], scMBot], ['mside', ['mSide'], scMH]]){   // (350) one slider for top & bottom, one for the sides
+      for(const [cls, keys, get] of [['mt', ['mTop'], scMTop], ['mb2', ['mBot'], scMBot], ['ml', ['mL'], scMH], ['mr', ['mR'], scMR]]){   // (350) one slider for top & bottom, one for the sides
         const sl = q('.sc-' + cls), vv = q('.sc-' + cls + 'v'), upd = () => { vv.textContent = Math.round(get()) + ''; };
         sl.value = get(); upd();
         sl.addEventListener('input', () => { for(const k of keys) c[k] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
@@ -47309,7 +47438,7 @@
       { const sl = q('.sc-bhw'), vv = q('.sc-bhwv'), upd = () => { vv.textContent = Math.round(scBlackHW()) + ''; vv.title = c.mBlackHW == null ? 'Following the margin' : 'Its own width (double-click the slider to follow the margin)'; }; sl.value = scBlackHW(); upd(); q('.sc-bhwf').hidden = c.mBlackH === false;   // (363)
         sl.addEventListener('input', () => { c.mBlackHW = +sl.value; upd(); scSaveSoon(); scFrame(); });
         sl.addEventListener('dblclick', () => { delete c.mBlackHW; sl.value = scBlackHW(); upd(); scSaveSoon(); scFrame(); });
-        q('.sc-mside').addEventListener('input', () => { if(c.mBlackHW == null){ sl.value = scBlackHW(); upd(); } }); }
+        for(const z of ['.sc-ml', '.sc-mr']) q(z).addEventListener('input', () => { if(c.mBlackHW == null){ sl.value = scBlackHW(); upd(); } }); }
     }
     const hlr = q('.sc-hlrep'); hlr.checked = c.hlReplies !== false; hlr.addEventListener('change', () => { c.hlReplies = hlr.checked; scSaveSoon(); scFit(); });
     { const sl = q('.sc-sfx'), vv = q('.sc-sfxv'), upd = () => { vv.textContent = sl.value === '0' ? 'off' : sl.value + '%'; };
@@ -47884,7 +48013,8 @@ the line after (no name: the rule below)"></textarea>
     if(SCD.playing) scStop(); SCD.t = Math.max(0, t0 - 0.2);
     const hud = document.createElement('div'); hud.className = 'scl-hud'; SCD.el.appendChild(hud);
     const T = SCD.lyrTap = { list, units, i: 0, hist: [], hud };
-    const show = () => { const u = T.units[T.i]; if(!u){ hud.innerHTML = `<b>All words tapped!</b> Esc to finish.`; return; }
+    const show = () => { const u = T.units[T.i]; clearTimeout(T.doneT);
+      if(!u){ hud.innerHTML = `<b>All words tapped!</b> Finishing… (Backspace now to undo the last one)`; T.doneT = setTimeout(() => { if(SCD.lyrTap === T) end(); }, 2500); return; }   // (427) it finishes by itself, so a later Backspace can't undo the last tap
       const ws = scLyrWords(u.m), li = T.list.indexOf(u.m) + 1;
       hud.innerHTML = `<b>Tap P</b> ${perLine ? 'when this line starts' : "on each word as it's sung"} · line ${li} of ${T.list.length}<div class="scl-next">${ws.map((w, j) => `<span class="${j < u.j ? 'done' : j === u.j ? 'now' : ''}">${escapeHtml(w)}</span>`).join(' ')}</div><span>Space: play / pause · Backspace: undo · Esc: stop</span>`; };
     const key = (e) => {
@@ -47908,13 +48038,17 @@ the line after (no name: the rule below)"></textarea>
             SCD.t = Math.max(0, Math.min(L, SCD.t + S.dir * sp * dt)); scFrame(); S.raf = requestAnimationFrame(step); };
           S.raf = requestAnimationFrame(step); }
         return; }
-      if(k === 'Backspace'){ e.preventDefault(); e.stopPropagation(); const h = T.hist.pop(); if(h){ T.list.forEach((x, j) => { x.at = h[j][0]; x.wt = h[j][1]; }); T.i = Math.max(0, T.i - 1); SCD.lay = null; scSaveSoon(); show(); } return; }
+      if(k === 'Backspace'){ const tg = e.target; if(tg && (/INPUT|TEXTAREA|SELECT/.test(tg.tagName || '') || tg.isContentEditable)) return;   // (427) typing somewhere: not an undo
+        e.preventDefault(); e.stopPropagation(); clearTimeout(T.doneT); const h = T.hist.pop(); if(h){ T.list.forEach((x, j) => { x.at = h[j][0]; x.wt = h[j][1]; }); T.i = Math.max(0, T.i - 1); SCD.lay = null; scSaveSoon(); show(); } return; }
       if(k === 'Escape'){ e.preventDefault(); e.stopPropagation(); end(); }
     };
     const end = () => { for(const m of T.list) if(Array.isArray(m.wt) && !perLine){ let last = m.at; m.wt = m.wt.map((x, j) => { if(j === 0) return m.at; if(x == null) return null; last = Math.max(last, x); return last; }); if(m.wt.every((x, j) => j === 0 || x == null)) delete m.wt; else m.wt = m.wt.map(x => x == null ? null : +x.toFixed(2)); }
       if(T.scrub){ cancelAnimationFrame(T.scrub.raf); T.scrub = null; } window.removeEventListener('keyup', keyUp, true);
+      clearTimeout(T.doneT); window.removeEventListener('pointerdown', ptr, true);
       SCD.lyrTap = null; window.removeEventListener('keydown', key, true); hud.remove(); if(SCD.playing) scStop(); scSaveSoon(); SCD.lay = null; scRenderMsgs(); scFit(); toast(T.i ? `Timed ${T.i} word${T.i > 1 ? 's' : ''}.` : 'Stopped.', 2000); };
     const keyUp = (e) => { if(!SCD.lyrTap) return; if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); e.stopPropagation(); const S = T.scrub; if(S && S.dir === (e.key === 'ArrowLeft' ? -1 : 1)){ cancelAnimationFrame(S.raf); T.scrub = null; if(S.resume && !SCD.playing) scPlay(); } } };   // (399)
+    const ptr = (e) => { if(SCD.lyrTap === T && !T.units[T.i] && !hud.contains(e.target)) end(); };   // (427) all tapped and you click elsewhere: done
+    window.addEventListener('pointerdown', ptr, true);
     window.addEventListener('keyup', keyUp, true);
     window.addEventListener('keydown', key, true); show(); scPlay();
   }
