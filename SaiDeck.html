@@ -20701,12 +20701,12 @@
     const G = tiktokGuideGeo(w, h); if(!G) return 0;
     return Math.max(0, Math.ceil(G.oy + G.SH * G.f - G.H));
   }
-  function drawTiktokGuide(ctx){
-    const W = RENDER_W, H = RENDER_H; if(H <= W) return;
+  function drawTiktokGuide(ctx, W0, H0, G0){
+    const W = W0 || RENDER_W, H = H0 || RENDER_H; if(!G0 && H <= W) return;   // (426) Saicord passes its own size and fit
     // Measured from the user's phone screenshots (1190×2576 points; TikTok's bottom bar starts at 2345). The video is
     // fitted to the space above that bar: a 9:16 frame fills its height (sides cut), a Best for TikTok frame fills its
     // width (top and bottom cut). (413/414)
-    const { SW, SH, VA, tall, f, ox, oy } = tiktokGuideGeo();   // f: frame px per screen point
+    const { SW, SH, VA, tall, f, ox, oy } = G0 || tiktokGuideGeo();   // f: frame px per screen point
     const X = (x) => ox + x * f, Y = (y) => oy + y * f, D = (v) => v * f;
     ctx.save();
     // what the phone cuts off
@@ -20720,6 +20720,7 @@
     if(tall && oy > 0){ cut(0, 0, W, oy); dash(0, oy, W, oy); }   // (417) a tall frame: its top is above the phone's screen
     // (417) below the frame: the rest of the phone (preview only — the preview grows for it)
     const yEnd = Y(SH); if(yEnd > H){ ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, H, W, yEnd - H); ctx.restore(); }
+    if(oy < 0){ ctx.save(); ctx.fillStyle = '#000'; ctx.fillRect(0, oy, W, -oy); ctx.restore(); dash(0, 0, W, 0); }   // (426) a short frame: TikTok puts black above it too
     const WH = 'rgba(255,255,255,.93)';
     ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = D(10); ctx.fillStyle = WH; ctx.strokeStyle = WH; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const txt = (t, x, y, px, w8, al, a) => { ctx.save(); if(a != null) ctx.globalAlpha *= a; ctx.font = `${w8 || 600} ${D(px)}px -apple-system, "SF Pro Text", Inter, "Segoe UI", sans-serif`; ctx.textAlign = al || 'left'; ctx.textBaseline = 'middle'; ctx.fillText(t, X(x), Y(y)); ctx.restore(); };
@@ -20797,7 +20798,7 @@
     }
     // label
     ctx.shadowBlur = 0; ctx.fillStyle = '#ffd84d'; ctx.font = `800 ${Math.max(9, D(24))}px Inter, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(tall ? `TIKTOK GUIDE · top ${Math.round(oy)} px cut off · bottom ${Math.round(H - Y(VA))} px under TikTok's bar · yellow line = end of the video` : `TIKTOK GUIDE · about ${Math.round(ox)} px cut each side · yellow line = end of the video`, W / 2, Y(282));
+    ctx.fillText(tall && oy < 0 ? `TIKTOK GUIDE · shorter than the phone: black above and below · yellow line = end of the video` : tall ? `TIKTOK GUIDE · top ${Math.round(oy)} px cut off · bottom ${Math.round(H - Y(VA))} px under TikTok's bar · yellow line = end of the video` : `TIKTOK GUIDE · about ${Math.round(ox)} px cut each side · yellow line = end of the video`, W / 2, Y(282));
     ctx.restore();
   }
   function renderFrameDrawInner(ctx, dtSec){
@@ -26493,7 +26494,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 425;                 // ← goes up by one with every published version
+  const SD_BUILD = 426;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -46286,6 +46287,14 @@
   }
   // (353) TikTok's comment view, measured from a 1080 × 2340 post: with the comments open TikTok keeps a full-width band
   // 1080 × 627 (its top strip's shape) around the clip that fills the width, here y 788–1415 of 2340
+  // (426) TikTok's Home feed over the Saicord preview, for any size (auto height too): a frame about as tall as the
+  // phone fills its height (sides cut); a taller one fills the width (top and bottom cut); a shorter one (wider than
+  // about 10:17) fits the width with black above and below
+  function scTTHomeGeo(W, H){
+    const SW = 1190, SH = 2576, VA = 2345, r = H / W, tall = r > VA / SW || r < 1.7, f = tall ? W / SW : H / VA;
+    const G = { W, H, SW, SH, VA, tall, f, ox: tall ? 0 : (W - SW * f) / 2, oy: tall ? (H - VA * f) / 2 : 0 };
+    G.ea = Math.max(0, Math.ceil(-G.oy)); G.eb = Math.max(0, Math.ceil(G.oy + SH * f - H)); return G;
+  }
   const SC_TT = { ar: 627 / 1080, top: 788 / 2340, bot: 1415 / 2340 };
   const scMH = () => { const v = SCD.chat && SCD.chat.mSide; return v == null ? 0 : Math.max(0, Math.min(400, +v)); };   // (350) left / right margin
   const scVWin = () => Math.max(300, scVW() - 2 * scMH());
@@ -46832,7 +46841,7 @@
     try{ scLyrFollowSong(); }catch(e){}
     const c = SCD.chat, u = W / scVW(), th = SC_THEMES[c.theme] || SC_THEMES.midnight;
     scScale();
-    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, SCD.drawOY || 0);   // (426) the TikTok guide puts the phone's top above the frame
     ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
     ctx.scale(u, u);
     const mH = scMH(); ctx.save(); if(mH > 0){ ctx.beginPath(); ctx.rect(mH, 0, scVWin(), 1e6); ctx.clip(); ctx.translate(mH, 0); }   // (350) left / right margins
@@ -47182,6 +47191,8 @@
  <div class="sc-f" title="How far the camera leans in on the lyric line being sung (0 = no zoom)"><label>Lyric zoom</label><input type="range" class="sc-lz" min="0" max="100" step="1"><span class="sc-lzv sc-val"></span></div>
               <div class="sc-f sc-gnf" title="The group's name in the top bar and the message box (3 or more people)"><label>Group name</label><input type="text" class="sc-gn" maxlength="60" spellcheck="false" placeholder="the people's names"></div>
               <label class="sc-sw" title="The “Message @name” box at the bottom"><input type="checkbox" class="sc-uibot"><span></span>Show the message box</label></div>
+            <div class="sc-tt"><b>TikTok screen guide</b><p>Draws TikTok's Home feed (tabs, buttons, caption, bottom bar) over the preview where it lands on a phone, and shades what the phone cuts off. Preview only, never in the video.</p>
+              <div class="sc-sws"><label class="sc-sw"><input type="checkbox" class="sc-tth"><span></span>Show the TikTok screen</label></div></div>
             <div class="sc-tt"><b>TikTok comment zoom</b><p>With the comments open, TikTok zooms onto the part of the video that moves. Keep the chat still while your clip plays. To copy your SaiDeck post exactly, make the clip full width (right-click it → 📱) and line it up.</p>
               <div class="sc-sws"><label class="sc-sw" title="Shades the preview outside the part TikTok keeps when the comments are open (never in the video)"><input type="checkbox" class="sc-ttg"><span></span>Show the TikTok comments view</label></div>
               <button type="button" class="sc-ttup" title="Sets 1080 × 2340 and moves the margins so the full-width video lands in the comments view">Set up 1080 × 2340 &amp; line it up</button><button type="button" class="sc-ttup sc-ttoff" hidden title="Every video back to normal size and the size and margins back to how they were">Turn it off (undo)</button></div>
@@ -47281,6 +47292,7 @@
         sl.addEventListener('input', () => { for(const k of keys) c[k] = +sl.value; SCD.lay = null; upd(); scSaveSoon(); scFit(); });
         sl.addEventListener('dblclick', () => { for(const k of keys) delete c[k]; sl.value = get(); SCD.lay = null; upd(); scSaveSoon(); scFit(); });
       }
+      { const th = q('.sc-tth'); th.checked = !!c.ttHome; th.addEventListener('change', () => { c.ttHome = th.checked || undefined; scSaveSoon(); scFit(); }); }   // (426)
       { const tg = q('.sc-ttg'); tg.checked = !!c.ttGuide; tg.addEventListener('change', () => { c.ttGuide = tg.checked || undefined; scSaveSoon(); scFrame(); });
         q('.sc-ttup').addEventListener('click', () => scTTLineUp());
         const off = q('.sc-ttoff'); off.hidden = !(c.ttPrev || c.ttGuide || c.msgs.some(m => m.band)); off.addEventListener('click', () => scTTOff()); }
@@ -47365,9 +47377,11 @@
       else if(SCD.fitRO && SCD.fitRO.el !== wrap){ try{ SCD.fitRO.disconnect(); SCD.fitRO.observe(SCD.el.querySelector('.sc-views') || wrap); }catch(e){} }
       if(SCD.fitRO) SCD.fitRO.el = wrap;
     }
-    const r = wrap.getBoundingClientRect(), s = Math.min((r.width - 8) / W, (r.height - 8) / H);
-    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
-    const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(H * s * dpr);
+    const TG = SCD.chat.ttHome ? scTTHomeGeo(W, H) : null; SCD.ttG = TG;   // (426)
+    const Hd = H + (TG ? TG.ea + TG.eb : 0);
+    const r = wrap.getBoundingClientRect(), s = Math.min((r.width - 8) / W, (r.height - 8) / Hd);
+    cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(Hd * s) + 'px';
+    const dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * s * dpr); cv.height = Math.round(Hd * s * dpr);
     const d = SCD.el.querySelector('.sc-dim'); if(d) d.textContent = `${W} × ${H}${SCD.chat.hMode === 'manual' ? '' : ' · auto'}`;
     const hIn = SCD.el.querySelector('.sc-h'); if(hIn && SCD.chat.hMode !== 'manual') hIn.value = H; if(SCD.chat.hMode !== 'manual'){ const hs = SCD.el.querySelector('.sc-hsl'), hv = SCD.el.querySelector('.sc-hslv'); if(hs) hs.value = H; if(hv) hv.textContent = H; }
     SCD.edKey = null;
@@ -47685,7 +47699,13 @@
     for(const m of SCD.chat.msgs){ if(m.kind === 'media'){ const md = SCD.media.get(m.mediaId); if(md && md.kind === 'video' && md.v && scAt(m) <= SCD.t){
       const C = scVidClip(m, md, SCD.t); md.v.muted = !(m.vsnd && SCD.playing); md.v.volume = Math.max(0, Math.min(1, m.vvol == null ? 1 : +m.vvol));   // (340) its own sound while playing
       if(C.still){ md.v.pause(); if(Math.abs(md.v.currentTime - C.t) > 0.04) md.v.currentTime = C.t; } else scSeekVideo(md, C.t, false); } } }
-    scDraw(ctx, SCD.t, cv.width, cv.height);
+    const TG = SCD.ttG;
+    if(TG && SCD.chat.ttHome){   // (426) the frame lower down, the phone's TikTok screen over it (preview only)
+      const k = cv.width / TG.W; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, TG.ea * k, cv.width, TG.H * k); ctx.clip(); SCD.drawOY = TG.ea * k;
+      try{ scDraw(ctx, SCD.t, cv.width, TG.H * k); } finally { SCD.drawOY = 0; ctx.restore(); }
+      ctx.save(); ctx.setTransform(k, 0, 0, k, 0, TG.ea * k); try{ drawTiktokGuide(ctx, TG.W, TG.H, TG); }catch(e){ console.error(e); } ctx.restore();
+    } else scDraw(ctx, SCD.t, cv.width, cv.height);
     try{ const lb = SCD.el.querySelector('.sc-lyrbar'); if(lb && lb.hidden === !!SCD.chat.lyrBar){ scLyrBarSync(); return; } scLyrBarDraw(); }catch(e){}   // (390)
     const L = scLength();
     SCD.el.querySelector('.sc-scrub').value = String(Math.round(SCD.t / L * 1000));
