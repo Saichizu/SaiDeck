@@ -1,6 +1,6 @@
 {
-  "build": 428,
+  "build": 429,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Saicord margins: Link buttons turn top & bottom (and left & right) into one slider; new Chat-only margins move just the messages, not the top bar or message box."
+  "notes": "Saicord: the chat-only margins are now Message box margins (left, right, bottom) for the message box and the Photos/Files panel; link buttons for every pair."
 }
