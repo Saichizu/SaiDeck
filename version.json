@@ -1,6 +1,6 @@
 {
-  "build": 430,
+  "build": 431,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Mastering on Lanes no longer puts a light strip on the stuck track panel or makes the intro pictures look see-through (lane/track Mastering goes on before the introduction). Intro length and Effects fade at go up to 300 s."
+  "notes": "Intro picture size slider (30%-250%) in Render \u203a Images \u203a Introduction."
 }
