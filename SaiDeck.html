@@ -5111,6 +5111,12 @@
   .rec-btn-row{display:flex;gap:6px;}
   .rec-fps-custom{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-dim, #9aa);margin-left:6px;}
   .rec-fps-custom input{width:58px;background:var(--bg-control);border:1px solid var(--border);border-radius:6px;color:inherit;font:inherit;padding:3px 5px;}
+  /* (432) Mastering layers */
+  .mst-layers{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px;}
+  .mst-tab{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:62px;padding:6px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#cfd2dc;cursor:pointer;font:600 12px Inter,sans-serif;text-align:left;}
+  .mst-tab b{font-size:13px;color:#fff;display:flex;align-items:center;gap:6px;} .mst-tab b::after{content:'';width:7px;height:7px;border-radius:50%;background:#4a4d58;} .mst-tab.live b::after{background:#3ddc84;box-shadow:0 0 6px #3ddc84;}
+  .mst-tab small{font:500 10.5px Inter,sans-serif;color:#8d92a0;} .mst-tab.on{border-color:var(--accent,#8b5cf6);background:rgba(139,92,246,.18);}
+  .mst-add, .mst-del{align-self:stretch;padding:0 12px;border-radius:10px;border:1px dashed rgba(255,255,255,.22);background:none;color:#cfd2dc;cursor:pointer;font:600 12px Inter,sans-serif;} .mst-del{border-style:solid;color:#ff8f8f;border-color:rgba(255,120,120,.35);}
   .rec-small-btn{
     -webkit-appearance:none;appearance:none;
     padding:4px 10px;border-radius:6px;
@@ -6108,6 +6114,7 @@
         <svg class="rec-card-chev" viewBox="0 0 24 24"><path d="M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z"/></svg>
       </button>
       <div class="rec-card-body">
+        <div class="mst-layers" title="Layers go on one after another, each with its own look and its own “Apply to”"></div>
         <label class="rec-row rec-toggle"><span>Mastering on</span><span class="switch"><input type="checkbox" data-rec="mstOn"><span class="track"></span><span class="knob"></span></span></label>
         <div class="rec-row" title="Where the look applies"><span>Apply to</span><div class="seg seg-grid" data-rec="mstScope"><button type="button" data-value="all">Everything</button><button type="button" data-value="tracksvideo">Tracks + videos</button><button type="button" data-value="tracks">Tracks</button><button type="button" data-value="lanes">Track lanes only</button><button type="button" data-value="video">Videos only</button></div></div>
         <div class="rec-hint" style="margin-top:-2px">“Tracks” includes their panel cells; “Track lanes only” leaves the panel and the header alone.</div>
@@ -15813,6 +15820,7 @@
     harmonyWidth: 2,        // thickness of the harmony edge line (px at the timeline / 1080p)
     harmonySpeed: 0.6,      // how fast the gradient / rainbow colours flow left to right (colour bands per second)
     mstOn: false, mstScope: 'all', mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0,   // (290) Mastering
+    mstLayers: [], mstSel: 0,   // (432) more Mastering layers: the mst* keys above are the layer being edited (mstSel); the rest wait in mstLayers
     persistImages: true,  // keep a greyed track image on screen after the track has finished
     showRuler: true,      // time ruler
     videoSpace: false,    // leave a box for a video added later in an editor
@@ -20709,7 +20717,7 @@
       // (290) free videos set in front, then Mastering over the finished frame
       ctx.setTransform(M0f); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       if(VL.list.length){ try{ vlDrawFree(ctx, renderNowTime, 'front'); }catch(e){ console.error(e); } }
-      if(!MST.done){ try{ mstApply(ctx); }catch(e){ console.error(e); } } MST.done = false;   // (430) already done before the introduction
+      mstRun(ctx, 'late');   // (430/432) the lanes / tracks layers already went on before the introduction
       if(recSettings.tiktokGuide && !(renderState && renderState.active) && renderOfflineTime == null){ ctx.setTransform(M0f); try{ drawTiktokGuide(ctx); }catch(e){ console.error(e); } }   // (412) preview only
     }
     finally{ restoreLiteColors(); fxLiteFrame = false; }
@@ -21913,7 +21921,7 @@
     const introBehind = !!S.introBehind && !lyrWithCam;   // (377) the introduction under the lyrics
     // (430) Mastering on only the lanes / tracks goes on before the introduction: the pictures sit over the lanes, and
     // glowing just the part of a picture that's over a lane made it look see-through
-    const mstEarly = () => { if(MST.done || !mstActive(S) || (S.mstScope !== 'lanes' && S.mstScope !== 'tracks')) return; const m = ctx.getTransform(); try{ mstApply(ctx); }catch(e){ console.error(e); } ctx.setTransform(m); MST.done = true; };
+    const mstEarly = () => mstRun(ctx, 'early');
     if(introBehind){ mstEarly(); drawIntro(ctx, u, pt, rs); }
     restoreLiteColors();                     // lyrics keep the singers' real colours
     if(lyrJvCam && laneCamM){
@@ -22910,6 +22918,7 @@
     box.addEventListener('keydown', (e) => e.stopPropagation());
   }
   function syncRecControls(){
+    try{ if(typeof mstLayersUI === 'function') setTimeout(mstLayersUI, 0); }catch(e){}   // (432)
     try{ ovlWire(); ovlUI(); }catch(e){}
     try{ beatMomentsUI(); }catch(e){}
     try{ skinPanelSync(); }catch(e){}
@@ -24797,13 +24806,25 @@
   // The frame is copied once, processed, and put back only inside the chosen parts.
   // =====================================================================
   const MST = { lanes: [], cells: [], panels: [], vid: [], c: null, g: null, s: null, sg: null };
-  function mstReset(){ MST.lanes.length = 0; MST.cells.length = 0; MST.panels.length = 0; MST.vid.length = 0; MST.done = false; }   // (430) panels: where the stuck panels really are
+  function mstReset(){ MST.lanes.length = 0; MST.cells.length = 0; MST.panels.length = 0; MST.vid.length = 0; MST.earlyDone = false; }   // (430) panels: where the stuck panels really are
   function mstActive(S){
     if(!S.mstOn) return false;
     return (S.mstBright | 0) !== 0 || (S.mstContrast | 0) !== 0 || (S.mstSat | 0) !== 0 || (S.mstWarm | 0) !== 0 || (S.mstGlow | 0) > 0 || (S.mstVig | 0) > 0;
   }
-  function mstApply(ctx){
-    const S = recSettings; if(!mstActive(S)) return;
+  // (432) several Mastering layers, each with its own look and "Apply to", applied one after another
+  const MST_KEYS = ['mstOn', 'mstScope', 'mstBright', 'mstContrast', 'mstSat', 'mstWarm', 'mstGlow', 'mstGlowSize', 'mstVig'];
+  const mstLive = () => { const o = {}; for(const k of MST_KEYS) o[k] = recSettings[k]; return o; };
+  function mstAll(){ const L = Array.isArray(recSettings.mstLayers) ? recSettings.mstLayers : []; if(L.length < 2) return [mstLive()];
+    const sel = Math.max(0, Math.min(L.length - 1, recSettings.mstSel | 0)); return L.map((x, i) => i === sel ? mstLive() : x); }
+  const mstIsEarly = (L) => L.mstScope === 'lanes' || L.mstScope === 'tracks';   // (430) these go on before the introduction
+  function mstRun(ctx, phase){   // 'early': the lanes / tracks layers, before the introduction; 'late': the rest (and the early ones if they didn't get their turn)
+    if(phase === 'early'){ if(MST.earlyDone) return; MST.earlyDone = true; }
+    const late = phase !== 'early', skipEarly = late && MST.earlyDone, m = ctx.getTransform();
+    for(const L of mstAll()){ if(!mstActive(L)) continue; const e = mstIsEarly(L); if(late ? (e && skipEarly) : !e) continue; try{ mstApply(ctx, L); }catch(err){ console.error(err); } }
+    ctx.setTransform(m); if(late) MST.earlyDone = false;
+  }
+  function mstApply(ctx, L){
+    const S = L || recSettings; if(!mstActive(S)) return;
     const W = ctx.canvas.width, H = ctx.canvas.height;
     if(!MST.c || MST.c.width !== W || MST.c.height !== H){ MST.c = document.createElement('canvas'); MST.c.width = W; MST.c.height = H; MST.g = MST.c.getContext('2d'); }
     const g = MST.g;
@@ -26327,7 +26348,7 @@
   // connected project folder (render-presets.saideck.json).
   const PRESET_KEYS = ['widthMode', 'zoom', 'trackHeight', 'fillFrame', 'gap', 'marginTop', 'marginBottom', 'bg', 'bgGrad',
     'showHeader', 'skinOn', 'skinFooter', 'skinFab', 'skinSel', 'skinBpm', 'clock', 'showIcons', 'showNames', 'showImages', 'panelWidth', 'iconSize', 'headerScale', 'nameSize', 'clipRound', 'titleOn', 'titleSize', 'titleOpacity',
-    'mstOn', 'mstScope', 'mstBright', 'mstContrast', 'mstSat', 'mstWarm', 'mstGlow', 'mstGlowSize', 'mstVig',
+    'mstOn', 'mstScope', 'mstBright', 'mstContrast', 'mstSat', 'mstWarm', 'mstGlow', 'mstGlowSize', 'mstVig', 'mstLayers', 'mstSel',
     'persistImages', 'videoSpace', 'videoRatio', 'videoFit', 'videoScale', 'videoSlot', 'videoSize', 'videoFeather', 'videoFeatherT', 'videoFeatherB', 'videoFeatherL', 'videoFeatherR', 'videoRW', 'videoRH', 'videoTrim', 'videoZoom', 'videoPanX', 'videoPanY', 'videoBg', 'videoBgDim', 'videoKeyOn', 'videoKeys',
     'dimUnplayed', 'showPlayhead', 'fps', 'quality', 'audioKbps', 'rangeMode',
     'lyricsOn', 'lyricStyle', 'lyricFont', 'lyricSize', 'lyricBounce', 'lyricPos', 'lyricNudge', 'lyricNudgeX', 'lyricSnap', 'lyricSnapTo', 'lyricBySinger', 'lyricAllTracks', 'lyricCustomGrad', 'lyricGradColors', 'lyricColor', 'lyricUpper', 'lyricBlend', 'lyricOpacity', 'vocalReorder', 'orbitOn', 'orbitX', 'orbitY', 'orbitRadius', 'orbitGrow', 'orbitImg', 'orbitShrink', 'orbitSpin', 'orbitStyle', 'orbitHop', 'orbitHeight', 'orbitPerRow', 'orbitWhen', 'orbit3D', 'orbitTilt', 'orbitLift', 'orbitNames'];
@@ -26526,7 +26547,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 431;                 // ← goes up by one with every published version
+  const SD_BUILD = 432;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40240,7 +40261,7 @@
   // (420) the first patch notes (builds 406–419): posted once by Saichizu's own SaiDeck when the notes are still empty
   const HUB_SEED = [{"id": "seed406", "t": 1797324600000, "tag": "Build 406", "h": "Smoother lyric zoom", "b": "When lyrics sit between normal messages in Saicord, the camera now **eases out** after a message and **eases back in** on the next line, instead of jumping.\n\nAfter the last line it glides back out slowly too."}, {"id": "seed407", "t": 1797344400000, "tag": "Build 407", "h": "Text overlays", "b": "New in **Texts › Text overlays**: add as many texts as you like.\n\n- On screen the whole video, or between two times you set\n- Fade in and out\n- Font, size, colour, outline and a dark box\n- Drag them around in the preview"}, {"id": "seed408", "t": 1797345600000, "tag": "Build 408", "h": "Tabs inside the render pages", "b": "Pages with more than one part now have a second row of tabs at the top:\n\n- Texts: Introduction · Texts · Lyrics\n- Images: Introduction · Image Collab\n- Format: Format · Margins\n- Video: Video · More videos"}, {"id": "seed409", "t": 1797346680000, "tag": "Build 409", "h": "Logins that stick", "b": "Some of you got logged out right after logging in. The picture cache was filling the browser's storage, so the login couldn't be saved.\n\nThe cache is smaller now, and SaiDeck makes room before saving your login."}, {"id": "seed410", "t": 1797347400000, "tag": "Build 410", "h": "No more surprise logouts", "b": "Accounts merged into another one no longer get kicked out a few seconds after logging in.\n\nA hiccup on the network won't log you out either."}, {"id": "seed411", "t": 1797472800000, "tag": "Build 411", "h": "Side margins for 9:16", "b": "**Format › Margins** now has Left and Right margins.\n\nThe icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items stay inside the margins. Great for posting 1080×1920 without TikTok cutting the sides."}, {"id": "seed412", "t": 1797473700000, "tag": "Build 412", "h": "TikTok screen guide", "b": "Turn on **TikTok screen guide** in Format › Margins to see where TikTok's buttons, search bar and caption land on your video.\n\nIt's preview only and never ends up in the render. The Studio skin's footer is also shorter now."}, {"id": "seed413-417", "t": 1797476100000, "tag": "Builds 413–417", "h": "The guide, matched to the real app", "b": "The TikTok guide is now measured from real screenshots of the Home feed:\n\n- 9:16: about **52 px** cut off each side\n- Best for TikTok: the top **106 px** is cut, the bottom sits under TikTok's bar\n- The preview grows so the Home · Shop · Inbox bar shows whole"}, {"id": "seed418", "t": 1797477600000, "tag": "Build 418", "h": "New Studio skin icons", "b": "The Studio skin now uses my **own icon set** by default.\n\nYou can still swap them with Load icons… if you have your own."}, {"id": "seed419", "t": 1797484800000, "tag": "Build 419", "h": "Patch notes & the everyone chat", "b": "Hi! This panel is new: **patch notes** up here, and a chat for **everyone** down below, guests too.\n\n- 5 seconds between messages, so no spam\n- When you finish a video in SaiDeck or Saicord, it shows up in the chat\n- The Great Deflation popup is gone, it's been long enough"}];
   // (427) newer patch notes: Saichizu's SaiDeck posts each one once if it isn't on the board yet
-  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}, {"id": "b428", "t": 1797561600000, "tag": "Build 428", "h": "Linked margins", "b": "Saicord › Settings › Margins: a **Link** button for top & bottom and for left & right. Linked, the pair becomes **one slider** that sets both."}, {"id": "b429", "t": 1797562200000, "tag": "Build 429", "h": "Message box margins", "b": "Saicord › Settings › Margins › **Message box**: left, right (linkable) and bottom margins just for the “Message @name” box and the Photos / Files panel under it. Lifting the box moves the messages up with it; the rest of the chat stays put."}, {"id": "b430", "t": 1797771000000, "tag": "Build 430", "h": "Mastering fixes + longer intros", "b": "- Mastering set to **Lanes**: a lighter strip no longer shows on the track panel's edge when the camera zooms in the Studio skin\n- Mastering on the lanes / tracks no longer makes the introduction pictures look see-through. It now goes on before the introduction, so the pictures stay solid\n- **Intro length** can go up to 5 minutes (it stopped at 60 s), and so can \"Effects fade at\""}, {"id": "b431", "t": 1797771600000, "tag": "Build 431", "h": "Intro picture size", "b": "Render › Images › Introduction has an **Intro picture size** slider (30%–250%) to make the introduction's pictures smaller or bigger."}];
+  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}, {"id": "b428", "t": 1797561600000, "tag": "Build 428", "h": "Linked margins", "b": "Saicord › Settings › Margins: a **Link** button for top & bottom and for left & right. Linked, the pair becomes **one slider** that sets both."}, {"id": "b429", "t": 1797562200000, "tag": "Build 429", "h": "Message box margins", "b": "Saicord › Settings › Margins › **Message box**: left, right (linkable) and bottom margins just for the “Message @name” box and the Photos / Files panel under it. Lifting the box moves the messages up with it; the rest of the chat stays put."}, {"id": "b430", "t": 1797771000000, "tag": "Build 430", "h": "Mastering fixes + longer intros", "b": "- Mastering set to **Lanes**: a lighter strip no longer shows on the track panel's edge when the camera zooms in the Studio skin\n- Mastering on the lanes / tracks no longer makes the introduction pictures look see-through. It now goes on before the introduction, so the pictures stay solid\n- **Intro length** can go up to 5 minutes (it stopped at 60 s), and so can \"Effects fade at\""}, {"id": "b431", "t": 1797771600000, "tag": "Build 431", "h": "Intro picture size", "b": "Render › Images › Introduction has an **Intro picture size** slider (30%–250%) to make the introduction's pictures smaller or bigger."}, {"id": "b432", "t": 1797772200000, "tag": "Build 432", "h": "Mastering layers", "b": "Render › Mastering can have **several layers** (up to 6). Each one has its own look and its own **Apply to**, so you could glow only the tracks in layer 1 and warm up everything in layer 2.\n\nClick **+ Layer** to add one, and click a number to edit that layer. A green dot means the layer is on."}];
   async function hubAutoNotes(L){
     if(!hubIsAdmin() || HUB.autoing) return; const have = new Set(HUB.news.map(n => n.id));
     const todo = HUB_NOTES.filter(n => !have.has(n.id) && !(() => { try{ return localStorage.getItem('sd.hub.posted.' + n.id); }catch(e){ return null; } })()); if(!todo.length) return;
@@ -45829,6 +45850,24 @@
     r.value = def; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true }));
     r.classList.remove('sd-reset-pop'); void r.offsetWidth; r.classList.add('sd-reset-pop');
   }, true);
+  // (432) Mastering layers: tabs 1, 2, 3… The controls edit the selected layer (its values sit in the mst* keys)
+  function mstLayersUI(){
+    const box = recPanel && recPanel.querySelector('.mst-layers'); if(!box) return;
+    const S = recSettings, L = Array.isArray(S.mstLayers) ? S.mstLayers : [], n = Math.max(1, L.length), sel = Math.max(0, Math.min(n - 1, S.mstSel | 0));
+    const lay = mstAll(), SC = { all: 'Everything', tracksvideo: 'Tracks + videos', tracks: 'Tracks', lanes: 'Lanes', video: 'Videos' };
+    box.innerHTML = lay.map((x, i) => `<button type="button" class="mst-tab${i === sel ? ' on' : ''}${x.mstOn ? ' live' : ''}" data-i="${i}"><b>${i + 1}</b><small>${SC[x.mstScope] || 'Everything'}</small></button>`).join('')
+      + (n < 6 ? `<button type="button" class="mst-add" title="Add a layer">+ Layer</button>` : '') + (n > 1 ? `<button type="button" class="mst-del" title="Remove the selected layer">Remove ${sel + 1}</button>` : '');
+  }
+  function mstCommit(){ const S = recSettings; if(!Array.isArray(S.mstLayers) || !S.mstLayers.length) S.mstLayers = [mstLive()]; else S.mstLayers[Math.max(0, Math.min(S.mstLayers.length - 1, S.mstSel | 0))] = mstLive(); }
+  function mstSelect(i){ const S = recSettings; mstCommit(); S.mstSel = Math.max(0, Math.min(S.mstLayers.length - 1, i)); Object.assign(S, S.mstLayers[S.mstSel]); saveRecSettings(); syncRecControls(); mstLayersUI(); }
+  if(recPanel){ const box = recPanel.querySelector('.mst-layers');
+    if(box) box.addEventListener('click', (e) => { const S = recSettings;
+      const t = e.target.closest('.mst-tab'); if(t){ mstSelect(+t.dataset.i); return; }
+      if(e.target.closest('.mst-add')){ mstCommit(); S.mstLayers.push({ mstOn: true, mstScope: 'all', mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0 }); S.mstSel = S.mstLayers.length - 2; mstSelect(S.mstLayers.length - 1); return; }
+      if(e.target.closest('.mst-del')){ mstCommit(); if(S.mstLayers.length < 2) return; S.mstLayers.splice(S.mstSel | 0, 1); const i = Math.max(0, (S.mstSel | 0) - 1); S.mstSel = i; Object.assign(S, S.mstLayers[i]); if(S.mstLayers.length === 1) S.mstLayers = []; saveRecSettings(); syncRecControls(); mstLayersUI(); } });
+    recPanel.addEventListener('input', (e) => { if(e.target.closest && e.target.closest('[data-sec="master"]')) setTimeout(mstLayersUI, 0); });
+    recPanel.addEventListener('click', (e) => { if(e.target.closest && e.target.closest('[data-sec="master"]') && !e.target.closest('.mst-layers')) setTimeout(mstLayersUI, 0); });
+    mstLayersUI(); }
   { const mr = document.getElementById('mstReset'); if(mr) mr.addEventListener('click', () => { Object.assign(recSettings, { mstBright: 0, mstContrast: 0, mstSat: 0, mstWarm: 0, mstGlow: 0, mstGlowSize: 30, mstVig: 0 }); saveRecSettings(); syncRecControls(); }); }
   // =====================================================================
   // (283) Saicord: a chat-video maker. Pick people (pictures from Track Images), write the messages, add GIFs and the
