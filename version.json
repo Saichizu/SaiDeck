@@ -1,6 +1,6 @@
 {
-  "build": 432,
+  "build": 433,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Mastering layers: up to 6, each with its own look and Apply to (e.g. glow on the tracks only + a colour grade on everything)."
+  "notes": "Render preview: hold Ctrl (Cmd) while dragging lyrics, pictures or texts to stop them snapping to the middle."
 }
