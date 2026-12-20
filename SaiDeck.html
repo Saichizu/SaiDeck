@@ -6007,12 +6007,12 @@
       </button>
       <div class="rec-card-body">
         <label class="rec-row rec-toggle" data-hl="images" title="The first time each singer sings, their picture appears big in the middle of the screen to introduce them (people who come in together appear side by side). After that, normal Image Collab."><span>Introduction</span><span class="switch"><input type="checkbox" data-rec="introOn"><span class="track"></span><span class="knob"></span></span></label>
-        <div class="rec-row rs" data-rec-row="introLen" data-hl="images" title="How long each introduction stays on screen (it's cut short only if the next singer would otherwise wait too long)"><span>Intro length</span><input type="range" min="1" max="60" step="0.1" data-rec="introLen"><span class="rec-val" data-rec-val="introLen"></span></div>
+        <div class="rec-row rs" data-rec-row="introLen" data-hl="images" title="How long each introduction stays on screen (it's cut short only if the next singer would otherwise wait too long)"><span>Intro length</span><input type="range" min="1" max="300" step="0.1" data-rec="introLen"><span class="rec-val" data-rec-val="introLen"></span></div>
         <div class="rec-row" data-rec-row="introWhen" data-hl="images" title="One by one: each picture gets its own introduction. All at once: everyone is introduced together. (Also used by the Freedit styles' own intros.)"><span>Introduce</span><div class="seg" data-rec="introWhen"><button type="button" data-value="first">One by one</button><button type="button" data-value="all">All at once</button></div></div>
         <div class="rec-row" data-rec-row="introStart" data-hl="images" title="When they sing: each introduction comes as that person (or, for All at once, the first person) starts singing. From the start: the introductions play right at the start of the video, back to back. (Also used by the Freedit styles' own intros.)"><span>Starts</span><div class="seg" data-rec="introStart"><button type="button" data-value="sing">When they sing</button><button type="button" data-value="start">From the start</button></div></div>
         <div class="rec-row" data-rec-row="introStyle" data-hl="images"><span>Intro style</span><div class="seg" data-rec="introStyle"><button type="button" data-value="fun">Fun</button><button type="button" data-value="epic">Epic</button><button type="button" data-value="anime">Anime</button><button type="button" data-value="kings">Kings &amp; Queens</button><button type="button" data-value="polaroid">Polaroid</button><button type="button" data-value="spotlight">Spotlight</button><button type="button" data-value="cards">Trading cards</button><button type="button" data-value="comic">Comic</button></div></div>
  <label class="rec-row rec-toggle" data-rec-row="introFxFade" data-hl="images" title="After the set time the style's effects (confetti, rays, frames, names…) fade away and only the picture stays"><span>Fade the effects out, keep the picture</span><span class="switch"><input type="checkbox" data-rec="introFxFade"><span class="track"></span><span class="knob"></span></span></label>
-        <div class="rec-row rs" data-rec-row="introFxAt" data-hl="images" title="When the effects fade away (seconds into each introduction)"><span>Effects fade at</span><input type="range" min="0.5" max="30" step="0.1" data-rec="introFxAt"><span class="rec-val" data-rec-val="introFxAt"></span></div>
+        <div class="rec-row rs" data-rec-row="introFxAt" data-hl="images" title="When the effects fade away (seconds into each introduction)"><span>Effects fade at</span><input type="range" min="0.5" max="300" step="0.1" data-rec="introFxAt"><span class="rec-val" data-rec-val="introFxAt"></span></div>
         <div class="rec-row rs" data-rec-row="introOpacity" data-hl="images" title="How see-through the introduction is"><span>Introduction opacity</span><input type="range" min="5" max="100" step="1" data-rec="introOpacity"><span class="rec-val" data-rec-val="introOpacity"></span></div>
         <label class="rec-row rec-toggle" data-rec-row="introBehind" data-hl="images" title="The introduction (pictures and effects) goes behind the lyrics, so the words stay on top"><span>Introduction behind the lyrics</span><span class="switch"><input type="checkbox" data-rec="introBehind"><span class="track"></span><span class="knob"></span></span></label>
         <label class="rec-row rec-toggle" data-rec-row="introNames" data-hl="images" title="Show each person's name with their picture in the introduction"><span>Show names in the introduction</span><span class="switch"><input type="checkbox" data-rec="introNames"><span class="track"></span><span class="knob"></span></span></label>
@@ -15738,7 +15738,7 @@
     orbitSolo: true,           // a lone singer's picture flies round their own track (Orbit style)
     introOn: false,            // Introduction: each singer's picture big in the middle the first time they sing
     introStyle: 'fun',         // 'fun' | 'epic' | 'anime' | 'kings' | 'polaroid' | 'spotlight' | 'cards' | 'comic'
-    introLen: 2.5,             // s each introduction stays on screen (up to 60)
+    introLen: 2.5,             // s each introduction stays on screen (up to 300; 430)
     introNames: true,
     introBehind: false,        // (377) the introduction sits behind the lyrics
     introFxFade: false, introFxAt: 2.5,   // (374) the style's effects fade out after this many seconds, leaving just the picture(s)
@@ -20706,7 +20706,7 @@
       // (290) free videos set in front, then Mastering over the finished frame
       ctx.setTransform(M0f); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
       if(VL.list.length){ try{ vlDrawFree(ctx, renderNowTime, 'front'); }catch(e){ console.error(e); } }
-      try{ mstApply(ctx); }catch(e){ console.error(e); }
+      if(!MST.done){ try{ mstApply(ctx); }catch(e){ console.error(e); } } MST.done = false;   // (430) already done before the introduction
       if(recSettings.tiktokGuide && !(renderState && renderState.active) && renderOfflineTime == null){ ctx.setTransform(M0f); try{ drawTiktokGuide(ctx); }catch(e){ console.error(e); } }   // (412) preview only
     }
     finally{ restoreLiteColors(); fxLiteFrame = false; }
@@ -21665,6 +21665,7 @@
         // cell so that, grown, it still lands on the column)
         const sx = camStickX(c.laneTop + laneH / 2), sc = c.sc || 1;
         CELL_L = SAFE_L; try{ drawRenderTrackCell(ctx, c.t, RENDER_W / 2 + (sx - RENDER_W / 2) / sc + SAFE_L, c.laneTop, colW - SAFE_L - Math.max(1, u), laneH, u, iconSize, c.harm); }finally{ CELL_L = 0; }
+        if(S.showIcons) MST.panels.push({ m: ctx.getTransform(), x: RENDER_W / 2 + (sx - RENDER_W / 2) / sc, y: c.laneTop, w: colW, h: laneH });   // (430) the panel sits over the lane's start: Mastering on the lanes leaves it alone
         ctx.restore();
       }
     }
@@ -21907,7 +21908,10 @@
     drawSaichizuMid(ctx, pt, u);             // Freedit · Saichizu: night grade, aurora, stars
     { const G = fdGen(); if(G && G.mid) G.mid(ctx, pt, u); }   // an installed Freedit's own
     const introBehind = !!S.introBehind && !lyrWithCam;   // (377) the introduction under the lyrics
-    if(introBehind) drawIntro(ctx, u, pt, rs);
+    // (430) Mastering on only the lanes / tracks goes on before the introduction: the pictures sit over the lanes, and
+    // glowing just the part of a picture that's over a lane made it look see-through
+    const mstEarly = () => { if(MST.done || !mstActive(S) || (S.mstScope !== 'lanes' && S.mstScope !== 'tracks')) return; const m = ctx.getTransform(); try{ mstApply(ctx); }catch(e){ console.error(e); } ctx.setTransform(m); MST.done = true; };
+    if(introBehind){ mstEarly(); drawIntro(ctx, u, pt, rs); }
     restoreLiteColors();                     // lyrics keep the singers' real colours
     if(lyrJvCam && laneCamM){
       // (60% of the camera's move: they drift, zoom and sway with the shot
@@ -21927,7 +21931,7 @@
     drawSageFront(ctx, pt, u);                         // motes, leaves, slashes, grain…
     drawSaichizuFront(ctx, pt, u);                     // bokeh, glints, grain…
     { const G = fdGen(); if(G && G.front) G.front(ctx, pt, u); }
-    if(!introBehind) drawIntro(ctx, u, pt, rs);
+    if(!introBehind){ mstEarly(); drawIntro(ctx, u, pt, rs); }
     if(cam && cam.flash > 0.004){
       ctx.save();
       ctx.fillStyle = rT.dark ? `rgba(255,255,255,${cam.flash.toFixed(3)})` : `rgba(0,0,0,${(cam.flash * 0.6).toFixed(3)})`;
@@ -24788,8 +24792,8 @@
   // all of it, or only the tracks / the tracks' lanes (not the panel or header) / the videos / tracks + videos.
   // The frame is copied once, processed, and put back only inside the chosen parts.
   // =====================================================================
-  const MST = { lanes: [], cells: [], vid: [], c: null, g: null, s: null, sg: null };
-  function mstReset(){ MST.lanes.length = 0; MST.cells.length = 0; MST.vid.length = 0; }
+  const MST = { lanes: [], cells: [], panels: [], vid: [], c: null, g: null, s: null, sg: null };
+  function mstReset(){ MST.lanes.length = 0; MST.cells.length = 0; MST.panels.length = 0; MST.vid.length = 0; MST.done = false; }   // (430) panels: where the stuck panels really are
   function mstActive(S){
     if(!S.mstOn) return false;
     return (S.mstBright | 0) !== 0 || (S.mstContrast | 0) !== 0 || (S.mstSat | 0) !== 0 || (S.mstWarm | 0) !== 0 || (S.mstGlow | 0) > 0 || (S.mstVig | 0) > 0;
@@ -24824,15 +24828,15 @@
     if(scope !== 'all'){
       const parts = [];
       if(scope === 'tracks' || scope === 'tracksvideo' || scope === 'lanes') parts.push(...MST.lanes);
-      if(scope === 'tracks' || scope === 'tracksvideo') parts.push(...MST.cells);
+      if(scope === 'tracks' || scope === 'tracksvideo') parts.push(...MST.cells, ...MST.panels);
       if(scope === 'video' || scope === 'tracksvideo') parts.push(...MST.vid);
       if(!parts.length){ ctx.restore(); return; }
-      ctx.beginPath();
-      for(const p of parts){
-        const m = p.m, pts = [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([x, y]) => [(m.a * x + m.c * y + m.e) * (p.raw ? 1 : 1), (m.b * x + m.d * y + m.f)]);
-        ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath();
-      }
-      ctx.clip();
+      const rects = (list) => { for(const p of list){
+        const m = p.m, pts = [[p.x, p.y], [p.x + p.w, p.y], [p.x + p.w, p.y + p.h], [p.x, p.y + p.h]].map(([x, y]) => [(m.a * x + m.c * y + m.e), (m.b * x + m.d * y + m.f)]);
+        ctx.moveTo(pts[0][0], pts[0][1]); for(let i = 1; i < 4; i++) ctx.lineTo(pts[i][0], pts[i][1]); ctx.closePath(); } };
+      ctx.beginPath(); rects(parts); ctx.clip();
+      // (430) only the lanes: not where a panel covers a lane's start (a stuck panel reaches over it while the camera zooms)
+      if(scope === 'lanes' && MST.panels.length){ ctx.beginPath(); rects(MST.lanes); rects(MST.panels); ctx.clip('evenodd'); }
     }
     ctx.drawImage(MST.c, 0, 0);
     ctx.restore();
@@ -26518,7 +26522,7 @@
   // is in: the project folder if that's where it is, otherwise you pick it
   // once and it's remembered.
   // =====================================================================
-  const SD_BUILD = 429;                 // ← goes up by one with every published version
+  const SD_BUILD = 430;                 // ← goes up by one with every published version
   const SD_VERSION_NAME = 'V18';
   const SD_REPO = 'Saichizu/SaiDeck';
   const SD_RAW = `https://raw.githubusercontent.com/${SD_REPO}/main/`;
@@ -40232,7 +40236,7 @@
   // (420) the first patch notes (builds 406–419): posted once by Saichizu's own SaiDeck when the notes are still empty
   const HUB_SEED = [{"id": "seed406", "t": 1797324600000, "tag": "Build 406", "h": "Smoother lyric zoom", "b": "When lyrics sit between normal messages in Saicord, the camera now **eases out** after a message and **eases back in** on the next line, instead of jumping.\n\nAfter the last line it glides back out slowly too."}, {"id": "seed407", "t": 1797344400000, "tag": "Build 407", "h": "Text overlays", "b": "New in **Texts › Text overlays**: add as many texts as you like.\n\n- On screen the whole video, or between two times you set\n- Fade in and out\n- Font, size, colour, outline and a dark box\n- Drag them around in the preview"}, {"id": "seed408", "t": 1797345600000, "tag": "Build 408", "h": "Tabs inside the render pages", "b": "Pages with more than one part now have a second row of tabs at the top:\n\n- Texts: Introduction · Texts · Lyrics\n- Images: Introduction · Image Collab\n- Format: Format · Margins\n- Video: Video · More videos"}, {"id": "seed409", "t": 1797346680000, "tag": "Build 409", "h": "Logins that stick", "b": "Some of you got logged out right after logging in. The picture cache was filling the browser's storage, so the login couldn't be saved.\n\nThe cache is smaller now, and SaiDeck makes room before saving your login."}, {"id": "seed410", "t": 1797347400000, "tag": "Build 410", "h": "No more surprise logouts", "b": "Accounts merged into another one no longer get kicked out a few seconds after logging in.\n\nA hiccup on the network won't log you out either."}, {"id": "seed411", "t": 1797472800000, "tag": "Build 411", "h": "Side margins for 9:16", "b": "**Format › Margins** now has Left and Right margins.\n\nThe icon panel stretches out to the edge with its icons moved in, and the header, footer and Studio skin items stay inside the margins. Great for posting 1080×1920 without TikTok cutting the sides."}, {"id": "seed412", "t": 1797473700000, "tag": "Build 412", "h": "TikTok screen guide", "b": "Turn on **TikTok screen guide** in Format › Margins to see where TikTok's buttons, search bar and caption land on your video.\n\nIt's preview only and never ends up in the render. The Studio skin's footer is also shorter now."}, {"id": "seed413-417", "t": 1797476100000, "tag": "Builds 413–417", "h": "The guide, matched to the real app", "b": "The TikTok guide is now measured from real screenshots of the Home feed:\n\n- 9:16: about **52 px** cut off each side\n- Best for TikTok: the top **106 px** is cut, the bottom sits under TikTok's bar\n- The preview grows so the Home · Shop · Inbox bar shows whole"}, {"id": "seed418", "t": 1797477600000, "tag": "Build 418", "h": "New Studio skin icons", "b": "The Studio skin now uses my **own icon set** by default.\n\nYou can still swap them with Load icons… if you have your own."}, {"id": "seed419", "t": 1797484800000, "tag": "Build 419", "h": "Patch notes & the everyone chat", "b": "Hi! This panel is new: **patch notes** up here, and a chat for **everyone** down below, guests too.\n\n- 5 seconds between messages, so no spam\n- When you finish a video in SaiDeck or Saicord, it shows up in the chat\n- The Great Deflation popup is gone, it's been long enough"}];
   // (427) newer patch notes: Saichizu's SaiDeck posts each one once if it isn't on the board yet
-  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}, {"id": "b428", "t": 1797561600000, "tag": "Build 428", "h": "Linked margins", "b": "Saicord › Settings › Margins: a **Link** button for top & bottom and for left & right. Linked, the pair becomes **one slider** that sets both."}, {"id": "b429", "t": 1797562200000, "tag": "Build 429", "h": "Message box margins", "b": "Saicord › Settings › Margins › **Message box**: left, right (linkable) and bottom margins just for the “Message @name” box and the Photos / Files panel under it. Lifting the box moves the messages up with it; the rest of the chat stays put."}];
+  const HUB_NOTES = [{"id": "b424", "t": 1797514200000, "tag": "Build 424", "h": "See who's where + SaiDeck has moved", "b": "The **Studio**, **Lounge** and **Saicord** cards now show little faces of who's in each one right now.\n\nThere's a **Log in** button right here in the Everyone panel.\n\nSaiDeck now lives at **saichizu.github.io/SaiDeck/SaiDeck.html**. Opening it anywhere else shows a screen with the new link. Log in again there with your username and password: your account and points come with you."}, {"id": "b425", "t": 1797522600000, "tag": "Build 425", "h": "Saicord: typing stays in the box", "b": "A long message you're typing in Saicord's message box now stops before the emoji and send buttons instead of sliding behind them."}, {"id": "b426", "t": 1797558000000, "tag": "Build 426", "h": "TikTok guide in Saicord", "b": "Saicord has the **TikTok screen guide** too (Settings › TikTok). It draws TikTok's buttons and bottom bar over the preview at any size, auto height included, and shades what a phone cuts off.\n\nPreview only, never in the video."}, {"id": "b427", "t": 1797561600000, "tag": "Build 427", "h": "Saicord tidy-up", "b": "- Saicord saves now have **real names**: each chat's folder is named after the chat, and its songs and pictures keep their own file names. Old folders get renamed by themselves the next time you open Saicord\n- Connect (or reconnect) your SaiDeck folder right on this screen. The Studio and Saicord open once it's connected\n- Saicord settings have tabs (Video, Layout, Margins, Phone, Text, Chat, Sounds, TikTok), so no more long scrolling\n- Separate **left** and **right** margins\n- \"is typing…\" follows the bottom margin when the message box is hidden\n- New chats show just the time (11:45 PM)\n- Lyric timing: pressing Backspace later no longer wipes the last word's timing"}, {"id": "b428", "t": 1797561600000, "tag": "Build 428", "h": "Linked margins", "b": "Saicord › Settings › Margins: a **Link** button for top & bottom and for left & right. Linked, the pair becomes **one slider** that sets both."}, {"id": "b429", "t": 1797562200000, "tag": "Build 429", "h": "Message box margins", "b": "Saicord › Settings › Margins › **Message box**: left, right (linkable) and bottom margins just for the “Message @name” box and the Photos / Files panel under it. Lifting the box moves the messages up with it; the rest of the chat stays put."}, {"id": "b430", "t": 1797771000000, "tag": "Build 430", "h": "Mastering fixes + longer intros", "b": "- Mastering set to **Lanes**: a lighter strip no longer shows on the track panel's edge when the camera zooms in the Studio skin\n- Mastering on the lanes / tracks no longer makes the introduction pictures look see-through. It now goes on before the introduction, so the pictures stay solid\n- **Intro length** can go up to 5 minutes (it stopped at 60 s), and so can \"Effects fade at\""}];
   async function hubAutoNotes(L){
     if(!hubIsAdmin() || HUB.autoing) return; const have = new Set(HUB.news.map(n => n.id));
     const todo = HUB_NOTES.filter(n => !have.has(n.id) && !(() => { try{ return localStorage.getItem('sd.hub.posted.' + n.id); }catch(e){ return null; } })()); if(!todo.length) return;
