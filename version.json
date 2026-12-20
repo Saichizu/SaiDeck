@@ -1,6 +1,6 @@
 {
-  "build": 435,
+  "build": 436,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Mastering \u203a Tracks now also covers the background, header and footer (not the lyrics, pictures on top, introduction or texts)."
+  "notes": "Track height goes up to 1000 px."
 }
