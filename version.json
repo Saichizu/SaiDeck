@@ -1,6 +1,6 @@
 {
-  "build": 436,
+  "build": 437,
   "version": "V18",
   "file": "SaiDeck.html",
-  "notes": "Track height goes up to 1000 px."
+  "notes": "Timeline track pictures: click to zoom / move it or choose another picture (the original is kept, and zooming doesn't save over your pictures folder); right-click for circle / rectangle."
 }
